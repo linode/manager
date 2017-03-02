@@ -23,6 +23,7 @@ describe('profile/integrations/layouts/AuthorizedApplicationsPage', () => {
   it('renders a list of tokens', () => {
     const page = shallow(
       <AuthorizedApplicationsPage
+        type="application"
         dispatch={dispatch}
         tokens={tokens}
       />
@@ -33,6 +34,12 @@ describe('profile/integrations/layouts/AuthorizedApplicationsPage', () => {
       ({ type }) => type === 'client_token');
     expect(myApplications.length).to.equal(applicationTokens.length);
     const firstToken = myApplications.at(0);
-    expectObjectDeepEquals(firstToken.props().client, applicationTokens[0]);
+    expectObjectDeepEquals(firstToken.props(), {
+      type: 'application',
+      label: applicationTokens[0].client.label,
+      scopes: applicationTokens[0].scopes,
+      id: applicationTokens[0].client.id,
+      dispatch,
+    });
   });
 });
