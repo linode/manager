@@ -18,17 +18,17 @@ schema:
     value: null
   sde:
     type: device
-    description: The device mapped to /dev/sde. Can be null.
+    description: The device mapped to /dev/sde. Can be null. Unavailable in "fullvirt" virt_mode.
     value: null
   sdf:
     type: device
-    description: The device mapped to /dev/sdf. Can be null.
+    description: The device mapped to /dev/sdf. Can be null. Unavailable in "fullvirt" virt_mode.
     value: null
   sdg:
     type: device
-    description: The device mapped to /dev/sdg. Can be null.
+    description: The device mapped to /dev/sdg. Can be null. Unavailable in "fullvirt" virt_mode.
     value: null
   sdh:
     type: device
-    description: The device mapped to /dev/sdh. Can be null.
+    description: The device mapped to /dev/sdh. Can be null. Unavailable in "fullvirt" virt_mode.
     value: null
