@@ -5,7 +5,7 @@ import {
 export const config = {
   name: 'account',
   primaryKey: 'id',
-  endpoint: () => '/account/settings',
+  endpoint: () => '/account',
   supports: [ONE, PUT],
 };
 
