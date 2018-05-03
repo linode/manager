@@ -31,8 +31,11 @@ const LinodeTheme: Linode.Theme = {
         fontWeight: 700,
         color: '#3B85D9',
         padding: '12px 28px 14px',
-        '&:hover, &:focus': {
+        '&:hover': {
           backgroundColor: '#fff',
+        },
+        '&:focus': {
+          backgroundColor: 'transparent',
         },
       },
       raisedPrimary: {
@@ -264,7 +267,6 @@ const LinodeTheme: Linode.Theme = {
         },
         '& svg': {
           fontSize: 18,
-          marginLeft: 8,
           cursor: 'pointer',
           color: '#3B85D9',
           '&:hover': {
@@ -335,7 +337,7 @@ const LinodeTheme: Linode.Theme = {
         fontSize: '.9rem',
         whiteSpace: 'initial',
         textOverflow: 'initial',
-        color: '#666',
+        color: '#3B85D9',
         transition: `${'background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), '}
         ${'color .2s cubic-bezier(0.4, 0, 0.2, 1)'}`,
         '&:hover, &:focus': {
@@ -365,14 +367,13 @@ const LinodeTheme: Linode.Theme = {
     MuiSelect: {
       root: {},
       selectMenu: {
-        padding: '7px 32px 7px 10px',
+        padding: '7px 32px 7px 16px',
         color: '#666',
         backgroundColor: '#fff',
         lineHeight: 2.2,
         minHeight: 46,
         '&:focus': {
           backgroundColor: '#fff',
-          borderColor: 'pink',
         },
       },
       select: {
@@ -616,12 +617,15 @@ const LinodeTheme: Linode.Theme = {
     grey1: '#abadaf',
     grey2: '#E7E7E7',
     grey3: '#ccc',
+    white: '#fff',
+    boxShadow: '#ddd',
   },
   bg: {
     main: '#f4f4f4',
     offWhite: '#fbfbfb',
     navy: '#32363C',
     lightBlue: '#D7E3EF',
+    white: '#fff',
   },
 };
 
