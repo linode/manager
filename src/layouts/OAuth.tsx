@@ -10,10 +10,11 @@ import { authentication } from 'src/utilities/storage';
 type CombinedProps = DispatchProps & RouteComponentProps;
 
 interface OAuthQueryParams {
-  access_token: string;
+  access_token: string; // token for auth
+  token_type: string; // token prefix AKA "Bearer"
   scope: string;
-  expires_in: string;
-  state: string;
+  expires_in: string; // amount of time (in seconds) the token has before expiry
+  state: string; // nonce
   return: string;
 }
 
@@ -37,6 +38,7 @@ export class OAuthCallbackPage extends Component<CombinedProps> {
      * 'location.hash = `#access_token=something&token_type=something˙&expires_in=something&scope=something&state=something&return=the-url-we-are-now-at?returnTo=where-to-redirect-when-done`
      *
      */
+
     const { location, history } = this.props;
 
     /**
@@ -57,7 +59,8 @@ export class OAuthCallbackPage extends Component<CombinedProps> {
       scope: scopes,
       expires_in: expiresIn,
       state: nonce,
-      return: returnParam
+      return: returnParam,
+      token_type: tokenType
     } = hashParams;
 
     /** If the access token wasn't returned, something is wrong and we should bail. */
@@ -93,7 +96,12 @@ export class OAuthCallbackPage extends Component<CombinedProps> {
     /**
      * We have all the information we need and can persist it to localStorage and Redux.
      */
-    this.props.dispatchStartSession(accessToken, scopes, expireDate.toString());
+    this.props.dispatchStartSession(
+      accessToken,
+      tokenType,
+      scopes,
+      expireDate.toString()
+    );
 
     /**
      * All done, redirect this bad-boy to the returnTo URL we generated earlier.
@@ -107,15 +115,22 @@ export class OAuthCallbackPage extends Component<CombinedProps> {
 }
 
 interface DispatchProps {
-  dispatchStartSession: (token: string, scopes: string, expiry: string) => void;
+  dispatchStartSession: (
+    token: string,
+    tokenType: string,
+    scopes: string,
+    expiry: string
+  ) => void;
 }
 
 const mapDispatchToProps: MapDispatchToProps<DispatchProps, {}> = dispatch => {
   return {
-    dispatchStartSession: (token, scopes, expiry) =>
+    dispatchStartSession: (token, tokenType, scopes, expiry) =>
       dispatch(
         handleStartSession({
-          token,
+          token: `${tokenType.charAt(0).toUpperCase()}${tokenType.substr(
+            1
+          )} ${token}`,
           scopes,
           expires: expiry
         })
