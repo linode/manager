@@ -35,7 +35,12 @@ class DestructiveVolumeDialog extends React.PureComponent<CombinedProps, {}> {
         <Button buttonType="cancel" onClick={this.props.onClose} data-qa-cancel>
           Cancel
         </Button>
-        <Button buttonType="secondary" destructive onClick={method} data-qa-confirm>
+        <Button
+          buttonType="secondary"
+          destructive
+          onClick={method}
+          data-qa-confirm
+        >
           {action}
         </Button>
       </ActionsPanel>
