@@ -10,7 +10,6 @@ import TextField from 'src/components/TextField';
 
 import { getErrorMap } from 'src/utilities/errorUtils';
 
-/* tslint:disable-next-line */
 interface Props extends Omit<DrawerProps, 'onClose'> {
   onClose: () => void;
   createClient: (label: string) => Promise<LongviewClient>;
@@ -25,7 +24,8 @@ const AddClientDrawer: React.FC<CombinedProps> = props => {
 
   const { createClient, onClose, ...rest } = props;
 
-  const submitForm = () => {
+  const submitForm = (e: React.ChangeEvent<any>) => {
+    e.preventDefault();
     toggleSubmitting(true);
     setError(undefined);
 
@@ -34,8 +34,8 @@ const AddClientDrawer: React.FC<CombinedProps> = props => {
         toggleSubmitting(false);
         props.onClose();
       })
-      .catch((e: APIError[]) => {
-        setError(e);
+      .catch((err: APIError[]) => {
+        setError(err);
         toggleSubmitting(false);
       });
   };
