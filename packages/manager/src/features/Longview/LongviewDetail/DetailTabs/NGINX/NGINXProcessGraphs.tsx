@@ -9,9 +9,12 @@ import {
 import Grid from 'src/components/Grid';
 import LongviewLineGraph from 'src/components/LongviewLineGraph';
 import { readableBytes } from 'src/utilities/unitConversions';
-import { NginxUserProcess, NginxUserProcesses } from '../../../request.types';
+import { LongviewProcesses } from '../../../request.types';
 import { convertData, formatMemory } from '../../../shared/formatters';
-import { statMax, sumStatsObject } from '../../../shared/utilities';
+import {
+  statMax,
+  sumRelatedProcessesAcrossAllUsers
+} from '../../../shared/utilities';
 
 const useStyles = makeStyles((theme: Theme) => ({
   smallGraph: {
@@ -23,7 +26,7 @@ const useStyles = makeStyles((theme: Theme) => ({
 }));
 
 interface Props {
-  data: NginxUserProcesses;
+  data: LongviewProcesses;
   loading: boolean;
   isToday: boolean;
   timezone: string;
@@ -39,14 +42,11 @@ export const NGINXProcessGraphs: React.FC<CombinedProps> = props => {
   const { data, error, loading, isToday, timezone, start, end, theme } = props;
 
   const totalDataForAllUsers = React.useMemo(
-    () => sumStatsObject<NginxUserProcess>(data),
+    () => sumRelatedProcessesAcrossAllUsers(data),
     [data]
   );
 
   const _convertData = React.useCallback(convertData, [data, start, end]);
-
-  const memoryUnit = readableBytes(statMax(totalDataForAllUsers.mem ?? []))
-    .unit;
 
   /**
    * These field names say kbytes, but Classic reports them
@@ -62,6 +62,16 @@ export const NGINXProcessGraphs: React.FC<CombinedProps> = props => {
   const cpu = totalDataForAllUsers.cpu ?? [];
   const memory = totalDataForAllUsers.mem ?? [];
   const processCount = totalDataForAllUsers.count ?? [];
+  const maxProcessCount = Math.max(statMax(processCount), 10);
+
+  const memoryUnit = readableBytes(statMax(memory) * 1024).unit;
+
+  const graphProps = {
+    timezone,
+    showToday: isToday,
+    loading,
+    error
+  };
 
   return (
     <>
@@ -71,28 +81,21 @@ export const NGINXProcessGraphs: React.FC<CombinedProps> = props => {
             <LongviewLineGraph
               title="CPU"
               subtitle={'%'}
-              error={error}
-              loading={loading}
-              showToday={isToday}
-              timezone={timezone}
               data={[
                 {
                   label: 'CPU',
                   borderColor: 'transparent',
-                  backgroundColor: theme.graphs.cpu,
+                  backgroundColor: theme.graphs.cpu.percent,
                   data: _convertData(cpu, start, end, formatData)
                 }
               ]}
+              {...graphProps}
             />
           </Grid>
           <Grid item xs={12} sm={6} className={classes.smallGraph}>
             <LongviewLineGraph
               title="RAM"
               subtitle={memoryUnit}
-              error={error}
-              loading={loading}
-              showToday={isToday}
-              timezone={timezone}
               data={[
                 {
                   label: 'RAM',
@@ -101,6 +104,7 @@ export const NGINXProcessGraphs: React.FC<CombinedProps> = props => {
                   data: _convertData(memory, start, end, formatMemory)
                 }
               ]}
+              {...graphProps}
             />
           </Grid>
         </Grid>
@@ -111,10 +115,6 @@ export const NGINXProcessGraphs: React.FC<CombinedProps> = props => {
             <LongviewLineGraph
               title="Disk I/O"
               subtitle={`${diskUnit}/s`}
-              error={error}
-              loading={loading}
-              showToday={isToday}
-              timezone={timezone}
               data={[
                 {
                   label: 'Read',
@@ -129,15 +129,13 @@ export const NGINXProcessGraphs: React.FC<CombinedProps> = props => {
                   data: _convertData(diskWrite, start, end, formatData)
                 }
               ]}
+              {...graphProps}
             />
           </Grid>
           <Grid item xs={12} sm={6} className={classes.smallGraph}>
             <LongviewLineGraph
               title="Process Count"
-              error={error}
-              loading={loading}
-              showToday={isToday}
-              timezone={timezone}
+              suggestedMax={maxProcessCount}
               data={[
                 {
                   label: 'Count',
@@ -146,6 +144,7 @@ export const NGINXProcessGraphs: React.FC<CombinedProps> = props => {
                   data: _convertData(processCount, start, end, formatData)
                 }
               ]}
+              {...graphProps}
             />
           </Grid>
         </Grid>
