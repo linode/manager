@@ -12,7 +12,7 @@ export const Default: StoryObj<TableRowEmptyProps> = {
   render: (args) => {
     const fields = [];
     for (let i = 0; i < args.colSpan; i++) {
-      fields.push(<TableCell>Label {i}</TableCell>);
+      fields.push(<TableCell key={i}>Label {i}</TableCell>);
     }
     return (
       <Table>
