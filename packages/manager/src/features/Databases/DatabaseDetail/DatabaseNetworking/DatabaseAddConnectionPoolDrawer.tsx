@@ -15,6 +15,12 @@ import * as React from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { Link } from 'src/components/Link';
+import {
+  databaseNamesOptions,
+  defaultUsername,
+  poolModeOptions,
+  usernameOptions,
+} from 'src/features/Databases/constants';
 
 import { MANAGE_CONNECTION_POOLS_LEARN_MORE_LINK } from '../../constants';
 
@@ -25,18 +31,6 @@ interface Props {
   onClose: () => void;
   open: boolean;
 }
-
-const defaultUsername = 'Reuse inbound user'; // Represented as null in the API
-const poolModeOptions = [
-  { label: 'Transaction', value: 'transaction' },
-  { label: 'Session', value: 'session' },
-  { label: 'Statement', value: 'statement' },
-];
-const databaseNamesOptions = [{ label: 'defaultdb', value: 'defaultdb' }]; // Currently the only option for the database name field, but more may be introduced later.
-const usernameOptions = [
-  { label: defaultUsername, value: defaultUsername },
-  { label: 'akmadmin', value: 'akmadmin' },
-]; // Currently the only options for the username field
 
 export const DatabaseAddConnectionPoolDrawer = (props: Props) => {
   const { databaseId, onClose, open } = props;
