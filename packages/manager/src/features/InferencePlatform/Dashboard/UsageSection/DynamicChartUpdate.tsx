@@ -118,58 +118,6 @@ const getNextDateAndTime = (date: string | undefined, time: string) => {
   };
 };
 
-const getHourOfDay = (time: string): number => {
-  const [hourString] = time.split(':');
-  const parsedHour = Number.parseInt(hourString, 10);
-
-  if (Number.isNaN(parsedHour)) {
-    return 0;
-  }
-
-  return ((parsedHour % 24) + 24) % 24;
-};
-
-const getNextTokenValue = (
-  nextDate: string | undefined,
-  nextTime: string,
-  seriesId: string
-): number => {
-  const hourOfDay = getHourOfDay(nextTime);
-  const normalizedDate = nextDate ?? DEFAULT_START_DATE;
-  const seed = `${normalizedDate}|${nextTime}|${seriesId}`;
-
-  // Night: lower traffic profile.
-  if (hourOfDay >= 0 && hourOfDay < 8) {
-    return getDeterministicIntInRange(10, 400, seed);
-  }
-
-  if (hourOfDay >= 8 && hourOfDay < 17) {
-    return getDeterministicIntInRange(10, 1200, seed);
-  }
-
-  // Evening: higher traffic that tapers toward midnight.
-  if (hourOfDay >= 17 && hourOfDay <= 22) {
-    const eveningRangesByHour: Record<number, [number, number]> = {
-      17: [300, 900],
-      18: [400, 1500],
-      19: [950, 2100],
-      20: [900, 2550],
-      21: [550, 1400],
-      22: [300, 950],
-    };
-    const [min, max] = eveningRangesByHour[hourOfDay];
-    return getDeterministicIntInRange(min, max, seed);
-  }
-
-  // Late evening bridge to midnight.
-  if (hourOfDay === 23) {
-    return getDeterministicIntInRange(30, 300, seed);
-  }
-
-  // Daytime baseline.
-  return getDeterministicIntInRange(300, 1100, seed);
-};
-
 const rollSeriesForward = (series: DataSeries): DataSeries => {
   if (series.values.length === 0) {
     return series;
@@ -180,24 +128,30 @@ const rollSeriesForward = (series: DataSeries): DataSeries => {
     shiftedValues[shiftedValues.length - 1] ??
     series.values[series.values.length - 1];
 
+  // Calculate the range from existing values to generate realistic new values
+  const existingValues = series.values.map((v) => v.value);
+  const minValue = Math.min(...existingValues);
+  const maxValue = Math.max(...existingValues);
+
+  const nextPointDateTime = getNextDateAndTime(
+    tailSource.date,
+    tailSource.time
+  );
+
+  // Generate a new value within the range of existing data
+  const seed = `${nextPointDateTime.date}|${nextPointDateTime.time}|${series.id}`;
+  const range = maxValue - minValue;
+  const newValue = Math.floor(
+    minValue + (getDeterministicIntInRange(0, 100, seed) / 100) * range * 1.2
+  );
+
   const nextValues = [
     ...shiftedValues,
-    (() => {
-      const nextPointDateTime = getNextDateAndTime(
-        tailSource.date,
-        tailSource.time
-      );
-
-      return {
-        date: nextPointDateTime.date,
-        time: nextPointDateTime.time,
-        value: getNextTokenValue(
-          nextPointDateTime.date,
-          nextPointDateTime.time,
-          series.id
-        ),
-      };
-    })(),
+    {
+      date: nextPointDateTime.date,
+      time: nextPointDateTime.time,
+      value: Math.max(1, newValue),
+    },
   ];
 
   return {
