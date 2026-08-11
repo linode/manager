@@ -537,11 +537,14 @@ importers:
         specifier: ^4.4.2
         version: 4.4.2
     devDependencies:
+      '@akamai/compute-ui-app-loader':
+        specifier: ^1.0.0-20260807235953-1d6d8fdc8b4be7b2f694e5326b241519733826e7
+        version: 1.0.0-staging-20260818160409-7bd5fce9275849c45f9a824d8b736a16f7ea92bc
       '@akamai/compute-ui-portal':
-        specifier: 1.0.5
+        specifier: latest
         version: 1.0.5(@lit/react@1.0.8(@types/react@19.2.18))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@akamai/compute-ui-portal-menu':
-        specifier: 1.0.4
+        specifier: latest
         version: 1.0.4
       '@storybook/addon-a11y':
         specifier: ^10.5.7
@@ -1056,8 +1059,11 @@ packages:
   '@akamai/cds-tokens@1.0.0':
     resolution: {integrity: sha512-1fAqru3RXZ2o09106Cc0HgwWPQPsMXozRjI6pcWeqfDLP3V2Ze0Uz9u0qfY4rXnRcdK+1mGh7kMCL62Ob3BBKA==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@akamai/cds-tokens/-/@akamai/cds-tokens-1.0.0.tgz}
 
+  '@akamai/compute-ui-app-loader@1.0.0-staging-20260818160409-7bd5fce9275849c45f9a824d8b736a16f7ea92bc':
+    resolution: {integrity: sha512-k6HUnOziyfwNg1PZtnfW49fcGLI9VroGMghejsQIK8KQkVfTzv/KHcLp5HVpFz8DwXGaRT3JueF+rry6FirIeg==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-app-loader/-/@akamai/compute-ui-app-loader-1.0.0-staging-20260818160409-7bd5fce9275849c45f9a824d8b736a16f7ea92bc.tgz}
+
   '@akamai/compute-ui-core@1.1.0':
-    resolution: {integrity: sha512-JBj9GZFv6jkZcnK4jLFLi/pMpG4VxovtOBfoE2QrNGGBjO231aOiGr2/b7fPYi6v+nrkOxotcN8NHl6fnaQbcA==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-core/-/@akamai/compute-ui-core-1.1.0.tgz}
+    resolution: {integrity: sha512-JBj9GZFv6jkZcnK4jLFLi/pMpG4VxovtOBfoE2QrNGGBjO231aOiGr2/b7fPYi6v+nrkOxotcN8NHl6fnaQbcA==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-core/-/@akamai/compute-ui-core-1.1.0.tgz}
     peerDependencies:
       '@launchdarkly/js-client-sdk': ^4
       luxon: ^3
@@ -1085,10 +1091,10 @@ packages:
         optional: true
 
   '@akamai/compute-ui-portal-menu@1.0.4':
-    resolution: {integrity: sha512-srgNkP3iHlK0A9CwV+qz3zi3hTnrxBdPQBT5XuBmOlcohUCMR/mnM4aN2VfoFUNFT8snErISijC20ZT7XQ9F3w==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-portal-menu/-/@akamai/compute-ui-portal-menu-1.0.4.tgz}
+    resolution: {integrity: sha512-srgNkP3iHlK0A9CwV+qz3zi3hTnrxBdPQBT5XuBmOlcohUCMR/mnM4aN2VfoFUNFT8snErISijC20ZT7XQ9F3w==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-portal-menu/-/@akamai/compute-ui-portal-menu-1.0.4.tgz}
 
   '@akamai/compute-ui-portal@1.0.5':
-    resolution: {integrity: sha512-RLJHdlzLQOU9AGN/hxpg58yoxdP2123Fv3m2ZQpCfGIyRXq1PKQdIyXeMqYhPKFZZWa9hErYLnVxu4z2zEjgDw==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-portal/-/@akamai/compute-ui-portal-1.0.5.tgz}
+    resolution: {integrity: sha512-RLJHdlzLQOU9AGN/hxpg58yoxdP2123Fv3m2ZQpCfGIyRXq1PKQdIyXeMqYhPKFZZWa9hErYLnVxu4z2zEjgDw==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-portal/-/@akamai/compute-ui-portal-1.0.5.tgz}
 
   '@algolia/cache-browser-local-storage@4.24.0':
     resolution: {integrity: sha512-t63W9BnoXVrGy9iYHBgObNXqYXM3tYXCjDSHeNwnsc324r4o5UiVKUiAB4THQ5z9U5hTj6qUvwg/Ez43ZD85ww==}
@@ -1983,10 +1989,10 @@ packages:
       eslint: ^9
 
   '@lit-labs/ssr-dom-shim@1.6.0':
-    resolution: {integrity: sha512-VHb0ALPMTlgKjM6yIxxoQNnpKyUKLD04VzeQdsiXkMqkvYlAHxq9glGLmgbb889/1GsohSOAjvQYoiBppXFqrQ==}
+    resolution: {integrity: sha512-VHb0ALPMTlgKjM6yIxxoQNnpKyUKLD04VzeQdsiXkMqkvYlAHxq9glGLmgbb889/1GsohSOAjvQYoiBppXFqrQ==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@lit-labs/ssr-dom-shim/-/ssr-dom-shim-1.6.0.tgz}
 
   '@lit/context@1.1.6':
-    resolution: {integrity: sha512-M26qDE6UkQbZA2mQ3RjJ3Gzd8TxP+/0obMgE5HfkfLhEEyYE3Bui4A5XHiGPjy0MUGAyxB3QgVuw2ciS0kHn6A==}
+    resolution: {integrity: sha512-M26qDE6UkQbZA2mQ3RjJ3Gzd8TxP+/0obMgE5HfkfLhEEyYE3Bui4A5XHiGPjy0MUGAyxB3QgVuw2ciS0kHn6A==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@lit/context/-/context-1.1.6.tgz}
 
   '@lit/react@1.0.8':
     resolution: {integrity: sha512-p2+YcF+JE67SRX3mMlJ1TKCSTsgyOVdAwd/nxp3NuV1+Cb6MWALbN6nT7Ld4tpmYofcE5kcaSY1YBB9erY+6fw==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@lit/react/-/react-1.0.8.tgz}
@@ -1994,10 +2000,10 @@ packages:
       '@types/react': 17 || 18 || 19
 
   '@lit/reactive-element@2.1.2':
-    resolution: {integrity: sha512-pbCDiVMnne1lYUIaYNN5wrwQXDtHaYtg7YEFPeW+hws6U47WeFvISGUWekPGKWOP1ygrs0ef0o1VJMk1exos5A==}
+    resolution: {integrity: sha512-pbCDiVMnne1lYUIaYNN5wrwQXDtHaYtg7YEFPeW+hws6U47WeFvISGUWekPGKWOP1ygrs0ef0o1VJMk1exos5A==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@lit/reactive-element/-/reactive-element-2.1.2.tgz}
 
   '@lit/task@1.0.3':
-    resolution: {integrity: sha512-1gJGJl8WON+2j0y9xfcD+XsS1rvcy3XDgsIhcdUW++yTR8ESjZW6o7dn8M8a4SZM8NnJe6ynS2cKWwsbfLOurg==}
+    resolution: {integrity: sha512-1gJGJl8WON+2j0y9xfcD+XsS1rvcy3XDgsIhcdUW++yTR8ESjZW6o7dn8M8a4SZM8NnJe6ynS2cKWwsbfLOurg==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@lit/task/-/task-1.0.3.tgz}
 
   '@lukemorales/query-key-factory@1.3.4':
     resolution: {integrity: sha512-A3frRDdkmaNNQi6mxIshsDk4chRXWoXa05US8fBo4kci/H+lVmujS6QrwQLLGIkNIRFGjMqp2uKjC4XsLdydRw==}
@@ -3247,7 +3253,7 @@ packages:
     engines: {node: '>=12'}
 
   '@tanstack/query-core@5.51.24':
-    resolution: {integrity: sha512-qtIR0FMHUDIWyIQw87q4C+so7XaN59MsGfWrc6rgi2VTHrVZF3Hd0St2dbpqRetHf6XW5yY5lzTrXpTilPlxUg==}
+    resolution: {integrity: sha512-qtIR0FMHUDIWyIQw87q4C+so7XaN59MsGfWrc6rgi2VTHrVZF3Hd0St2dbpqRetHf6XW5yY5lzTrXpTilPlxUg==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@tanstack/query-core/-/query-core-5.51.24.tgz}
 
   '@tanstack/query-devtools@5.51.16':
     resolution: {integrity: sha512-ajwuq4WnkNCMj/Hy3KR8d3RtZ6PSKc1dD2vs2T408MdjgKzQ3klVoL6zDgVO7X+5jlb5zfgcO3thh4ojPhfIaw==}
@@ -5240,13 +5246,13 @@ packages:
     engines: {node: '>=20.0.0'}
 
   lit-element@4.2.2:
-    resolution: {integrity: sha512-aFKhNToWxoyhkNDmWZwEva2SlQia+jfG0fjIWV//YeTaWrVnOxD89dPKfigCUspXFmjzOEUQpOkejH5Ly6sG0w==}
+    resolution: {integrity: sha512-aFKhNToWxoyhkNDmWZwEva2SlQia+jfG0fjIWV//YeTaWrVnOxD89dPKfigCUspXFmjzOEUQpOkejH5Ly6sG0w==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/lit-element/-/lit-element-4.2.2.tgz}
 
   lit-html@3.3.3:
-    resolution: {integrity: sha512-el8M6jK2o3RXBnrSHX3ZKrsN8zEV63pSExTO1wYJz7QndGYZ8353e2a5PPX+qHe2aGayfnchQmkAojaWAREOIA==}
+    resolution: {integrity: sha512-el8M6jK2o3RXBnrSHX3ZKrsN8zEV63pSExTO1wYJz7QndGYZ8353e2a5PPX+qHe2aGayfnchQmkAojaWAREOIA==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/lit-html/-/lit-html-3.3.3.tgz}
 
   lit@3.3.2:
-    resolution: {integrity: sha512-NF9zbsP79l4ao2SNrH3NkfmFgN/hBYSQo90saIVI1o5GpjAdCPVstVzO1MrLOakHoEhYkrtRjPK6Ob521aoYWQ==}
+    resolution: {integrity: sha512-NF9zbsP79l4ao2SNrH3NkfmFgN/hBYSQo90saIVI1o5GpjAdCPVstVzO1MrLOakHoEhYkrtRjPK6Ob521aoYWQ==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/lit/-/lit-3.3.2.tgz}
 
   load-tsconfig@0.2.5:
     resolution: {integrity: sha512-IXO6OCs9yg8tMKzfPZ1YmheJbZCiEsnBdcB03l0OcfK9prKnJb96siuHCr5Fl37/yo9DnKU+TLpxzTUspw9shg==}
@@ -6903,6 +6909,10 @@ snapshots:
   '@akamai/cds-tokens@0.0.0-20260612001831': {}
 
   '@akamai/cds-tokens@1.0.0': {}
+
+  '@akamai/compute-ui-app-loader@1.0.0-staging-20260818160409-7bd5fce9275849c45f9a824d8b736a16f7ea92bc':
+    dependencies:
+      lit: 3.3.2
 
   '@akamai/compute-ui-core@1.1.0(luxon@3.4.4)(peggy@4.2.0)':
     dependencies:
