@@ -303,13 +303,13 @@ importers:
   packages/manager:
     dependencies:
       '@akamai/cds-components':
-        specifier: 1.0.1
+        specifier: ^1.0.1
         version: 1.0.1(@akamai/cds-icons@1.0.0(lit@3.3.2)(react@19.2.8))(@akamai/cds-tokens@1.0.0)(@lit/context@1.1.6)(@lit/react@1.0.8(@types/react@19.2.18))(lit@3.3.2)(luxon@3.4.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@akamai/cds-icons':
-        specifier: 1.0.0
+        specifier: ^1.0.0
         version: 1.0.0(lit@3.3.2)(react@19.2.8)
       '@akamai/cds-tokens':
-        specifier: 1.0.0
+        specifier: ^1.0.0
         version: 1.0.0
       '@akamai/compute-ui-core':
         specifier: ^1.1.1
@@ -978,7 +978,7 @@ packages:
     resolution: {integrity: sha512-Elp+iwUx5rN5+Y8xLt5/GRoG20WGoDCQ/1Fb+1LiGtvwbDavuSk0jhD/eZdckHAuzcDzccnkv+rEjyWfRx18gg==}
 
   '@akamai/cds-components@0.0.0-20260612001831':
-    resolution: {integrity: sha512-ZqcZVZa28bHaKfzZjK2g3DTeaTqa8VfKpXokiwbNq5uStbrt147O0E7xjg3rrpZ9N+YRMmCEHdHqiP8ZwrYCyw==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/cds-components/-/@akamai/cds-components-0.0.0-20260612001831.tgz}
+    resolution: {integrity: sha512-ZqcZVZa28bHaKfzZjK2g3DTeaTqa8VfKpXokiwbNq5uStbrt147O0E7xjg3rrpZ9N+YRMmCEHdHqiP8ZwrYCyw==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@akamai/cds-components/-/@akamai/cds-components-0.0.0-20260612001831.tgz}
     peerDependencies:
       '@akamai/cds-icons': 0.0.0-20260612001831
       '@akamai/cds-tokens': 0.0.0-20260612001831
@@ -1032,7 +1032,7 @@ packages:
         optional: true
 
   '@akamai/cds-icons@0.0.0-20260612001831':
-    resolution: {integrity: sha512-dgLPh23+OeP9gYQOhL3IBU+uU9s41LFfhdyADrJH+kDIBzgLLTfvyOH72HPHjUVNsvR3g1yJHUeEcKc4yI6y0w==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/cds-icons/-/@akamai/cds-icons-0.0.0-20260612001831.tgz}
+    resolution: {integrity: sha512-dgLPh23+OeP9gYQOhL3IBU+uU9s41LFfhdyADrJH+kDIBzgLLTfvyOH72HPHjUVNsvR3g1yJHUeEcKc4yI6y0w==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@akamai/cds-icons/-/@akamai/cds-icons-0.0.0-20260612001831.tgz}
     peerDependencies:
       lit: ^3.2.1
       react: ^18.0.0
@@ -1054,13 +1054,13 @@ packages:
         optional: true
 
   '@akamai/cds-tokens@0.0.0-20260612001831':
-    resolution: {integrity: sha512-A7XrdkmxkMWh30xtl2PWvL923wiump6pGpLUT27HomY3QZz+7jYTBN6lexVYYJkAg5ONXG4QdN9Em3nxrkTM2Q==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/cds-tokens/-/@akamai/cds-tokens-0.0.0-20260612001831.tgz}
+    resolution: {integrity: sha512-A7XrdkmxkMWh30xtl2PWvL923wiump6pGpLUT27HomY3QZz+7jYTBN6lexVYYJkAg5ONXG4QdN9Em3nxrkTM2Q==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@akamai/cds-tokens/-/@akamai/cds-tokens-0.0.0-20260612001831.tgz}
 
   '@akamai/cds-tokens@1.0.0':
     resolution: {integrity: sha512-1fAqru3RXZ2o09106Cc0HgwWPQPsMXozRjI6pcWeqfDLP3V2Ze0Uz9u0qfY4rXnRcdK+1mGh7kMCL62Ob3BBKA==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/cds-tokens/-/@akamai/cds-tokens-1.0.0.tgz}
 
   '@akamai/compute-ui-app-loader@1.0.0-staging-20260818160409-7bd5fce9275849c45f9a824d8b736a16f7ea92bc':
-    resolution: {integrity: sha512-k6HUnOziyfwNg1PZtnfW49fcGLI9VroGMghejsQIK8KQkVfTzv/KHcLp5HVpFz8DwXGaRT3JueF+rry6FirIeg==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-app-loader/-/@akamai/compute-ui-app-loader-1.0.0-staging-20260818160409-7bd5fce9275849c45f9a824d8b736a16f7ea92bc.tgz}
+    resolution: {integrity: sha512-k6HUnOziyfwNg1PZtnfW49fcGLI9VroGMghejsQIK8KQkVfTzv/KHcLp5HVpFz8DwXGaRT3JueF+rry6FirIeg==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-app-loader/-/@akamai/compute-ui-app-loader-1.0.0-staging-20260818160409-7bd5fce9275849c45f9a824d8b736a16f7ea92bc.tgz}
 
   '@akamai/compute-ui-core@1.1.0':
     resolution: {integrity: sha512-JBj9GZFv6jkZcnK4jLFLi/pMpG4VxovtOBfoE2QrNGGBjO231aOiGr2/b7fPYi6v+nrkOxotcN8NHl6fnaQbcA==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-core/-/@akamai/compute-ui-core-1.1.0.tgz}
