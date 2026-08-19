@@ -1,3 +1,10 @@
+## [2026-08-24] - v0.19.0
+
+
+### Tech Stories:
+
+- Bump react and react-dom from 19.2.5 to 19.2.8 ([#705](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/705))
+
 ## [2026-05-27] - v0.18.0
 
 
