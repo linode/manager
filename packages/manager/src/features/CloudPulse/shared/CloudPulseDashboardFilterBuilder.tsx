@@ -610,29 +610,33 @@ export const CloudPulseDashboardFilterBuilder = React.memo(
                 }}
               />
             </GridLegacy>
-            {!showFilter && appliedFilters ? (
-              <GridLegacy item sx={{ flex: 1, minWidth: 0 }}>
-                {appliedFilters}
-              </GridLegacy>
-            ) : (
-              <GridLegacy
-                columnSpacing={theme.spacingFunction(16)}
-                container
-                item
-                sx={{
-                  display: showFilter ? 'flex' : 'none',
-                  flex: 1,
-                  maxHeight: '184px',
-                  minWidth: 0,
-                  overflow: 'auto',
-                  pr: { sm: 0, xs: 2 },
-                  rowGap: theme.spacingFunction(16),
-                }}
-                xs={12}
-              >
-                <RenderFilters />
-              </GridLegacy>
-            )}
+            <GridLegacy
+              item
+              sx={{
+                minWidth: 0,
+                display: !showFilter ? 'flex' : 'none',
+              }}
+              xs={12}
+            >
+              {appliedFilters}
+            </GridLegacy>
+            <GridLegacy
+              columnSpacing={theme.spacingFunction(16)}
+              container
+              item
+              sx={{
+                display: showFilter ? 'flex' : 'none',
+                flex: 1,
+                maxHeight: '184px',
+                minWidth: 0,
+                overflow: 'auto',
+                pr: { sm: 0, xs: 2 },
+                rowGap: theme.spacingFunction(16),
+              }}
+              xs={12}
+            >
+              <RenderFilters />
+            </GridLegacy>
           </>
         )}
       </GridLegacy>
