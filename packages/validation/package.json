@@ -1,6 +1,6 @@
 {
   "name": "@linode/validation",
-  "version": "0.88.0",
+  "version": "0.89.0",
   "description": "Yup validation schemas for use with the Linode APIv4",
   "keywords": [
     "api",
@@ -43,14 +43,14 @@
     "typecheck": "tsc --noEmit true --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@akamai/compute-ui-core": "1.0.2",
+    "@akamai/compute-ui-core": "1.1.1",
     "ipaddr.js": "^2.0.0",
     "libphonenumber-js": "^1.10.6",
     "yup": "^1.4.0"
   },
   "devDependencies": {
     "@linode/tsconfig": "workspace:*",
-    "concurrently": "^10.0.3",
+    "concurrently": "^10.0.4",
     "tsup": "^8.5.1"
   },
   "lint-staged": {
