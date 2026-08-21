@@ -160,7 +160,7 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
       setTimeDuration(timeDuration);
       handleDashboardChange(
         dashboard,
-        preferences?.[DASHBOARD_ID] === dashboard?.id
+        !isImpersonatedUser && preferences?.[DASHBOARD_ID] === dashboard?.id
       );
     },
     [preferences, handleDashboardChange]
@@ -301,7 +301,8 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
               preferenceGroupBy={preferences?.[GROUP_BY]}
               savePreferences={!isImpersonatedUser} // no need to save preferences impersonated user, as it is disabled
               selectedDashboard={
-                preferences?.[DASHBOARD_ID] === selectedDashboard?.id // wait for dashboard id in preference to match selected dashboard id
+                preferences?.[DASHBOARD_ID] === selectedDashboard?.id ||
+                isImpersonatedUser // wait for dashboard id in preference to match selected dashboard id or if impersonated user, then show the group by filter
                   ? selectedDashboard
                   : undefined
               }

@@ -76,7 +76,9 @@ export const DashboardPicker = ({
     color: isOpen
       ? theme.tokens.alias.Content.Text.Primary.Default
       : value
-        ? theme.tokens.alias.Content.Text.Primary.Default
+        ? disabled
+          ? theme.tokens.alias.Content.Text.Primary.Disabled
+          : theme.tokens.alias.Content.Text.Primary.Default
         : theme.palette.text.secondary,
     fontWeight: Font.FontWeight.Bold,
   });
