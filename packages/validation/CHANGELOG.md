@@ -1,3 +1,24 @@
+## [2026-08-24] - v0.89.0
+
+
+### Added:
+
+
+### Changed:
+
+- Validate custom HTTPS destination endpoint URLs to reject IP addresses and accept only hostnames ([#595](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/595))
+
+### Tech Stories:
+
+- Bump concurrently from 10.0.3 to 10.0.4 ([#705](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/705))
+
+### Upcoming Features:
+
+- Added new validation schema for NAT Gateways ([#582](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/582))
+- Introduce vpc_type and ipv4 fields in create VPC page ([#642](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/642))
+- Changed validation to required and optional for group by field in Create Alert and Edit Alert validation schemas respectively ([#647](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/647))
+- Update schema for VPC edit feature to include optional VPC IPv4 address field ([#721](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/721))
+
 ## [2026-07-29] - v0.88.0
 
 
