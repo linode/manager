@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2026-08-31] - v1.166.1
+
+
+### Fixed:
+
+- Add ability to disable Download CA Cert button for Valkey clusters.
+
 ## [2026-08-24] - v1.166.0
 
 
