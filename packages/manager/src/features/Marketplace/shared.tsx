@@ -109,7 +109,7 @@ export const formatTrademarkSymbols = (
 };
 
 export const getLogoUrl = (product: Product, theme: Theme) => {
-  const base = '/assets/marketplace/';
+  const base = '/apps/cloud-manager-distributed/assets/marketplace/';
   return theme.name === 'light'
     ? `${base}${product.partner.logoLightMode}`
     : `${base}${product.partner.logoDarkMode}`;
