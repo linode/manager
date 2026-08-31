@@ -1,3 +1,4 @@
+import { usePreferencesSubscription } from '@linode/queries';
 import { Outlet, useNavigate } from '@tanstack/react-router';
 import * as React from 'react';
 
@@ -102,5 +103,6 @@ const GlobalListeners = () => {
   usePendo();
   useNewRelic();
   useSessionExpiryToast();
+  usePreferencesSubscription();
   return null;
 };
