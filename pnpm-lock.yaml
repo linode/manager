@@ -91,8 +91,8 @@ importers:
   packages/api-v4:
     dependencies:
       '@akamai/compute-ui-core':
-        specifier: 1.1.1
-        version: 1.1.1(luxon@3.4.4)(peggy@4.2.0)
+        specifier: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44
+        version: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44(luxon@3.4.4)(peggy@4.2.0)
       '@linode/validation':
         specifier: workspace:*
         version: link:../validation
@@ -134,8 +134,8 @@ importers:
         specifier: 1.0.0
         version: 1.0.0
       '@akamai/compute-ui-core':
-        specifier: ^1.1.1
-        version: 1.1.1(luxon@3.4.4)(peggy@4.2.0)
+        specifier: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44
+        version: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44(luxon@3.4.4)(peggy@4.2.0)
       '@braintree/sanitize-url':
         specifier: ^7.1.0
         version: 7.1.0
@@ -312,8 +312,8 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0
       '@akamai/compute-ui-core':
-        specifier: ^1.1.1
-        version: 1.1.1(luxon@3.4.4)(peggy@4.2.0)
+        specifier: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44
+        version: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44(luxon@3.4.4)(peggy@4.2.0)
       '@braintree/sanitize-url':
         specifier: ^7.1.0
         version: 7.1.0
@@ -691,8 +691,8 @@ importers:
   packages/queries:
     dependencies:
       '@akamai/compute-ui-core':
-        specifier: 1.1.1
-        version: 1.1.1(luxon@3.4.4)(peggy@4.2.0)
+        specifier: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44
+        version: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44(luxon@3.4.4)(peggy@4.2.0)
       '@linode/api-v4':
         specifier: workspace:*
         version: link:../api-v4
@@ -804,8 +804,8 @@ importers:
   packages/ui:
     dependencies:
       '@akamai/compute-ui-core':
-        specifier: 1.1.1
-        version: 1.1.1(luxon@3.4.4)(peggy@4.2.0)
+        specifier: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44
+        version: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44(luxon@3.4.4)(peggy@4.2.0)
       '@emotion/react':
         specifier: ^11.11.1
         version: 11.13.5(@types/react@19.2.18)(react@19.2.8)
@@ -877,8 +877,8 @@ importers:
   packages/utilities:
     dependencies:
       '@akamai/compute-ui-core':
-        specifier: 1.1.1
-        version: 1.1.1(luxon@3.4.4)(peggy@4.2.0)
+        specifier: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44
+        version: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44(luxon@3.4.4)(peggy@4.2.0)
       '@linode/api-v4':
         specifier: workspace:*
         version: link:../api-v4
@@ -920,8 +920,8 @@ importers:
   packages/validation:
     dependencies:
       '@akamai/compute-ui-core':
-        specifier: 1.1.1
-        version: 1.1.1(luxon@3.4.4)(peggy@4.2.0)
+        specifier: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44
+        version: 1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44(luxon@3.4.4)(peggy@4.2.0)
       ipaddr.js:
         specifier: ^2.0.0
         version: 2.2.0
@@ -1021,20 +1021,6 @@ packages:
   '@akamai/compute-ui-app-loader@1.0.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44':
     resolution: {integrity: sha512-RKqyn9//hR4XB+EPiAzjvGL9HVxDOS3lG47x/4NymENTeYM/feemMq6EIl7PHTe/AEswDzjVw1qj7Q+YuJoM/w==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-app-loader/-/@akamai/compute-ui-app-loader-1.0.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44.tgz}
 
-  '@akamai/compute-ui-core@1.1.1':
-    resolution: {integrity: sha512-jygwMpOTU1b0aebpaVzGqpDanBMxE9toPOijXwLlcYRrkp5i1slkmmtk9w57la4TPoO9gssWGlmnuvXdXnHqDQ==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-core/-/@akamai/compute-ui-core-1.1.1.tgz}
-    peerDependencies:
-      '@launchdarkly/js-client-sdk': ^4
-      luxon: ^3
-      peggy: ^5
-    peerDependenciesMeta:
-      '@launchdarkly/js-client-sdk':
-        optional: true
-      luxon:
-        optional: true
-      peggy:
-        optional: true
-
   '@akamai/compute-ui-core@1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44':
     resolution: {integrity: sha512-ORNYb52uwYlrPrlCVvsFSN7aQEY85IvC/HMZMINjnMHAerLxpfsGwdQfagrKH75UWJQ/AMHeoxzYlzLWxBg21Q==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-core/-/@akamai/compute-ui-core-1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44.tgz}
     peerDependencies:
@@ -1053,7 +1039,7 @@ packages:
     resolution: {integrity: sha512-srgNkP3iHlK0A9CwV+qz3zi3hTnrxBdPQBT5XuBmOlcohUCMR/mnM4aN2VfoFUNFT8snErISijC20ZT7XQ9F3w==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-portal-menu/-/@akamai/compute-ui-portal-menu-1.0.4.tgz}
 
   '@akamai/compute-ui-portal@1.1.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44':
-    resolution: {integrity: sha512-/aAuxHoYGfRiQ0FPPrsitR/c+N8SoGqAnky6uFEHBOdgXl3X4J8qD5vDHR14o4oqALkM8yX1+mILrvFlqnHCZQ==, tarball: https://repos.akamai.com:443/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-portal/-/@akamai/compute-ui-portal-1.1.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44.tgz}
+    resolution: {integrity: sha512-/aAuxHoYGfRiQ0FPPrsitR/c+N8SoGqAnky6uFEHBOdgXl3X4J8qD5vDHR14o4oqALkM8yX1+mILrvFlqnHCZQ==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-portal/-/@akamai/compute-ui-portal-1.1.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44.tgz}
 
   '@algolia/cache-browser-local-storage@4.24.0':
     resolution: {integrity: sha512-t63W9BnoXVrGy9iYHBgObNXqYXM3tYXCjDSHeNwnsc324r4o5UiVKUiAB4THQ5z9U5hTj6qUvwg/Ez43ZD85ww==}
@@ -6853,15 +6839,6 @@ snapshots:
   '@akamai/compute-ui-app-loader@1.0.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44':
     dependencies:
       lit: 3.3.2
-
-  '@akamai/compute-ui-core@1.1.1(luxon@3.4.4)(peggy@4.2.0)':
-    dependencies:
-      ipaddr.js: 2.4.0
-      ky: 2.0.2
-      zod: 4.4.3
-    optionalDependencies:
-      luxon: 3.4.4
-      peggy: 4.2.0
 
   '@akamai/compute-ui-core@1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44(luxon@3.4.4)(peggy@4.2.0)':
     dependencies:

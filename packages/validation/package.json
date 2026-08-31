@@ -43,7 +43,7 @@
     "typecheck": "tsc --noEmit true --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@akamai/compute-ui-core": "1.1.1",
+    "@akamai/compute-ui-core": "1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44",
     "ipaddr.js": "^2.0.0",
     "libphonenumber-js": "^1.10.6",
     "yup": "^1.4.0"
