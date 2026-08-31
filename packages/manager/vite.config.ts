@@ -5,7 +5,7 @@ import { URL } from 'url';
 import svgr from 'vite-plugin-svgr';
 import { defineConfig, type Plugin } from 'vitest/config';
 
-import { urlCanParsePolyfill } from './src/polyfills/urlCanParse';
+import { urlCanParsePolyfill } from './src/polyfills/urlCanParse.ts';
 
 // ESM-friendly alternative to `__dirname`.
 const DIRNAME = new URL('.', import.meta.url).pathname;
