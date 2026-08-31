@@ -290,7 +290,7 @@ export interface Flags {
   databaseResizeGenerationalPlans: boolean;
   databaseRestrictPlanResize: boolean;
   databases: boolean;
-  databaseValkey: BetaFeatureFlag;
+  databaseValkey: ValkeyFlag;
   disableLargestGbPlans: boolean;
   fwRulesetsPrefixLists: FirewallRulesetsAndPrefixLists;
   gecko2: GeckoFeatureFlag;
@@ -500,6 +500,13 @@ export type AclpServices = {
     metrics?: AclpFlagPerServiceType;
   };
 };
+
+export interface ValkeyFlag extends BetaFeatureFlag {
+  ca_cert?: {
+    disabled: boolean;
+    tooltip: string;
+  };
+}
 
 interface GenerationalPlansFlag extends BaseFeatureFlag {
   allowedPlans: string[];
