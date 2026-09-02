@@ -15,6 +15,15 @@ export const usePreferencesSubscription = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    const cachedPreferences = preferencesClient.getCachedPreferences();
+
+    if (cachedPreferences) {
+      queryClient.setQueryData(
+        profileQueries.preferences.queryKey,
+        cachedPreferences,
+      );
+    }
+
     const unsubscribe = preferencesClient.subscribe((preferences) => {
       queryClient.setQueryData(
         profileQueries.preferences.queryKey,
