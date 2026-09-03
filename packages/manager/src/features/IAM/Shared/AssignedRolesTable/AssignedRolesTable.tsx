@@ -71,14 +71,9 @@ import type {
 
 type OrderByKeys = 'name';
 
-const ALL_ROLES_OPTION: SelectOption = {
-  label: 'All Assigned Roles',
-  value: 'all',
-};
-
 const DEFAULTS_ROLES_URL = '/iam/roles/defaults/roles';
 const USER_ROLES_URL = '/iam/users/$username/roles';
-const MIN_PAGE_SIZE = 25;
+const MIN_PAGE_SIZE = 10;
 
 /** Snapshot passed via router location state so overlays survive list updates. */
 type AssignedRolesLocationState = {
@@ -173,10 +168,7 @@ export const AssignedRolesTable = () => {
     const userRoles = combineRoles(assignedRoles);
     let roles = mapRolesToPermissions(accountRoles, userRoles);
 
-    const filterableOptions = [
-      ALL_ROLES_OPTION,
-      ...mapEntityTypesForSelect(roles, ' Roles'),
-    ];
+    const filterableOptions = [...mapEntityTypesForSelect(roles, ' Roles')];
 
     if (entities) {
       const transformedEntities = groupAccountEntitiesByType(entities);
@@ -186,13 +178,6 @@ export const AssignedRolesTable = () => {
 
     return { filterableOptions, roles };
   }, [assignedRoles, accountRoles, entities]);
-
-  const selectedEntityTypeOption = React.useMemo<null | SelectOption>(() => {
-    const value = roleTypeParam ?? ALL_ROLES_OPTION.value;
-    return (
-      filterableOptions.find((opt) => opt.value === value) || ALL_ROLES_OPTION
-    );
-  }, [filterableOptions, roleTypeParam]);
 
   const handleViewEntities = (roleName: AccountRoleType | EntityRoleType) => {
     navigate({
@@ -231,6 +216,7 @@ export const AssignedRolesTable = () => {
     currentRoute: isDefaultDelegationRolesForChildAccount
       ? DEFAULTS_ROLES_URL
       : USER_ROLES_URL,
+    defaultPageSize: MIN_PAGE_SIZE,
     initialPage: 1,
     preferenceKey: ASSIGNED_ROLES_TABLE_PREFERENCE_KEY,
     clientSidePaginationData: filteredAndSortedRoles,
@@ -458,12 +444,13 @@ export const AssignedRolesTable = () => {
                 />
               </FormField>
               <Select
+                autocomplete
+                clearable
                 items={filterableOptions}
                 onChange={(event) => {
                   const selected =
                     event.detail as unknown as null | SelectOption;
-                  const nextRoleType = (selected?.value ??
-                    ALL_ROLES_OPTION.value) as 'all' | AccessType;
+                  const nextRoleType = selected?.value as AccessType;
 
                   navigate({
                     to: isDefaultDelegationRolesForChildAccount
@@ -479,8 +466,7 @@ export const AssignedRolesTable = () => {
                     }),
                   });
                 }}
-                placeholder="All Assigned Roles"
-                selected={selectedEntityTypeOption}
+                placeholder="Filter by role type"
                 style={{ minWidth: 250, maxWidth: 362 }}
                 valueFn={(item) => (item as SelectOption).label}
               />
@@ -529,21 +515,20 @@ export const AssignedRolesTable = () => {
               />
             </TableBody>
           </Table>
-          {filteredAndSortedRolesCount > MIN_PAGE_SIZE && (
-            <Pagination
-              count={filteredAndSortedRolesCount}
-              onPageChange={(e: CustomEvent<number>) =>
-                pagination.handlePageChange(Number(e.detail))
-              }
-              onPageSizeChange={(
-                e: CustomEvent<{ page: number; pageSize: number }>
-              ) => pagination.handlePageSizeChange(Number(e.detail.pageSize))}
-              page={pagination.page}
-              pageSize={pagination.pageSize}
-              pageSizes={[MIN_PAGE_SIZE, 50, 75, 100]}
-              style={{ border: 0 }}
-            />
-          )}
+          <Pagination
+            count={filteredAndSortedRolesCount}
+            itemsLabel="Roles"
+            onPageChange={(e: CustomEvent<number>) =>
+              pagination.handlePageChange(Number(e.detail))
+            }
+            onPageSizeChange={(
+              e: CustomEvent<{ page: number; pageSize: number }>
+            ) => pagination.handlePageSizeChange(Number(e.detail.pageSize))}
+            page={pagination.page}
+            pageSize={pagination.pageSize}
+            pageSizes={[MIN_PAGE_SIZE, 20, 50, 100]}
+            style={{ border: 0 }}
+          />
         </>
       )}
       <AssignNewRoleDrawer
