@@ -11,6 +11,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const pathToPackage = path.join(__dirname, "../packages/manager/package.json");
+const pathToDeployJson = path.join(__dirname, "../packages/manager/build/deploy.json");
 const file = fs.readFileSync(pathToPackage, "utf-8");
 const pkg = JSON.parse(file);
 
@@ -31,6 +32,12 @@ if (isDev || isStage) {
   console.log(`Publishing branch: ${branch}, version: ${pkg.version}`);
   pkg.version = `${pkg.version.split("-")[0]}-${env}-${currentDate}-${gitHash}`;
   fs.writeFileSync(pathToPackage, JSON.stringify(pkg, null, 2));
+
+  const deployJson = JSON.parse(fs.readFileSync(pathToDeployJson, 'utf-8'));
+  deployJson.version = pkg.version;
+  fs.writeFileSync(pathToDeployJson, JSON.stringify(deployJson, null, 2) + '\n');
+
+
   execSync("pnpm publish --no-git-checks", {
     cwd: path.join(__dirname, "../packages/manager"),
     stdio: "inherit",
