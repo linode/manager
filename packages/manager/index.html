@@ -2,25 +2,484 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon.ico" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0" />
     <title>Akamai Cloud Manager</title>
+    <link
+      rel="stylesheet"
+      href="/apps/compute-ui-app-loader/compute-ui-app-loader.css" />
+    <link
+      rel="stylesheet"
+      href="/libs/compute-ui-portal/latest/compute-ui-portal.css" />
     <style>
-      .embeddedMessagingFrame {
-        color-scheme: light !important;
+      @keyframes cui-app-loader__shell-shimmer {
+        0%,
+        100% {
+          opacity: 0.45;
+        }
+
+        50% {
+          opacity: 0.8;
+        }
+      }
+
+      @starting-style {
+        #cui-app-loader__shell {
+          display: block;
+        }
+      }
+
+      #cui-app-loader__shell {
+        opacity: 1;
+        transition-property: display;
+        transition-duration: 0.3s;
+        transition-timing-function: ease-out;
+        transition-behavior: allow-discrete;
+      }
+
+      #cui-app-loader__shell.is-hidden {
+        display: none;
+      }
+
+      .cui-app-loader__shell-block {
+        animation: cui-app-loader__shell-shimmer 1.6s ease-in-out infinite;
+        border-radius: 4px;
+        flex-shrink: 0;
+      }
+
+      /* --- Header -------------------------------------------------------- */
+
+      .cui-app-loader__shell-header .cui-app-loader__shell-block {
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      .cui-app-loader__shell-header {
+        align-items: center;
+        background: var(--token-component-global-header-background, #232326);
+        box-sizing: border-box;
+        display: flex;
+        gap: 32px;
+        height: var(--cui-portal-header-height, 56px);
+        min-height: var(--cui-portal-header-height, 56px);
+        padding: 0 16px;
+        width: 100%;
+      }
+
+      .cui-app-loader__shell-header-left {
+        align-items: center;
+        display: flex;
+        flex: 1 0 0;
+        gap: 32px;
+        min-width: 0;
+      }
+
+      .cui-app-loader__shell-header-right {
+        align-items: center;
+        display: flex;
+        flex-shrink: 0;
+        gap: var(--token-global-spacing-s32, 32px);
+        justify-content: flex-end;
+      }
+
+      .cui-app-loader__shell-logo {
+        height: 34px;
+        width: 83px;
+      }
+
+      .cui-app-loader__shell-search {
+        border-radius: 4px;
+        flex: 1 0 0;
+        height: 36px;
+        max-width: 480px;
+        min-width: 120px;
+      }
+
+      .cui-app-loader__shell-create-btn {
+        border-radius: 4px;
+        height: 32px;
+        width: 100px;
+      }
+
+      .cui-app-loader__shell-icon {
+        border-radius: 50%;
+        height: 24px;
+        width: 24px;
+      }
+
+      .cui-app-loader__shell-user {
+        border-radius: 4px;
+        height: 32px;
+        width: 120px;
+      }
+
+      /* --- Body ---------------------------------------------------------- */
+
+      .cui-app-loader__shell-body {
+        align-items: flex-start;
+        align-self: stretch;
+        display: flex;
+        flex: 1 0 0px;
+      }
+
+      /* --- Side menu ----------------------------------------------------- */
+
+      .cui-app-loader__shell-side-menu {
+        background: var(--token-global-color-neutrals-90, #3d3d42);
+        border-right: 1px solid var(--token-global-color-neutrals-80, #515157);
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        height: calc(100vh - var(--cui-portal-header-height, 56px));
+        position: sticky;
+        top: 0;
+        width: var(--cui-portal-side-menu-collapsed-width, 48px);
+        z-index: 50;
+      }
+
+      .cui-app-loader__shell-side-menu-items {
+        display: flex;
+        flex: 1 0 0;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px 0;
+      }
+
+      .cui-app-loader__shell-side-menu-icon {
+        border-radius: 4px;
+        height: 32px;
+        margin: 0 auto;
+        width: 32px;
+      }
+
+      .cui-app-loader__shell-side-menu-pin {
+        align-items: center;
+        border-top: 1px solid var(--token-global-color-neutrals-80, #515157);
+        box-sizing: border-box;
+        display: flex;
+        height: var(--cui-portal-footer-height, 46px);
+        justify-content: flex-end;
+        padding: 0 8px;
+        width: 100%;
+      }
+
+      .cui-app-loader__shell-side-menu-pin .cui-app-loader__shell-block {
+        border-radius: 50%;
+        height: 24px;
+        width: 24px;
+      }
+
+      .cui-app-loader__shell-side-menu .cui-app-loader__shell-block {
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      /* --- Main content -------------------------------------------------- */
+
+      .cui-app-loader__container {
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .cui-app-loader__shell-main-content {
+        align-items: center;
+        align-self: stretch;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        gap: var(--token-global-spacing-s16, 16px);
+        height: 100%;
+        outline: none;
+        padding-bottom: var(--token-global-spacing-s32, 32px);
+        padding-left: var(--token-global-spacing-s16, 16px);
+        padding-right: var(--token-global-spacing-s16, 16px);
+        padding-top: var(--token-global-spacing-s24, 24px);
+        width: 100%;
+      }
+
+      /* --- Footer content ------------------------------------------------ */
+
+      .cui-app-loader__shell-footer {
+        background: var(--token-component-global-footer-background, light-dark(#f7f7fa, #343438));
+        border-top: 1px solid
+          var(--token-component-global-footer-border, light-dark(#d6d6dd, #515157));
+        box-sizing: border-box;
+        display: flex;
+        flex-grow: 1;
+        flex-wrap: wrap;
+        gap: 16px 24px;
+        justify-content: space-between;
+        padding: 12px 16px;
+        width: 100%;
+      }
+
+      .cui-app-loader__shell-footer-left {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+      }
+
+      .cui-app-loader__shell-text-short {
+        height: 14px;
+        width: 48px;
+      }
+
+      .cui-app-loader__shell-text-medium {
+        height: 14px;
+        width: 120px;
+      }
+
+      .cui-app-loader__shell-text-long {
+        height: 14px;
+        width: 280px;
+      }
+
+      .cui-app-loader__shell-footer .cui-app-loader__shell-block {
+        background: light-dark(rgba(52, 52, 56, 0.12), rgba(255, 255, 255, 0.12));
+      }
+
+      .cui-app-loader__shell-hamburger {
+        display: none;
+        border-radius: 4px;
+        height: 24px;
+        width: 24px;
+      }
+
+      @media (max-width: 960px) {
+        .cui-app-loader__shell-header {
+          padding: 0 var(--token-global-spacing-s20, 20px);
+        }
+
+        .cui-app-loader__shell-logo {
+          display: none;
+        }
+
+        .cui-app-loader__shell-hamburger {
+          display: block;
+        }
+
+        .cui-app-loader__shell-side-menu {
+          display: none;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .cui-app-loader__shell-create-btn {
+          display: none;
+        }
+
+        .cui-app-loader__shell-header-left,
+        .cui-app-loader__shell-header-right {
+          gap: var(--token-global-spacing-s24, 24px);
+        }
+      }
+
+      @keyframes cui-app-loader__shell-fade-in {
+        from {
+          opacity: 0;
+        }
+
+        to {
+          opacity: 1;
+        }
+      }
+
+      .portal-interactive-shell {
+        animation: cui-app-loader__shell-fade-in 0.2s ease-in;
+        display: contents;
+      }
+
+      /* --- Spinner ------------------------------------------------------- */
+
+      @keyframes cui-app-loader__spin-360 {
+        100% {
+          transform: rotate(1turn);
+        }
+      }
+
+      :root {
+        --cui-app-loader__spinner-size: 72px; /* xl */
+        --cui-app-loader__spinner-color-start: light-dark(#00b050, #fff);
+        --cui-app-loader__spinner-color-mid: light-dark(#108ad6, #fff);
+        --cui-app-loader__spinner-color-fade: light-dark(#5bb3ea, #fff);
+      }
+
+      .cui-app-loader__spinner-wrapper {
+        background-color: transparent;
+        display: inline-block;
+        height: 100%;
+        left: 0;
+        margin: auto;
+        overflow: hidden;
+        position: absolute;
+        top: 0;
+        width: 100%;
+      }
+
+      .cui-app-loader__spinner-wrapper .cui-app-loader__spinner-icon {
+        height: var(--cui-app-loader__spinner-size);
+        left: calc(50% - calc(var(--cui-app-loader__spinner-size) / 2));
+        margin-left: auto;
+        margin-right: auto;
+        position: absolute;
+        top: calc(25% - calc(var(--cui-app-loader__spinner-size) / 2));
+        width: var(--cui-app-loader__spinner-size);
+      }
+
+      .cui-app-loader__spinner-svg-host svg {
+        animation: cui-app-loader__spin-360 1.8s infinite linear;
+        display: block;
       }
     </style>
-    <link rel="stylesheet" href="/apps/compute-ui-app-loader/compute-ui-app-loader.css" />
-    <link rel="stylesheet" href="/libs/compute-ui-portal/latest/compute-ui-portal.css" />
   </head>
   <body>
+    <div
+      id="cui-app-loader__shell"
+      aria-hidden="true">
+      <header
+        class="cui-app-loader__shell-header"
+        aria-hidden="true">
+        <div class="cui-app-loader__shell-header-left">
+          <div class="cui-app-loader__shell-block cui-app-loader__shell-hamburger"></div>
+          <div class="cui-app-loader__shell-block cui-app-loader__shell-logo"></div>
+          <div class="cui-app-loader__shell-block cui-app-loader__shell-search"></div>
+        </div>
+        <div class="cui-app-loader__shell-header-right">
+          <div class="cui-app-loader__shell-block cui-app-loader__shell-create-btn"></div>
+          <div class="cui-app-loader__shell-block cui-app-loader__shell-icon"></div>
+          <div class="cui-app-loader__shell-block cui-app-loader__shell-icon"></div>
+          <div class="cui-app-loader__shell-block cui-app-loader__shell-icon"></div>
+          <div class="cui-app-loader__shell-block cui-app-loader__shell-user"></div>
+        </div>
+      </header>
+
+      <div class="cui-app-loader__shell-body">
+        <nav
+          class="cui-app-loader__shell-side-menu"
+          aria-hidden="true">
+          <div class="cui-app-loader__shell-side-menu-items">
+            <div class="cui-app-loader__shell-block cui-app-loader__shell-side-menu-icon"></div>
+            <div class="cui-app-loader__shell-block cui-app-loader__shell-side-menu-icon"></div>
+            <div class="cui-app-loader__shell-block cui-app-loader__shell-side-menu-icon"></div>
+            <div class="cui-app-loader__shell-block cui-app-loader__shell-side-menu-icon"></div>
+            <div class="cui-app-loader__shell-block cui-app-loader__shell-side-menu-icon"></div>
+            <div class="cui-app-loader__shell-block cui-app-loader__shell-side-menu-icon"></div>
+            <div class="cui-app-loader__shell-block cui-app-loader__shell-side-menu-icon"></div>
+            <div class="cui-app-loader__shell-block cui-app-loader__shell-side-menu-icon"></div>
+          </div>
+          <div class="cui-app-loader__shell-side-menu-pin">
+            <div class="cui-app-loader__shell-block"></div>
+          </div>
+        </nav>
+
+        <div class="cui-app-loader__container">
+          <main
+            id="main-content"
+            class="cui-app-loader__shell-main-content"
+            tabindex="-1">
+            <div class="cui-app-loader__spinner-wrapper">
+              <div
+                class="cui-app-loader__spinner-icon cui-app-loader__spinner-svg-host"
+                role="progressbar">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="72"
+                  height="72"
+                  viewBox="0 0 72 72"
+                  fill="none"
+                  aria-hidden="true"
+                  focusable="false">
+                  <path
+                    d="M36 4C18.3269 4 4 18.3269 4 36C4 53.6731 18.3269 68 36 68C41.0206 68 45.7712 66.8438 50 64.7831"
+                    stroke="url(#extra-large-paint0)"
+                    stroke-width="4"
+                    stroke-linecap="round" />
+                  <path
+                    d="M68 36C68 18.3269 53.6731 4 36 4C18.3269 4 4 18.3269 4 36C4 45.1514 7.84154 53.4056 14 59.238"
+                    stroke="url(#extra-large-paint1)"
+                    stroke-width="4"
+                    stroke-linecap="round" />
+                  <defs>
+                    <radialGradient
+                      id="extra-large-paint0"
+                      cx="0"
+                      cy="0"
+                      r="1"
+                      gradientUnits="userSpaceOnUse"
+                      gradientTransform="translate(15.3333 60.6667) rotate(2.24575) scale(34.0261 34.0261)">
+                      <stop stop-color="var(--cui-app-loader__spinner-color-start)" />
+                      <stop
+                        offset="0.812835"
+                        stop-color="var(--cui-app-loader__spinner-color-start)"
+                        stop-opacity="0" />
+                    </radialGradient>
+                    <radialGradient
+                      id="extra-large-paint1"
+                      cx="0"
+                      cy="0"
+                      r="1"
+                      gradientUnits="userSpaceOnUse"
+                      gradientTransform="translate(55.4999 25.8889) rotate(158.924) scale(65.1946 65.1946)">
+                      <stop
+                        stop-color="var(--cui-app-loader__spinner-color-fade)"
+                        stop-opacity="0" />
+                      <stop
+                        offset="0.328125"
+                        stop-color="var(--cui-app-loader__spinner-color-mid)" />
+                      <stop
+                        offset="0.682292"
+                        stop-color="var(--cui-app-loader__spinner-color-start)" />
+                    </radialGradient>
+                  </defs>
+                </svg>
+              </div>
+            </div>
+          </main>
+
+          <footer
+            class="cui-app-loader__shell-footer"
+            aria-hidden="true">
+            <div class="cui-app-loader__shell-footer-left">
+              <div class="cui-app-loader__shell-block cui-app-loader__shell-text-short"></div>
+              <div class="cui-app-loader__shell-block cui-app-loader__shell-text-medium"></div>
+              <div class="cui-app-loader__shell-block cui-app-loader__shell-text-medium"></div>
+            </div>
+            <div class="cui-app-loader__shell-block cui-app-loader__shell-text-long"></div>
+          </footer>
+        </div>
+      </div>
+    </div>
+
     <cui-portal>
       <cui-app-loader></cui-app-loader>
     </cui-portal>
+
+    <script>
+      const hideShell = () => {
+        const shell = document.getElementById('cui-app-loader__shell');
+        if (shell) shell.classList.add('is-hidden');
+      };
+
+      document.addEventListener('cui-portal-ready', hideShell, { once: true });
+
+      setTimeout(() => {
+        if (customElements.get('cui-portal')) hideShell();
+      }, 1000);
+    </script>
+    <!-- Registers env config at module load; keep before portal. -->
     <script
       type="module"
-      src="/libs/compute-ui-app-loader/latest/compute-ui-app-loader.js"
-    ></script>
-    <script type="module" src="/libs/compute-ui-portal/latest/compute-ui-portal.js"></script>
+      src="/libs/compute-ui-app-loader/latest/compute-ui-app-loader.js"></script>
+    <script
+      type="module"
+      src="/libs/compute-ui-portal/latest/compute-ui-portal.js"></script>
   </body>
 </html>

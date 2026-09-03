@@ -20,7 +20,7 @@
     "coverage:summary": "vitest run --coverage.enabled --reporter=junit --coverage.reporter=json-summary"
   },
   "dependencies": {
-    "@akamai/compute-ui-core": "1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44",
+    "@akamai/compute-ui-core": "^1.2.0",
     "@emotion/react": "^11.11.1",
     "@emotion/styled": "^11.11.0",
     "@linode/design-language-system": "^5.3.2",

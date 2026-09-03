@@ -25,7 +25,7 @@
     "coverage:summary": "vitest run --coverage.enabled --reporter=junit --coverage.reporter=json-summary"
   },
   "dependencies": {
-    "@akamai/compute-ui-core": "1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44",
+    "@akamai/compute-ui-core": "^1.2.0",
     "@linode/api-v4": "workspace:*",
     "luxon": "3.4.4",
     "react": "^19.2.8",

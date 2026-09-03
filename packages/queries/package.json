@@ -22,7 +22,7 @@
     "precommit": "lint-staged"
   },
   "dependencies": {
-    "@akamai/compute-ui-core": "1.2.0-develop-20260828134536-0f81ef20e6def2981fa5020d44ae21f35bb0aa44",
+    "@akamai/compute-ui-core": "^1.2.0",
     "@linode/api-v4": "workspace:*",
     "@linode/utilities": "workspace:*",
     "@lukemorales/query-key-factory": "^1.3.4",
