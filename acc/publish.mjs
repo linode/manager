@@ -24,7 +24,7 @@ const currentDate = execSync("date +%Y%m%dT%H%M%S", {
 
 // uses a variable that we know exists on jenkins: https://wiki.jenkins.io/display/JENKINS/Git+Plugin
 const branch = (process.env.GIT_BRANCH || "").trim();
-const isDev = branch === "develop";
+const isDev = branch === "develop" || branch.startsWith("hotfix/");
 const isStage = branch === "staging" || branch.startsWith("release/");
 const isProd = branch.startsWith("master");
 

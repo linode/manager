@@ -98,6 +98,7 @@ export const CloudPulseGroupByDrawer = React.memo(
       );
       onApply(value, false);
       setSelectedValue(value);
+      previousValueRef.current = value;
     }, [serviceType]);
     const handleClose = () => {
       setSelectedValue(previousValueRef.current);
