@@ -8,6 +8,7 @@ import { styled } from '@mui/material/styles';
 import * as React from 'react';
 
 import DownloadIcon from 'src/assets/icons/lke-download.svg';
+import { useFlags } from 'src/hooks/useFlags';
 
 import type { Database, SSLFields } from '@linode/api-v4';
 
@@ -17,6 +18,7 @@ interface Props {
 
 export const DatabaseCaCert = (props: Props) => {
   const { database } = props;
+  const flags = useFlags();
   const [isCACertDownloading, setIsCACertDownloading] =
     React.useState<boolean>(false);
 
@@ -48,7 +50,18 @@ export const DatabaseCaCert = (props: Props) => {
       });
   };
 
-  const disableDownloadCACertificateBtn = database.status === 'provisioning';
+  const isDatabaseProvisioning = database.status === 'provisioning';
+  const isValkeyCACertDisabled =
+    database.engine === 'valkey' && flags.databaseValkey?.ca_cert?.disabled;
+
+  const tooltipText = isDatabaseProvisioning
+    ? 'Your Database Cluster is currently provisioning.'
+    : isValkeyCACertDisabled
+      ? flags.databaseValkey?.ca_cert?.tooltip
+      : undefined;
+
+  const disableDownloadCACertificateBtn =
+    isDatabaseProvisioning || isValkeyCACertDisabled;
 
   return (
     <>
@@ -64,10 +77,7 @@ export const DatabaseCaCert = (props: Props) => {
       </StyledCaCertButton>
       {disableDownloadCACertificateBtn && (
         <span style={{ alignContent: 'center' }}>
-          <Tooltip
-            style={{ marginLeft: Spacing.S4 }}
-            tooltipText="Your Database Cluster is currently provisioning."
-          >
+          <Tooltip style={{ marginLeft: Spacing.S4 }} tooltipText={tooltipText}>
             <Icon
               icon="info-outline"
               size="m"
