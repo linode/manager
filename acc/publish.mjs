@@ -37,7 +37,6 @@ if (isDev || isStage) {
   deployJson.version = pkg.version;
   fs.writeFileSync(pathToDeployJson, JSON.stringify(deployJson, null, 2) + '\n');
 
-
   execSync("pnpm publish --no-git-checks", {
     cwd: path.join(__dirname, "../packages/manager"),
     stdio: "inherit",
