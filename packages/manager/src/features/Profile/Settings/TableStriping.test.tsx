@@ -8,11 +8,6 @@ import { renderWithTheme } from 'src/utilities/testHelpers';
 import { TableStriping } from './TableStriping';
 
 describe('EnableTableStriping', () => {
-  afterEach(() => {
-    // Clear localStorage after each test because preferences are cached in localStorage
-    localStorage.clear();
-  });
-
   it('renders a heading', () => {
     const { getByText } = renderWithTheme(<TableStriping />);
 

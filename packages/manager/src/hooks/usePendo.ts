@@ -40,8 +40,8 @@ export const usePendo = () => {
   // Retrieve our self-hosted Pendo agent script (M3-9347).
   const PENDO_SCRIPT =
     appRoot === 'https://cloud.linode.com'
-      ? '/apps/cloud-manager-distributed/pendo/pendo.js'
-      : '/apps/cloud-manager-distributed/pendo/pendo-staging.js';
+      ? '/pendo/pendo.js'
+      : '/pendo/pendo-staging.js';
 
   React.useEffect(() => {
     if (PENDO_API_KEY && hasConsentEnabled) {

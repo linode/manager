@@ -1,8 +1,8 @@
+import { Stack } from '@linode/ui';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 
 import { FOOTER_HEIGHT } from 'src/features/Footer';
 
-import { Stack } from '../components';
 import { InputBox } from './InputBox';
 import { ModelPlaygroundOptionsProvider } from './ModelPlaygroundOptionsProvider';
 import { ModelPlaygroundProvider } from './ModelPlaygroundProvider';
@@ -44,16 +44,15 @@ export const ModelPlayground = () => {
   return (
     <ModelPlaygroundOptionsProvider>
       <ModelPlaygroundProvider>
-        <Stack spacing="16px">
+        <Stack gap={2}>
           <ModelSelector />
           <Stack
             direction="row"
-            height={contentHeight}
+            gap={3}
             ref={contentRef}
-            spacing="24px"
-            style={{ minHeight: 200 }}
+            sx={{ height: contentHeight, minHeight: 200 }}
           >
-            <Stack style={{ flex: 1, minWidth: 0 }}>
+            <Stack sx={{ flex: 1, minWidth: 0 }}>
               <OutputBox />
               <InputBox />
             </Stack>

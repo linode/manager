@@ -40,6 +40,11 @@ import type { IAMAction } from '../../routes';
 import type { DrawerModes, EntitiesRole, SelectOption } from '../types';
 import type { EntityType } from '@linode/api-v4';
 
+const ALL_ENTITIES_OPTION: SelectOption = {
+  label: 'All Entities',
+  value: 'all',
+};
+
 type SortOrder = 'asc' | 'desc';
 
 type OrderByKeys = 'entity_name' | 'entity_type' | 'role_name';
@@ -50,7 +55,7 @@ interface Props {
 
 const DEFAULTS_ENTITIES_URL = '/iam/roles/defaults/entity-access';
 const USER_ENTITIES_URL = '/iam/users/$username/entities';
-const MIN_PAGE_SIZE = 10;
+const MIN_PAGE_SIZE = 25;
 
 export const AssignedEntitiesTable = ({ username }: Props) => {
   const { data: permissions } = usePermissions('account', [
@@ -150,10 +155,21 @@ export const AssignedEntitiesTable = ({ username }: Props) => {
 
     const roles = addEntityNamesToRoles(assignedRoles, transformedEntities);
 
-    const filterableOptions = [...mapEntityTypesForSelect(roles, 's')];
+    const filterableOptions = [
+      ALL_ENTITIES_OPTION,
+      ...mapEntityTypesForSelect(roles, 's'),
+    ];
 
     return { filterableOptions, roles };
   }, [assignedRoles, entities]);
+
+  const selectedEntityTypeOption = React.useMemo<null | SelectOption>(() => {
+    const value = entityTypeParam ?? ALL_ENTITIES_OPTION.value;
+    return (
+      filterableOptions.find((opt) => opt.value === value) ||
+      ALL_ENTITIES_OPTION
+    );
+  }, [filterableOptions, entityTypeParam]);
 
   const selectedRole = React.useMemo(
     () =>
@@ -280,7 +296,6 @@ export const AssignedEntitiesTable = ({ username }: Props) => {
     currentRoute: isDefaultDelegationRolesForChildAccount
       ? DEFAULTS_ENTITIES_URL
       : USER_ENTITIES_URL,
-    defaultPageSize: MIN_PAGE_SIZE,
     initialPage: 1,
     preferenceKey: ENTITIES_TABLE_PREFERENCE_KEY,
     clientSidePaginationData: filteredAndSortedRoles,
@@ -339,12 +354,11 @@ export const AssignedEntitiesTable = ({ username }: Props) => {
           />
         </FormField>
         <Select
-          autocomplete
-          clearable
           items={filterableOptions}
           onChange={(event) => {
             const selected = event.detail as unknown as null | SelectOption;
-            const nextEntityType = selected?.value as EntityType;
+            const nextEntityType = (selected?.value ??
+              ALL_ENTITIES_OPTION.value) as 'all' | EntityType;
 
             navigate({
               to: isDefaultDelegationRolesForChildAccount
@@ -361,7 +375,8 @@ export const AssignedEntitiesTable = ({ username }: Props) => {
               }),
             });
           }}
-          placeholder="Filter by entity type"
+          placeholder="All Entities"
+          selected={selectedEntityTypeOption}
           style={{ flex: '0 0 250px' }}
           valueFn={(item) => (item as SelectOption).label}
         />
@@ -404,20 +419,21 @@ export const AssignedEntitiesTable = ({ username }: Props) => {
         role={selectedRole}
         username={username}
       />
-      <Pagination
-        count={filteredAndSortedRolesCount}
-        itemsLabel="Entities"
-        onPageChange={(e: CustomEvent<number>) =>
-          pagination.handlePageChange(Number(e.detail))
-        }
-        onPageSizeChange={(
-          e: CustomEvent<{ page: number; pageSize: number }>
-        ) => pagination.handlePageSizeChange(Number(e.detail.pageSize))}
-        page={pagination.page}
-        pageSize={pagination.pageSize}
-        pageSizes={[MIN_PAGE_SIZE, 20, 50, 100]}
-        style={{ borderBottom: 0 }}
-      />
+      {filteredAndSortedRolesCount > MIN_PAGE_SIZE && (
+        <Pagination
+          count={filteredAndSortedRolesCount}
+          onPageChange={(e: CustomEvent<number>) =>
+            pagination.handlePageChange(Number(e.detail))
+          }
+          onPageSizeChange={(
+            e: CustomEvent<{ page: number; pageSize: number }>
+          ) => pagination.handlePageSizeChange(Number(e.detail.pageSize))}
+          page={pagination.page}
+          pageSize={pagination.pageSize}
+          pageSizes={[MIN_PAGE_SIZE, 50, 75, 100]}
+          style={{ borderBottom: 0 }}
+        />
+      )}
     </>
   );
 };

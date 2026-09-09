@@ -3,12 +3,11 @@ import {
   StatusAlertFilled,
   StatusFailureErrorOutline,
 } from '@akamai/cds-icons/react';
-import { useTheme } from '@linode/ui';
+import { Box, keyframes, Stack, useTheme } from '@linode/ui';
 import { useInterval } from '@linode/utilities';
 import React, { memo, useCallback, useState } from 'react';
 
-import './animations.css';
-import { Box, Stack } from '../components';
+import { pulse } from './animations';
 
 import type { MessageMetadata } from './ModelPlaygroundContext';
 
@@ -18,6 +17,11 @@ interface MetadataBarProps {
   startedAt: number;
   timeToFirstTokenMs?: number;
 }
+
+const statSlideIn = keyframes`
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+`;
 
 /**
  * Returns a human-readable warning message for non-normal finish reasons,
@@ -110,9 +114,8 @@ export const MetadataBar = memo(
       <Stack
         alignItems="center"
         direction="row"
-        flexWrap="wrap"
-        style={{
-          backgroundColor: complete
+        sx={{
+          bgcolor: complete
             ? theme.palette.mode === 'dark'
               ? theme.tokens.alias.Background.Recommendationsubtle
               : theme.tokens.color.Green[10]
@@ -130,25 +133,28 @@ export const MetadataBar = memo(
               ? 'none'
               : `1px solid ${theme.tokens.alias.Border.Normal}`,
           borderRadius: '8px',
-          gap: '4px 20px',
-          padding: '6px 12px',
+          columnGap: 2.5,
+          flexWrap: 'wrap',
+          px: 1.5,
+          py: 0.75,
+          rowGap: 0.5,
         }}
       >
         {/* Icon + error text grouped so they never split across rows */}
         <Stack
           alignItems="center"
           direction="row"
-          spacing="8px"
-          style={{
+          gap={1}
+          sx={{
             flex: errored || cancelled || warned ? '1 1 auto' : '0 0 auto',
             minWidth: 0,
           }}
         >
           {pending ? (
             <Box
-              style={{
-                animation: `pulse 1.2s ease-out infinite`,
-                backgroundColor: theme.palette.text.disabled,
+              sx={{
+                animation: `${pulse} 1.2s ease-out infinite`,
+                bgcolor: 'text.disabled',
                 borderRadius: '50%',
                 flexShrink: 0,
                 height: 11,
@@ -188,10 +194,8 @@ export const MetadataBar = memo(
           )}
           {(errored || cancelled || warned) && (
             <Box
-              style={{
-                color: errored
-                  ? theme.palette.error.dark
-                  : theme.palette.text.secondary,
+              sx={{
+                color: errored ? theme.palette.error.dark : 'text.secondary',
                 flex: 1,
                 fontSize: theme.tokens.font.FontSize.Xs,
                 minWidth: 0,
@@ -209,15 +213,13 @@ export const MetadataBar = memo(
         <Stack
           alignItems="center"
           direction="row"
-          flexWrap="wrap"
-          justifyContent="flex-end"
-          spacing="16px"
-          style={{
-            color: complete
-              ? theme.palette.text.primary
-              : theme.palette.text.secondary,
+          gap={2}
+          sx={{
+            color: complete ? 'text.primary' : 'text.secondary',
             flex: '1 1 auto',
+            flexWrap: 'wrap',
             fontSize: theme.tokens.font.FontSize.Xs,
+            justifyContent: 'flex-end',
             minWidth: 0,
           }}
         >
@@ -227,9 +229,9 @@ export const MetadataBar = memo(
               <Box
                 component="span"
                 key={label}
-                style={{ animation: `statSlideIn 0.3s ease-in-out both` }}
+                sx={{ animation: `${statSlideIn} 0.3s ease-in-out both` }}
               >
-                <Box component="span" style={{ font: theme.font.semibold }}>
+                <Box component="span" sx={{ font: theme.font.semibold }}>
                   {value}
                 </Box>{' '}
                 {label}

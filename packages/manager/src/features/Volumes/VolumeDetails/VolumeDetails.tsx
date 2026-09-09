@@ -80,16 +80,15 @@ export const VolumeDetails = () => {
     });
   };
 
-  const navigateToVolumeSummary = (replace: boolean = false) => {
+  const navigateToVolumeSummary = () => {
     navigate({
       search: (prev) => prev,
       to: `/volumes/${volume.id}/summary`,
-      replace,
     });
   };
 
   if (location.pathname === `/volumes/${volumeId}`) {
-    navigateToVolumeSummary(true);
+    navigateToVolumeSummary();
   }
 
   return (

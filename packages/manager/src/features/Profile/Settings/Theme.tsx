@@ -10,6 +10,7 @@ import { isOSMac } from '@linode/utilities';
 import React, { ChangeEvent } from 'react';
 
 import { Code } from 'src/components/Code/Code';
+import { setStoredThemePreference } from 'src/utilities/theme';
 
 import type { ThemeChoice } from '@linode/utilities';
 
@@ -19,6 +20,14 @@ export const Theme = () => {
 
   const handleUpdatePreferences = (e: ChangeEvent<HTMLInputElement>) => {
     const theme = e.target.value as ThemeChoice;
+    setStoredThemePreference(theme);
+    e.currentTarget.dispatchEvent(
+      new CustomEvent('theme-preference-changed', {
+        detail: { theme },
+        bubbles: true,
+        composed: true,
+      })
+    );
     updatePreferences({ theme });
   };
 

@@ -1,9 +1,7 @@
 import { Button } from '@akamai/cds-components/react';
-import { useTheme } from '@linode/ui';
+import { Box, fadeIn, useTheme } from '@linode/ui';
 import React, { useContext } from 'react';
 
-import './animations.css';
-import { Box } from '../components';
 import {
   ModelPlaygroundInputContext,
   ModelPlaygroundOutputContext,
@@ -25,7 +23,7 @@ export const ClearOutputButton = () => {
     // the top of the scroll viewport so it stays visible while scrolling, and
     // since it's inside the scroll box it respects the scrollbar width.
     <Box
-      style={{
+      sx={{
         height: 0,
         overflow: 'visible',
         position: 'sticky',
@@ -34,8 +32,8 @@ export const ClearOutputButton = () => {
       }}
     >
       <Box
-        style={{
-          animation: visible ? `fadeIn 0.3s ease forwards` : 'none',
+        sx={{
+          animation: visible ? `${fadeIn} 0.3s ease forwards` : 'none',
           opacity: visible ? 1 : 0,
           pointerEvents: visible ? 'auto' : 'none',
           position: 'absolute',

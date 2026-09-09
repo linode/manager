@@ -9,6 +9,7 @@ import {
   getSecurityQuestions,
   getSSHKeys,
   getTrustedDevices,
+  getUserPreferences,
   listGrants,
   sendCodeToPhoneNumber,
   smsOptOut,
@@ -26,7 +27,6 @@ import {
 
 import { accountQueries } from '../account/queries';
 import { queryPresets } from '../base';
-import { preferencesClient } from './preferences.client';
 
 import type { EventHandlerData } from '../eventHandlers';
 import type {
@@ -58,7 +58,7 @@ export const profileQueries = createQueryKeys('profile', {
     queryKey: [params, filter],
   }),
   preferences: {
-    queryFn: () => preferencesClient.getPreferences(),
+    queryFn: getUserPreferences,
     queryKey: null,
   },
   profile: (options: RequestOptions = {}) => ({

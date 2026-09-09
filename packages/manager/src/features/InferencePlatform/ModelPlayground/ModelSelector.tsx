@@ -1,8 +1,7 @@
 import { Select } from '@akamai/cds-components/react';
-import { useTheme } from '@linode/ui';
+import { Box, Typography, useTheme } from '@linode/ui';
 import React, { useCallback, useContext, useEffect, useMemo } from 'react';
 
-import { Box, Typography } from '../components';
 import { useInferencePlatform } from '../InferencePlatformContext';
 import { MODEL_SUPPLEMENTARY } from '../ModelLibrary/modelLibrary.supplementary';
 import { providerIcon, providerIconStyles } from '../utils';
@@ -86,27 +85,21 @@ export const ModelSelector = () => {
 
   return (
     <Box
-      style={{
+      sx={{
         alignItems: 'center',
-        backgroundColor:
+        bgcolor:
           theme.palette.mode === 'light' ? theme.bg.white : theme.bg.offWhite,
         display: 'flex',
         flexShrink: 0,
-        gap: '16px',
+        gap: 2,
         height: 56,
-        padding: '0 16px',
+        px: 2,
       }}
     >
-      <Typography
-        style={{
-          flexShrink: 0,
-          font: theme.font.semibold,
-          whiteSpace: 'nowrap',
-        }}
-      >
+      <Typography noWrap sx={{ flexShrink: 0, font: theme.font.semibold }}>
         Model
       </Typography>
-      <Box style={{ minWidth: 220 }}>
+      <Box sx={{ minWidth: 220 }}>
         <Select<ModelOption>
           disabled={isModelsLoading || options.length === 0}
           items={options}

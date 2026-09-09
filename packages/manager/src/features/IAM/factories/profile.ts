@@ -21,7 +21,6 @@ export const createProfile = (overrides: Partial<Profile> = {}): Profile => ({
   },
   restricted: false,
   timezone: 'America/New_York',
-  tfa_enforced: false,
   two_factor_auth: false,
   uid: 9999,
   user_type: 'default',

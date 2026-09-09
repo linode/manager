@@ -38,9 +38,12 @@ import type { IAMAction } from '../../routes';
 import type { SelectOption } from '../../Shared/types';
 import type { Filter } from '@linode/api-v4';
 
-const MIN_PAGE_SIZE = 25;
+const ALL_USERS_OPTION: SelectOption = {
+  label: 'All User Types',
+  value: 'all',
+};
 
-const USERS_URL = `/iam/users`;
+const MIN_PAGE_SIZE = 25;
 
 export const UsersLanding = () => {
   const navigate = useNavigate();
@@ -53,14 +56,14 @@ export const UsersLanding = () => {
     username: selectedUsername,
     users: usersParam,
   } = useSearch({
-    from: USERS_URL,
+    from: '/iam/users',
   });
   const { data: permissions } = usePermissions('account', [
     'create_user',
     'view_user',
   ]);
   const pagination = usePagination({
-    currentRoute: USERS_URL,
+    currentRoute: '/iam/users',
     initialPage: 1,
     preferenceKey: 'iam-account-users-pagination',
   });
@@ -70,7 +73,7 @@ export const UsersLanding = () => {
         order: 'desc',
         orderBy: 'username',
       },
-      from: USERS_URL,
+      from: '/iam/users',
     },
     preferenceKey: 'iam-account-users-order',
   });
@@ -85,6 +88,7 @@ export const UsersLanding = () => {
 
   const filterableOptions = React.useMemo(
     () => [
+      ALL_USERS_OPTION,
       {
         label: 'Users',
         value: 'users',
@@ -99,11 +103,12 @@ export const UsersLanding = () => {
 
   // Initialize userType based on URL parameter
   const getInitialUserType = React.useMemo(() => {
-    if (!usersParam) {
-      return null;
+    if (!usersParam || usersParam === 'all') {
+      return ALL_USERS_OPTION;
     }
     return (
-      filterableOptions.find((option) => option.value === usersParam) || null
+      filterableOptions.find((option) => option.value === usersParam) ||
+      ALL_USERS_OPTION
     );
   }, [usersParam, filterableOptions]);
 
@@ -140,7 +145,7 @@ export const UsersLanding = () => {
     (value: string) => {
       const nextQuery = value === '' ? undefined : String(value);
       navigate({
-        to: USERS_URL,
+        to: '/iam/users',
         search: (prev) => ({
           ...prev,
           query: nextQuery,
@@ -153,7 +158,7 @@ export const UsersLanding = () => {
 
   const actionHandler = (action: IAMAction, username?: string) => {
     navigate({
-      to: USERS_URL,
+      to: '/iam/users',
       search: (prev) => ({
         ...prev,
         action,
@@ -174,7 +179,7 @@ export const UsersLanding = () => {
     }
 
     navigate({
-      to: USERS_URL,
+      to: '/iam/users',
       search: (prev) => ({
         ...prev,
         action: undefined,
@@ -184,7 +189,7 @@ export const UsersLanding = () => {
 
   const clearDialogParams = () => {
     navigate({
-      to: USERS_URL,
+      to: '/iam/users',
       search: (prev) => ({
         ...prev,
         username: undefined,
@@ -245,8 +250,6 @@ export const UsersLanding = () => {
             </FormField>
             {isChildOrDelegate && (
               <Select
-                autocomplete
-                clearable
                 disabled={!permissions?.view_user}
                 items={filterableOptions}
                 onChange={(event) => {
@@ -256,14 +259,14 @@ export const UsersLanding = () => {
                   pagination.handlePageChange(1);
                   setUserType(nextSelected ?? null);
                   navigate({
-                    to: USERS_URL,
+                    to: '/iam/users',
                     search: (prev) => ({
                       ...prev,
                       users: String(nextSelected?.value ?? 'all'),
                     }),
                   });
                 }}
-                placeholder="Filter by user type"
+                placeholder="All User Types"
                 selected={userType}
                 style={{ minWidth: 250 }}
                 valueFn={(item) => (item as SelectOption).label}
@@ -303,20 +306,21 @@ export const UsersLanding = () => {
             />
           </TableBody>
         </Table>
-        <Pagination
-          count={users?.results ?? 0}
-          items-label="Users"
-          onPageChange={(e: CustomEvent<number>) =>
-            pagination.handlePageChange(Number(e.detail))
-          }
-          onPageSizeChange={(
-            e: CustomEvent<{ page: number; pageSize: number }>
-          ) => pagination.handlePageSizeChange(Number(e.detail.pageSize))}
-          page={pagination.page}
-          pageSize={pagination.pageSize}
-          pageSizes={[MIN_PAGE_SIZE, 50, 75, 100]}
-          style={{ borderBottom: 0 }}
-        />
+        {users?.results && users.results > MIN_PAGE_SIZE ? (
+          <Pagination
+            count={users?.results ?? 0}
+            onPageChange={(e: CustomEvent<number>) =>
+              pagination.handlePageChange(Number(e.detail))
+            }
+            onPageSizeChange={(
+              e: CustomEvent<{ page: number; pageSize: number }>
+            ) => pagination.handlePageSizeChange(Number(e.detail.pageSize))}
+            page={pagination.page}
+            pageSize={pagination.pageSize}
+            pageSizes={[MIN_PAGE_SIZE, 50, 75, 100]}
+            style={{ borderBottom: 0 }}
+          />
+        ) : null}
       </Paper>
       <CreateUserDrawer
         onClose={() => clearDialogAction('add-user')}
