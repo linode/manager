@@ -107,7 +107,7 @@ export const AppDetailDrawer = (props: Props) => {
             <img
               alt={`${displayLabel} logo`}
               className={classes.image}
-              src={`/assets/white/${selectedApp?.details?.logo_url}`}
+              src={`/apps/cloud-manager-distributed/assets/white/${selectedApp?.details?.logo_url}`}
             />
             <Typography
               className={classes.appName}
