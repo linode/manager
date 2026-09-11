@@ -11,7 +11,7 @@ import React from 'react';
 export const useNewRelic = () => {
   React.useEffect(() => {
     if (import.meta.env.PROD && !import.meta.env.COMPUTE_DISABLE_NEW_RELIC) {
-      loadScript('/apps/cloud-manager-distributed/new-relic.js');
+      loadScript('/new-relic.js');
     }
   }, []);
 

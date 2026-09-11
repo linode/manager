@@ -39,7 +39,7 @@ export const usePendo = () => {
 
   // Retrieve our self-hosted Pendo agent script (M3-9347).
   const PENDO_SCRIPT =
-    appRoot === 'https://cloud.linode.com/apps/cloud-manager-distributed'
+    appRoot === 'https://cloud.linode.com'
       ? '/pendo/pendo.js'
       : '/pendo/pendo-staging.js';
 

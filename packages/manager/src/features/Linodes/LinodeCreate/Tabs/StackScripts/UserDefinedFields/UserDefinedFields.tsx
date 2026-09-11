@@ -67,8 +67,8 @@ export const UserDefinedFields = ({ onOpenDetailsDrawer }: Props) => {
       : undefined;
 
   const iconUrl = isDarkMode
-    ? `/apps/cloud-manager-distributed/assets/white/${marketplaceAppInfo?.logo_url}`
-    : `/apps/cloud-manager-distributed/assets/${marketplaceAppInfo?.logo_url}`;
+    ? `/assets/white/${marketplaceAppInfo?.logo_url}`
+    : `/assets/${marketplaceAppInfo?.logo_url}`;
 
   if (!stackscript || userDefinedFields?.length === 0) {
     return null;
