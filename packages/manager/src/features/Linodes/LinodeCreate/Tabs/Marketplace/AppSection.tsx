@@ -29,8 +29,8 @@ export const AppSection = (props: Props) => {
       <Grid container spacing={2}>
         {apps?.map((app) => {
           const iconUrl = isDarkMode
-            ? `/apps/cloud-manager-distributed/assets/white/${app.details.logo_url}`
-            : `/apps/cloud-manager-distributed/assets/${app.details.logo_url}`;
+            ? `/assets/white/${app.details.logo_url}`
+            : `/assets/${app.details.logo_url}`;
 
           return (
             <AppSelectionCard

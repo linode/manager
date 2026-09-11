@@ -8,11 +8,6 @@ import { renderWithTheme } from 'src/utilities/testHelpers';
 import { TypeToConfirm } from './TypeToConfirm';
 
 describe('TypeToConfirm', () => {
-  afterEach(() => {
-    // Clear localStorage after each test because preferences are cached in localStorage
-    localStorage.clear();
-  });
-
   it('renders a heading', () => {
     const { getByText } = renderWithTheme(<TypeToConfirm />);
 

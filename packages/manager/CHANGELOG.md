@@ -4,13 +4,6 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [2026-09-15] - v2.0.1
-
-
-### Upcoming Features:
-
-- Integrate AppLoader into Cloud Manager ([#668](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/668))
-
 ## [2026-08-31] - v1.166.1
 
 
