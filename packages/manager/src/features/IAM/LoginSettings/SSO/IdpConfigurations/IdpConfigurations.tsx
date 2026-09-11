@@ -4,11 +4,9 @@ import {
   NotificationBanner,
   Tooltip,
 } from '@akamai/cds-components/react';
-import { useNavigate, useSearch } from '@tanstack/react-router';
 import * as React from 'react';
 
 import { usePermissions } from '../../../hooks/usePermissions';
-import { IAM_ACTIONS, type IAMAction } from '../../../routes';
 import { CopyTooltip } from '../../../Shared/CopyTooltip/CopyTooltip';
 import { Paper } from '../../../Shared/Paper/Paper';
 import {
@@ -30,40 +28,25 @@ import styles from './IdpConfigurations.module.css';
 
 import type { IdpConfig } from '@linode/api-v4';
 
-const IDP_CONFIGURATIONS_ROUTE = '/iam/settings/sso/idp-configurations';
-
-interface Props {
-  idpConfig: IdpConfig;
-  isIDPConfigLoading?: boolean;
-}
-
-export const IdpConfigurations = ({ idpConfig, isIDPConfigLoading }: Props) => {
+export const IdpConfigurations = ({ idpConfig }: { idpConfig: IdpConfig }) => {
   const { data: permissions } = usePermissions('account', [
     'delete_idp_config',
     'update_idp_config',
     'create_idp_config_cert',
   ]);
 
-  const navigate = useNavigate();
-  const { action, configurationID } = useSearch({
-    from: IDP_CONFIGURATIONS_ROUTE,
-  });
-
-  const selectedIdpConfig = React.useMemo(
-    () =>
-      configurationID && configurationID === idpConfig?.id
-        ? idpConfig
-        : undefined,
-    [configurationID, idpConfig]
-  );
+  const [isEditDrawerOpen, setIsEditDrawerOpen] = React.useState(false);
+  const [isAddCertDrawerOpen, setIsAddCertDrawerOpen] = React.useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false);
 
   const identityElementLabel =
     identityElementOptions.find(
       (opt) => opt.value === idpConfig.saml.identity_element
     )?.label ?? idpConfig.saml.identity_element;
 
+  const isMaxCertificatesReached =
+    idpConfig.saml.public_certificates.length >= 10;
   const certs = idpConfig.saml.public_certificates;
-  const isMaxCertificatesReached = certs.length >= 10;
 
   const {
     activeCertificatesCount,
@@ -71,72 +54,6 @@ export const IdpConfigurations = ({ idpConfig, isIDPConfigLoading }: Props) => {
     expiredCount,
     expiringCount,
   } = getCertificateCounts(certs);
-
-  const actionHandler = (action: IAMAction) => {
-    navigate({
-      to: IDP_CONFIGURATIONS_ROUTE,
-      search: (prev) => ({
-        ...prev,
-        action,
-        configurationID: idpConfig.id,
-      }),
-    });
-  };
-
-  const handleAddCertificate = () => {
-    actionHandler(IAM_ACTIONS.addCertificate);
-  };
-
-  const handleEditConfig = () => {
-    actionHandler(IAM_ACTIONS.editConfig);
-  };
-
-  const handleDeleteConfig = () => {
-    actionHandler(IAM_ACTIONS.deleteConfig);
-  };
-
-  const closeDrawer = (expectedAction: IAMAction) => {
-    if (expectedAction && action !== expectedAction) {
-      return;
-    }
-
-    navigate({
-      to: IDP_CONFIGURATIONS_ROUTE,
-      search: (prev) => ({
-        ...prev,
-        action: undefined,
-        configurationID: undefined,
-      }),
-    });
-  };
-
-  const clearDialogAction = (expectedAction?: IAMAction) => {
-    // Both overlays share the same `action` search param. Guard ensures a close
-    // event from one overlay cannot wipe the other's URL state.
-    if (expectedAction && action !== expectedAction) {
-      return;
-    }
-
-    // Only clear `action` here so modal bodies keep `idpConfig` during the
-    // exit animation. Remaining params are cleared in `clearDialogParams`.
-    navigate({
-      to: IDP_CONFIGURATIONS_ROUTE,
-      search: (prev) => ({
-        ...prev,
-        action: undefined,
-      }),
-    });
-  };
-
-  const clearDialogParams = () => {
-    navigate({
-      to: IDP_CONFIGURATIONS_ROUTE,
-      search: (prev) => ({
-        ...prev,
-        configurationID: undefined,
-      }),
-    });
-  };
 
   return (
     <>
@@ -159,7 +76,7 @@ export const IdpConfigurations = ({ idpConfig, isIDPConfigLoading }: Props) => {
                   IAM_SSO_IDP_PENDO_IDS.deleteIDPConfigurationStartFlow
                 }
                 disabled={!permissions?.delete_idp_config}
-                onClick={handleDeleteConfig}
+                onClick={() => setIsDeleteDialogOpen(true)}
                 type="button"
                 variant="link"
               >
@@ -176,7 +93,7 @@ export const IdpConfigurations = ({ idpConfig, isIDPConfigLoading }: Props) => {
               <Button
                 data-pendo-id={IAM_SSO_IDP_PENDO_IDS.editIDPConfiguration}
                 disabled={!permissions?.update_idp_config}
-                onClick={handleEditConfig}
+                onClick={() => setIsEditDrawerOpen(true)}
                 type="button"
                 variant="primary"
               >
@@ -264,7 +181,7 @@ export const IdpConfigurations = ({ idpConfig, isIDPConfigLoading }: Props) => {
               disabled={
                 isMaxCertificatesReached || !permissions?.create_idp_config_cert
               }
-              onClick={() => handleAddCertificate()}
+              onClick={() => setIsAddCertDrawerOpen(true)}
               type="button"
               variant="secondary"
             >
@@ -298,34 +215,29 @@ export const IdpConfigurations = ({ idpConfig, isIDPConfigLoading }: Props) => {
 
         <CertificatesTable
           activeCertificateCount={activeCertificatesCount}
-          certificates={certs}
+          certificates={idpConfig.saml.public_certificates}
           idpConfigId={idpConfig.id}
-          isCertLoading={isIDPConfigLoading}
           mode="landing"
           ssoEnabled={idpConfig.enabled}
         />
       </Paper>
       <IdpConfigurationDrawer
-        idpConfig={selectedIdpConfig}
-        isIdpConfigLoading={isIDPConfigLoading}
+        idpConfig={idpConfig}
         mode="edit"
-        onClose={() => closeDrawer(IAM_ACTIONS.editConfig)}
-        open={action === IAM_ACTIONS.editConfig}
+        onClose={() => setIsEditDrawerOpen(false)}
+        open={isEditDrawerOpen}
       />
       <AddCertificateDrawer
-        existingCerts={certs}
-        idpConfigId={selectedIdpConfig?.id ?? ''}
-        isIdpConfigLoading={isIDPConfigLoading}
-        onClose={() => closeDrawer(IAM_ACTIONS.addCertificate)}
-        open={action === IAM_ACTIONS.addCertificate}
+        existingCerts={idpConfig.saml.public_certificates}
+        idpConfigId={idpConfig.id}
+        onClose={() => setIsAddCertDrawerOpen(false)}
+        open={isAddCertDrawerOpen}
       />
       <IDPConfigDeleteConfirmation
-        idpConfigId={selectedIdpConfig?.id ?? ''}
-        idpConfigLabel={selectedIdpConfig?.label ?? ''}
-        isIdpConfigLoading={isIDPConfigLoading}
-        onClose={() => clearDialogAction(IAM_ACTIONS.deleteConfig)}
-        onExited={clearDialogParams}
-        open={action === IAM_ACTIONS.deleteConfig}
+        idpConfigId={idpConfig.id}
+        idpConfigLabel={idpConfig.label}
+        onClose={() => setIsDeleteDialogOpen(false)}
+        open={isDeleteDialogOpen}
       />
     </>
   );

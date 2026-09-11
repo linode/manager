@@ -1,5 +1,5 @@
 import { Checkmark, ChevronDown } from '@akamai/cds-icons/react';
-import { useTheme } from '@linode/ui';
+import { Box, keyframes, Stack, useTheme } from '@linode/ui';
 import Collapse from '@mui/material/Collapse';
 import React, {
   memo,
@@ -13,10 +13,9 @@ import React, {
 
 import AI from 'src/assets/icons/entityIcons/ai.svg';
 import CoreUser from 'src/assets/icons/entityIcons/coreuser.svg';
+import { Markdown } from 'src/components/Markdown/Markdown';
 
-import './animations.css';
-import { Box, Stack } from '../components';
-import { Markdown } from '../components/Markdown/Markdown';
+import { pulse } from './animations';
 import { ClearOutputButton } from './ClearOutputButton';
 import { MetadataBar } from './MetadataBar';
 import { ModelPlaygroundOutputContext } from './ModelPlaygroundContext';
@@ -24,18 +23,37 @@ import { PlaygroundEmptyState } from './PlaygroundEmptyState';
 
 import type { Message } from './ModelPlaygroundContext';
 
-// Prevents markdown-it from treating 4-space-indented lines in model reasoning as code blocks.
-const LEADING_INDENT_RE = /^ {4}/gm;
+const ICON_AND_SECONDARY_COLOR = 'text.secondary' as const;
 
-const getIconBoxStyle = (
-  bgColor: string,
-  color: string
-): React.CSSProperties => ({
+const breathe = keyframes`
+  0%, 100% { opacity: 0.2; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+`;
+
+const textBreathe = keyframes`
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+`;
+
+const cursorBlink = keyframes`
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+`;
+
+const DOT_SX = {
+  animation: `${breathe} 1.2s ease-in-out infinite`,
+  bgcolor: 'text.secondary',
+  borderRadius: '50%',
+  height: 8,
+  width: 8,
+} as const;
+
+const ICON_BOX_SX = {
   alignItems: 'center',
   alignSelf: 'flex-start',
-  backgroundColor: bgColor,
-  borderRadius: '4px',
-  color,
+  bgcolor: 'action.selected',
+  borderRadius: 1,
+  color: ICON_AND_SECONDARY_COLOR,
   display: 'flex',
   flexShrink: 0,
   height: 40,
@@ -43,7 +61,16 @@ const getIconBoxStyle = (
   position: 'sticky',
   top: 0,
   width: 40,
-});
+} as const;
+
+const MARKDOWN_SX = {
+  '& p': { lineHeight: 1.8 },
+  '& p:first-of-type': { mt: 0 },
+  '& p:last-of-type': { mb: 0 },
+} as const;
+
+// Prevents markdown-it from treating 4-space-indented lines in model reasoning as code blocks.
+const LEADING_INDENT_RE = /^ {4}/gm;
 
 const ReasoningBlock = memo(
   ({
@@ -103,29 +130,30 @@ const ReasoningBlock = memo(
     }, [isStreaming, thinking]);
 
     return (
-      <Box style={{ marginBottom: '16px' }}>
+      <Box sx={{ mb: 2 }}>
         <Stack
           alignItems="center"
           direction="row"
           justifyContent="space-between"
           onClick={() => setOpen((prev) => !prev)}
-          style={{
+          sx={{
             border: `1px solid ${theme.borderColors.divider}`,
             borderRadius: open ? '8px 8px 0 0' : '8px',
             cursor: 'pointer',
             minHeight: 40,
-            padding: '0 12px',
+            px: 1.5,
             userSelect: 'none',
+            '&:hover': { bgcolor: 'action.hover' },
           }}
         >
-          <Stack alignItems="center" direction="row" spacing="8px">
+          <Stack alignItems="center" direction="row" gap={1}>
             <Box
-              style={{
+              sx={{
                 animation: isStreaming
-                  ? `pulse 1.2s ease-out infinite`
+                  ? `${pulse} 1.2s ease-out infinite`
                   : 'none',
-                backgroundColor: isStreaming
-                  ? theme.palette.text.disabled
+                bgcolor: isStreaming
+                  ? 'text.disabled'
                   : wasInterrupted
                     ? theme.palette.warning.main
                     : theme.tokens.alias.Content.Icon.Recommendation,
@@ -138,11 +166,11 @@ const ReasoningBlock = memo(
             />
             <Box
               component="span"
-              style={{
+              sx={{
                 animation: isStreaming
-                  ? `textBreathe 1.4s ease-in-out infinite`
+                  ? `${textBreathe} 1.4s ease-in-out infinite`
                   : 'none',
-                font: theme.font.semibold,
+                fontFamily: theme.font.bold,
                 fontSize: theme.tokens.font.FontSize.Xs,
               }}
             >
@@ -162,7 +190,7 @@ const ReasoningBlock = memo(
           <ChevronDown
             height={20}
             style={{
-              color: theme.palette.text.secondary,
+              color: ICON_AND_SECONDARY_COLOR,
               transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
               transition: 'transform 0.2s',
             }}
@@ -172,20 +200,20 @@ const ReasoningBlock = memo(
         <Collapse in={open}>
           <Box
             ref={scrollRef}
-            style={{
+            sx={{
               border: `1px solid ${theme.borderColors.divider}`,
               borderRadius: '0 0 8px 8px',
               borderTop: 'none',
-              color: theme.palette.text.secondary,
+              color: ICON_AND_SECONDARY_COLOR,
               fontSize: theme.tokens.font.FontSize.Xs,
               maxHeight: constrainHeight ? 120 : 'none',
               overflowX: 'hidden',
               overflowY: constrainHeight ? 'auto' : 'visible',
-              padding: '8px 12px',
+              px: 1.5,
+              py: 1,
             }}
           >
             <Markdown
-              colorMode={theme.palette.mode}
               textOrMarkdown={thinking.replace(LEADING_INDENT_RE, '')}
             />
           </Box>
@@ -199,35 +227,25 @@ const UserMessageRow = memo(({ message }: { message: Message }) => {
   const theme = useTheme();
 
   return (
-    <Stack
-      alignItems="flex-start"
-      direction="row"
-      spacing="12px"
-      style={{ marginBottom: '32px' }}
-    >
-      <Box
-        style={getIconBoxStyle(
-          theme.palette.action.selected,
-          theme.palette.text.secondary
-        )}
-      >
+    <Stack alignItems="flex-start" direction="row" gap={1.5} sx={{ mb: 4 }}>
+      <Box sx={ICON_BOX_SX}>
         <CoreUser />
       </Box>
       <Box
-        style={{
-          backgroundColor:
+        sx={{
+          bgcolor:
             theme.palette.mode === 'light'
               ? theme.tokens.color.Ultramarine[20]
               : theme.tokens.alias.Background.Informativesubtle,
           borderRadius: '30px',
           maxWidth: '80%',
-          padding: '8px 18px',
+          px: '18px',
+          py: '8px',
         }}
       >
-        <Markdown
-          colorMode={theme.palette.mode}
-          textOrMarkdown={message.content}
-        />
+        <Box sx={MARKDOWN_SX}>
+          <Markdown textOrMarkdown={message.content} />
+        </Box>
       </Box>
     </Stack>
   );
@@ -241,44 +259,25 @@ interface AssistantMessageRowProps {
 
 const AssistantMessageRow = memo(
   ({ isStreaming, message, onReasoningExpand }: AssistantMessageRowProps) => {
-    const theme = useTheme();
     const hasAnyChunk = Boolean(message.content || message.thinking);
     const hasAnswerContent = Boolean(message.content);
 
-    const dotStyle: React.CSSProperties = {
-      animation: `breathe 1.2s ease-in-out infinite`,
-      backgroundColor: theme.palette.text.secondary,
-      borderRadius: '50%',
-      height: 8,
-      width: 8,
-    };
-
     return (
-      <Stack
-        alignItems="flex-start"
-        direction="row"
-        spacing="12px"
-        style={{ marginBottom: '32px' }}
-      >
-        <Box
-          style={getIconBoxStyle(
-            theme.palette.action.selected,
-            theme.palette.text.secondary
-          )}
-        >
-          <AI height={24} width={24} />
+      <Stack alignItems="flex-start" direction="row" gap={1.5} sx={{ mb: 4 }}>
+        <Box sx={{ ...ICON_BOX_SX, '& svg': { height: 24, width: 24 } }}>
+          <AI />
         </Box>
-        <Box style={{ flex: 1, minWidth: 0 }}>
+        <Box sx={{ ...MARKDOWN_SX, flex: 1, minWidth: 0 }}>
           {isStreaming && !hasAnyChunk && (
             <Stack
               alignItems="center"
               direction="row"
-              spacing="6px"
-              style={{ marginBottom: '24px', paddingTop: '16px' }}
+              gap={0.75}
+              sx={{ mb: 3, pt: 2.0 }}
             >
-              <Box style={dotStyle} />
-              <Box style={{ ...dotStyle, animationDelay: '0.2s' }} />
-              <Box style={{ ...dotStyle, animationDelay: '0.4s' }} />
+              <Box sx={{ ...DOT_SX }} />
+              <Box sx={{ ...DOT_SX, animationDelay: '0.2s' }} />
+              <Box sx={{ ...DOT_SX, animationDelay: '0.4s' }} />
             </Stack>
           )}
           {message.thinking && (
@@ -289,27 +288,24 @@ const AssistantMessageRow = memo(
               wasInterrupted={!isStreaming && message.content === ''}
             />
           )}
-          <Markdown
-            colorMode={theme.palette.mode}
-            textOrMarkdown={message.content}
-          />
+          <Markdown textOrMarkdown={message.content} />
           {isStreaming && hasAnswerContent && (
             <Box
               component="span"
-              style={{
-                animation: `cursorBlink 0.8s step-start infinite`,
+              sx={{
+                animation: `${cursorBlink} 0.8s step-start infinite`,
                 borderRight: '2px solid',
                 display: 'inline-block',
                 height: '1em',
-                marginLeft: '1px',
+                ml: '1px',
                 verticalAlign: 'text-bottom',
               }}
             />
           )}
           {message.startedAt !== undefined && (
             <Box
-              style={{
-                marginTop: message.content || message.thinking ? '12px' : 0,
+              sx={{
+                mt: message.content || message.thinking ? 1.5 : 0,
               }}
             >
               <MetadataBar
@@ -367,16 +363,16 @@ export const OutputBox = () => {
   }, [messages]);
 
   return (
-    <Box style={{ flex: 1, minHeight: 0 }}>
+    <Box sx={{ flex: 1, minHeight: 0 }}>
       <Box
         onScroll={handleScroll}
         ref={scrollBoxRef}
-        style={{
-          backgroundColor:
+        sx={{
+          bgcolor:
             theme.palette.mode === 'light' ? theme.bg.white : theme.bg.offWhite,
           height: '100%',
           overflowY: 'auto',
-          padding: '16px',
+          p: 2,
           position: 'relative',
         }}
       >

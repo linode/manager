@@ -17,11 +17,10 @@ import type { CreateVPCPayload } from '@linode/api-v4';
 interface Props {
   disabled?: boolean;
   isDrawer?: boolean;
-  isNATGatewaysEnabled?: boolean;
 }
 
 export const SubnetContent = (props: Props) => {
-  const { disabled, isDrawer, isNATGatewaysEnabled } = props;
+  const { disabled, isDrawer } = props;
 
   const isFromLinodeCreate = location.pathname.includes('/linodes/create');
   const createType = useGetLinodeCreateType();
@@ -68,11 +67,7 @@ export const SubnetContent = (props: Props) => {
           variant="error"
         />
       )}
-      <MultipleSubnetInput
-        disabled={disabled}
-        isDrawer={isDrawer}
-        isNATGatewaysEnabled={isNATGatewaysEnabled}
-      />
+      <MultipleSubnetInput disabled={disabled} isDrawer={isDrawer} />
     </>
   );
 };

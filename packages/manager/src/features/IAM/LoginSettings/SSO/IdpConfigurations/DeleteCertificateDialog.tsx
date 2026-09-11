@@ -1,7 +1,6 @@
 import { toast } from '@akamai/cds-components/notification-toast';
 import {
   Button,
-  LoadingSpinner,
   Modal,
   NotificationBanner,
 } from '@akamai/cds-components/react';
@@ -9,33 +8,23 @@ import { Spacing } from '@akamai/cds-tokens';
 import { useDeleteIdpCertificateMutation } from '@linode/queries';
 import * as React from 'react';
 
-import { usePermissions } from '../../../hooks/usePermissions';
 import { IAM_SSO_IDP_PENDO_IDS } from '../../constants';
 
 import type { IdpCertificate } from '@linode/api-v4';
 
 interface Props {
-  certificate: IdpCertificate | undefined;
+  certificate: IdpCertificate | null;
   idpConfigId: string;
-  isCertLoading?: boolean;
   onClose: () => void;
-  /** Clears remaining URL params after the exit animation finishes. */
-  onExited?: () => void;
   open: boolean;
 }
 
 export const DeleteCertificateDialog = ({
-  isCertLoading = false,
   certificate,
   idpConfigId,
-  onClose: _onClose,
-  onExited,
+  onClose,
   open,
 }: Props) => {
-  const { data: permissions } = usePermissions('account', [
-    'delete_idp_config_cert',
-  ]);
-
   const {
     error,
     isPending,
@@ -43,16 +32,9 @@ export const DeleteCertificateDialog = ({
     reset,
   } = useDeleteIdpCertificateMutation(idpConfigId);
 
-  // before-closed runs while Lit `_state === 'closing'`, when re-asserting
-  // open=true is ignored — so the router can clear `open` during the exit animation.
-  // Only clear `action` here so `role` stays available for the exit frame.
-  const onClose = () => {
-    _onClose();
-  };
-
-  const onModalClosed = () => {
+  const handleClose = () => {
     reset();
-    onExited?.();
+    onClose();
   };
 
   const handleDelete = async () => {
@@ -62,53 +44,26 @@ export const DeleteCertificateDialog = ({
         text: 'Certificate deleted successfully.',
         type: 'success',
       });
-      onClose();
+      handleClose();
     } catch {
       // Error handled by mutation state
     }
   };
 
-  const certificateMissing = !isCertLoading && !certificate;
-  const canSubmit = Boolean(certificate) && !isCertLoading;
-
   return (
     <Modal
-      onModalBeforeClosed={onClose}
-      onModalClosed={onModalClosed}
+      onModalClosed={handleClose}
       open={open}
       role="dialog"
-      size={error || certificateMissing ? 'medium' : 'small'}
+      size={error ? 'medium' : 'small'}
     >
       <span slot="title">Delete the certificate?</span>
       <div slot="body">
-        {isCertLoading ? (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              padding: Spacing.S24,
-            }}
-          >
-            <LoadingSpinner data-testid="circle-progress" size="medium" />
-          </div>
-        ) : certificateMissing ? (
-          <NotificationBanner type="error">
-            <p style={{ marginBottom: Spacing.S0 }}>
-              The certificate could not be found.
-            </p>
-          </NotificationBanner>
-        ) : (
+        {certificate && (
           <>
-            {!permissions?.delete_idp_config_cert && (
-              <NotificationBanner
-                style={{ marginBottom: Spacing.S8 }}
-                text="You do not have permission to delete this certificate."
-                type="error"
-              />
-            )}
             <p>
               You’re about to delete the certificate with the expiration date:{' '}
-              <strong>{certificate?.not_after}</strong>. This action can’t be
+              <strong>{certificate.not_after}</strong>. This action can’t be
               undone.
             </p>
 
@@ -125,22 +80,20 @@ export const DeleteCertificateDialog = ({
       <div slot="actions">
         <Button
           data-pendo-id={IAM_SSO_IDP_PENDO_IDS.deleteCertificateCancel}
-          onClick={onClose}
+          onClick={handleClose}
           variant="secondary"
         >
-          {certificateMissing ? 'Close' : 'Cancel'}
+          Cancel
         </Button>
-        {!certificateMissing && !isCertLoading && (
-          <Button
-            data-pendo-id={IAM_SSO_IDP_PENDO_IDS.deleteCertificateEndFlow}
-            disabled={!canSubmit || !permissions?.delete_idp_config_cert}
-            onClick={handleDelete}
-            processing={isPending}
-            variant="primary"
-          >
-            Delete Certificate
-          </Button>
-        )}
+        <Button
+          data-pendo-id={IAM_SSO_IDP_PENDO_IDS.deleteCertificateEndFlow}
+          disabled={!certificate}
+          onClick={handleDelete}
+          processing={isPending}
+          variant="primary"
+        >
+          Delete Certificate
+        </Button>
       </div>
     </Modal>
   );

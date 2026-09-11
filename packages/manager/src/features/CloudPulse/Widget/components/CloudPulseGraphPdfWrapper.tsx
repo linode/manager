@@ -16,9 +16,9 @@ import {
 } from '../../Utils/CloudPulseZoomInUtils';
 import { humanizeLargeData } from '../../Utils/utils';
 
-import type { CloudPulseGraphPickerProps } from './chartTypes';
+import type { CloudPulseLineGraph } from './CloudPulseLineGraph';
 
-export interface CloudPulseGraphPdfProps extends CloudPulseGraphPickerProps {
+export interface CloudPulseGraphPdfProps extends CloudPulseLineGraph {
   /**
    * The error text to display in the PDF if the graph fails to load or render
    */

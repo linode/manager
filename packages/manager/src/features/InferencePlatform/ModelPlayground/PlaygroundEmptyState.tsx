@@ -1,16 +1,14 @@
-import { useTheme } from '@linode/ui';
+import { Box, Paper, Stack, Typography, useTheme } from '@linode/ui';
 import React, { useContext, useEffect, useState } from 'react';
 
 import AkamaiWave from 'src/assets/logo/akamai-wave.svg';
 
-import { Box, Paper, Stack, Typography } from '../components';
 import { MODEL_SUPPLEMENTARY } from '../ModelLibrary/modelLibrary.supplementary';
 import { providerIcon, providerIconStyles } from '../utils';
 import {
   ModelPlaygroundModelContext,
   ModelPlaygroundOutputContext,
 } from './ModelPlaygroundContext';
-import './PlaygroundEmptyState.css';
 
 export const PlaygroundEmptyState = () => {
   const { selectedModel } = useContext(ModelPlaygroundModelContext);
@@ -32,52 +30,42 @@ export const PlaygroundEmptyState = () => {
     <Stack
       alignItems="center"
       justifyContent="center"
-      style={{
+      sx={{
         bottom: 0,
         left: 0,
         pointerEvents: isVisible ? 'auto' : 'none',
         position: 'absolute',
-        paddingLeft: '16px',
-        paddingRight: '16px',
+        px: 2,
         right: 0,
         top: 0,
       }}
     >
       <Paper
-        style={{
-          backgroundColor:
-            theme.palette.mode === 'light' ? theme.bg.white : theme.bg.offWhite,
+        sx={{
           border: `1px solid ${theme.color.border2}`,
-          borderRadius: '8px',
+          borderRadius: 2,
           boxShadow: `1px 1px 6px 0px ${theme.color.boxShadow}`,
           maxWidth: 560,
           opacity: isVisible ? 1 : 0,
-          padding: '32px',
+          p: 4,
           transform: isVisible ? 'translateY(-8px)' : 'translateY(0)',
           transition: 'opacity 280ms ease, transform 280ms ease',
           width: '100%',
         }}
       >
-        <Stack
-          alignItems="center"
-          direction="row"
-          spacing="12px"
-          style={{ marginBottom: '12px' }}
-        >
+        <Stack alignItems="center" direction="row" gap={1.5} sx={{ mb: 1.5 }}>
           {ProviderIcon && (
             <Box
               component={ProviderIcon}
-              style={{
-                flexShrink: 0,
-                height: 16,
-                width: 16,
-                ...providerIconStyles(supp!.providerLogo!, theme),
-              }}
+              height={16}
+              style={providerIconStyles(supp!.providerLogo!, theme)}
+              sx={{ flexShrink: 0 }}
+              width={16}
             />
           )}
           <Typography
             component="strong"
-            style={{
+            sx={{
               display: 'block',
               font: theme.font.bold,
               fontSize: '1rem',
@@ -88,27 +76,27 @@ export const PlaygroundEmptyState = () => {
         </Stack>
         {supp?.title && (
           <Typography
-            style={{
-              color: theme.palette.text.secondary,
+            sx={{
+              color: 'text.secondary',
               fontSize: theme.tokens.font.FontSize.Xs,
               lineHeight: 1.6,
             }}
           >
-            <Box component="span" style={{ marginRight: '6px' }}>
+            <Box component="span" sx={{ mr: 0.8 }}>
               Experiment with{' '}
-              <Box component="span" style={{ font: theme.font.semibold }}>
+              <Box component="span" sx={{ font: theme.font.semibold }}>
                 {supp.title}
               </Box>{' '}
               running on
             </Box>
-            <Box component="span" style={{ whiteSpace: 'nowrap' }}>
-              <AkamaiWave
-                className="ip-akamai-wave"
-                style={{
-                  color: theme.color.blue,
+            <Box component="span" sx={{ whiteSpace: 'nowrap' }}>
+              <Box
+                component={AkamaiWave}
+                sx={{
+                  '& path': { fill: theme.color.blue },
                   display: 'inline-block',
                   height: theme.tokens.font.FontSize.Xs,
-                  marginRight: '2px',
+                  mr: 0.2,
                   position: 'relative',
                   top: '-3px',
                   verticalAlign: 'middle',

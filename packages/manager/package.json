@@ -1,6 +1,6 @@
 {
   "name": "@linode/cloud-manager-distributed",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": false,
   "description": "The Linode Manager website",
   "bugs": {
@@ -116,9 +116,9 @@
     "@akamai/compute-ui-app-loader": "1.0.0-20260902135100-fad2a5b8d72fc04569ce26c2c4c07c36b7898047",
     "@akamai/compute-ui-portal": "1.1.0-20260902135100-fad2a5b8d72fc04569ce26c2c4c07c36b7898047",
     "@akamai/compute-ui-portal-menu": "latest",
-    "@storybook/addon-a11y": "^10.5.7",
-    "@storybook/addon-docs": "^10.5.7",
-    "@storybook/react-vite": "^10.5.7",
+    "@storybook/addon-a11y": "^10.5.3",
+    "@storybook/addon-docs": "^10.5.3",
+    "@storybook/react-vite": "^10.5.3",
     "@swc/core": "^1.10.9",
     "@testing-library/dom": "^10.1.0",
     "@testing-library/jest-dom": "~6.9.1",
