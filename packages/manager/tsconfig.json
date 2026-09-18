@@ -2,43 +2,48 @@
   "compilerOptions": {
     /* Language and Environment */
     "jsx": "react",
-    "lib": ["dom", "dom.iterable", "es2020", "ES2022.Error"],
-    "target": "es5",
-
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "es2020",
+      "ES2022.Error"
+    ],
+    "target": "es2022",
     /* Modules */
-    "baseUrl": ".",
+    "module": "esnext",
     "moduleResolution": "bundler",
     "paths": {
-      "src/*": ["src/*"]
+      "src/*": [
+        "./src/*"
+      ]
     },
     "resolveJsonModule": true,
     "rootDir": ".",
-
     /* JavaScript Support */
     "allowJs": false,
-
     /* Emit */
     "sourceMap": true,
     "noEmit": true,
-
     /* Interop Constraints */
     "allowSyntheticDefaultImports": true,
-
     /* Type Checking */
     "allowUnreachableCode": false,
-    "module": "esnext",
     "noImplicitAny": true,
     "noImplicitReturns": true,
     "noImplicitThis": true,
     "noUnusedLocals": true,
     "strictNullChecks": true,
-    "types": ["vitest/globals", "@testing-library/jest-dom"],
-
+    "types": [
+      "vitest/globals",
+      "@testing-library/jest-dom/vitest"
+    ],
     /* Completeness */
     "skipLibCheck": true,
-
     /* Optimizations */
     "incremental": true
   },
-  "include": ["src", "package.json"]
+  "include": [
+    "src",
+    "package.json"
+  ]
 }

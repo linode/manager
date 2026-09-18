@@ -37,22 +37,22 @@ const defaultComputePricingMock: ReturnType<typeof useComputePricing> = {
   priceLabel: 'month',
 };
 
+vi.mock('@linode/queries', async () => {
+  const actual = await vi.importActual('@linode/queries');
+  return {
+    ...actual,
+    useSpecificTypes: vi
+      .fn()
+      .mockImplementation(() => [{ data: typeFactory.build() }]),
+  };
+});
+
 vi.mock('src/utilities/pricing/useComputePricing', () => ({
   useComputePricing: vi.fn(),
 }));
 
 describe('KubeCheckoutBar', () => {
   beforeAll(() => {
-    vi.mock('@linode/queries', async () => {
-      const actual = await vi.importActual('@linode/queries');
-      return {
-        ...actual,
-        useSpecificTypes: vi
-          .fn()
-          .mockImplementation(() => [{ data: typeFactory.build() }]),
-      };
-    });
-
     vi.mocked(useComputePricing).mockReturnValue(defaultComputePricingMock);
   });
 
