@@ -124,6 +124,46 @@ export const entityGroupMap: Record<AlertDefinitionScope, string> = {
   entity: 'Entity',
 };
 
+/**
+ * The group-by dimension value representing the alert entity. The backend always
+ * expects this value from the UI, regardless of how the entity is labeled above it.
+ */
+export const ENTITY_DIMENSION = 'entity_id';
+
+export interface EntityGroupByConfig {
+  /**
+   * Metric-definition dimension labels that alias the entity (e.g. `api_key_id` for
+   * inference) and must be excluded from the group-by options.
+   */
+  excludedDimensions?: string[];
+  /**
+   * Display label shown for the entity dimension in group-by.
+   * Defaults to 'Entity' when not provided.
+   */
+  label?: string;
+  /** Whether the entity dimension can be removed from group-by. Defaults to false. */
+  removable?: boolean;
+}
+
+/**
+ * Service-type-specific configuration for the entity group-by dimension.
+ * Only services that deviate from the default (label 'Entity', not removable,
+ * no aliased dimensions) need an entry here.
+ */
+export const entityGroupByConfigByServiceType: Record<
+  string,
+  EntityGroupByConfig
+> = {
+  inference: {
+    label: 'API Key',
+    removable: true,
+    excludedDimensions: ['api_key_id'],
+  },
+  objectstorage: {
+    removable: true,
+  },
+};
+
 export const severityMap: Record<AlertSeverityType, string> = {
   0: 'Severe',
   1: 'Medium',

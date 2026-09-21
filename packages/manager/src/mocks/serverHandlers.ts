@@ -5330,11 +5330,108 @@ export const handlers = [
           },
         ],
       };
+      const inferenceMetricDefinitionsResponse = {
+        data: [
+          {
+            available_aggregate_functions: ['sum'],
+            dimensions: [
+              { dimension_label: 'api_key_id', label: 'API Key', values: null },
+              {
+                dimension_label: 'model_id',
+                label: 'Model Name',
+                values: null,
+              },
+              { dimension_label: 'region_id', label: 'Region', values: null },
+              {
+                dimension_label: 'token_type',
+                label: 'Token Type',
+                values: ['prompt_tokens', 'completion_tokens'],
+              },
+            ],
+            is_alertable: true,
+            label: 'Token Usage',
+            metric: 'inference_tokens_usage',
+            metric_type: 'gauge',
+            scrape_interval: '300s',
+            unit: 'count',
+          },
+          ...[
+            ['p50', 'Time to First Token (TTFT) p50'],
+            ['p95', 'Time to First Token (TTFT) p95'],
+            ['p99', 'Time to First Token (TTFT) p99'],
+          ].map(([percentile, label]) => ({
+            available_aggregate_functions: ['avg'],
+            dimensions: [
+              { dimension_label: 'api_key_id', label: 'API Key', values: null },
+              {
+                dimension_label: 'model_id',
+                label: 'Model Name',
+                values: null,
+              },
+              { dimension_label: 'region_id', label: 'Region', values: null },
+            ],
+            is_alertable: true,
+            label,
+            metric: `inference_tokens_ttft_ms_${percentile}`,
+            metric_type: 'gauge',
+            scrape_interval: '300s',
+            unit: 'ms',
+          })),
+          ...[
+            ['p50', 'Time per Output Token (TPOT) p50'],
+            ['p95', 'Time per Output Token (TPOT) p95'],
+            ['p99', 'Time per Output Token (TPOT) p99'],
+          ].map(([percentile, label]) => ({
+            available_aggregate_functions: ['avg'],
+            dimensions: [
+              { dimension_label: 'api_key_id', label: 'API Key', values: null },
+              {
+                dimension_label: 'model_id',
+                label: 'Model Name',
+                values: null,
+              },
+              { dimension_label: 'region_id', label: 'Region', values: null },
+            ],
+            is_alertable: true,
+            label,
+            metric: `inference_tokens_tpot_ms_${percentile}`,
+            metric_type: 'gauge',
+            scrape_interval: '300s',
+            unit: 'ms',
+          })),
+          {
+            available_aggregate_functions: ['avg'],
+            dimensions: [
+              { dimension_label: 'api_key_id', label: 'API Key', values: null },
+              {
+                dimension_label: 'model_id',
+                label: 'Model Name',
+                values: null,
+              },
+              { dimension_label: 'region_id', label: 'Region', values: null },
+              {
+                dimension_label: 'status_code',
+                label: 'Status Code',
+                values: ['success'],
+              },
+            ],
+            is_alertable: true,
+            label: 'Request Volume',
+            metric: 'inference_requests_status_success_rps',
+            metric_type: 'gauge',
+            scrape_interval: '300s',
+            unit: 'requests_per_second',
+          },
+        ],
+      };
       if (params.serviceType === 'firewall') {
         return HttpResponse.json({ data: firewallMetricDefinitionsResponse });
       }
       if (params.serviceType === 'nodebalancer') {
         return HttpResponse.json(nodebalancerMetricsResponse);
+      }
+      if (params.serviceType === 'inference') {
+        return HttpResponse.json(inferenceMetricDefinitionsResponse);
       }
       if (params.serviceType === 'objectstorage') {
         return HttpResponse.json({ data: objectStorageMetricRules });

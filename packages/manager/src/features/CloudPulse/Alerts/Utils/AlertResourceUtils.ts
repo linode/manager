@@ -18,9 +18,8 @@ interface FilterResourceProps {
   /**
    * Additional filters for filtering the instances
    */
-  additionalFilters?: Record<
-    AlertAdditionalFilterKey,
-    AlertFilterType | undefined
+  additionalFilters?: Partial<
+    Record<AlertAdditionalFilterKey, AlertFilterType | undefined>
   >;
   /**
    * The data to be filtered
@@ -63,6 +62,10 @@ interface FilterResourceProps {
 
 interface FilterRendererProps {
   /**
+   * The API keys to be displayed in the inference API key filter.
+   */
+  apiKeyOptions?: string[];
+  /**
    * The endpoints to be displayed according the resources associated with alerts
    */
   endpointOptions: string[];
@@ -72,17 +75,18 @@ interface FilterRendererProps {
   filterKey: AlertFilterKey;
 
   /**
-   * Callback to publish the selected engine type
+   * Callback to publish the selected filter values.
    */
-  handleFilterChange: (
-    engineType: string | undefined,
-    type: AlertAdditionalFilterKey
-  ) => void;
+  handleFilterChange: (value: AlertFilterType, type: AlertFilterKey) => void;
   /**
    * Callback for publishing the IDs of the selected regions.
    */
   handleFilteredRegionsChange: (regions: string[]) => void;
 
+  /**
+   * The models to be displayed in the inference model filter.
+   */
+  modelOptions?: string[];
   /**
    * The regions to be displayed according to the resources associated with alerts
    */
@@ -224,11 +228,14 @@ export const getFilteredResources = (
           : '',
       };
     })
-    .filter(({ checked, label, region }) => {
+    .filter(({ checked, label, model_name, region }) => {
       const matchesSearchText =
         !searchText ||
         region.toLocaleLowerCase().includes(searchText.toLocaleLowerCase()) ||
-        label.toLocaleLowerCase().includes(searchText.toLocaleLowerCase()); // check with search text
+        label.toLocaleLowerCase().includes(searchText.toLocaleLowerCase()) ||
+        model_name?.some((model) =>
+          model.toLocaleLowerCase().includes(searchText.toLocaleLowerCase())
+        );
 
       const matchesFilteredRegions =
         !filteredRegions?.length ||
@@ -251,9 +258,8 @@ export const getFilteredResources = (
  */
 const applyAdditionalFilter = (
   resource: AlertInstance,
-  additionalFilters?: Record<
-    AlertAdditionalFilterKey,
-    AlertFilterType | undefined
+  additionalFilters?: Partial<
+    Record<AlertAdditionalFilterKey, AlertFilterType | undefined>
   >
 ): boolean => {
   if (!additionalFilters) {
@@ -353,15 +359,21 @@ export const getAlertResourceFilterProps = ({
   filterKey,
   handleFilterChange,
   handleFilteredRegionsChange: handleSelectionChange,
+  apiKeyOptions,
   endpointOptions,
+  modelOptions,
   regionOptions,
   tagOptions,
 }: FilterRendererProps): AlertResourceFiltersProps => {
   switch (filterKey) {
+    case 'apiKey':
+      return { apiKeyOptions, handleFilterChange };
     case 'endpoint':
       return { handleFilterChange, endpointOptions };
     case 'engineType':
       return { handleFilterChange };
+    case 'model':
+      return { handleFilterChange, modelOptions };
     case 'region':
       return { handleSelectionChange, regionOptions };
     case 'tags':

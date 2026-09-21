@@ -28,6 +28,7 @@ export interface CloudPulseResources {
   id: string;
   label: string;
   model_id?: string[];
+  model_name?: string[];
   region?: string;
   tags?: string[];
   volumeLinodeId?: string;

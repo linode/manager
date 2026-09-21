@@ -1,7 +1,9 @@
 import type { MemoExoticComponent } from 'react';
 
+import type { AlertsApiKeyFilterProps } from './AlertsApiKeyFilter';
 import type { AlertsEndpointFilterProps } from './AlertsEndpointFilter';
 import type { AlertsEngineOptionProps } from './AlertsEngineTypeFilter';
+import type { AlertsModelFilterProps } from './AlertsModelFilter';
 import type { AlertsRegionProps } from './AlertsRegionFilter';
 import type { AlertsTagFilterProps } from './AlertsTagsFilter';
 import type { CloudPulseServiceType } from '@linode/api-v4';
@@ -47,7 +49,13 @@ export type ServiceColumns<T> = Partial<
  * Defines the available filter keys that can be used to filter alerts.
  * This type will be extended in the future to include other attributes like tags, plan, etc.
  */
-export type AlertFilterKey = 'endpoint' | 'engineType' | 'region' | 'tags'; // will be extended to have tags, plan etc.,
+export type AlertFilterKey =
+  | 'apiKey'
+  | 'endpoint'
+  | 'engineType'
+  | 'model'
+  | 'region'
+  | 'tags'; // will be extended to have tags, plan etc.,
 
 /**
  * Represents the possible types for alert filter values.
@@ -59,11 +67,18 @@ export type AlertFilterType = boolean | number | string | string[] | undefined;
  * Defines additional filter keys that can be used beyond the primary ones.
  * Future Extensions: Additional attributes like 'tags' and 'plan' can be added here.
  */
-export type AlertAdditionalFilterKey = 'endpoint' | 'engineType' | 'tags'; // will be extended to have tags, plan etc.,
+export type AlertAdditionalFilterKey =
+  | 'apiKey'
+  | 'endpoint'
+  | 'engineType'
+  | 'model'
+  | 'tags'; // will be extended to have tags, plan etc.,
 
 export type AlertResourceFiltersProps =
+  | AlertsApiKeyFilterProps
   | AlertsEndpointFilterProps
   | AlertsEngineOptionProps
+  | AlertsModelFilterProps
   | AlertsRegionProps
   | AlertsTagFilterProps;
 

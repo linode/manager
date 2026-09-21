@@ -38,7 +38,10 @@ import type {
 /**
  * Fetches all API keys by paginating through all pages.
  */
-const getAllApiKeys = (passedParams: Params = {}, passedFilter: Filter = {}) =>
+export const getAllApiKeys = (
+  passedParams: Params = {},
+  passedFilter: Filter = {},
+) =>
   getAll<ApiKey>((params, filter) =>
     getApiKeys({ ...params, ...passedParams }, { ...filter, ...passedFilter }),
   )().then((data) => data.data);
