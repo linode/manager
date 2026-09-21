@@ -1,4 +1,4 @@
-import { useAccount } from '@linode/queries';
+import { useAccount, useInferenceModelsQuery } from '@linode/queries';
 import { isFeatureEnabledV2 } from '@linode/utilities';
 
 import Gemma from 'src/features/InferencePlatform/assets/icons/models/gemma.svg';
@@ -242,11 +242,29 @@ export const modelIconStyles = (modelLogo: string, cmTheme: Theme): object => {
 export const useIsInferencePlatformEnabled = (): {
   isInferencePlatformEnabled: boolean;
 } => {
-  const { data: account } = useAccount();
+  const { data: account, error: accountError } = useAccount();
   const flags = useFlags();
+
+  // A restricted user (no `account_viewer` grant) gets a 403 from
+  // `GET /v4/account`, which the Linode API surfaces as `{ reason:
+  // 'Unauthorized' }`. Only in that specific case do we fall back to
+  // probing `GET /v4beta/inference/models` — other failures (500,
+  // timeout, network) leave the gate closed so a transient outage on
+  // `/account` combined with a successful models request cannot silently
+  // enable the feature without confirming the capability.
+  const isAccountForbidden =
+    accountError?.[0]?.reason === 'Unauthorized' && !account;
+
+  const checkRestrictedUser =
+    isAccountForbidden && Boolean(flags?.inferencePlatform);
+  const { data: models } = useInferenceModelsQuery(checkRestrictedUser);
 
   if (!flags) {
     return { isInferencePlatformEnabled: false };
+  }
+
+  if (isAccountForbidden) {
+    return { isInferencePlatformEnabled: Boolean(models) };
   }
 
   const isInferencePlatformEnabled = isFeatureEnabledV2(
