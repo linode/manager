@@ -3,9 +3,11 @@ import { useNavigate } from '@tanstack/react-router';
 import React from 'react';
 
 import { DebouncedSearchTextField } from 'src/components/DebouncedSearchTextField';
+import { useFlags } from 'src/hooks/useFlags';
 import { useAllAlertNotificationChannelsQuery } from 'src/queries/cloudpulse/alerts';
 
 import { scrollToElement } from '../../Utils/AlertResourceUtils';
+import { shouldShowNotificationChannel } from '../../Utils/utils';
 import { NotificationChannelListTable } from './NotificationChannelListTable';
 
 export const NotificationChannelListing = () => {
@@ -21,17 +23,23 @@ export const NotificationChannelListing = () => {
 
   const topRef = React.useRef<HTMLDivElement>(null);
 
+  const flags = useFlags();
+  const supportedChannelTypes = flags.aclpAlerting?.notificationChannelTypes;
+
   const getNotificationChannelsList = React.useMemo(() => {
     if (!notificationChannels) {
       return [];
     }
+    const visibleChannels = notificationChannels.filter(({ channel_type }) =>
+      shouldShowNotificationChannel(channel_type, supportedChannelTypes)
+    );
     if (searchText) {
-      return notificationChannels.filter(({ label }) =>
+      return visibleChannels.filter(({ label }) =>
         label.toLowerCase().includes(searchText.toLowerCase())
       );
     }
-    return notificationChannels;
-  }, [notificationChannels, searchText]);
+    return visibleChannels;
+  }, [notificationChannels, searchText, supportedChannelTypes]);
 
   return (
     <Stack spacing={3}>

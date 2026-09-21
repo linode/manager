@@ -512,6 +512,72 @@ describe('CreateNotificationChannel', () => {
       expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled();
     });
   });
+
+  describe('Channel type feature flag', () => {
+    const baseFlags = {
+      accountAlertLimit: 10,
+      accountMetricLimit: 10,
+      alertDefinitions: true,
+      beta: false,
+      notificationChannels: true,
+      recentActivity: false,
+    };
+
+    const openChannelTypeSelect = async (
+      user: ReturnType<typeof userEvent.setup>
+    ) => {
+      await user.click(
+        within(screen.getByTestId(CHANNEL_TYPE_SELECT_TESTID)).getByRole(
+          'button',
+          { name: OPEN_BUTTON_LABEL }
+        )
+      );
+    };
+
+    it('should hide the Webhook option when the flag is email-only', async () => {
+      const user = userEvent.setup();
+
+      renderWithTheme(<CreateNotificationChannel />, {
+        flags: {
+          aclpAlerting: {
+            ...baseFlags,
+            notificationChannelTypes: ['email'],
+          },
+        },
+      });
+
+      await openChannelTypeSelect(user);
+
+      expect(
+        screen.getByRole('option', { name: EMAIL_OPTION_LABEL })
+      ).toBeVisible();
+      expect(
+        screen.queryByRole('option', { name: WEBHOOK_OPTION_LABEL })
+      ).not.toBeInTheDocument();
+    });
+
+    it('should show both options when the flag includes webhook', async () => {
+      const user = userEvent.setup();
+
+      renderWithTheme(<CreateNotificationChannel />, {
+        flags: {
+          aclpAlerting: {
+            ...baseFlags,
+            notificationChannelTypes: ['email', 'webhook'],
+          },
+        },
+      });
+
+      await openChannelTypeSelect(user);
+
+      expect(
+        screen.getByRole('option', { name: EMAIL_OPTION_LABEL })
+      ).toBeVisible();
+      expect(
+        screen.getByRole('option', { name: WEBHOOK_OPTION_LABEL })
+      ).toBeVisible();
+    });
+  });
 });
 
 const selectChannelType = async (

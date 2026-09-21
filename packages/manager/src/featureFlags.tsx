@@ -7,7 +7,7 @@ import React from 'react';
 import { LAUNCH_DARKLY_API_KEY } from './constants';
 
 import type { OCA } from './features/OneClickApps/types';
-import type { PriceObject, Region } from '@linode/api-v4';
+import type { ChannelType, PriceObject, Region } from '@linode/api-v4';
 import type {
   AlertStatusType,
   CloudPulseServiceType,
@@ -214,6 +214,7 @@ interface AclpAlerting {
   maxEmailChannelRecipients?: number;
   new?: boolean;
   notificationChannels: boolean;
+  notificationChannelTypes?: ChannelType[];
   recentActivity: boolean;
   systemChannelSupportedServices?: CloudPulseServiceType[]; // linode, dbaas, etc.
 }

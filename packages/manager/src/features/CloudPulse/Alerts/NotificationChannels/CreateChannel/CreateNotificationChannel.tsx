@@ -8,13 +8,14 @@ import React from 'react';
 import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form';
 
 import { Breadcrumb } from 'src/components/Breadcrumb/Breadcrumb';
+import { useFlags } from 'src/hooks/useFlags';
 import { useCreateNotificationChannel } from 'src/queries/cloudpulse/alerts';
 
 import {
-  channelTypeOptions,
   CREATE_CHANNEL_FAILED_MESSAGE,
   CREATE_CHANNEL_SUCCESS_MESSAGE,
 } from '../../constants';
+import { getFilteredChannelTypeOptions } from '../../Utils/utils';
 import { NotificationChannelTypeSelect } from './NotificationChannelTypeSelect';
 import { NotificationChannelWebhook } from './NotificationChannelWebhook';
 import { NotificationRecipients } from './NotificationRecipients';
@@ -46,6 +47,14 @@ const initialValues: CreateNotificationChannelForm = {
 };
 
 export const CreateNotificationChannel = () => {
+  const flags = useFlags();
+  const filteredChannelTypeOptions = React.useMemo(
+    () =>
+      getFilteredChannelTypeOptions(
+        flags.aclpAlerting?.notificationChannelTypes
+      ),
+    [flags.aclpAlerting?.notificationChannelTypes]
+  );
   const navigate = useNavigate();
   const formRef = React.useRef<HTMLFormElement>(null);
   // Navigate to the notification channels listing page on exit, e.g. on cancel or successful save
@@ -161,7 +170,7 @@ export const CreateNotificationChannel = () => {
                   error={fieldState.error?.message}
                   handleChannelTypeChange={handleChannelTypeChange}
                   onBlur={field.onBlur}
-                  options={channelTypeOptions}
+                  options={filteredChannelTypeOptions}
                   value={field.value}
                 />
               );
