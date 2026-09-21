@@ -36,6 +36,7 @@ import {
 } from 'src/features/Linodes/LinodeCreate/Tabs/utils/useGetLinodeCreateType';
 import { useIsReserveIpEnabled } from 'src/features/ReservedIps/utils';
 import { useFlags } from 'src/hooks/useFlags';
+import { useIsGpuRdmaPlanEnabled } from 'src/hooks/useIsGpuRdmaPlanEnabled';
 import { useSecureVMNoticesEnabled } from 'src/hooks/useSecureVMNoticesEnabled';
 import { useTabs } from 'src/hooks/useTabs';
 import { useVPCDualStack } from 'src/hooks/useVPCDualStack';
@@ -82,6 +83,7 @@ export const LinodeCreate = () => {
   });
   const { secureVMNoticesEnabled } = useSecureVMNoticesEnabled();
   const { isPasswordLessLinodesEnabled } = useIsPasswordLessLinodesEnabled();
+  const { isGpuRdmaPlanEnabled } = useIsGpuRdmaPlanEnabled();
   const { data: profile } = useProfile();
   const { isVMHostMaintenanceEnabled } = useVMHostMaintenanceEnabled();
   const { isReserveIpEnabled } = useIsReserveIpEnabled();
@@ -100,6 +102,7 @@ export const LinodeCreate = () => {
 
   const form = useForm<LinodeCreateFormValues, LinodeCreateFormContext>({
     context: {
+      isGpuRdmaPlanEnabled,
       isPasswordLessLinodesEnabled,
       isReserveIpEnabled,
       profile,
@@ -181,6 +184,7 @@ export const LinodeCreate = () => {
   const onSubmit: SubmitHandler<LinodeCreateFormValues> = async (values) => {
     const payload = getLinodeCreatePayload(values, {
       isDualStackEnabled,
+      isGpuRdmaPlanEnabled,
       isShowingNewNetworkingUI: true,
       isAclpAlertsEnabled: aclpServices?.linode?.alerts?.enabled,
       isAclpAlertsMode: isAclpAlertsModeCreateFlow,
