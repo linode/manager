@@ -6,8 +6,8 @@ import * as React from 'react';
 import { Controller, Resolver, useForm } from 'react-hook-form';
 
 import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
-import { useIsNATGatewaysEnabled } from 'src/features/NATGateways/utils';
 import { NATGatewaySelect } from 'src/features/VPCs/components/NATGatewaySelect';
+import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 
 import type { APIError, ModifySubnetPayload, Subnet } from '@linode/api-v4';
 

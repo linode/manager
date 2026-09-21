@@ -278,7 +278,7 @@ export const NATGatewaySelect = React.memo((props: Props) => {
         </SelectContainer>
 
         <InfoTooltipContainer>
-          <Tooltip tooltipPlacement="right" tooltipText={INFO_TOOLTIP_TEXT}>
+          <Tooltip tooltipPlacement="left" tooltipText={INFO_TOOLTIP_TEXT}>
             <Icon icon="info-outline" size="m" />
           </Tooltip>
         </InfoTooltipContainer>

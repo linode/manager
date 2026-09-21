@@ -6,10 +6,10 @@ import { FormProvider } from 'react-hook-form';
 
 import { DocumentTitleSegment } from 'src/components/DocumentTitle';
 import { LandingHeader } from 'src/components/LandingHeader';
-import { useIsNATGatewaysEnabled } from 'src/features/NATGateways/utils';
 import { VPC_GETTING_STARTED_LINK } from 'src/features/VPCs/constants';
 import { SubnetContent } from 'src/features/VPCs/VPCCreate/FormComponents/SubnetContent';
 import { useCreateVPC } from 'src/hooks/useCreateVPC';
+import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 
 import { CannotCreateVPCNotice } from './FormComponents/CannotCreateVPCNotice';
 import { StyledHeaderTypography } from './FormComponents/VPCCreateForm.styles';

@@ -5,8 +5,8 @@ import React from 'react';
 
 import { CopyTooltip } from 'src/components/CopyTooltip/CopyTooltip';
 import { TableCell } from 'src/components/TableCell';
-import { useIsNATGatewaysEnabled } from 'src/features/NATGateways/utils';
 import { useIsReserveIpEnabled } from 'src/features/ReservedIps/utils';
+import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 
 import {
   StyledCopyTooltip,

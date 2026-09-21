@@ -17,7 +17,7 @@ import { Link } from 'src/components/Link';
 import { useAPLAvailability } from 'src/features/Kubernetes/kubeUtils';
 import { AccessTable } from 'src/features/Linodes/AccessTable';
 import { ipTableId } from 'src/features/Linodes/LinodesDetail/LinodeNetworking/utils';
-import { useIsNATGatewaysEnabled } from 'src/features/NATGateways/utils';
+import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 import { useVPCDualStack } from 'src/hooks/useVPCDualStack';
 import { useKubernetesClusterQuery } from 'src/queries/kubernetes';
 

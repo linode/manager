@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import { ActionMenu } from 'src/components/ActionMenu/ActionMenu';
 import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
-import { useIsNATGatewaysEnabled } from 'src/features/NATGateways/utils';
+import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 
 import type { Subnet } from '@linode/api-v4';
 import type { Action } from 'src/components/ActionMenu/ActionMenu';

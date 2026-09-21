@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
 
-import { useIsNATGatewaysEnabled } from './utils';
+import { useIsNATGatewaysEnabled } from './useIsNATGatewaysEnabled';
 
 const queryMocks = vi.hoisted(() => ({
   useAccount: vi.fn().mockReturnValue({}),
