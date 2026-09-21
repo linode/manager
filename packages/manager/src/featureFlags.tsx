@@ -297,6 +297,18 @@ export interface Flags {
   databases: boolean;
   databaseValkey: BetaFeatureFlag;
   disableLargestGbPlans: boolean;
+  /**
+   * Gates the emergency vs. scheduled maintenance distinction (Type column) and the
+   * "Applied Policy" column on the account maintenance page (Fleet Ops Unified
+   * Maintenance Notification Framework, Milestone 1).
+   *
+   * This flag only takes effect when `vmHostMaintenance.enabled` is also true. When
+   * either flag is off, the Type column keeps taking its value from the raw
+   * maintenance `type` field (current production behavior) and the Applied Policy
+   * column is hidden. When both are true, the Type column shows `description`
+   * (Scheduled/Emergency) instead, and the Applied Policy column appears.
+   */
+  emergencyMaintenanceNotifications: boolean;
   fwRulesetsPrefixLists: FirewallRulesetsAndPrefixLists;
   gecko2: GeckoFeatureFlag;
   generationalPlansv2: GenerationalPlansFlag;

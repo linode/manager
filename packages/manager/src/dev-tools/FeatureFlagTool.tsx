@@ -111,6 +111,10 @@ const options: { flag: keyof Flags; label: string }[] = [
     label: 'VM Host Maintenance Policy',
   },
   {
+    flag: 'emergencyMaintenanceNotifications',
+    label: 'Emergency Maintenance Notifications (requires VM Host Maintenance)',
+  },
+  {
     flag: 'blockStorageContextualMetrics',
     label: 'Block Storage Contextual Metrics',
   },
