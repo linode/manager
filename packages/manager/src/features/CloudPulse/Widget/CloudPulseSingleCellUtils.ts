@@ -1,3 +1,4 @@
+import { convertStringToCamelCasesWithSpaces } from '../Utils/utils';
 import {
   formatDateTime,
   formatTimestamp,
@@ -6,6 +7,7 @@ import {
 import type {
   CloudPulseMetricsResponse,
   DateTimeWithPreset,
+  MetricAggregationType,
 } from '@linode/api-v4';
 import type { ChartData } from 'src/components/SingleKpiChart';
 
@@ -16,7 +18,7 @@ import type { ChartData } from 'src/components/SingleKpiChart';
  */
 export const calculateAggregatedValue = (
   data: ChartData[] | undefined,
-  aggFunction?: string
+  aggFunction?: MetricAggregationType
 ): number => {
   if (!data || data.length === 0) {
     return 0;
@@ -28,6 +30,10 @@ export const calculateAggregatedValue = (
     case 'avg': {
       const sum = data.reduce((acc, curr) => acc + (curr.value ?? 0), 0);
       return sum / data.length;
+    }
+
+    case 'count': {
+      return data.length;
     }
 
     case 'max': {
@@ -60,22 +66,24 @@ export const getWidgetPeriodLabel = (
   data: ChartData[]
 ): string => {
   if (duration.preset !== 'Reset') {
-    return duration.preset ?? 'Custom';
+    return convertStringToCamelCasesWithSpaces(duration.preset ?? 'Custom');
   }
 
   if (data && data.length > 0) {
     const startFormatted = formatTimestamp(
       data[0].timestamp * 1000,
-      duration.timeZone
+      duration.timeZone,
+      false
     );
     const endFormatted = formatTimestamp(
       data[data.length - 1].timestamp * 1000,
-      duration.timeZone
+      duration.timeZone,
+      false
     );
     return `${startFormatted} - ${endFormatted}`;
   }
 
-  return `${formatDateTime(duration.start, duration.timeZone, false)} - ${formatDateTime(duration.end, duration.timeZone, false)}`;
+  return `${formatDateTime(duration.start, duration.timeZone, false, false)} - ${formatDateTime(duration.end, duration.timeZone, false, false)}`;
 };
 
 export const isCloudPulseMetricsResponse = (

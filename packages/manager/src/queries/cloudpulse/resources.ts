@@ -64,6 +64,8 @@ export const useResourcesQuery = (
           clusterSize: resource.cluster_size,
           volumeLinodeId: String(resource.linode_id),
           volumeLinodeLabel: resource.linode_label,
+          model_id: resource.allowed_models,
+          model_name: resource.allowed_models,
         };
       });
     },

@@ -5,6 +5,7 @@ import { useFlags } from 'src/hooks/useFlags';
 import { useCloudPulseMetricsQuery } from 'src/queries/cloudpulse/metrics';
 
 import { getCloudPulseMetricRequest } from '../Utils/CloudPulseWidgetUtils';
+import { constructAdditionalRequestFilters } from '../Utils/FilterBuilder';
 import { humanizeLargeData } from '../Utils/utils';
 import {
   calculateAggregatedValue,
@@ -28,7 +29,11 @@ export const CloudPulseSingleCellWidget = React.memo(
       authToken,
       isJweTokenFetching,
       timeStamp,
+      additionalFilters,
+      isActiveGroup,
     } = props;
+
+    const filters = constructAdditionalRequestFilters(additionalFilters ?? []); // any global level filters should be passed
 
     const {
       data: metricsList,
@@ -46,6 +51,9 @@ export const CloudPulseSingleCellWidget = React.memo(
           region,
           serviceType,
         }),
+        filters: filters.length
+          ? [...filters, ...(widget.filters ?? [])]
+          : undefined,
       },
       {
         authToken,
@@ -53,6 +61,8 @@ export const CloudPulseSingleCellWidget = React.memo(
         label: widget.label,
         timeStamp,
         url: flags.aclpReadEndpoint!,
+        shouldRefresh: isActiveGroup,
+        isActiveGroup: isActiveGroup ?? false,
       }
     );
     const singleMetricChartData = React.useMemo(() => {
@@ -76,9 +86,9 @@ export const CloudPulseSingleCellWidget = React.memo(
 
       return calculateAggregatedValue(
         singleMetricChartData,
-        widget.aggregate_function
+        widget.summary_level_aggregate_function
       );
-    }, [singleMetricChartData, widget.aggregate_function]);
+    }, [singleMetricChartData, widget.summary_level_aggregate_function]);
 
     const periodLabel = React.useMemo(
       () => getWidgetPeriodLabel(duration, singleMetricChartData),

@@ -11,11 +11,12 @@ import { FormControlLabel, Stack } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import type { ChangeEvent } from 'react';
 import React from 'react';
-import { useController, useFormContext } from 'react-hook-form';
+import { useController, useFormContext, useWatch } from 'react-hook-form';
 
 import { FormLabel } from 'src/components/FormLabel';
+import { useIsGpuRdmaPlanEnabled } from 'src/hooks/useIsGpuRdmaPlanEnabled';
 
-import { getDefaultFirewallForInterfacePurpose } from './utilities';
+import { getDefaultFirewallForInterfacePurpose, isRDMAPlan } from './utilities';
 
 import type { LinodeCreateFormValues } from '../utilities';
 import type { InterfacePurpose } from '@linode/api-v4';
@@ -57,6 +58,10 @@ export const InterfaceType = ({ disabled, index }: Props) => {
   const firewallsByPurpose = React.useRef<
     Partial<Record<InterfacePurpose, null | number>>
   >({});
+
+  const selectedPlanId = useWatch({ control, name: 'type' });
+  const { isGpuRdmaPlanEnabled } = useIsGpuRdmaPlanEnabled();
+  const isRDMA = isGpuRdmaPlanEnabled && isRDMAPlan(selectedPlanId);
 
   const { field } = useController({
     control,
@@ -127,21 +132,36 @@ export const InterfaceType = ({ disabled, index }: Props) => {
     }
   };
 
+  const networkConnectionTooltipText = disabled ? (
+    'You cannot use Configuration Profile Interfaces when deploying to a new Linode from a backup.'
+  ) : (
+    <Stack spacing={1.5}>
+      <Typography>
+        Network connection for management and general application traffic.
+      </Typography>
+      <Typography>
+        A public interface is assigned by default to ensure the Linode can boot,
+        but you can choose a VPC or VLAN instead. Additional interfaces can be
+        added later.
+      </Typography>
+    </Stack>
+  );
+
   return (
     <FormControl>
       <Box alignItems="center" display="flex" flexDirection="row" mt={1}>
-        <FormLabel id="network-connection-label">Network Connection</FormLabel>
-        {disabled && (
-          <TooltipIcon
-            status="info"
-            sxTooltipIcon={{
-              padding: 0,
-              marginLeft: '8px',
-              marginBottom: '8px',
-            }}
-            text="You cannot use Configuration Profile Interfaces when deploying to a new Linode from a backup."
-          />
-        )}
+        <FormLabel id="network-connection-label" sx={{ fontSize: '16px' }}>
+          Network Connection{isRDMA ? ' (Regular)' : ''}
+        </FormLabel>
+        <TooltipIcon
+          status="info"
+          sxTooltipIcon={{
+            padding: 0,
+            marginLeft: '8px',
+            marginBottom: '8px',
+          }}
+          text={networkConnectionTooltipText}
+        />
       </Box>
       <RadioGroup
         aria-describedby="network-connection-helper-text"

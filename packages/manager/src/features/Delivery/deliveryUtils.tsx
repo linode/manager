@@ -24,6 +24,8 @@ import { useFlags } from 'src/hooks/useFlags';
 import type {
   CustomHTTPSDetailsExtended,
   DestinationType,
+  StreamsQuota,
+  TrafficPeakDetailsExtended,
 } from '@linode/api-v4';
 import type { AutocompleteRenderOptionState } from '@mui/material';
 import type {
@@ -40,6 +42,7 @@ export const useACLPLogsFlags = (): {
   isACLPLogsBearerTokenAuthEnabled: boolean;
   isACLPLogsNew: boolean;
   isPrivateKeyPassphraseEnabled: boolean;
+  isTrafficPeakEnabled: boolean;
 } => {
   const flags = useFlags();
 
@@ -48,6 +51,7 @@ export const useACLPLogsFlags = (): {
     isACLPLogsNew: !!flags.aclpLogs?.new,
     isPrivateKeyPassphraseEnabled:
       !!flags.aclpLogs?.privateKeyPassphraseEnabled,
+    isTrafficPeakEnabled: !!flags.aclpLogs?.trafficPeakEnabled,
   };
 };
 
@@ -148,9 +152,16 @@ export const getDestinationPayloadDetails = (
     return finalCustomHTTPSDetails;
   } else if ('path' in details && details.path === '') {
     return omitProps(details, ['path']);
+  } else if (type === destinationType.TrafficPeak) {
+    const trafficPeakDetails = details as TrafficPeakDetailsExtended;
+    if (!trafficPeakDetails.content_type) {
+      return omitProps(trafficPeakDetails, [
+        'content_type',
+      ]) as TrafficPeakDetailsExtended;
+    }
   }
 
-  return details;
+  return details as DestinationDetailsPayload;
 };
 
 export const getStreamDescription = (stream: Stream) => {
@@ -159,6 +170,23 @@ export const getStreamDescription = (stream: Stream) => {
 
 export const getDestinationDescription = (destination: Destination) => {
   return `${getDestinationTypeOption(destination.type)?.label}`;
+};
+
+export const isStreamCreationLimitReached = (
+  streamsQuotas: StreamsQuota[] | undefined,
+  allStreams: Stream[] | undefined
+) => {
+  if (!streamsQuotas?.length) {
+    return false;
+  }
+
+  return streamsQuotas.every(({ quota_limit, quota_type }) => {
+    const streamType = quota_type.replace('logs-streams-', '');
+    const streamsOfType = (allStreams ?? []).filter(
+      ({ type }) => type === streamType
+    );
+    return streamsOfType.length >= quota_limit;
+  });
 };
 
 export const useIsLkeEAuditLogsTypeSelectionEnabled = (): boolean => {

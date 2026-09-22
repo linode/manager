@@ -14,8 +14,10 @@ import type {
   ChatResponseBody,
   CreateApiKeyPayload,
   CreateApiKeyResponse,
+  InferenceModel,
   InferenceModelsResponse,
   InferenceUsage,
+  InferenceUsageCredits,
   InferenceUsageRequest,
   UpdateApiKeyPayload,
 } from './types';
@@ -109,6 +111,35 @@ export const getInferenceModels = () =>
   );
 
 /**
+ * getInferenceModelsResourcePage
+ *
+ * Returns a paginated list of API keys for the Inference Platform.
+ */
+export const getInferenceModelsResourcePage = (
+  params?: Params,
+  filter?: Filter,
+) =>
+  Request<ResourcePage<InferenceModelsResponse>>(
+    setURL(`${BETA_API_ROOT}/inference/models`),
+    setMethod('GET'),
+    setParams(params),
+    setXFilter(filter),
+  );
+
+/**
+ * getInferenceModelDetail
+ *
+ * Returns the full details for a single inference model.
+ */
+export const getInferenceModelDetail = (modelId: string) =>
+  Request<InferenceModel>(
+    setURL(
+      `${BETA_API_ROOT}/inference/models/${encodeURIComponent(modelId)}/detail`,
+    ),
+    setMethod('GET'),
+  );
+
+/**
  * getInferenceUsage
  *
  * Returns usage statistics for the Inference Platform.
@@ -120,4 +151,16 @@ export const getInferenceUsage = (data?: InferenceUsageRequest) =>
     setURL(`${BETA_API_ROOT}/inference/usage`),
     setMethod('POST'),
     setData(data),
+  );
+
+/**
+ * getInferenceUsageCredits
+ *
+ * Returns the current credits (total, used, remaining) for the
+ * authenticated account's Inference Platform usage.
+ */
+export const getInferenceUsageCredits = () =>
+  Request<InferenceUsageCredits>(
+    setURL(`${BETA_API_ROOT}/inference/usage/credits`),
+    setMethod('GET'),
   );

@@ -722,6 +722,18 @@ export const CreateVPCInterfaceSchema = object({
   ipv6: ipv6Interface,
 });
 
+const CreateRDMAVPCInterfaceIpv4AddressSchema = object({
+  address: string().required('RDMA VPC IPv4 is required.'),
+  primary: boolean().optional(),
+});
+
+export const CreateRDMAVPCInterfaceSchema = object({
+  subnet_id: number().required('Subnet is required.'),
+  ipv4: object({
+    addresses: array().of(CreateRDMAVPCInterfaceIpv4AddressSchema),
+  }).notRequired(),
+}).notRequired();
+
 export const CreateLinodeInterfaceSchema = object({
   firewall_id: number().nullable(),
   default_route: object({
@@ -731,6 +743,11 @@ export const CreateLinodeInterfaceSchema = object({
     .notRequired()
     .default(null),
   vpc: CreateVPCInterfaceSchema.notRequired().default(null),
+  /**
+   * RDMA VPC interfaces are only valid for RDMA-capable plans and must be attached
+   * to a RDMA VPC subnet. They share the same shape as a regular VPC interface.
+   */
+  rdma_vpc: CreateRDMAVPCInterfaceSchema.nullable().default(undefined),
   public: object({
     ipv4: object({
       addresses: array().of(BaseInterfaceIPv4AddressSchema),

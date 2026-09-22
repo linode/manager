@@ -1,4 +1,4 @@
-import { type SubnetNATGatewayDetail } from '../natgateways/types';
+import { type AssignedNATGatewayDetail } from '../natgateways/types';
 
 export interface VPCIPv6 {
   range?: string;
@@ -47,12 +47,8 @@ interface VPCIPv6Subnet {
   range: string;
 }
 
-/**
- * NAT Gateway reference in CREATE/UPDATE subnet payloads.
- * Only the ID is sent to the API.
- */
-interface SubnetNATGatewayPayload {
-  id: number;
+export interface SubnetNATGatewayPayload {
+  id: null | number;
 }
 
 export interface CreateSubnetPayload {
@@ -70,14 +66,14 @@ export interface Subnet {
   ipv6?: VPCIPv6Subnet[];
   label: string;
   linodes: SubnetAssignedLinodeData[];
-  natgateway?: SubnetNATGatewayDetail;
+  natgateway?: AssignedNATGatewayDetail;
   nodebalancers: SubnetAssignedNodeBalancerData[];
   updated: string;
 }
 
 export interface ModifySubnetPayload {
   label: string;
-  natgateway?: null | SubnetNATGatewayPayload;
+  natgateway?: SubnetNATGatewayPayload;
 }
 
 export interface SubnetLinodeInterfaceData {

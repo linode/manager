@@ -38,8 +38,8 @@ import {
 } from '../Utils/utils';
 import { CloudPulseAggregateFunction } from './components/CloudPulseAggregateFunction';
 import { CloudPulseGraphPdfWrapper } from './components/CloudPulseGraphPdfWrapper';
+import { CloudPulseGraphPicker } from './components/CloudPulseGraphPicker';
 import { CloudPulseIntervalSelect } from './components/CloudPulseIntervalSelect';
-import { CloudPulseLineGraph } from './components/CloudPulseLineGraph';
 import { CloudPulseDimensionFiltersSelect } from './components/DimensionFilters/CloudPulseDimensionFiltersSelect';
 import { ZoomIcon } from './components/Zoomer';
 import { CloudPulseWidgetCSVDownloader } from './csv/CloudPulseWidgetCSVDownloader';
@@ -57,8 +57,7 @@ import type {
   TimeGranularity,
   Widgets,
 } from '@linode/api-v4';
-import type { DataSet } from 'src/components/AreaChart/AreaChart';
-import type { DataPlot } from 'src/components/chartTypes';
+import type { DataPlot, DataSet } from 'src/components/chartTypes';
 import type { MetricsDisplayRow } from 'src/components/LineGraph/MetricsDisplay';
 
 export interface CloudPulseWidgetProperties {
@@ -108,6 +107,11 @@ export interface CloudPulseWidgetProperties {
   globalFilterGroupBy: string[];
 
   /**
+   * False when the widget's group is mounted but hidden behind another tab.
+   */
+  isActiveGroup?: boolean;
+
+  /**
    * Jwe token fetching status check
    */
   isJweTokenFetching: boolean;
@@ -138,14 +142,19 @@ export interface CloudPulseWidgetProperties {
   serviceType: CloudPulseServiceType;
 
   /**
+   * Flag to indicate whether to show the non-table legend in the widget
+   */
+  showNonTableLegend?: boolean;
+
+  /**
    * optional timestamp to pass as react query param to forcefully re-fetch data
    */
   timeStamp?: number;
-
   /**
    * this should come from dashboard, which maintains map for service types in a separate API call
    */
   unit: string;
+
   /**
    * color index to be selected from available them if not theme is provided by user
    */
@@ -206,6 +215,8 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
     linodeRegion,
     dashboardId,
     region,
+    showNonTableLegend = false,
+    isActiveGroup = true,
   } = props;
   const [dimensionFilters, setDimensionFilters] = React.useState<
     MetricsDimensionFilter[] | undefined
@@ -366,10 +377,12 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
   /**
    *
    * @param intervalValue : TimeGranularity object selected from the interval select
+   * @param reason : 'user' for a manual pick, 'duration-change' when the duration
+   * invalidated the previous selection (already persisted by the global duration update)
    */
   const handleIntervalChange = React.useCallback(
-    (intervalValue: TimeGranularity) => {
-      if (savePref) {
+    (intervalValue: TimeGranularity, reason: 'duration-change' | 'user') => {
+      if (savePref && reason === 'user') {
         updatePreferences(widget.label, {
           [TIME_GRANULARITY]: { ...intervalValue },
         });
@@ -382,7 +395,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
         };
       });
     },
-    []
+    [savePref, updatePreferences, widget.label]
   );
   const handleGroupByChange = React.useCallback(
     (
@@ -470,7 +483,8 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
       label: widget.label,
       timeStamp,
       url: flags.aclpReadEndpoint!,
-      shouldRefresh: !isZoomed,
+      shouldRefresh: !isZoomed && isActiveGroup,
+      isActiveGroup: isActiveGroup ?? false,
     }
   );
   let data: DataSet[] = [];
@@ -570,6 +584,10 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
   const resourceLabels = resources
     .filter((resource) => entityIds.includes(resource.id.toString()))
     .map((resource) => resource.label);
+  const isWidgetGroupByNotNeeded =
+    getGlobalSelectedDashboard()?.widget_groups?.some(
+      (widgetGroup) => widgetGroup.group_by_type === 'toggles'
+    );
   return (
     <>
       <GridLegacy container item lg={widget.size} xs={12}>
@@ -676,20 +694,21 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                   />
                 )}
                 <Box sx={{ display: 'flex', gap: 1, marginTop: 1 }}>
-                  {flags.aclp?.showWidgetDimensionFilters && (
-                    <CloudPulseDimensionFiltersSelect
-                      dashboardId={dashboardId}
-                      dimensionOptions={filteredDimensions ?? []}
-                      drawerLabel={availableMetrics?.label ?? ''}
-                      handleSelectionChange={handleDimensionFiltersChange}
-                      selectedDimensions={filteredSelections}
-                      selectedEntities={entityIds}
-                      selectedRegions={
-                        linodeRegion ? [linodeRegion] : undefined
-                      }
-                      serviceType={serviceType}
-                    />
-                  )}
+                  {flags.aclp?.showWidgetDimensionFilters &&
+                    serviceType !== 'inference' && (
+                      <CloudPulseDimensionFiltersSelect
+                        dashboardId={dashboardId}
+                        dimensionOptions={filteredDimensions ?? []}
+                        drawerLabel={availableMetrics?.label ?? ''}
+                        handleSelectionChange={handleDimensionFiltersChange}
+                        selectedDimensions={filteredSelections}
+                        selectedEntities={entityIds}
+                        selectedRegions={
+                          linodeRegion ? [linodeRegion] : undefined
+                        }
+                        serviceType={serviceType}
+                      />
+                    )}
                   {filterConfig && flags.aclp?.enableCSVDownload && (
                     <CloudPulseTooltip
                       key="csv-download-tooltip"
@@ -730,15 +749,17 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                       />
                     </CloudPulseTooltip>
                   )}
-                  <WidgetFilterGroupByRenderer
-                    dashboardId={dashboardId}
-                    handleChange={handleGroupByChange}
-                    label={widget.label}
-                    metric={widget.metric}
-                    preferenceGroupBy={groupBy}
-                    savePreferences={savePref}
-                    serviceType={serviceType}
-                  />
+                  {!isWidgetGroupByNotNeeded && (
+                    <WidgetFilterGroupByRenderer
+                      dashboardId={dashboardId}
+                      handleChange={handleGroupByChange}
+                      label={widget.label}
+                      metric={widget.metric}
+                      preferenceGroupBy={groupBy}
+                      savePreferences={savePref}
+                      serviceType={serviceType}
+                    />
+                  )}
                   <ZoomIcon
                     handleZoomToggle={handleZoomToggle}
                     zoomIn={widget?.size === 12}
@@ -746,7 +767,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                 </Box>
               </Stack>
             </Stack>
-            <CloudPulseLineGraph
+            <CloudPulseGraphPicker
               areas={areas}
               ariaLabel={ariaLabel ? ariaLabel : ''}
               data={data}
@@ -758,7 +779,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                   : undefined
               }
               height={424}
-              legendRows={legendRows}
+              legendRows={showNonTableLegend ? undefined : legendRows}
               loading={widgetLoading} // keep loading until we are trying to fetch the refresh token
               onHiddenDataPlotChanges={onHiddenAreasChange}
               onZoomChange={handleZoomStateChange}
@@ -776,7 +797,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
           </Paper>
         </Stack>
       </GridLegacy>
-      {isExporting && (
+      {isExporting && isActiveGroup && (
         <Box
           sx={{
             position: 'absolute',

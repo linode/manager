@@ -1,4 +1,8 @@
-import { useInferenceUsageQuery } from '@linode/queries';
+import {
+  useInferenceUsageCreditsSummaryQuery,
+  useInferenceUsageQuery,
+  useProfile,
+} from '@linode/queries';
 import { Box, Stack } from '@linode/ui';
 import React from 'react';
 
@@ -7,6 +11,7 @@ import { ChartCard } from 'src/features/InferencePlatform/Usage/ChartCard/ChartC
 import { DonutChartDynamic } from 'src/features/InferencePlatform/Usage/DonutChartDynamic/DonutChartDynamic';
 import { FilterBar } from 'src/features/InferencePlatform/Usage/FilterBar/FilterBar';
 import { MetricsByToolbar } from 'src/features/InferencePlatform/Usage/MetricsByToolbar/MetricsByToolbar';
+import { TokenLimitStatus } from 'src/features/InferencePlatform/Usage/TokenLimitStatus/TokenLimitStatus';
 import { TokensUsedChart } from 'src/features/InferencePlatform/Usage/TokensUsedChart/TokensUsedChart';
 import {
   InputTokensChartDynamic,
@@ -16,6 +21,7 @@ import {
   UsageDataProvider,
   useUsageData,
 } from 'src/features/InferencePlatform/Usage/UsageDataContext';
+import { useFlags } from 'src/hooks/useFlags';
 
 import { transformAllUsageData } from './usageUtils';
 
@@ -66,6 +72,13 @@ const UsageContent = ({
   selectedValue,
 }: UsageContentProps) => {
   const dynamicData = useUsageData();
+  const flags = useFlags();
+
+  // Account-level credits, used by the Monthly Token Limit widget.
+  const { data: tokenLimit, isLoading: isTokenLimitLoading } =
+    useInferenceUsageCreditsSummaryQuery(
+      Boolean(flags.inferencePlatform2026Beta)
+    );
 
   // Check if we have real data or just the "no-data" placeholder
   const hasRealData = React.useMemo(() => {
@@ -148,6 +161,11 @@ const UsageContent = ({
         onModelChange={onSelectionChange}
         selectedApiKey={selectedValue}
         selectedModel={selectedValue}
+      />
+
+      <TokenLimitStatus
+        isLoading={isTokenLimitLoading}
+        tokenLimit={tokenLimit}
       />
 
       <Stack direction={{ lg: 'row', xs: 'column' }} gap={2}>
@@ -293,6 +311,8 @@ const UsageContent = ({
 };
 
 export const Usage = () => {
+  const { data: profile } = useProfile();
+
   // Track grouping mode - affects API call and chart labels
   const [metricsByValue, setMetricsByValue] = React.useState<
     'api-key' | 'model'
@@ -318,8 +338,8 @@ export const Usage = () => {
   const {
     data: apiUsageData,
     error: usageError,
-    isFetching,
     isError: isUsageError,
+    isLoading,
   } = useInferenceUsageQuery({
     granularity: 'hour',
     group_by: metricsByValue === 'api-key' ? 'api-key' : 'model',
@@ -358,9 +378,16 @@ export const Usage = () => {
     return transformAllUsageData(
       usageDataForCharts,
       metricsByValue,
-      selectedValue.value
+      selectedValue.value,
+      profile?.timezone
     );
-  }, [apiUsageData, isUsageNotFound, metricsByValue, selectedValue.value]);
+  }, [
+    apiUsageData,
+    isUsageNotFound,
+    metricsByValue,
+    profile?.timezone,
+    selectedValue.value,
+  ]);
 
   return (
     <UsageDataProvider
@@ -371,7 +398,7 @@ export const Usage = () => {
     >
       <UsageContent
         allGroups={allGroups}
-        isLoading={isFetching}
+        isLoading={isLoading}
         metricsByValue={metricsByValue}
         onMetricsByChange={handleMetricsByChange}
         onSelectionChange={setSelectedValue}

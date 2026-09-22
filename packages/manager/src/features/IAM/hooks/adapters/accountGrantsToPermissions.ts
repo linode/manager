@@ -69,6 +69,9 @@ export const accountGrantsToPermissions = (
     create_linode: unrestricted || globalGrants?.add_linodes,
     // AccountVolumeAdmin
     create_volume: unrestricted || globalGrants?.add_volumes,
+    list_volume_quotas: hasReadAccess,
+    view_volume_quota: hasReadAccess,
+    view_volume_quota_usage: hasReadAccess,
     // AccountNodeBalancerAdmin
     create_nodebalancer: unrestricted || globalGrants?.add_nodebalancers,
     // AccountImageAdmin
@@ -76,6 +79,8 @@ export const accountGrantsToPermissions = (
     upload_image: unrestricted || globalGrants?.add_images,
     // AccountVPCAdmin
     create_vpc: unrestricted || globalGrants?.add_vpcs,
+    // AccountLkeClusterAdmin
+    create_lkecluster: unrestricted || globalGrants?.add_lkes,
     // AccountOAuthClientAdmin
     create_oauth_client: true,
     update_oauth_client: true,

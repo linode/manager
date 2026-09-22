@@ -8,6 +8,18 @@ import { MaskableText } from './MaskableText';
 import type { MaskableTextProps } from './MaskableText';
 import type { ManagerPreferences } from '@linode/utilities';
 
+const queryMocks = vi.hoisted(() => ({
+  usePreferences: vi.fn().mockReturnValue({}),
+}));
+
+vi.mock('@linode/queries', async () => {
+  const actual = await vi.importActual('@linode/queries');
+  return {
+    ...actual,
+    usePreferences: queryMocks.usePreferences,
+  };
+});
+
 describe('MaskableText', () => {
   const maskedText = '•••••••••••';
   const plainText = 'my-username';
@@ -19,18 +31,6 @@ describe('MaskableText', () => {
   };
 
   const preference: ManagerPreferences['maskSensitiveData'] = true;
-
-  const queryMocks = vi.hoisted(() => ({
-    usePreferences: vi.fn().mockReturnValue({}),
-  }));
-
-  vi.mock('@linode/queries', async () => {
-    const actual = await vi.importActual('@linode/queries');
-    return {
-      ...actual,
-      usePreferences: queryMocks.usePreferences,
-    };
-  });
 
   queryMocks.usePreferences.mockReturnValue({
     data: preference,

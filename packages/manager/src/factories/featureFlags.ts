@@ -26,6 +26,7 @@ export const flagsFactory = Factory.Sync.makeFactory<Partial<Flags>>({
     cloneAlertDefinition: true,
     recentActivity: false,
     notificationChannels: true,
+    notificationChannelTypes: ['email', 'webhook'],
     editDisabledStatuses: ['failed', 'provisioning', 'enabling', 'disabling'],
   },
   aclpServices: {

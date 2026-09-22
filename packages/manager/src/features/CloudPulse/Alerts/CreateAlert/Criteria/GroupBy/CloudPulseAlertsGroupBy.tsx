@@ -12,6 +12,10 @@ import { Controller, useFormContext, useWatch } from 'react-hook-form';
 
 import { useFlags } from 'src/hooks/useFlags';
 
+import {
+  ENTITY_DIMENSION,
+  entityGroupByConfigByServiceType,
+} from '../../../constants';
 import { getAlertBoxStyles } from '../../../Utils/utils';
 
 import type { Item } from '../../../constants';
@@ -29,10 +33,7 @@ interface Props {
   name: FieldPathByValue<CreateAlertDefinitionForm, string[] | undefined>;
 }
 
-const ENTITY_OPTION: Item<string, string> = {
-  label: 'Entity',
-  value: 'entity_id',
-};
+const DEFAULT_ENTITY_LABEL = 'Entity';
 
 const MAX_DIMENSIONS = 5;
 
@@ -43,7 +44,9 @@ export const CloudPulseAlertsGroupBy = ({ metricDefinitions, name }: Props) => {
     useFormContext<CreateAlertDefinitionForm>();
 
   const serviceType = useWatch({ control, name: 'serviceType' });
-  const isObjectStorage = serviceType === 'objectstorage';
+  const entityConfig =
+    entityGroupByConfigByServiceType[serviceType ?? ''] ?? {};
+  const isEntityRemovable = entityConfig.removable ?? false;
   const isFirstRender = React.useRef(true);
 
   React.useEffect(() => {
@@ -54,20 +57,29 @@ export const CloudPulseAlertsGroupBy = ({ metricDefinitions, name }: Props) => {
       return;
     }
 
-    // Ensure entity_id is always present for non-objectstorage services
+    // Start inference alerts with entity_id while allowing it to be removed later.
     const currentValues = getValues(name) ?? [];
-    if (!currentValues.includes(ENTITY_OPTION.value)) {
-      setValue(name, [ENTITY_OPTION.value, ...currentValues]);
+    if (
+      serviceType !== 'objectstorage' &&
+      !currentValues.includes(ENTITY_DIMENSION)
+    ) {
+      setValue(name, [ENTITY_DIMENSION, ...currentValues]);
     }
   }, [getValues, name, serviceType, setValue]);
 
   const options = React.useMemo<Item<string, string>[]>(() => {
+    const config = entityGroupByConfigByServiceType[serviceType ?? ''];
+    const excludedDimensions = config?.excludedDimensions ?? [];
+
     const map = new Map<string, string>();
-    map.set(ENTITY_OPTION.value, ENTITY_OPTION.label);
+    map.set(ENTITY_DIMENSION, config?.label ?? DEFAULT_ENTITY_LABEL);
 
     // Build unique dimension options from metric definitions
     for (const metricDefinition of metricDefinitions ?? []) {
       for (const dimension of metricDefinition.dimensions ?? []) {
+        if (excludedDimensions.includes(dimension.dimension_label)) {
+          continue;
+        }
         if (!map.has(dimension.dimension_label)) {
           map.set(dimension.dimension_label, dimension.label);
         }
@@ -78,14 +90,14 @@ export const CloudPulseAlertsGroupBy = ({ metricDefinitions, name }: Props) => {
       label,
       value,
     }));
-  }, [metricDefinitions]);
+  }, [metricDefinitions, serviceType]);
 
   const getNextValues = (values: string[]): string[] => {
     let nextValues = values;
 
-    // Prevent removing entity_id for non-objectstorage services
-    if (!isObjectStorage && !nextValues.includes(ENTITY_OPTION.value)) {
-      nextValues = [ENTITY_OPTION.value, ...nextValues];
+    // Prevent removing entity_id when it is a required grouping dimension.
+    if (!isEntityRemovable && !nextValues.includes(ENTITY_DIMENSION)) {
+      nextValues = [ENTITY_DIMENSION, ...nextValues];
     }
 
     // Enforce max dimension selection limit
@@ -141,8 +153,8 @@ export const CloudPulseAlertsGroupBy = ({ metricDefinitions, name }: Props) => {
               disabled={!serviceType}
               errorText={fieldState.error?.message}
               getOptionDisabled={(option) => {
-                // Prevent disabling/removing Entity for non-objectstorage services
-                if (!isObjectStorage && option.value === ENTITY_OPTION.value) {
+                // Prevent disabling/removing Entity when it is required.
+                if (!isEntityRemovable && option.value === ENTITY_DIMENSION) {
                   return true;
                 }
 
@@ -160,11 +172,11 @@ export const CloudPulseAlertsGroupBy = ({ metricDefinitions, name }: Props) => {
               noMarginTop
               onBlur={field.onBlur}
               onChange={(_, newValue, reason, details) => {
-                // Ignore entity removal for non-objectstorage services
+                // Ignore entity removal when it is required.
                 if (
                   reason === 'removeOption' &&
-                  !isObjectStorage &&
-                  details?.option.value === ENTITY_OPTION.value
+                  !isEntityRemovable &&
+                  details?.option.value === ENTITY_DIMENSION
                 ) {
                   return;
                 }
@@ -180,7 +192,7 @@ export const CloudPulseAlertsGroupBy = ({ metricDefinitions, name }: Props) => {
 
                   // Show delete icon only when chip is removable
                   const shouldShowDeleteIcon =
-                    option.value !== ENTITY_OPTION.value || isObjectStorage;
+                    option.value !== ENTITY_DIMENSION || isEntityRemovable;
 
                   return (
                     <Chip
@@ -196,7 +208,7 @@ export const CloudPulseAlertsGroupBy = ({ metricDefinitions, name }: Props) => {
                       style={{
                         // Highlight fixed Entity chip differently
                         backgroundColor:
-                          option.value === ENTITY_OPTION.value &&
+                          option.value === ENTITY_DIMENSION &&
                           !shouldShowDeleteIcon
                             ? theme.tokens.alias.Background.Neutralsubtle
                             : undefined,

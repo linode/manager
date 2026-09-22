@@ -558,6 +558,7 @@ describe('getDoesEmployeeNeedToAssignFirewall', () => {
               default_route: null,
               vlan: null,
               firewall_id: null,
+              rdma_vpc: null,
             },
           ],
           'linode'
@@ -577,6 +578,7 @@ describe('getDoesEmployeeNeedToAssignFirewall', () => {
               firewall_id: 5,
               default_route: null,
               vlan: null,
+              rdma_vpc: null,
             },
           ],
           'linode'
@@ -596,6 +598,7 @@ describe('getDoesEmployeeNeedToAssignFirewall', () => {
               firewall_id: null,
               default_route: null,
               vlan: null,
+              rdma_vpc: null,
             },
           ],
           'linode'
@@ -615,6 +618,7 @@ describe('getDoesEmployeeNeedToAssignFirewall', () => {
               default_route: null,
               vlan: { vlan_label: 'my-vlan-1' },
               firewall_id: null,
+              rdma_vpc: null,
             },
           ],
           'linode'
@@ -636,6 +640,7 @@ describe('getDoesEmployeeNeedToAssignFirewall', () => {
               vlan: null,
               default_route: null,
               firewall_id: null,
+              rdma_vpc: null,
             },
             {
               vpc: null,
@@ -644,6 +649,7 @@ describe('getDoesEmployeeNeedToAssignFirewall', () => {
               default_route: null,
               vlan: { vlan_label: 'my-vlan-1' },
               firewall_id: null,
+              rdma_vpc: null,
             },
           ],
           'linode'

@@ -5,7 +5,6 @@ import React from 'react';
 import { useFlags } from 'src/hooks/useFlags';
 
 import { CloudPulseErrorPlaceholder } from '../shared/CloudPulseErrorPlaceholder';
-import { createObjectCopy } from '../Utils/utils';
 import { CloudPulseSingleCellWidget } from './CloudPulseSingleCellWidget';
 import { CloudPulseWidget } from './CloudPulseWidget';
 import {
@@ -30,11 +29,15 @@ import type {
   Widgets,
 } from '@linode/api-v4';
 
-interface WidgetProps {
+export interface WidgetProps {
   additionalFilters?: CloudPulseMetricsAdditionalFilters[];
   dashboard: Dashboard;
   duration: DateTimeWithPreset;
   groupBy: string[];
+  /**
+   * False when the widget group is mounted but hidden behind another tab.
+   */
+  isActiveGroup?: boolean;
   isJweTokenFetching: boolean;
   jweToken?: JWEToken | undefined;
   linodeRegion?: string;
@@ -48,6 +51,8 @@ interface WidgetProps {
   resourceList: CloudPulseResources[] | undefined;
   resources: string[];
   savePref?: boolean;
+  widgetGroup?: string;
+  widgetGroups?: Map<string, Widgets[]>;
 }
 
 export const renderPlaceHolder = (subtitle: string) => {
@@ -77,6 +82,9 @@ export const RenderWidgets = React.memo(
       groupBy,
       linodeRegion,
       region,
+      widgetGroup,
+      widgetGroups,
+      isActiveGroup = true,
     } = props;
 
     const flags = useFlags();
@@ -102,7 +110,10 @@ export const RenderWidgets = React.memo(
         widget: {
           ...widget,
           time_granularity: autoIntervalOption,
-          group_by: undefined,
+          group_by:
+            dashboard?.service_type === 'inference'
+              ? widget.group_by
+              : undefined,
         },
       };
       if (savePref) {
@@ -120,7 +131,7 @@ export const RenderWidgets = React.memo(
     const setPreferredWidgetPlan = (widgetObj: Widgets): Widgets => {
       const widgetPreferences = preferences?.widgets;
       const pref = widgetPreferences?.[widgetObj.label];
-      if (pref) {
+      if (pref && widgetObj.chart_type !== 'kpi') {
         return {
           ...widgetObj,
           aggregate_function:
@@ -129,7 +140,7 @@ export const RenderWidgets = React.memo(
           time_granularity: {
             ...(pref.timeGranularity ?? autoIntervalOption),
           },
-          group_by: pref.groupBy,
+          group_by: pref.groupBy ?? widgetObj.group_by,
           filters: flags.aclp?.showWidgetDimensionFilters
             ? (pref.filters ?? widgetObj.filters)
             : widgetObj.filters,
@@ -138,7 +149,10 @@ export const RenderWidgets = React.memo(
         return {
           ...widgetObj,
           time_granularity: autoIntervalOption,
-          group_by: undefined,
+          group_by:
+            dashboard?.service_type === 'inference'
+              ? widgetObj.group_by
+              : undefined,
         };
       }
     };
@@ -160,9 +174,12 @@ export const RenderWidgets = React.memo(
     }
 
     // maintain a copy
-    const newDashboard: Dashboard = createObjectCopy(dashboard)!;
+    const widgetsToRender =
+      widgetGroup && widgetGroups
+        ? (widgetGroups.get(widgetGroup) ?? [])
+        : (dashboard.widgets ?? []);
 
-    const singleKpiWidgets = { ...newDashboard }.widgets.filter(
+    const singleKpiWidgets = widgetsToRender.filter(
       (widget) => widget.chart_type === 'kpi'
     );
     return (
@@ -177,14 +194,6 @@ export const RenderWidgets = React.memo(
             },
             gap: 1,
             marginTop: 3,
-            width: {
-              xs: '100%',
-              sm: 'calc(100% - 16px)', // Deducts spacing for marginLeft on sm+
-            },
-            marginLeft: {
-              xs: 0,
-              sm: 3,
-            },
           }}
         >
           {singleKpiWidgets.map((widget, index) => {
@@ -206,6 +215,8 @@ export const RenderWidgets = React.memo(
               }
               return (
                 <Box
+                  data-pendo-id={`cloud-pulse-single-cell-widget-${widget.label}`}
+                  data-qa-id={`cloud-pulse-single-cell-widget-${widget.label}`}
                   key={index}
                   sx={{
                     borderRadius: 1,
@@ -218,6 +229,7 @@ export const RenderWidgets = React.memo(
                     key={widget.label}
                     {...cloudPulseWidgetProperties}
                     authToken={jweToken?.token}
+                    isActiveGroup={isActiveGroup}
                     isJweTokenFetching={isJweTokenFetching}
                     linodeRegion={linodeRegion}
                     region={region}
@@ -231,8 +243,15 @@ export const RenderWidgets = React.memo(
             }
           })}
         </Box>
-        <GridLegacy columnSpacing={2} container item rowSpacing={2} xs={12}>
-          {{ ...newDashboard }.widgets.map((widget, index) => {
+        <GridLegacy
+          columnSpacing={2}
+          container
+          item
+          marginTop={1}
+          rowSpacing={2}
+          xs={12}
+        >
+          {widgetsToRender.map((widget, index) => {
             // check if widget metric definition is available or not
             if (widget && widget.chart_type !== 'kpi') {
               // find the metric defintion of the widget label
@@ -258,11 +277,17 @@ export const RenderWidgets = React.memo(
                   {...cloudPulseWidgetProperties}
                   authToken={jweToken?.token}
                   availableMetrics={availMetrics}
+                  isActiveGroup={isActiveGroup}
                   isJweTokenFetching={isJweTokenFetching}
                   linodeRegion={linodeRegion}
                   region={region}
                   resources={resourceList!}
                   savePref={savePref}
+                  showNonTableLegend={
+                    widget.legacy_legend === undefined
+                      ? false
+                      : !widget.legacy_legend
+                  }
                 />
               );
             } else {
@@ -282,6 +307,9 @@ export const RenderWidgets = React.memo(
       'resources',
       'additionalFilters',
       'groupBy',
+      'widgetGroup',
+      'widgetGroups',
+      'isActiveGroup',
     ];
 
     for (const key of keysToCompare) {

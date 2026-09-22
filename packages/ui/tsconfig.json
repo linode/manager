@@ -4,7 +4,11 @@
     "@linode/tsconfig/react",
   ],
   "compilerOptions": {
-    "types": ["@testing-library/jest-dom"]
+    "types": [
+      "@testing-library/jest-dom/vitest"
+    ]
   },
-  "include": ["src"],
+  "include": [
+    "src"
+  ],
 }

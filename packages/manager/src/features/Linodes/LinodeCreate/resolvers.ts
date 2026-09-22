@@ -1,9 +1,13 @@
 import { getRegionCountryGroup, isEURegion } from '@akamai/compute-ui-core/api';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { accountQueries, regionQueries } from '@linode/queries';
+import ipaddr from 'ipaddr.js';
 import type { FieldErrors, Resolver } from 'react-hook-form';
 
-import { getCleanedLinodeInterfaceValues } from './Networking/utilities';
+import {
+  getCleanedLinodeInterfaceValues,
+  isRDMAPlan,
+} from './Networking/utilities';
 import {
   CreateLinodeFromBackupSchema,
   CreateLinodeFromMarketplaceAppSchema,
@@ -35,9 +39,16 @@ export const getLinodeCreateResolver = (
     // Because `interfaces` are so complex, we need to perform some transformations before
     // we even try to validate them with our vaidation schema.
     values.interfaces = [];
-    values.linodeInterfaces = values.linodeInterfaces.map(
-      getCleanedLinodeInterfaceValues
-    );
+    values.linodeInterfaces = values.linodeInterfaces
+      .map(getCleanedLinodeInterfaceValues)
+      .map((linodeInterface) => ({
+        ...linodeInterface,
+        // `rdma_vpc` here is our aggregate UI-only state (gpu_count, ipv4_addresses, etc.),
+        // not the API's per-interface shape the validation schema expects, so it must be
+        // excluded from schema validation. The actual RDMA interfaces are built separately
+        // by `getRDMAVPCInterfacePayload` when constructing the submit payload.
+        rdma_vpc: null,
+      }));
     if (
       values.interface_generation === 'legacy_config' ||
       tab === 'Clone Linode'
@@ -148,6 +159,75 @@ export const getLinodeCreateResolver = (
                     type: 'validate',
                   },
                 },
+              },
+            },
+          };
+        }
+      }
+    }
+
+    // The RDMA VPC panel (see `RDMAVPC.tsx`) is only rendered for RDMA plans when the
+    // Networking UI is shown (i.e. not the Clone Linode flow, which hides `<Networking />`
+    // entirely) and the GPU RDMA plan feature flag is enabled. Its `rdma_vpc` state is
+    // excluded from schema validation above (it's nulled out for schema purposes), so it
+    // must be validated manually here, and only when the panel is actually rendered.
+    if (
+      context?.isGpuRdmaPlanEnabled &&
+      tab !== 'Clone Linode' &&
+      isRDMAPlan(rawValues.type) &&
+      rawValues.linodeInterfaces
+    ) {
+      for (let i = 0; i < rawValues.linodeInterfaces.length; i++) {
+        const rdmaVpc = rawValues.linodeInterfaces[i].rdma_vpc;
+
+        // The per-interface IPv4 fields only render, and are only required, when
+        // auto-assign is unchecked.
+        const ipv4AddressErrors: Record<
+          number,
+          { message: string; type: string }
+        > = {};
+
+        if (rdmaVpc?.auto_assign_ipv4 === false) {
+          for (let j = 0; j < (rdmaVpc.gpu_count ?? 0); j++) {
+            const address = rdmaVpc.ipv4_addresses?.[j];
+
+            if (address === '') {
+              ipv4AddressErrors[j] = {
+                message: 'Select Auto-assign or enter a custom IPv4 address.',
+                type: 'validate',
+              };
+            } else if (address && !ipaddr.IPv4.isValid(address)) {
+              ipv4AddressErrors[j] = {
+                message: 'Must be a valid IPv4 address, e.g. 192.168.2.0',
+                type: 'validate',
+              };
+            }
+          }
+        }
+
+        const hasIpv4Errors = Object.keys(ipv4AddressErrors).length > 0;
+
+        if (!rdmaVpc?.vpc_id || !rdmaVpc?.subnet_id || hasIpv4Errors) {
+          const typedErrors = errors as FieldErrors<LinodeCreateFormValues>;
+
+          typedErrors.linodeInterfaces = {
+            ...typedErrors.linodeInterfaces,
+            [i]: {
+              ...typedErrors.linodeInterfaces?.[i],
+              rdma_vpc: {
+                ...(!rdmaVpc?.vpc_id && {
+                  vpc_id: {
+                    message: 'RDMA VPC is required.',
+                    type: 'validate',
+                  },
+                }),
+                ...(!rdmaVpc?.subnet_id && {
+                  subnet_id: {
+                    message: 'Subnet is required.',
+                    type: 'validate',
+                  },
+                }),
+                ...(hasIpv4Errors && { ipv4_addresses: ipv4AddressErrors }),
               },
             },
           };

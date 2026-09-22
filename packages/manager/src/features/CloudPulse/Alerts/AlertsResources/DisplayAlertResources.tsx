@@ -40,6 +40,10 @@ export interface AlertInstance {
    * The label of the instance
    */
   label: string;
+  /**
+   * The labels of models allowed for an inference API key.
+   */
+  model_name?: string[];
 
   /**
    * The region associated with the instance
@@ -226,7 +230,7 @@ export const DisplayAlertResources = React.memo(
                           }}
                           title={
                             maxSelectionCount !== undefined &&
-                              isRootCheckBoxDisabled ? (
+                            isRootCheckBoxDisabled ? (
                               <AlertMaxSelectionText
                                 maxSelectionCount={maxSelectionCount}
                               />
@@ -254,21 +258,31 @@ export const DisplayAlertResources = React.memo(
                         </Tooltip>
                       </TableCell>
                     )}
-                    {columns.map(({ label, sortingKey }) => (
-                      <TableSortCell
-                        active={sorting.orderBy === sortingKey}
-                        data-qa-header={label.toLowerCase()}
-                        data-testid={label.toLowerCase()}
-                        direction={sorting.order}
-                        handleClick={(orderBy, order) =>
-                          handleSort(orderBy, order, handlePageChange)
-                        }
-                        key={label}
-                        label={sortingKey ?? ''}
-                      >
-                        {label}
-                      </TableSortCell>
-                    ))}
+                    {columns.map(({ label, sortingKey }) =>
+                      sortingKey ? (
+                        <TableSortCell
+                          active={sorting.orderBy === sortingKey}
+                          data-qa-header={label.toLowerCase()}
+                          data-testid={label.toLowerCase()}
+                          direction={sorting.order}
+                          handleClick={(orderBy, order) =>
+                            handleSort(orderBy, order, handlePageChange)
+                          }
+                          key={label}
+                          label={sortingKey}
+                        >
+                          {label}
+                        </TableSortCell>
+                      ) : (
+                        <TableCell
+                          data-qa-header={label.toLowerCase()}
+                          data-testid={label.toLowerCase()}
+                          key={label}
+                        >
+                          {label}
+                        </TableCell>
+                      )
+                    )}
                   </TableRow>
                 </TableHead>
                 <TableBody
@@ -301,7 +315,7 @@ export const DisplayAlertResources = React.memo(
                                 }}
                                 title={
                                   isItemCheckboxDisabled &&
-                                    maxSelectionCount !== undefined ? (
+                                  maxSelectionCount !== undefined ? (
                                     <AlertMaxSelectionText
                                       maxSelectionCount={maxSelectionCount}
                                     />

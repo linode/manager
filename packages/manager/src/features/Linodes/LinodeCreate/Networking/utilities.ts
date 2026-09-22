@@ -17,11 +17,42 @@ interface VPC extends NonNullable<CreateLinodeInterfacePayload['vpc']> {
 }
 
 /**
- * We extend the new `CreateLinodeInterfacePayload` to add extra state we need to track
+ * RDMA plans additionally require a VPC/subnet selection for their RDMA network
+ * connection, tracked separately from the primary (Public/VPC/VLAN) interface above.
+ */
+export interface RDMAVPCInterface {
+  auto_assign_ipv4: boolean;
+  /**
+   * Number of RDMA interfaces required by the selected plan (mirrors the plan's `gpus` count).
+   */
+  gpu_count: number;
+  /**
+   * One entry per RDMA interface; `null` means auto-assign for that interface.
+   */
+  ipv4_addresses: (null | string)[];
+  subnet_id: number;
+  vpc_id: number;
+}
+
+/**
+ * We extend the new `CreateLinodeInterfacePayload` to add extra state we need to track.
+ * `rdma_vpc` is omitted from the base type and redeclared below: the API's `rdma_vpc`
+ * describes a single interface's VPC connection, but the LinodeCreate form tracks the
+ * aggregate RDMA VPC/subnet selection shared across every generated RDMA interface, plus
+ * per-interface custom IPv4 overrides (see `RDMAVPCInterface`).
+ *
+ * Other features (e.g. adding a single interface to an existing Linode) reuse the helpers
+ * below with the API's own `rdma_vpc` shape instead, hence the generic `TRdmaVpc`.
  */
 export interface LinodeCreateInterface extends CreateLinodeInterfacePayload {
   purpose: InterfacePurpose;
+  rdma_vpc?: null | RDMAVPCInterface;
   vpc: null | VPC;
+}
+
+export interface CreateRDMALinodeInterfacePayload {
+  firewall_id: number;
+  rdma_vpc: NonNullable<CreateLinodeInterfacePayload['rdma_vpc']>;
 }
 
 /**
@@ -35,13 +66,60 @@ export const getCleanedLinodeInterfaceValues = (
 ): LinodeCreateInterface => {
   const cleanedInterface = { ...networkInterface };
 
-  for (const key of ['public', 'vlan', 'vpc'] as const) {
+  for (const key of ['public', 'vlan', 'vpc', 'rdma_vpc'] as const) {
     if (key !== networkInterface.purpose) {
       cleanedInterface[key] = null;
     }
   }
 
   return cleanedInterface;
+};
+
+/**
+ * Builds one RDMA VPC interface payload per RDMA interface required by the selected
+ * plan (`rdma_vpc.gpu_count`), each attached to the same RDMA VPC subnet. Returns an
+ * empty array when no RDMA VPC/subnet has been selected.
+ *
+ * Unlike a regular interface, `default_route`, `public`, and `vlan` are always
+ * nulled out, and `rdma_vpc` identifies the RDMA VPC/subnet.
+ */
+export const getRDMAVPCInterfacePayload = (
+  rdmaVpc: null | RDMAVPCInterface | undefined
+): CreateLinodeInterfacePayload[] => {
+  const {
+    auto_assign_ipv4: autoAssignIpv4,
+    gpu_count: gpuCount,
+    ipv4_addresses: ipv4Addresses,
+    subnet_id: subnetId,
+    vpc_id: vpcId,
+  } = rdmaVpc ?? {};
+
+  if (!vpcId || !subnetId || !gpuCount) {
+    return [];
+  }
+
+  return Array.from({ length: gpuCount }, (_, i) => ({
+    default_route: null,
+    public: null,
+    purpose: null,
+    firewall_id: -1,
+    rdma_vpc: {
+      ipv4: {
+        addresses: [
+          {
+            // Auto-assign overrides any per-interface address entered while it was unchecked.
+            // Otherwise falls back to 'auto' for both `null` (auto-assign) and `''`
+            // (field cleared by the user but never given a new value).
+            address:
+              autoAssignIpv4 !== false ? 'auto' : ipv4Addresses?.[i] || 'auto',
+          },
+        ],
+      },
+      subnet_id: subnetId,
+    },
+    vpc: null,
+    vlan: null,
+  }));
 };
 
 /**
@@ -58,7 +136,10 @@ export const getLinodeInterfacePayload = (
 
   if (cleanedValues.vpc) {
     const vpcValues = omitProps(cleanedValues.vpc, ['vpc_id']);
-    return { ...omitProps(cleanedValues, ['purpose']), vpc: vpcValues };
+    return {
+      ...omitProps(cleanedValues, ['purpose', 'rdma_vpc']),
+      vpc: vpcValues,
+    };
   }
 
   // The API errors saying address is invalid if we pass an empty string.
@@ -76,13 +157,12 @@ export const getLinodeInterfacePayload = (
       delete cleanedValues.public.ipv4;
     }
 
-    const result = {
-      ...omitProps(cleanedValues, ['purpose']),
+    return {
+      ...omitProps(cleanedValues, ['purpose', 'rdma_vpc']),
     };
-    return result;
   }
 
-  return omitProps(cleanedValues, ['purpose']);
+  return omitProps(cleanedValues, ['purpose', 'rdma_vpc']);
 };
 
 /**
@@ -146,6 +226,12 @@ export const getLegacyInterfaceFromLinodeInterface = (
   return { purpose: 'public' };
 };
 
+/**
+ * RDMA plan ids contain a `-rdma-` segment (e.g. `g3-gpu-rtxpro6000-blackwell-rdma-8`).
+ */
+export const isRDMAPlan = (planId: null | string | undefined): boolean =>
+  Boolean(planId?.includes('-rdma-'));
+
 const legacyFieldToNewFieldMap = {
   '].ip_ranges': '].vpc.ipv4.ranges',
   '].ipv4.nat_1_1': '].vpc.ipv4.addresses.0.nat_1_1_address',
@@ -201,6 +287,13 @@ export const getDefaultInterfacePayload = (
     ),
     public: {},
     purpose: 'public',
+    rdma_vpc: {
+      ipv4: { addresses: [{ address: 'auto' }] },
+      // @ts-expect-error the user must select this (I can't find a way to make these types partial)
+      subnet_id: null,
+      // @ts-expect-error the user must select this (I can't find a way to make these types partial)
+      vpc_id: null,
+    },
     vlan: null,
     vpc: {
       ipv4: { addresses: [{ address: 'auto', nat_1_1_address: null }] },

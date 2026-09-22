@@ -1,4 +1,4 @@
-import { within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 
@@ -124,5 +124,39 @@ describe('AddNotificationChannelDrawer component', () => {
     getAllByText('This field is required.').forEach((element) => {
       expect(element).toBeVisible();
     });
+  });
+
+  it('should hide the Webhook option when the flag is email-only', async () => {
+    const { findByRole, getByTestId } = renderWithTheme(
+      <AddNotificationChannelDrawer
+        handleCloseDrawer={vi.fn()}
+        isNotificationChannelsError={false}
+        isNotificationChannelsLoading={false}
+        onSubmitAddNotification={vi.fn()}
+        open={true}
+        templateData={mockData}
+      />,
+      {
+        flags: {
+          aclpAlerting: {
+            accountAlertLimit: 10,
+            accountMetricLimit: 10,
+            alertDefinitions: true,
+            beta: false,
+            notificationChannels: true,
+            notificationChannelTypes: ['email'],
+            recentActivity: false,
+          },
+        },
+      }
+    );
+    const channelTypeContainer = getByTestId('channel-type');
+    await user.click(
+      within(channelTypeContainer).getByRole('button', { name: 'Open' })
+    );
+    expect(await findByRole('option', { name: 'Email' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('option', { name: 'Webhook' })
+    ).not.toBeInTheDocument();
   });
 });

@@ -18,6 +18,10 @@ const disabledProps = {
 };
 
 describe('EnhancedNumberInput', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("should increment the input's value by 1 when the plus button is clicked", async () => {
     const { getByTestId } = render(
       wrapWithTheme(<EnhancedNumberInput {...props} />)
@@ -50,17 +54,19 @@ describe('EnhancedNumberInput', () => {
     expect(setValue).toHaveBeenCalledWith(100);
   });
 
-  it('should set the value to 0 if the user inputs invalid data', async () => {
+  it('should prevent invalid text entry and not call setValue', async () => {
     const { getByTestId } = render(
       wrapWithTheme(<EnhancedNumberInput {...props} />)
     );
 
     const input = getByTestId('textfield-input');
     await userEvent.type(input, 'prestidigitation');
-    expect(setValue).toHaveBeenCalledWith(0);
+
+    // Letters are invalid for type="number", so no onChange fires
+    expect(setValue).not.toHaveBeenCalled();
   });
 
-  const inputToPrevent = ['+', '--3', '.', 'e', 'E'];
+  const inputToPrevent = ['+', '.', 'e', 'E'];
 
   it.each(inputToPrevent)(
     'prevents the use of special characters like "%s", setting the value to the min',
@@ -71,9 +77,23 @@ describe('EnhancedNumberInput', () => {
 
       const input = getByTestId('textfield-input');
       await userEvent.type(input, inputValue);
-      expect(setValue).toHaveBeenCalledWith(0);
+
+      // Prevented by onKeyDown, so setValue is never called
+      expect(setValue).not.toHaveBeenCalled();
     }
   );
+
+  it('prevents repeated minus signs while accepting valid digits', async () => {
+    const { getByTestId } = render(
+      wrapWithTheme(<EnhancedNumberInput {...props} />)
+    );
+
+    const input = getByTestId('textfield-input');
+    await userEvent.type(input, '--3');
+
+    // '--' is blocked by onKeyDown; '3' appends to existing value '1' to make 13
+    expect(setValue).toHaveBeenCalledWith(13);
+  });
 
   it('should respect min values', () => {
     const { getByTestId } = render(

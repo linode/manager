@@ -28,7 +28,6 @@ describe('calculateAggregatedValue', () => {
       { timestamp: 300, value: 30 },
     ];
     expect(calculateAggregatedValue(data, 'avg')).toBe(20);
-    expect(calculateAggregatedValue(data, 'AVG')).toBe(20);
   });
 
   it('calculates maximum value correctly', () => {
@@ -56,7 +55,7 @@ describe('calculateAggregatedValue', () => {
     ];
     expect(calculateAggregatedValue(data, 'sum')).toBe(30);
     expect(calculateAggregatedValue(data)).toBe(30);
-    expect(calculateAggregatedValue(data, 'unknown_func')).toBe(30);
+    expect(calculateAggregatedValue(data, undefined)).toBe(30);
   });
 });
 
@@ -100,12 +99,14 @@ describe('getWidgetPeriodLabel', () => {
     expect(formatTimestamp).toHaveBeenNthCalledWith(
       1,
       100000,
-      'America/New_York'
+      'America/New_York',
+      false
     );
     expect(formatTimestamp).toHaveBeenNthCalledWith(
       2,
       300000,
-      'America/New_York'
+      'America/New_York',
+      false
     );
     expect(label).toBe('formatted-ts-100000 - formatted-ts-300000');
   });
@@ -124,12 +125,14 @@ describe('getWidgetPeriodLabel', () => {
       1,
       '2026-08-27T00:00:00Z',
       'UTC',
+      false,
       false
     );
     expect(formatDateTime).toHaveBeenNthCalledWith(
       2,
       '2026-08-27T10:00:00Z',
       'UTC',
+      false,
       false
     );
     expect(label).toBe(
