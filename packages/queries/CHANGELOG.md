@@ -1,3 +1,10 @@
+## [2026-09-22] - v0.29.0
+
+
+### Added:
+
+- Stream quota queries with `useStreamsQuotasQuery` ([#744](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/744))
+
 ## [2026-08-24] - v0.28.0
 
 

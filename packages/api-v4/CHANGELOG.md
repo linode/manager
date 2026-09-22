@@ -1,3 +1,27 @@
+## [2026-09-22] - v0.165.0
+
+
+### Added:
+
+- Stream quota support with `getStreamsQuotas` and `StreamsQuota` ([#744](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/744))
+
+### Changed:
+
+- Extend Inference Platform model types with new API fields: `provider.provider_icon`, `model_icon`, `prices`, `more_info` (long description and highlights), and `inference_parameters` (parameter definitions keyed by name) ([#730](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/730))
+- Webhook payload interfaces to partial for EditNotificationChannel use-case ([#802](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/802))
+
+### Upcoming Features:
+
+- Integrate NAT Gateways with VPC. Creation flow ([#745](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/745))
+- Add new widget type kpi for single cell charts in cloudpulse metrics ([#751](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/751))
+- Stream Logs new Destination type - Traffic Peak ([#758](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/758))
+- New types `legacy_legend` and `summary_level_aggregate_function` at cloudpulse widgets ([#761](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/761))
+- Implemented the Unassign NAT Gateway flow for VPC subnets: ([#762](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/762))
+- Add types and verify-connection POST endpoint for the Create flow for Webhook notification channel for ACLP-Alerts ([#763](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/763))
+- New widget grouping and widget order property in cloudpulse widget metrics ([#768](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/768))
+- Add new function `getInferenceModelsResourcePage` for fetching the inference models resource page response ([#772](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/772))
+- Update types for toggle by dimensions support in the widget groups in cloudpulse metrics ([#784](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/784))
+
 ## [2026-08-24] - v0.164.0
 
 
