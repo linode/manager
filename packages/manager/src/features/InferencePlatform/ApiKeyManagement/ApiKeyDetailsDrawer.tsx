@@ -2,7 +2,10 @@ import {
   Button,
   Checkbox,
   Drawer,
+  FormError,
+  FormField,
   LoadingSpinner,
+  NotificationBanner,
   TextArea,
   TextField,
 } from '@akamai/cds-components/react';
@@ -21,6 +24,8 @@ import { UsageSparkline } from './UsageSparkline';
 
 import type { ApiKey } from '@linode/api-v4';
 
+const LABEL_MAX_LENGTH = 255;
+
 interface ApiKeyDetailsDrawerProps {
   apiKey: ApiKey | null;
   onClose: () => void;
@@ -31,7 +36,7 @@ interface ApiKeyDetailsDrawerProps {
       description: string;
       label: string;
     }
-  ) => void;
+  ) => Promise<void>;
   open: boolean;
 }
 
@@ -74,8 +79,15 @@ export const ApiKeyDetailsDrawer = ({
   open,
 }: ApiKeyDetailsDrawerProps) => {
   const { models } = useInferencePlatform();
+  const sortedModels = useMemo(
+    () => [...models].sort((a, b) => a.id.localeCompare(b.id)),
+    [models]
+  );
   const [selectedModels, setSelectedModels] = useState<string[]>([]);
+  const [allModelsAllowed, setAllModelsAllowed] = useState(true);
   const [hasChanges, setHasChanges] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<null | string>(null);
 
   // Editable fields for user keys
   const [editLabel, setEditLabel] = useState('');
@@ -130,15 +142,10 @@ export const ApiKeyDetailsDrawer = ({
     apiKey?.status === 'expired' || apiKey?.status === 'revoked';
   const isEditable = isUserKey && !isDisabled;
 
-  // For current implementation we are not allowing to edit models, but we want to keep the logic in place to allow editing models in the future.
-  // Check if all models are allowed (either empty array or ['*'])
-  // const isAllModelsAllowed =
-  //   apiKey?.allowed_models.length === 0 ||
-  //   (apiKey?.allowed_models.length === 1 && apiKey?.allowed_models[0] === '*');
-
-  const isAllModelsAllowed = true;
-  // Models are not editable if key is disabled OR if all models are allowed
-  const areModelsEditable = !isDisabled && !isAllModelsAllowed;
+  // Models are editable when the key is a user key that is not disabled and
+  // the user has opted out of "All" (i.e. wants to pick a specific subset).
+  // Playground keys are read-only.
+  const areModelsEditable = isUserKey && !isDisabled && !allModelsAllowed;
 
   // Reset selected models and editable fields when the drawer opens with a new key
   useEffect(() => {
@@ -159,13 +166,16 @@ export const ApiKeyDetailsDrawer = ({
           (apiKey.allowed_models.length === 1 &&
             apiKey.allowed_models[0] === '*')
         ) {
-          setSelectedModels([...allModelIds]);
+          setAllModelsAllowed(true);
+          setSelectedModels([]);
         } else {
-          // Show only the specific allowed models as checked
+          setAllModelsAllowed(false);
           setSelectedModels(apiKey.allowed_models);
         }
       }
       setHasChanges(false);
+      setSaveError(null);
+      setIsSaving(false);
     }
   }, [apiKey, open, allModelIds]);
 
@@ -181,17 +191,54 @@ export const ApiKeyDetailsDrawer = ({
   const areAllModelsSelected =
     allModelIds.length > 0 && selectedModels.length === allModelIds.length;
 
-  const handleSave = () => {
-    if (apiKey && onSave) {
-      // If all models are selected, send ['*'] to indicate all models
-      const modelsToSave = areAllModelsSelected ? ['*'] : selectedModels;
-      onSave(apiKey.id, {
+  const handleSave = async () => {
+    if (!apiKey || !onSave) {
+      onClose();
+      return;
+    }
+
+    if (editLabel.length > LABEL_MAX_LENGTH) {
+      setSaveError(`Name must be ${LABEL_MAX_LENGTH} characters or fewer.`);
+      return;
+    }
+
+    // If "All" is checked, send ['*'] to indicate all models.
+    const modelsToSave =
+      allModelsAllowed || areAllModelsSelected ? ['*'] : selectedModels;
+
+    setIsSaving(true);
+    setSaveError(null);
+
+    try {
+      await onSave(apiKey.id, {
         allowedModels: modelsToSave,
         description: editDescription,
         label: editLabel,
       });
+      onClose();
+    } catch (err) {
+      const apiErrors = err as Array<{ field?: string; reason: string }>;
+      const firstError = Array.isArray(apiErrors) ? apiErrors[0] : undefined;
+      // Prefix the API validation error with the human-readable field name
+      // so a generic message like "Length must be 1-255 characters" clearly
+      // points to the offending field (e.g. "Name: Length must be ...").
+      const fieldLabels: Record<string, string> = {
+        description: 'Description',
+        expiry: 'Expiry',
+        label: 'Name',
+      };
+      let message = 'Failed to save changes. Please try again.';
+      if (firstError?.reason) {
+        const label =
+          firstError.field && fieldLabels[firstError.field]
+            ? `${fieldLabels[firstError.field]}: `
+            : '';
+        message = `${label}${firstError.reason}`;
+      }
+      setSaveError(message);
+    } finally {
+      setIsSaving(false);
     }
-    onClose();
   };
 
   const handleCancel = () => {
@@ -206,6 +253,13 @@ export const ApiKeyDetailsDrawer = ({
     <Drawer aria-label={apiKey.label} onClose={onClose} open={open}>
       <div slot="header">{apiKey.label}</div>
       <div slot="body">
+        {saveError && (
+          <NotificationBanner
+            style={{ marginBottom: '16px' }}
+            text={saveError}
+            type="error"
+          />
+        )}
         <DetailRow
           editable={isEditable}
           isEditing={isEditingLabel}
@@ -214,13 +268,25 @@ export const ApiKeyDetailsDrawer = ({
         >
           <Box alignItems="center" display="flex" gap={1}>
             {isEditingLabel ? (
-              <TextField
-                onChange={(e) => {
-                  setEditLabel(String(e.detail));
-                  setHasChanges(true);
-                }}
-                value={editLabel}
-              />
+              <Box sx={{ flex: 1 }}>
+                <FormField
+                  annotation={`${editLabel.length}/${LABEL_MAX_LENGTH}`}
+                  annotationWhenError
+                  error={editLabel.length > LABEL_MAX_LENGTH}
+                  labelPosition="top"
+                >
+                  <TextField
+                    onChange={(e) => {
+                      setEditLabel(String(e.detail));
+                      setHasChanges(true);
+                    }}
+                    value={editLabel}
+                  />
+                  <FormError slot="error">
+                    Name cannot exceed {LABEL_MAX_LENGTH} characters.
+                  </FormError>
+                </FormField>
+              </Box>
             ) : (
               <Typography>{apiKey.label}</Typography>
             )}
@@ -286,41 +352,40 @@ export const ApiKeyDetailsDrawer = ({
         <DetailRow label="Allowed models">
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
             <Checkbox
-              checked={
-                allModelIds.length > 0 &&
-                selectedModels.length === allModelIds.length
-              }
-              disabled={!areModelsEditable || allModelIds.length === 0}
+              checked={allModelsAllowed}
+              disabled={!isEditable || allModelIds.length === 0}
               indeterminate={
+                !allModelsAllowed &&
                 selectedModels.length > 0 &&
                 selectedModels.length < allModelIds.length
               }
-              onChange={() => {
-                if (selectedModels.length === allModelIds.length) {
+              onChange={(e) => {
+                const checked = Boolean(e.detail);
+                setAllModelsAllowed(checked);
+                if (checked) {
                   setSelectedModels([]);
-                } else {
-                  setSelectedModels([...allModelIds]);
                 }
                 setHasChanges(true);
               }}
             >
               All
             </Checkbox>
-            {models.map((model) => (
-              <Checkbox
-                checked={selectedModels.includes(model.id)}
-                disabled={!areModelsEditable}
-                key={model.id}
-                onChange={() =>
-                  handleModelToggle(
-                    model.id,
-                    !selectedModels.includes(model.id)
-                  )
-                }
-              >
-                {model.id}
-              </Checkbox>
-            ))}
+            {!allModelsAllowed &&
+              sortedModels.map((model) => (
+                <Checkbox
+                  checked={selectedModels.includes(model.id)}
+                  disabled={!areModelsEditable}
+                  key={model.id}
+                  onChange={() =>
+                    handleModelToggle(
+                      model.id,
+                      !selectedModels.includes(model.id)
+                    )
+                  }
+                >
+                  {model.id}
+                </Checkbox>
+              ))}
           </Box>
         </DetailRow>
 
@@ -332,11 +397,20 @@ export const ApiKeyDetailsDrawer = ({
             mt: 3,
           }}
         >
-          <Button onClick={handleCancel} variant="secondary">
+          <Button
+            disabled={isSaving}
+            onClick={handleCancel}
+            variant="secondary"
+          >
             {hasChanges ? 'Cancel' : 'Close'}
           </Button>
           {hasChanges && (
-            <Button onClick={handleSave} variant="primary">
+            <Button
+              disabled={isSaving || editLabel.length > LABEL_MAX_LENGTH}
+              onClick={handleSave}
+              processing={isSaving}
+              variant="primary"
+            >
               Save Changes
             </Button>
           )}

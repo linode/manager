@@ -28,7 +28,7 @@ import {
   convertToGmt,
   defaultTimeDuration,
 } from '../Utils/CloudPulseDateTimePickerUtils';
-import { PARENT_ENTITY_REGION, REFRESH } from '../Utils/constants';
+import { PARENT_ENTITY_REGION, REFRESH, RESOURCE_ID } from '../Utils/constants';
 import { FILTER_CONFIG } from '../Utils/FilterConfig';
 import {
   checkIfFilterBuilderNeeded,
@@ -233,6 +233,26 @@ const CloudPulseDashboardWithFiltersRenderer = React.memo(
     const isDashboardDiscoveryReady =
       dashboardDiscoveryState.status === 'ready';
 
+    const inferenceResources =
+      serviceType === 'inference' &&
+      filterData.id[RESOURCE_ID] &&
+      Array.isArray(filterData.id[RESOURCE_ID])
+        ? filterData.id[RESOURCE_ID].map(String)
+        : [''];
+
+    const dashboardProperties = getDashboardProperties({
+      dashboardObj: currentDashboard,
+      filterValue: filterData.id,
+      resource,
+      region,
+      timeDuration,
+      groupBy,
+    });
+
+    const isGlobalGroupByNotNeeded = currentDashboard?.widget_groups?.some(
+      (group) => group.group_by_type === 'toggles'
+    );
+
     return (
       <Box display="flex" flexDirection="column" gap={2.5}>
         <Paper
@@ -248,11 +268,12 @@ const CloudPulseDashboardWithFiltersRenderer = React.memo(
                 flexDirection={{ lg: 'row', xs: 'column' }}
                 flexWrap="wrap"
                 gap={2}
+                height={{ lg: 50 }}
                 justifyContent="space-between"
-                marginBottom={1}
-                marginLeft={2}
-                marginRight={2}
-                marginTop={1}
+                marginBottom={0}
+                marginTop={0}
+                px={{ lg: 2 }}
+                py={{ lg: 1 }}
               >
                 <CloudPulseDashboardSelect
                   defaultValue={currentDashboard.id}
@@ -264,6 +285,7 @@ const CloudPulseDashboardWithFiltersRenderer = React.memo(
                   }
                 />
                 <Box
+                  alignItems="center"
                   display="flex"
                   flexDirection={{ md: 'row', xs: 'column' }}
                   flexWrap="wrap"
@@ -283,10 +305,6 @@ const CloudPulseDashboardWithFiltersRenderer = React.memo(
                       disabled={!currentDashboard}
                       onClick={handleGlobalRefresh}
                       size="small"
-                      sx={(theme) => ({
-                        marginBlockEnd: 'auto',
-                        marginTop: { md: theme.spacingFunction(24) },
-                      })}
                     >
                       <Reload height="24px" width="24px" />
                     </IconButton>
@@ -308,19 +326,17 @@ const CloudPulseDashboardWithFiltersRenderer = React.memo(
                         loading={isDownloadingPdf}
                         onClick={handleDownloadPDF}
                         size="small"
-                        sx={(theme) => ({
-                          marginBlockEnd: 'auto',
-                          marginTop: { md: theme.spacingFunction(24) },
-                        })}
                       >
                         <DownloadIcon height="24px" width="24px" />
                       </IconButton>
                     </CloudPulseTooltip>
                   )}
-                  <GlobalFilterGroupByRenderer
-                    handleChange={handleGroupByChange}
-                    selectedDashboard={currentDashboard}
-                  />
+                  {!isGlobalGroupByNotNeeded && (
+                    <GlobalFilterGroupByRenderer
+                      handleChange={handleGroupByChange}
+                      selectedDashboard={currentDashboard}
+                    />
+                  )}
                 </Box>
               </Box>
             </GridLegacy>
@@ -367,18 +383,16 @@ const CloudPulseDashboardWithFiltersRenderer = React.memo(
         </Paper>
         {isDashboardDiscoveryReady && isMandatoryFiltersSelected ? (
           <CloudPulseDashboard
-            {...getDashboardProperties({
-              dashboardObj: currentDashboard,
-              filterValue: filterData.id,
-              resource,
-              region,
-              timeDuration,
-              groupBy,
-            })}
             linodeRegion={
               filterData.id[PARENT_ENTITY_REGION]
                 ? (filterData.id[PARENT_ENTITY_REGION] as string)
                 : undefined
+            }
+            {...dashboardProperties}
+            resources={
+              serviceType === 'inference'
+                ? inferenceResources
+                : dashboardProperties.resources
             }
           />
         ) : (

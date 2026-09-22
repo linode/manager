@@ -15,6 +15,8 @@ import {
 
 import type { APIError } from '@linode/api-v4';
 
+const RANGE_INVALID_REASON = 'Range is invalid.';
+
 describe('getLinodeInterfacesPayload', () => {
   it('only retains the field of the given interface type', () => {
     const networkInterface = {
@@ -51,6 +53,8 @@ describe('getLinodeInterfacesPayload', () => {
         },
       }),
       purpose: 'public' as const,
+      // The form's `rdma_vpc` is a different shape than the factory's API `rdma_vpc`.
+      rdma_vpc: null,
     };
 
     expect(getCleanedLinodeInterfaceValues(networkInterface)).toEqual({
@@ -66,10 +70,12 @@ describe('getLinodeInterfacePayload', () => {
     const networkInterface = {
       ...linodeInterfaceFactoryPublic.build(),
       purpose: 'public' as const,
+      // The form's `rdma_vpc` is a different shape than the factory's API `rdma_vpc`.
+      rdma_vpc: null,
     };
 
     expect(getLinodeInterfacePayload(networkInterface)).toEqual({
-      ...omitProps(networkInterface, ['purpose']),
+      ...omitProps(networkInterface, ['purpose', 'rdma_vpc']),
     });
   });
 
@@ -78,6 +84,8 @@ describe('getLinodeInterfacePayload', () => {
     const networkInterface = {
       ...vpcInterface,
       purpose: 'vpc' as const,
+      // The form's `rdma_vpc` is a different shape than the factory's API `rdma_vpc`.
+      rdma_vpc: null,
     };
 
     const newInterface = {
@@ -105,7 +113,7 @@ describe('getLinodeInterfaceErrorsFromLegacyInterfaceErrors', () => {
 
   it('handles a complex VPC IP range error', () => {
     const error: APIError[] = [
-      { field: 'interfaces[1].ip_ranges[3]', reason: 'Range is invalid.' },
+      { field: 'interfaces[1].ip_ranges[3]', reason: RANGE_INVALID_REASON },
     ];
 
     expect(
@@ -113,14 +121,14 @@ describe('getLinodeInterfaceErrorsFromLegacyInterfaceErrors', () => {
     ).toStrictEqual([
       {
         field: 'linodeInterfaces[1].vpc.ipv4.ranges.3.range',
-        reason: 'Range is invalid.',
+        reason: RANGE_INVALID_REASON,
       },
     ]);
   });
 
   it('handles a complex VPC IP general range error', () => {
     const error: APIError[] = [
-      { field: 'interfaces[1].ip_ranges', reason: 'Range is invalid.' },
+      { field: 'interfaces[1].ip_ranges', reason: RANGE_INVALID_REASON },
     ];
 
     expect(
@@ -128,7 +136,7 @@ describe('getLinodeInterfaceErrorsFromLegacyInterfaceErrors', () => {
     ).toStrictEqual([
       {
         field: 'linodeInterfaces[1].vpc.ipv4.ranges',
-        reason: 'Range is invalid.',
+        reason: RANGE_INVALID_REASON,
       },
     ]);
   });

@@ -1,3 +1,15 @@
+## [2026-09-22] - v0.90.0
+
+
+### Upcoming Features:
+
+- Integrate NAT Gateways with VPC creation flow ([#745](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/745))
+- Stream Logs new Destination Type - Traffic Peak validation ([#758](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/758))
+- Implemented the Unassign NAT Gateway flow for VPC subnets: ([#762](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/762))
+- Update the notification channel schema for the webhook components for create notification channel flow for ACLP-Alerts ([#763](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/763))
+- Update the notification channel schemas for the Edit flow for webhook notification channel for ACLP Alerts ([#802](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/802))
+- Introduce rdma_vpc field along with other interfaces under interfaces array of create linode payload ([#822](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/822))
+
 ## [2026-08-24] - v0.89.0
 
 

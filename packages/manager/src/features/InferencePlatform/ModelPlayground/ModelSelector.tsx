@@ -1,15 +1,25 @@
-import { Select } from '@akamai/cds-components/react';
-import { Box, Typography, useTheme } from '@linode/ui';
+import { Button, Select } from '@akamai/cds-components/react';
+import { useTheme } from '@linode/ui';
+import { useNavigate } from '@tanstack/react-router';
 import React, { useCallback, useContext, useEffect, useMemo } from 'react';
 
+import { useFlags } from 'src/hooks/useFlags';
+
+import { Box, Typography } from '../components';
+import { InferenceLogo } from '../InferenceLogo';
 import { useInferencePlatform } from '../InferencePlatformContext';
-import { MODEL_SUPPLEMENTARY } from '../ModelLibrary/modelLibrary.supplementary';
-import { providerIcon, providerIconStyles } from '../utils';
+import { mergeInferenceModel } from '../ModelLibrary/modelLibraryUtils';
 import { ModelPlaygroundModelContext } from './ModelPlaygroundContext';
 
+import type { Model } from '../ModelLibrary/modelLibrary.types';
 import type { SelectElement } from '@akamai/cds-components';
 
-type ModelOption = { label: string; value: string };
+type ModelOption = {
+  description: string;
+  label: string;
+  logo?: string;
+  value: string;
+};
 
 export const ModelSelector = () => {
   const { onModelChange, selectedModel } = useContext(
@@ -17,17 +27,35 @@ export const ModelSelector = () => {
   );
   const { isModelsLoading, models } = useInferencePlatform();
   const theme = useTheme();
+  const navigate = useNavigate();
+  const flags = useFlags();
+  const isDetailsEnabled = Boolean(flags.inferencePlatform2026Beta);
 
-  // There is currently no information in the API response to determine if the
-  // model is compatible with the model playground besides the presence of
-  // "embedding" in the model ID, so we filter those out here.
-  const options: ModelOption[] = useMemo(() => {
-    const filtered = models.filter((m) => !m.id.includes('embedding'));
-    return filtered.map((m) => ({
-      label: MODEL_SUPPLEMENTARY[m.id]?.title ?? m.id,
-      value: m.id,
-    }));
+  // Merge each API model with its supplementary metadata so the playground
+  // uses the same `Model` shape (and same icon fallback chain) as the Model
+  // Library grid and Model Details pages.
+  const mergedById = useMemo(() => {
+    const map: Record<string, Model> = {};
+    for (const m of models) {
+      map[m.id] = mergeInferenceModel(m);
+    }
+    return map;
   }, [models]);
+
+  // Only models explicitly marked as playground-compatible can be selected.
+  const options: ModelOption[] = useMemo(() => {
+    return models
+      .filter((model) => model.playground_available)
+      .map((m) => {
+        const merged = mergedById[m.id];
+        return {
+          description: m.description,
+          label: merged?.title ?? m.label ?? m.id,
+          logo: merged?.modelLogo || merged?.providerLogo,
+          value: m.id,
+        };
+      });
+  }, [models, mergedById]);
 
   // Once models load, default-select the first one if the current selection
   // is no longer in the list.
@@ -43,21 +71,19 @@ export const ModelSelector = () => {
   }, [isModelsLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const selectedOption = options.find((o) => o.value === selectedModel) ?? null;
+  const selectedModelDescription = selectedOption?.description;
 
   const renderModelItem = useCallback(
     (item: ModelOption, bold = false) => {
-      const logo = MODEL_SUPPLEMENTARY[item.value]?.providerLogo ?? null;
-      const Icon = logo ? providerIcon(logo) : null;
+      const logo = item.logo;
       return (
         <span style={{ alignItems: 'center', display: 'flex', gap: '8px' }}>
-          {Icon && (
-            <Icon
-              style={{
-                flexShrink: 0,
-                height: '16px',
-                width: '16px',
-                ...providerIconStyles(logo!, theme),
-              }}
+          {logo && (
+            <InferenceLogo
+              alt=""
+              kind="model"
+              style={{ flexShrink: 0, height: '16px', width: '16px' }}
+              value={logo}
             />
           )}
           <span style={bold ? { font: theme.font.bold } : undefined}>
@@ -83,23 +109,36 @@ export const ModelSelector = () => {
     }
   };
 
+  const handleViewModelDetails = () => {
+    navigate({
+      params: { modelId: selectedModel },
+      to: '/inference-platform/model-library/$modelId',
+    });
+  };
+
   return (
     <Box
-      sx={{
+      style={{
         alignItems: 'center',
-        bgcolor:
+        backgroundColor:
           theme.palette.mode === 'light' ? theme.bg.white : theme.bg.offWhite,
         display: 'flex',
         flexShrink: 0,
-        gap: 2,
+        gap: '16px',
         height: 56,
-        px: 2,
+        padding: '0 16px',
       }}
     >
-      <Typography noWrap sx={{ flexShrink: 0, font: theme.font.semibold }}>
+      <Typography
+        style={{
+          flexShrink: 0,
+          font: theme.font.semibold,
+          whiteSpace: 'nowrap',
+        }}
+      >
         Model
       </Typography>
-      <Box sx={{ minWidth: 220 }}>
+      <Box style={{ minWidth: 220 }}>
         <Select<ModelOption>
           disabled={isModelsLoading || options.length === 0}
           items={options}
@@ -113,6 +152,30 @@ export const ModelSelector = () => {
           valueFn={(item: ModelOption) => item.value}
         />
       </Box>
+      <Typography
+        style={{
+          color: theme.palette.text.secondary,
+          flex: 1,
+          minWidth: 0,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {selectedModelDescription}
+      </Typography>
+      {isDetailsEnabled && (
+        <Box style={{ marginLeft: 'auto' }}>
+          <Button
+            disabled={!selectedModel || isModelsLoading}
+            onClick={handleViewModelDetails}
+            size="large"
+            variant="secondary"
+          >
+            Model Details
+          </Button>
+        </Box>
+      )}
     </Box>
   );
 };

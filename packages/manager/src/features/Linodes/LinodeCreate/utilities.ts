@@ -19,6 +19,8 @@ import {
   getDefaultInterfacePayload,
   getLegacyInterfaceFromLinodeInterface,
   getLinodeInterfacePayload,
+  getRDMAVPCInterfacePayload,
+  isRDMAPlan,
 } from './Networking/utilities';
 import { getDefaultUDFData } from './Tabs/StackScripts/UserDefinedFields/utilities';
 
@@ -63,6 +65,7 @@ interface LinodeCreatePayloadOptions {
   isAclpAlertsEnabled?: boolean;
   isAclpAlertsMode?: boolean;
   isDualStackEnabled?: boolean;
+  isGpuRdmaPlanEnabled?: boolean;
   isPasswordLessLinodesEnabled?: boolean;
   isShowingNewNetworkingUI: boolean;
 }
@@ -83,6 +86,7 @@ export const getLinodeCreatePayload = (
     isAclpAlertsEnabled,
     isAclpAlertsMode,
     isDualStackEnabled,
+    isGpuRdmaPlanEnabled,
     isPasswordLessLinodesEnabled,
   } = options;
 
@@ -115,8 +119,18 @@ export const getLinodeCreatePayload = (
     const shouldUseNewInterfaces = values.interface_generation === 'linode';
 
     if (shouldUseNewInterfaces) {
-      values.interfaces = (formValues.linodeInterfaces ?? []).map(
-        getLinodeInterfacePayload
+      values.interfaces = (formValues.linodeInterfaces ?? []).flatMap(
+        (linodeInterface) => [
+          getLinodeInterfacePayload(linodeInterface),
+          // RDMA VPC interfaces are only supported with Linode Interfaces; Legacy
+          // Config Interfaces must never attach a VPC interface to a RDMA VPC.
+          // Ignore any stale `rdma_vpc` state left over from a previously-selected
+          // RDMA plan if the currently selected plan is no longer RDMA-capable, and
+          // skip entirely when the feature flag is off.
+          ...(isGpuRdmaPlanEnabled && isRDMAPlan(formValues.type)
+            ? getRDMAVPCInterfacePayload(linodeInterface.rdma_vpc)
+            : []),
+        ]
       );
       values.firewall_id = undefined;
       values.private_ip = undefined;
@@ -299,6 +313,11 @@ export interface LinodeCreateFormValues extends CreateLinodeRequest {
 }
 
 export interface LinodeCreateFormContext {
+  /**
+   * Is the GPU RDMA plan feature enabled? When false, RDMA plans are treated
+   * as regular plans (no RDMA VPC panel, no manual RDMA validation).
+   */
+  isGpuRdmaPlanEnabled: boolean;
   /**
    * Is passwordLess Linode creation enabled?
    * When true, root_pass is optional if authorized_users are provided.

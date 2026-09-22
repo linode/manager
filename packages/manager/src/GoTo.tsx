@@ -5,11 +5,11 @@ import * as React from 'react';
 
 import { useIsDatabasesEnabled } from './features/Databases/utilities';
 import { useIsMarketplaceV2Enabled } from './features/Marketplace/shared';
-import { useIsNATGatewaysEnabled } from './features/NATGateways/utils';
 import { useIsNetworkLoadBalancerEnabled } from './features/NetworkLoadBalancers/utils';
 import { useIsPlacementGroupsEnabled } from './features/PlacementGroups/utils';
 import { useIsReserveIpEnabled } from './features/ReservedIps/utils';
 import { useGlobalKeyboardListener } from './hooks/useGlobalKeyboardListener';
+import { useIsNATGatewaysEnabled } from './hooks/useIsNATGatewaysEnabled';
 
 import type { SelectOption } from '@linode/ui';
 

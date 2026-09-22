@@ -4,6 +4,67 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2026-09-22] - v2.1.0
+
+
+### Added:
+
+- Context state for the Region and Endpoint bucket filters ([#722](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/722))
+- Query invalidation for bucket updates ([#730](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/730))
+- New Model Details  page ([#760](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/760))
+- Added new maintenance page experience ([#788](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/788))
+
+### Changed:
+
+- Brought up to date with develop ([#669](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/669))
+- Revert adding a segmented view in the Quota Usage Bar ([#716](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/716))
+- Disable Create Stream when stream quota limits are reached, show a tooltip explaining why it is unavailable ([#744](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/744))
+- Inference Platform: allow scoping API keys to all models or a specific subset via Create/Details drawers, and sort model lists alphabetically ([#800](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/800))
+- Spacing, Styles across multiple components in ACLP-Metrics to match the relevant figma mockups ([#801](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/801))
+- Improved the Model Playground experience and updated usage timestamps to respect the configured timezone ([#807](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/807))
+- Rename Inference Platform UI labels to "AI Inference" and rename the "Dashboard" tab to "Serverless" ([#811](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/811))
+- Added a beta-gated Model Details button to the Inference Playground ([#815](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/815))
+
+### Fixed:
+
+- LISH Console unexpectedly rendering with header/side menu/footer ([#694](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/694))
+- Create volume description text width ([#718](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/718))
+- UIE-12657 - fix styles for delete button in Tag component ([#748](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/748))
+- Endpoint multiselect state ([#764](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/764))
+- Premium Nodebalancers UI issues ([#767](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/767))
+- Changes for issue in time duration to switch from reset to default duration on selection of dashboard and issue related to preferences in cloudpulse ([#774](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/774))
+- Surface API validation errors when saving Inference Platform API keys, keep the drawer open on failure, and prefix messages with the offending field (e.g. "Name: Length must be 1-255 characters") ([#779](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/779))
+- Improved Usage tab data refresh behavior and prevented unavailable credits requests when the beta flag is disabled ([#817](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/817))
+
+### Removed:
+
+- Removed NAT Gateways from  CM distributed repo ([#824](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/824))
+
+### Tech Stories:
+
+- Bump storybook from `10.5.7` to `10.6.0`, vite from `8.2.1` to `8.3.0` and vitest from `4.1.10` to `5.0.1` ([#816](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/816))
+
+### Upcoming Features:
+
+- Integrate AppLoader into Cloud Manager ([#668](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/668))
+- Implement Node Balancer changes for Custom IP address capability ([#712](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/712))
+- Type setup and extraction and Timed bar chart support in CloudPulse metrics ([#742](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/742))
+- Integrate NAT Gateways with VPC. Creation flow ([#745](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/745))
+- Add support for single cell charts along tiny area chart for cloudpulse metrics in the widget render flow ([#751](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/751))
+- Stream Logs new Destination type - Traffic Peak ([#758](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/758))
+- Bar chart and integration changes for support in cloudpulse metrics ([#761](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/761))
+- Implemented the Unassign NAT Gateway flow for VPC subnets ([#762](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/762))
+- Integrate NAT Gateways with Linode Details summary section ([#762](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/762))
+- Create flow for the Webhook Notification Channel, introduce NotificationChannelWebhook components for the ACLP-Alerts Notification Channels ([#763](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/763))
+- Introduce group by tabs support for rendering widgets in `cloudpulse metrics` ([#768](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/768))
+- Onboarding changes for AI inference service in cloudpulse metrics ([#772](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/772))
+- Introduce toggle by dimensions support in the widget groups in cloudpulse metrics ([#784](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/784))
+- Add model-aware inference parameter controls to Model Playground ([#787](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/787))
+- Edit flow, show details flow and render webhook channel details in Alert flows for ACLP-Alerts ([#802](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/802))
+- Onboard AI Inference service for ACLP Alerts ([#809](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/809))
+- Update Create linode page to create RDMA interfaces as per nitro requirement ([#822](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/822))
+- Add feature flag control to notification channel types in ACLP Alert Notification channel flows ([#823](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/823))
+
 ## [2026-09-15] - v2.0.1
 
 

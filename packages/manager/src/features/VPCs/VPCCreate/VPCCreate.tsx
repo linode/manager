@@ -9,6 +9,7 @@ import { LandingHeader } from 'src/components/LandingHeader';
 import { VPC_GETTING_STARTED_LINK } from 'src/features/VPCs/constants';
 import { SubnetContent } from 'src/features/VPCs/VPCCreate/FormComponents/SubnetContent';
 import { useCreateVPC } from 'src/hooks/useCreateVPC';
+import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 
 import { CannotCreateVPCNotice } from './FormComponents/CannotCreateVPCNotice';
 import { StyledHeaderTypography } from './FormComponents/VPCCreateForm.styles';
@@ -27,6 +28,8 @@ const VPCCreate = () => {
     formState: { errors },
     handleSubmit,
   } = form;
+
+  const { isNATGatewaysEnabled } = useIsNATGatewaysEnabled();
 
   return (
     <FormProvider {...form}>
@@ -59,7 +62,10 @@ const VPCCreate = () => {
             />
           </Paper>
           <Paper sx={(theme) => ({ marginTop: theme.spacing(2.5) })}>
-            <SubnetContent disabled={userCannotAddVPC} />
+            <SubnetContent
+              disabled={userCannotAddVPC}
+              isNATGatewaysEnabled={isNATGatewaysEnabled}
+            />
           </Paper>
           <StyledActionsPanel
             primaryButtonProps={{

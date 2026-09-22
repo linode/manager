@@ -44,14 +44,12 @@ vi.mock('@linode/queries', async () => {
   };
 });
 
-const diskEncryptionEnabledMock = vi.hoisted(() => {
-  return {
-    useIsDiskEncryptionFeatureEnabled: vi.fn(),
-  };
-});
-
 describe('EnableBackupsDialog component', () => {
   beforeEach(() => {
+    queryMocks.useIsDiskEncryptionFeatureEnabled.mockReturnValue({
+      isDiskEncryptionFeatureEnabled: false,
+    });
+
     queryMocks.useTypeQuery.mockReturnValue({
       data: typeFactory.build({
         addons: {
@@ -73,24 +71,6 @@ describe('EnableBackupsDialog component', () => {
         label: 'Mock Linode Type',
       }),
     });
-  });
-
-  vi.mock('src/components/Encryption/utils.ts', async () => {
-    const actual = await vi.importActual<any>(
-      'src/components/Encryption/utils.ts'
-    );
-    return {
-      ...actual,
-      __esModule: true,
-      useIsDiskEncryptionFeatureEnabled:
-        diskEncryptionEnabledMock.useIsDiskEncryptionFeatureEnabled.mockImplementation(
-          () => {
-            return {
-              isDiskEncryptionFeatureEnabled: false, // indicates the feature flag is off or account capability is absent
-            };
-          }
-        ),
-    };
   });
 
   it('Displays the monthly backup price', async () => {
@@ -173,6 +153,10 @@ describe('EnableBackupsDialog component', () => {
   });
 
   it('does not display a notice regarding Backups not being encrypted if the Disk Encryption feature is disabled', () => {
+    queryMocks.useIsDiskEncryptionFeatureEnabled.mockReturnValue({
+      isDiskEncryptionFeatureEnabled: false,
+    });
+
     const { queryByText } = renderWithTheme(
       <EnableBackupsDialog linodeId={1} onClose={vi.fn()} open={true} />
     );
@@ -185,13 +169,9 @@ describe('EnableBackupsDialog component', () => {
   });
 
   it('displays a notice regarding Backups not being encrypted if the Disk Encryption feature is enabled', () => {
-    diskEncryptionEnabledMock.useIsDiskEncryptionFeatureEnabled.mockImplementationOnce(
-      () => {
-        return {
-          isDiskEncryptionFeatureEnabled: true,
-        };
-      }
-    );
+    queryMocks.useIsDiskEncryptionFeatureEnabled.mockReturnValue({
+      isDiskEncryptionFeatureEnabled: true,
+    });
 
     const { queryByText } = renderWithTheme(
       <EnableBackupsDialog linodeId={1} onClose={vi.fn()} open={true} />
@@ -202,7 +182,5 @@ describe('EnableBackupsDialog component', () => {
     );
 
     expect(encryptionBackupsCaveatNotice).toBeInTheDocument();
-
-    diskEncryptionEnabledMock.useIsDiskEncryptionFeatureEnabled.mockRestore();
   });
 });

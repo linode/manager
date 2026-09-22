@@ -37,7 +37,7 @@ import type { AccountMaintenance, Filter } from '@linode/api-v4';
 
 const preferenceKey = 'account-maintenance';
 
-const headersForCSVDownload = [
+const baseHeadersForCSVDownload = [
   { key: 'entity.label', label: 'Entity Label' },
   { key: 'entity.type', label: 'Entity Type' },
   { key: 'entity.id', label: 'Entity ID' },
@@ -48,6 +48,10 @@ const headersForCSVDownload = [
   { key: 'type', label: 'Type' },
   { key: 'status', label: 'Status' },
   { key: 'reason', label: 'Reason' },
+];
+
+const appliedPolicyHeadersForCSVDownload = [
+  { key: 'maintenance_policy_set', label: 'Applied Policy' },
 ];
 
 const useStyles = makeStyles()(() => ({
@@ -71,6 +75,27 @@ export const MaintenanceTable = ({ type }: Props) => {
   const { classes } = useStyles();
   const formattedDate = useFormattedDate();
   const flags = useFlags();
+
+  /**
+   * When `hasAppliedPolicyColumn` is true (both `vmHostMaintenance` and
+   * `emergencyMaintenanceNotifications` are enabled), our new experience kicks in:
+   * - The Type column shows the emergency/scheduled distinction (`description`)
+   *   instead of the raw maintenance action.
+   * - The Applied Policy column is shown.
+   * When false (either flag off), the Type column keeps taking its value from the
+   * raw `type` field as it does in current production, and Applied Policy is hidden.
+   */
+  const hasAppliedPolicyColumn = Boolean(
+    flags.vmHostMaintenance?.enabled && flags.emergencyMaintenanceNotifications
+  );
+
+  const headersForCSVDownload = hasAppliedPolicyColumn
+    ? [
+        ...baseHeadersForCSVDownload.slice(0, 8),
+        ...appliedPolicyHeadersForCSVDownload,
+        ...baseHeadersForCSVDownload.slice(8),
+      ]
+    : baseHeadersForCSVDownload;
 
   const pagination = usePaginationV2({
     currentRoute: '/maintenance',
@@ -112,6 +137,17 @@ export const MaintenanceTable = ({ type }: Props) => {
     false
   );
 
+  /**
+   * Mirror the on-screen Type column in the CSV export: when `hasAppliedPolicyColumn` is
+   * true, the "Type" column shows the emergency/scheduled distinction instead of the raw
+   * maintenance action, exactly like the on-screen Type column.
+   */
+  const csvData: unknown[] = csv
+    ? hasAppliedPolicyColumn
+      ? csv.map((item) => ({ ...item, type: item.description }))
+      : csv
+    : [];
+
   const {
     data,
     error,
@@ -127,12 +163,12 @@ export const MaintenanceTable = ({ type }: Props) => {
   const renderTableContent = () => {
     const getColumnCount = () => {
       if (type === 'in progress') {
-        // Entity, Label, Date, Type (hidden smDown), Reason (hidden lgDown)
-        return 5;
+        // Entity, Label, Date, [Applied Policy], Type (hidden smDown), Reason (hidden lgDown)
+        return hasAppliedPolicyColumn ? 6 : 5;
       }
 
-      // For other types: Entity, Label, When (hidden mdDown), Date, Type (hidden smDown), Status, Reason (hidden lgDown)
-      return 7;
+      // Entity, Label, When (hidden mdDown), Date, [Applied Policy], Type (hidden smDown), Status, Reason (hidden lgDown)
+      return hasAppliedPolicyColumn ? 8 : 7;
     };
 
     const columnCount = getColumnCount();
@@ -143,15 +179,26 @@ export const MaintenanceTable = ({ type }: Props) => {
           columns={columnCount}
           responsive={
             type === 'in progress'
-              ? {
-                  3: { smDown: true }, // Hide Type column on small screens
-                  4: { lgDown: true }, // Hide Reason column on large screens
-                }
-              : {
-                  2: { mdDown: true }, // Hide When column on medium screens
-                  4: { smDown: true }, // Hide Type column on small screens
-                  6: { lgDown: true }, // Hide Reason column on large screens
-                }
+              ? hasAppliedPolicyColumn
+                ? {
+                    4: { smDown: true }, // Hide Type column on small screens
+                    5: { lgDown: true }, // Hide Reason column on large screens
+                  }
+                : {
+                    3: { smDown: true }, // Hide Type column on small screens
+                    4: { lgDown: true }, // Hide Reason column on large screens
+                  }
+              : hasAppliedPolicyColumn
+                ? {
+                    2: { mdDown: true }, // Hide When column on medium screens
+                    5: { smDown: true }, // Hide Type column on small screens
+                    7: { lgDown: true }, // Hide Reason column on large screens
+                  }
+                : {
+                    2: { mdDown: true }, // Hide When column on medium screens
+                    4: { smDown: true }, // Hide Type column on small screens
+                    6: { lgDown: true }, // Hide Reason column on large screens
+                  }
           }
           rows={1}
         />
@@ -212,7 +259,7 @@ export const MaintenanceTable = ({ type }: Props) => {
         <Box>
           <DownloadCSV
             csvRef={csvRef}
-            data={csv || []}
+            data={csvData}
             filename={`${type}-maintenance-${formattedDate}.csv`}
             headers={headersForCSVDownload}
             onClick={downloadCSV}
@@ -259,6 +306,9 @@ export const MaintenanceTable = ({ type }: Props) => {
                 >
                   {getMaintenanceDateLabel(type)}
                 </TableSortCell>
+                {hasAppliedPolicyColumn && (
+                  <TableCell className={classes.cell}>Applied Policy</TableCell>
+                )}
               </>
             )}
 
@@ -290,15 +340,19 @@ export const MaintenanceTable = ({ type }: Props) => {
             )}
 
             <Hidden smDown>
-              <TableSortCell
-                active={orderBy === 'type'}
-                className={classes.cell}
-                direction={order}
-                handleClick={handleOrderChange}
-                label="type"
-              >
-                Type
-              </TableSortCell>
+              {hasAppliedPolicyColumn ? (
+                <TableCell className={classes.cell}>Type</TableCell>
+              ) : (
+                <TableSortCell
+                  active={orderBy === 'type'}
+                  className={classes.cell}
+                  direction={order}
+                  handleClick={handleOrderChange}
+                  label="type"
+                >
+                  Type
+                </TableSortCell>
+              )}
             </Hidden>
             {(!flags.vmHostMaintenance?.enabled ||
               type === 'upcoming' ||

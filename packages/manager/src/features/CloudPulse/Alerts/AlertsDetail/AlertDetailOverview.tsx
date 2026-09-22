@@ -13,6 +13,8 @@ import {
 import { convertStringToCamelCasesWithSpaces } from '../../Utils/utils';
 import {
   alertStatusToIconStatusMap,
+  ENTITY_DIMENSION,
+  entityGroupByConfigByServiceType,
   entityGroupMap,
   severityMap,
 } from '../constants';
@@ -57,7 +59,10 @@ export const AlertDetailOverview = React.memo((props: OverviewProps) => {
   const dimensionLabelMap = React.useMemo(() => {
     const map = new Map<string, string>();
 
-    map.set('entity_id', 'Entity');
+    map.set(
+      ENTITY_DIMENSION,
+      entityGroupByConfigByServiceType[serviceType ?? '']?.label ?? 'Entity'
+    );
 
     if (!metricDefinitions?.data) {
       return map;
@@ -76,7 +81,7 @@ export const AlertDetailOverview = React.memo((props: OverviewProps) => {
     }
 
     return map;
-  }, [metricDefinitions]);
+  }, [metricDefinitions, serviceType]);
 
   const groupByValues = React.useMemo(() => {
     if (!groupBy) return [];

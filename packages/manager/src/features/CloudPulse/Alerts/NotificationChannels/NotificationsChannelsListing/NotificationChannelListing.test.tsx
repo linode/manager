@@ -126,6 +126,78 @@ describe('NotificationChannelListing', () => {
     expect(screen.getByText('No data to display.')).toBeVisible();
   });
 
+  it('should hide webhook channels when the flag is email-only', () => {
+    const channels = [
+      notificationChannelFactory.build({
+        channel_type: 'email',
+        label: 'Email Channel',
+      }),
+      notificationChannelFactory.build({
+        channel_type: 'webhook',
+        label: 'Webhook Channel',
+      }),
+    ];
+
+    queryMocks.useAllAlertNotificationChannelsQuery.mockReturnValue({
+      data: channels,
+      error: null,
+      isLoading: false,
+    });
+
+    renderWithTheme(<NotificationChannelListing />, {
+      flags: {
+        aclpAlerting: {
+          accountAlertLimit: 10,
+          accountMetricLimit: 10,
+          alertDefinitions: true,
+          beta: false,
+          notificationChannels: true,
+          notificationChannelTypes: ['email'],
+          recentActivity: false,
+        },
+      },
+    });
+
+    expect(screen.getByText('Email Channel')).toBeVisible();
+    expect(screen.queryByText('Webhook Channel')).not.toBeInTheDocument();
+  });
+
+  it('should show webhook channels when the flag includes webhook', () => {
+    const channels = [
+      notificationChannelFactory.build({
+        channel_type: 'email',
+        label: 'Email Channel',
+      }),
+      notificationChannelFactory.build({
+        channel_type: 'webhook',
+        label: 'Webhook Channel',
+      }),
+    ];
+
+    queryMocks.useAllAlertNotificationChannelsQuery.mockReturnValue({
+      data: channels,
+      error: null,
+      isLoading: false,
+    });
+
+    renderWithTheme(<NotificationChannelListing />, {
+      flags: {
+        aclpAlerting: {
+          accountAlertLimit: 10,
+          accountMetricLimit: 10,
+          alertDefinitions: true,
+          beta: false,
+          notificationChannels: true,
+          notificationChannelTypes: ['email', 'webhook'],
+          recentActivity: false,
+        },
+      },
+    });
+
+    expect(screen.getByText('Email Channel')).toBeVisible();
+    expect(screen.getByText('Webhook Channel')).toBeVisible();
+  });
+
   it('should render the link in the channel name', () => {
     renderWithTheme(<NotificationChannelListing />);
 

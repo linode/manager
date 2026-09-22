@@ -22,6 +22,7 @@ import { useInProgressEvents } from 'src/queries/events/events';
 import {
   deriveMaintenanceStartISO,
   getMaintenanceDateField,
+  getMaintenancePolicyLabel,
   getUpcomingRelativeLabel,
 } from './utilities';
 
@@ -56,7 +57,15 @@ interface MaintenanceTableRowProps {
 
 export const MaintenanceTableRow = (props: MaintenanceTableRowProps) => {
   const {
-    maintenance: { entity, reason, status, type, when },
+    maintenance: {
+      description,
+      entity,
+      maintenance_policy_set,
+      reason,
+      status,
+      type,
+      when,
+    },
     tableType,
   } = props;
 
@@ -65,6 +74,17 @@ export const MaintenanceTableRow = (props: MaintenanceTableRowProps) => {
   const { data: events } = useInProgressEvents();
 
   const flags = useFlags();
+
+  /**
+   * When `hasAppliedPolicyColumn` is true (both `vmHostMaintenance` and
+   * `emergencyMaintenanceNotifications` are enabled), our new experience kicks in:
+   * the Type cell shows the emergency/scheduled distinction (`description`) instead
+   * of the raw maintenance action, and the Applied Policy cell is shown. When false,
+   * the Type cell keeps taking its value from `type` as it does in current production.
+   */
+  const hasAppliedPolicyColumn = Boolean(
+    flags.vmHostMaintenance?.enabled && flags.emergencyMaintenanceNotifications
+  );
 
   const recentEvent =
     tableType === 'in progress'
@@ -148,6 +168,11 @@ export const MaintenanceTableRow = (props: MaintenanceTableRowProps) => {
               ? formatDate(dateValue, { timezone: profile?.timezone })
               : '—'}
           </TableCell>
+          {hasAppliedPolicyColumn && (
+            <TableCell noWrap>
+              {getMaintenancePolicyLabel(maintenance_policy_set)}
+            </TableCell>
+          )}
         </>
       )}
 
@@ -173,7 +198,13 @@ export const MaintenanceTableRow = (props: MaintenanceTableRowProps) => {
       )}
 
       <Hidden smDown>
-        <TableCell noWrap>{getFormattedStatus(type)}</TableCell>
+        <TableCell noWrap>
+          {hasAppliedPolicyColumn
+            ? description
+              ? capitalize(description)
+              : '—'
+            : getFormattedStatus(type)}
+        </TableCell>
       </Hidden>
       {(!flags.vmHostMaintenance?.enabled ||
         tableType === 'upcoming' ||

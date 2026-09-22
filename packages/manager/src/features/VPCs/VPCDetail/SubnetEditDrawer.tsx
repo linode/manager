@@ -1,11 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useUpdateSubnetMutation } from '@linode/queries';
+import { useUpdateSubnetMutation, useVPCQuery } from '@linode/queries';
 import { ActionsPanel, Drawer, Notice, TextField } from '@linode/ui';
 import { modifySubnetSchema } from '@linode/validation';
 import * as React from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, Resolver, useForm } from 'react-hook-form';
 
 import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { NATGatewaySelect } from 'src/features/VPCs/components/NATGatewaySelect';
+import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 
 import type { APIError, ModifySubnetPayload, Subnet } from '@linode/api-v4';
 
@@ -24,6 +26,8 @@ const IP_HELPER_TEXT =
 export const SubnetEditDrawer = (props: Props) => {
   const { isFetching, onClose, open, subnet, subnetError, vpcId } = props;
 
+  const { data: vpc } = useVPCQuery(vpcId, open);
+
   const {
     isPending,
     mutateAsync: updateSubnet,
@@ -38,11 +42,14 @@ export const SubnetEditDrawer = (props: Props) => {
     setError,
   } = useForm<ModifySubnetPayload>({
     mode: 'onBlur',
-    resolver: yupResolver(modifySubnetSchema),
+    resolver: yupResolver(modifySubnetSchema) as Resolver<ModifySubnetPayload>,
     values: {
       label: subnet?.label ?? '',
+      natgateway: subnet?.natgateway ? { id: subnet.natgateway.id } : undefined,
     },
   });
+
+  const { isNATGatewaysEnabled } = useIsNATGatewaysEnabled();
 
   const handleDrawerClose = () => {
     onClose();
@@ -102,6 +109,30 @@ export const SubnetEditDrawer = (props: Props) => {
           tooltipText={IP_HELPER_TEXT}
           value={subnet?.ipv4}
         />
+        {isNATGatewaysEnabled && (
+          <Controller
+            control={control}
+            name="natgateway"
+            render={({ field, fieldState }) => (
+              <NATGatewaySelect
+                currentSubnetId={subnet?.id}
+                dataPendoIdForOption="VPC Details Create Subnet NAT Gateway Options"
+                dataPendoIdForSelect="VPC Details Create Subnet NAT Gateway open"
+                disabled={!permissions.update_vpc}
+                errorText={fieldState.error?.message}
+                interfaces={
+                  subnet?.linodes?.flatMap((linode) => linode.interfaces) ?? []
+                }
+                isClearable={false}
+                onChange={(natGatewayId) => {
+                  field.onChange({ id: natGatewayId });
+                }}
+                region={vpc?.region}
+                value={field.value?.id ?? null}
+              />
+            )}
+          />
+        )}
         <ActionsPanel
           primaryButtonProps={{
             'data-testid': 'save-button',
