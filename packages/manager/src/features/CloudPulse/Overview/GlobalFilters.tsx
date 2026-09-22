@@ -160,7 +160,7 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
       setTimeDuration(timeDuration);
       handleDashboardChange(
         dashboard,
-        preferences?.[DASHBOARD_ID] === dashboard?.id
+        !isImpersonatedUser && preferences?.[DASHBOARD_ID] === dashboard?.id
       );
     },
     [preferences, handleDashboardChange]

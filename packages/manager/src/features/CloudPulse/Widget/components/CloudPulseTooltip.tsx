@@ -155,7 +155,7 @@ export const CloudPulseTooltip = React.memo(
 const StyledTooltipPaper = styled(Paper, {
   label: 'StyledTooltipPaper',
 })(({ theme }) => ({
-  border: `1px solid ${theme.color.border2}`,
+  boxShadow: `0 0 ${theme.spacingFunction(6)} ${theme.spacingFunction(1)} ${theme.color.boxShadowDark}`,
   padding: theme.spacingFunction(8),
 }));
 

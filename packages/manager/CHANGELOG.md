@@ -4,6 +4,89 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2026-09-15] - v2.0.1
+
+
+### Upcoming Features:
+
+- Integrate AppLoader into Cloud Manager ([#668](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/668))
+
+## [2026-08-31] - v1.166.1
+
+
+### Fixed:
+
+- Add ability to disable Download CA Cert button for Valkey clusters.
+
+## [2026-08-24] - v1.166.0
+
+
+### Added:
+
+- Add legacy network notice for cluster quick-deploy apps and fix quick deploy-quick app cluster label ([#638](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/638))
+
+### Changed:
+
+- Migration of MUI components to CDS ([#270](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/270))
+- Migrating of MUI based components to CDS ([#271](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/271))
+- Migration of MUI UI elements to CDS ([#273](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/273))
+- Migrating MUI components to CDS ([#297](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/297))
+- Volume details page migrated to use CDS components ([#550](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/550))
+- Inference Platform: Migrate API Key Management tab to CDS components ([#584](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/584))
+- Bucket details drawer components to CDS ones ([#599](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/599))
+- UX and copy updates to Custom HTTPS Destination/Stream forms: renamed sections, moved fields to Advanced Settings, updated labels and error messages ([#612](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/612))
+- Env var prefix changed from REACT_APP_ to COMPUTE_ ([#620](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/620))
+- Updated Volume Quota labels ([#663](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/663))
+- Refactored our usage of MUI components to instead use local components ([#669](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/669))
+
+### Fixed:
+
+- Prevent side menu from overlapping DevTools ([#632](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/632))
+- Allowing necessary values to not send label,unit in the Edit,Clone payload ([#644](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/644))
+- OBJ Styles ([#659](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/659))
+- Correct a bug where onClose event is called on Drawer initialization ([#665](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/665))
+- Wait for app shell bootstrap after OAuth callback before route guards ([#666](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/666))
+- The timeduration bugs related to preference and service type selections and impersonation in `cloudpulse` metrics ([#677](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/677))
+- Increased the width to the Reset Zoom, Add Dimenison Filter, Add Notification Channel buttons in ACLP Metrics and Alerts ([#703](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/703))
+- Volumes table sorting ([#706](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/706))
+
+### Refactor:
+
+- Migrated Model Playground controls to CDS components (Phase 1): SegmentedButton for effort, NumericSpinner for sliders and seed, CDS Checkbox, CDS Button, and CDS icons throughout ([#579](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/579))
+
+### Removed:
+
+- ObjectStorageGen2 feature flag ([#624](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/624))
+- ObjectStorageGlobalQuotas feature flag ([#625](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/625))
+
+### Tech Stories:
+
+- Update Compute UI Portal and Portal Menu versions ([#667](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/667))
+- Bump shiki, @shikijs/langs and "@shikijs/themes from 4.3.1 to 4.4.3; react and react-dom from 19.2.5 to 19.2.8; dompurify from 3.4.9 to 3.4.13 ([#705](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/705))
+- Bump storybook, @storybook/addon-a11y, @storybook/addon-docs and @storybook/react-vite from 10.5.3 to 10.5.7; concurrently from 10.0.3 to 10.0.4; vite from 8.1.5 to 8.2.1 ([#705](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/705))
+- Bump vitest from 4.0.10 to 4.1.10 ([#705](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/705))
+
+### Tests:
+
+- Refactor Destination Form tests ([#636](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/636))
+
+### Upcoming Features:
+
+- Introducing the DashboardPicker, DashboardPickerPanel components with stylings and UT ([#542](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/542))
+- Private Image Sharing: Fix layout issues on the ShareGroupsTable and ImageSelectTable ([#566](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/566))
+- Remove status code from global filters for logs dashboard in cloudpulse metrics ([#589](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/589))
+- Private Image Sharing: Add missing Pendo tags from the Share Groups table ([#604](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/604))
+- Private Key Passphrase field in Client Certificate Authentication section in Custom HTTPS Destination Form ([#606](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/606))
+- Add "New" feature badge to Backend connectivity ([#623](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/623))
+- Introduce VPC type and IPv4 range fields in create VPC page as per Nitro requirements ([#642](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/642))
+- Show VPC type and add RDMA interfaces table under subnets only for RDMA VPCs in VPC details page ([#642](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/642))
+- Remove optional text for the group_by and add required() validation in schemas for ACLP-Alerts ([#647](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/647))
+- Tooltip customisation support for area chart graphs in `cloudpulse metrics` ([#679](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/679))
+- Show RDMA interfaces and IP address for RDMA interfaces in RDMA linode details page  ([#696](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/696))
+- Allow All and custom protocol options in Firewall Rule drawer ([#709](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/709))
+- Integrated enhanced dashboard select component , updated tests, styles for the new component in ACLP-Metrics ([#710](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/710))
+- Add IPv4 field in Edit VPC drawer to update VPC IPv4 address range ([#721](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/721))
+
 ## [2026-08-17] - v1.165.3
 
 

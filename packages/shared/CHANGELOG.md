@@ -1,3 +1,10 @@
+## [2026-08-24] - v0.15.0
+
+
+### Tech Stories:
+
+- Bump react and react-dom from 19.2.5 to 19.2.8; storybook and @storybook/react-vite from 10.5.3 to 10.5.7 ([#705](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/705))
+
 ## [2026-07-29] - v0.14.0
 
 

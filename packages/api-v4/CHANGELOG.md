@@ -1,3 +1,21 @@
+## [2026-08-24] - v0.164.0
+
+
+### Added:
+
+- Private Key Passphrase in ClientCertificateDetails interface ([#606](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/606))
+
+### Tech Stories:
+
+- Bump concurrently from 10.0.3 to 10.0.4 ([#705](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/705))
+
+### Upcoming Features:
+
+- Added new API endpoints and types for NAT Gateways ([#582](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/582))
+- Introduce VPC type and IPv4 fields in create VPC payload ([#642](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/642))
+- Add optional 'rdma_vpc' field under linode interface ([#642](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/642))
+- Add ipv4 field in PUT vpc/{vpc_id} request ([#721](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/721))
+
 ## [2026-07-29] - v0.163.0
 
 

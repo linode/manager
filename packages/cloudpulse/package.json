@@ -1,6 +1,6 @@
 {
   "name": "@akamai/cloudpulse",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "module": "./dist/cloudpulse.es.js",
   "types": "./dist/index.d.ts",
@@ -18,10 +18,10 @@
   "repository": "https://git.source.akamai.com/projects/FEE/repos/cloud-manager/browse",
   "description": "A package for CloudPulse dashboard and monitoring widgets",
   "peerDependencies": {
-    "@akamai/cds-components": "1.0.1",
-    "@akamai/cds-icons": "1.0.0",
-    "@akamai/cds-tokens": "1.0.0",
-    "@akamai/compute-ui-core": "^1.1.1",
+    "@akamai/cds-components": "^1.0.1",
+    "@akamai/cds-icons": "^1.0.0",
+    "@akamai/cds-tokens": "^1.0.0",
+    "@akamai/compute-ui-core": "^1.2.0",
     "@emotion/react": "^11.11.1",
     "@emotion/styled": "^11.11.0",
     "@mui/icons-material": "^7.1.0",
