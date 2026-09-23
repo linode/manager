@@ -40,8 +40,10 @@ export const ExcludedUsersPanel = ({ excludedUsers }: Props) => {
   const isSSOEnforced = watch('ssoEnforced');
   const includedUsers = watch('includedUsers');
 
-  // Filter out delegate users from the included/excluded users if user is a child user
-  const { isChildUserType } = useDelegationRole();
+  // Filter out delegate users from the included/excluded users if user is a child or delegate user
+  const { isChildUserType, isDelegateUserType } = useDelegationRole();
+
+  const isChildOrDelegate = isChildUserType || isDelegateUserType;
 
   // TODO: CDS - UIE-11408 - replace after tag input supports passing in options directly
   // instead of using ref to set preselected options
@@ -103,7 +105,7 @@ export const ExcludedUsersPanel = ({ excludedUsers }: Props) => {
     isLoading,
   } = useAllAccountUsersQuery(permissions?.view_user, {
     ...filter,
-    ...(isChildUserType
+    ...(isChildOrDelegate
       ? {
           user_type: 'child',
         }
