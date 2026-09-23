@@ -152,7 +152,6 @@ export const KubernetesClusterDetail = () => {
             clusterRegionId={cluster.region}
             clusterTier={cluster.tier ?? 'standard'}
             clusterVersion={cluster.k8s_version}
-            isLkeClusterRestricted={isClusterReadOnly}
           />
         </Stack>
         <UpgradeKubernetesClusterToHADialog
