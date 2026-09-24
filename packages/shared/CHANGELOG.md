@@ -1,5 +1,4 @@
-## [2026-09-22] - v0.16.0
-
+## [2026-09-28] - v0.16.0
 
 ### Tech Stories:
 
@@ -7,13 +6,11 @@
 
 ## [2026-08-24] - v0.15.0
 
-
 ### Tech Stories:
 
 - Bump react and react-dom from 19.2.5 to 19.2.8; storybook and @storybook/react-vite from 10.5.3 to 10.5.7 ([#705](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/705))
 
 ## [2026-07-29] - v0.14.0
-
 
 ### Tech Stories:
 
@@ -21,13 +18,11 @@
 
 ## [2026-06-29] - v0.13.0
 
-
 ### Tech Stories:
 
 - Bump storybook from 10.3.3 to 10.4.6 ([#468](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/468))
 
 ## [2026-05-27] - v0.12.0
-
 
 ### Tech Stories:
 
@@ -35,13 +30,11 @@
 
 ## [2026-04-30] - v0.11.0
 
-
 ### Tech Stories:
 
 - Bump storybook from `9.1.17` to `10.3.3` ([#13546](https://github.com/linode/manager/pull/13546))
 
 ## [2026-03-31] - v0.10.0
-
 
 ### Added:
 
