@@ -347,7 +347,7 @@ describe('Linode Entity Detail', () => {
       await findByText('Maintenance Policy', { exact: false })
     ).toBeVisible();
 
-    expect(getByText('Power Off / Power On')).toBeVisible();
+    expect(getByText('Power Off / On')).toBeVisible();
   });
 
   it('should not display a maintenance policy if the linode does not have one', async () => {

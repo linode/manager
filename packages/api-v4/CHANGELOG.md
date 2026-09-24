@@ -1,5 +1,4 @@
-## [2026-09-22] - v0.165.0
-
+## [2026-09-28] - v0.165.0
 
 ### Added:
 
@@ -24,7 +23,6 @@
 
 ## [2026-08-24] - v0.164.0
 
-
 ### Added:
 
 - Private Key Passphrase in ClientCertificateDetails interface ([#606](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/606))
@@ -41,7 +39,6 @@
 - Add ipv4 field in PUT vpc/{vpc_id} request ([#721](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/721))
 
 ## [2026-07-29] - v0.163.0
-
 
 ### Added:
 
@@ -65,7 +62,6 @@
 
 ## [2026-06-29] - v0.162.0
 
-
 ### Tech Stories:
 
 - Point API endpoints to v4 instead of v4beta ([#357](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/357))
@@ -80,7 +76,6 @@
 - Private Image Sharing: Add missing return statement in getShareGroupsFromImage() ([#427](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/427))
 
 ## [2026-05-27] - v0.161.0
-
 
 ### Added:
 
@@ -107,9 +102,7 @@
 
 ## [2026-04-30] - v0.160.0
 
-
 ### :
-
 
 ### Added:
 
@@ -125,7 +118,6 @@
 
 ## [2026-03-31] - v0.159.0
 
-
 ### Removed:
 
 - Old `failed` property from `DatabaseStatus` ([#13505](https://github.com/linode/manager/pull/13505))
@@ -136,7 +128,6 @@
 
 ## [2026-03-16] - v0.158.0
 
-
 ### Added:
 
 - Add `ACLP Logs Datacenter LKE-E` to the Region's `Capability` type ([#13467](https://github.com/linode/manager/pull/13467))
@@ -145,15 +136,14 @@
 
 - Export `HostEndpoint` and rename `private_access` to `public_access` ([#13413](https://github.com/linode/manager/pull/13413))
 - Switch delivery endpoints from Beta APIv4 to APIv4 ([#13461](https://github.com/linode/manager/pull/13461))
-- Update  node balancer type for enterprise from premium_40GB to premium_40gb ([#13472](https://github.com/linode/manager/pull/13472))
+- Update node balancer type for enterprise from premium_40GB to premium_40gb ([#13472](https://github.com/linode/manager/pull/13472))
 
 ### Upcoming Features:
 
 - Add `shared` to ImageType ([#13418](https://github.com/linode/manager/pull/13418))
-- Add logs to `CloudPulseServiceType` and `capabilityServiceTypeMapping`  ([#13445](https://github.com/linode/manager/pull/13445))
+- Add logs to `CloudPulseServiceType` and `capabilityServiceTypeMapping` ([#13445](https://github.com/linode/manager/pull/13445))
 
 ## [2026-02-25] - v0.157.0
-
 
 ### Added:
 
@@ -184,7 +174,6 @@
 
 ## [2026-01-26] - v0.156.0
 
-
 ### Fixed:
 
 - IAM Delegation: fix payload for updateChildAccountDelegates ([#13260](https://github.com/linode/manager/pull/13260))
@@ -201,7 +190,6 @@
 
 ## [2026-01-12] - v0.155.0
 
-
 ### Added:
 
 - `Akamai Cloud Pulse Logs LKE-E Audit ` to the `AccountCapability` type ([#13171](https://github.com/linode/manager/pull/13171))
@@ -211,8 +199,8 @@
 - Use v4beta endpoints for /events and /events/<eventId> ([#13084](https://github.com/linode/manager/pull/13084))
 - Renamed updated_at, created_at to updated,created in NotificationChannelBase interface ([#13193](https://github.com/linode/manager/pull/13193))
 - Updated getDatabaseConnectionPools signature to accept params for pagination ([#13195](https://github.com/linode/manager/pull/13195))
-- AlertNotificationType from `custom | default` to `user | system`  ([#13203](https://github.com/linode/manager/pull/13203))
-- ACLP-Alerting: Notification Channel types to support API changes and backward compatibility  ([#13227](https://github.com/linode/manager/pull/13227))
+- AlertNotificationType from `custom | default` to `user | system` ([#13203](https://github.com/linode/manager/pull/13203))
+- ACLP-Alerting: Notification Channel types to support API changes and backward compatibility ([#13227](https://github.com/linode/manager/pull/13227))
 - Move to `v4 endpoint` instead of v4beta for `CloudPulse metrics` api calls ([#13239](https://github.com/linode/manager/pull/13239))
 
 ### Upcoming Features:
@@ -225,13 +213,11 @@
 
 ## [2025-12-16] - v0.154.1
 
-
 ### Added:
 
 - `Akamai Cloud Pulse Logs LKE-E Audit` to the `AccountCapability` type ([#13171](https://github.com/linode/manager/pull/13171))
 
 ## [2025-12-09] - v0.154.0
-
 
 ### Changed:
 
@@ -254,7 +240,6 @@
 
 ## [2025-11-18] - v0.153.0
 
-
 ### Added:
 
 - IAM Parent/Child: delegate permissions ([#13033](https://github.com/linode/manager/pull/13033))
@@ -273,7 +258,6 @@
 
 ## [2025-11-04] - v0.152.0
 
-
 ### Changed:
 
 - Change `/linode/instances/<id>/clone` endpoint to use `v4beta` ([#13045](https://github.com/linode/manager/pull/13045))
@@ -285,7 +269,6 @@
 - Add new `filters` prop in AclpWidget type and update `Filters` type to use `DimensionFilterOperatorType` for operator ([#13006](https://github.com/linode/manager/pull/13006))
 
 ## [2025-10-21] - v0.151.0
-
 
 ### Added:
 
@@ -301,7 +284,6 @@
 - ACLP: add `groupBy` in `AclpWidget` interface of cloudpulse types ([#12969](https://github.com/linode/manager/pull/12969))
 
 ## [2025-10-07] - v0.150.0
-
 
 ### Added:
 

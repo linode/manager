@@ -187,9 +187,9 @@ describe('Account Maintenance utilities', () => {
       expect(getMaintenancePolicyLabel('linode/migrate')).toBe('Migrate');
     });
 
-    it('maps linode/power_off_on to "Power Off / Power On"', () => {
+    it('maps linode/power_off_on to "Power Off / On"', () => {
       expect(getMaintenancePolicyLabel('linode/power_off_on')).toBe(
-        'Power Off / Power On'
+        'Power Off / On'
       );
     });
 
