@@ -4,6 +4,10 @@
 
 - Stream quota queries with `useStreamsQuotasQuery` ([#744](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/744))
 
+### Fixed:
+
+- Fix VPC Edit Schema ([#840](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/840))
+
 ## [2026-08-24] - v0.28.0
 
 ### Tech Stories:
