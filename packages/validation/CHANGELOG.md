@@ -1,5 +1,9 @@
 ## [2026-09-28] - v0.90.0
 
+### Fixed:
+
+- Fix VPC Edit Schema ([#840](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/840))
+
 ### Upcoming Features:
 
 - Integrate NAT Gateways with VPC creation flow ([#745](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/745))
