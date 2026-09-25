@@ -86,6 +86,11 @@ export const useNodebalancerUpdateMutation = (id: number) => {
         nodebalancerQueries.nodebalancer(id).queryKey,
         nodebalancer,
       );
+      // Also update the beta NodeBalancer store, since it's a separate cache entry
+      queryClient.setQueryData<NodeBalancer>(
+        nodebalancerQueries.nodebalancer(id)._ctx.beta.queryKey,
+        nodebalancer,
+      );
     },
   });
 };
