@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Changes for issue in time duration to switch from reset to default duration on selection of dashboard and issue related to preferences in cloudpulse ([#774](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/774))
 - Surface API validation errors when saving Inference Platform API keys, keep the drawer open on failure, and prefix messages with the offending field (e.g. "Name: Length must be 1-255 characters") ([#779](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/779))
 - Improved Usage tab data refresh behavior and prevented unavailable credits requests when the beta flag is disabled ([#817](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/817))
+- Fixed OnClick Links for RulesetDrawer and PrefixlistDrawer ([#842](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/842))
 
 ### Removed:
 
