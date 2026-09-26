@@ -315,5 +315,6 @@ export const modifySubnetSchema = object({
     id: number().nullable(),
   })
     .nullable()
-    .optional(),
+    .optional()
+    .default(undefined),
 });
