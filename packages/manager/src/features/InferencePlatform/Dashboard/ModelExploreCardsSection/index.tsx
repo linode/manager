@@ -1,7 +1,7 @@
 import React from 'react';
 
-import Playground from 'src/assets/icons/ai/playground.svg';
-import Stars from 'src/assets/icons/ai/stars.svg';
+import Beaker from 'src/features/InferencePlatform/assets/icons/beaker.svg';
+import Library from 'src/features/InferencePlatform/assets/icons/library.svg';
 
 import { Box } from '../../components';
 import { ModelExploreCard } from './ModelExploreCard';
@@ -11,16 +11,18 @@ import type { ModelExploreCardData } from './ModelExploreCard';
 
 const cards: ModelExploreCardData[] = [
   {
+    cta: 'Browse Models',
     description:
-      'Browse the latest models, compare capabilities, and shortlist the best options for your use case.',
-    icon: Stars,
+      'Browse available models and compare parameters, capabilities, and pricing.',
+    icon: Library,
     title: 'Model Library',
     to: '/inference-platform/model-library',
   },
   {
+    cta: 'Open Playground',
     description:
-      'Run prompts against production-ready models and tune your request settings in real time.',
-    icon: Playground,
+      'Try your prompts across different models and find what works best.',
+    icon: Beaker,
     title: 'Model Playground',
     to: '/inference-platform/model-playground',
   },

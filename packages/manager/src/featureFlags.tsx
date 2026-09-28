@@ -7,7 +7,7 @@ import React from 'react';
 import { LAUNCH_DARKLY_API_KEY } from './constants';
 
 import type { OCA } from './features/OneClickApps/types';
-import type { PriceObject, Region } from '@linode/api-v4';
+import type { ChannelType, PriceObject, Region } from '@linode/api-v4';
 import type {
   AlertStatusType,
   CloudPulseServiceType,
@@ -163,6 +163,10 @@ interface AclpLogsFlag {
    * This property indicates whether to show Private Key Passphrase field in the Custom HTTPS destination form
    */
   privateKeyPassphraseEnabled?: boolean;
+  /**
+   * This property indicates whether the Traffic Peak destination type is enabled or not
+   */
+  trafficPeakEnabled?: boolean;
 }
 
 interface LkeEnterpriseFlag extends BaseFeatureFlag {
@@ -210,6 +214,7 @@ interface AclpAlerting {
   maxEmailChannelRecipients?: number;
   new?: boolean;
   notificationChannels: boolean;
+  notificationChannelTypes?: ChannelType[];
   recentActivity: boolean;
   systemChannelSupportedServices?: CloudPulseServiceType[]; // linode, dbaas, etc.
 }
@@ -292,15 +297,30 @@ export interface Flags {
   databases: boolean;
   databaseValkey: ValkeyFlag;
   disableLargestGbPlans: boolean;
+  /**
+   * Gates the emergency vs. scheduled maintenance distinction (Type column) and the
+   * "Applied Policy" column on the account maintenance page (Fleet Ops Unified
+   * Maintenance Notification Framework, Milestone 1).
+   *
+   * This flag only takes effect when `vmHostMaintenance.enabled` is also true. When
+   * either flag is off, the Type column keeps taking its value from the raw
+   * maintenance `type` field (current production behavior) and the Applied Policy
+   * column is hidden. When both are true, the Type column shows `description`
+   * (Scheduled/Emergency) instead, and the Applied Policy column appears.
+   */
+  emergencyMaintenanceNotifications: boolean;
   fwRulesetsPrefixLists: FirewallRulesetsAndPrefixLists;
   gecko2: GeckoFeatureFlag;
   generationalPlansv2: GenerationalPlansFlag;
   gpuv2: GpuV2;
   iam: BaseFeatureFlag;
   iamFederation: boolean;
+  iamLKE: boolean;
   iamNewBadge: boolean;
+  iamQuotas: boolean;
   iamTfaEnforcement: boolean;
   inferencePlatform: boolean;
+  inferencePlatform2026Beta: boolean;
   ipv6Sharing: boolean;
   kubernetesBlackwellPlans: boolean;
   limitsEvolution: LimitsEvolution;

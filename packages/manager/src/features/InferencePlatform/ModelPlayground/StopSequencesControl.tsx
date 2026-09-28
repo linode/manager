@@ -1,17 +1,23 @@
 import { TagInput, Tooltip } from '@akamai/cds-components/react';
 import { InfoOutline } from '@akamai/cds-icons/react';
-import { Box, Typography, useTheme } from '@linode/ui';
+import { useTheme } from '@linode/ui';
 import React from 'react';
 
+import { Box, Typography } from '../components';
+
 interface StopSequencesControlProps {
+  label?: string;
   onChange: (value: string[] | undefined) => void;
+  tooltip?: string;
   value: string[] | undefined;
 }
 
 const EMPTY_SEQUENCES: string[] = [];
 
 export const StopSequencesControl = ({
+  label = 'Stop Sequences',
   onChange,
+  tooltip = 'Text strings that immediately halt generation when produced. Useful for ending a response at a known marker.',
   value,
 }: StopSequencesControlProps) => {
   const sequences = value ?? EMPTY_SEQUENCES;
@@ -23,10 +29,17 @@ export const StopSequencesControl = ({
   };
 
   return (
-    <Box>
-      <Box sx={{ alignItems: 'center', display: 'flex', gap: 1, mb: 1 }}>
-        <Typography variant="body2">Stop Sequences</Typography>
-        <Tooltip tooltipText="Text strings that immediately halt generation when produced. Useful for ending a response at a known marker.">
+    <Box style={{ padding: '8px 0' }}>
+      <Box
+        style={{
+          alignItems: 'center',
+          display: 'flex',
+          gap: '8px',
+          marginBottom: '8px',
+        }}
+      >
+        <Typography style={{ fontSize: '0.875rem' }}>{label}</Typography>
+        <Tooltip tooltipText={tooltip}>
           <span
             style={{
               alignItems: 'center',

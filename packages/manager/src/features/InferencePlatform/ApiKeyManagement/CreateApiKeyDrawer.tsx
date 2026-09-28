@@ -1,7 +1,9 @@
 import {
   Button,
+  Checkbox,
   DateField,
   Drawer,
+  FormError,
   FormField,
   FormLabel,
   NotificationBanner,
@@ -17,12 +19,16 @@ import React from 'react';
 
 import { SecretTokenDialog } from 'src/features/Profile/SecretTokenDialog/SecretTokenDialog';
 
+import { useInferencePlatform } from '../InferencePlatformContext';
+
 interface CreateApiKeyDrawerProps {
   onClose: () => void;
   open: boolean;
 }
 
 type ExpiryOption = '3months' | '6months' | 'custom' | 'never';
+
+const LABEL_MAX_LENGTH = 255;
 
 const getExpiryDate = (
   option: ExpiryOption,
@@ -41,6 +47,16 @@ export const CreateApiKeyDrawer = ({
   onClose,
   open,
 }: CreateApiKeyDrawerProps) => {
+  const { models } = useInferencePlatform();
+  const sortedModels = React.useMemo(
+    () => [...models].sort((a, b) => a.id.localeCompare(b.id)),
+    [models]
+  );
+  const allModelIds = React.useMemo(
+    () => sortedModels.map((m) => m.id),
+    [sortedModels]
+  );
+
   const [label, setLabel] = React.useState('');
   const [description, setDescription] = React.useState('');
   const [expiry, setExpiry] = React.useState<ExpiryOption>('6months');
@@ -50,6 +66,16 @@ export const CreateApiKeyDrawer = ({
   const [validationError, setValidationError] = React.useState<null | string>(
     null
   );
+  // Default: all models allowed. When the user unchecks "All", they can
+  // pick a subset. Empty array while "All" is checked means "send ['*']".
+  const [allModelsAllowed, setAllModelsAllowed] = React.useState(true);
+  const [selectedModels, setSelectedModels] = React.useState<string[]>([]);
+
+  const toggleModel = (modelId: string, checked: boolean) => {
+    setSelectedModels((prev) =>
+      checked ? [...prev, modelId] : prev.filter((id) => id !== modelId)
+    );
+  };
 
   const {
     error: apiError,
@@ -64,6 +90,8 @@ export const CreateApiKeyDrawer = ({
     setExpiry('6months');
     setCustomExpiryDate(null);
     setValidationError(null);
+    setAllModelsAllowed(true);
+    setSelectedModels([]);
     reset();
     onClose();
   };
@@ -73,6 +101,8 @@ export const CreateApiKeyDrawer = ({
     handleClose();
   };
 
+  const isLabelTooLong = label.length > LABEL_MAX_LENGTH;
+
   const handleSubmit = () => {
     setValidationError(null);
 
@@ -81,12 +111,25 @@ export const CreateApiKeyDrawer = ({
       return;
     }
 
+    if (isLabelTooLong) {
+      setValidationError(
+        `Name must be ${LABEL_MAX_LENGTH} characters or fewer.`
+      );
+      return;
+    }
+
     if (expiry === 'custom' && !customExpiryDate) {
       setValidationError('Please select a custom expiry date');
       return;
     }
 
+    // Treat an empty subset as "all models" — if the user unchecks "All"
+    // but selects nothing, save the key with wildcard access.
+    const allowedModels =
+      allModelsAllowed || selectedModels.length === 0 ? ['*'] : selectedModels;
+
     createApiKey({
+      allowed_models: allowedModels,
       description,
       expiry: getExpiryDate(expiry, customExpiryDate),
       key_type: 'user',
@@ -97,7 +140,22 @@ export const CreateApiKeyDrawer = ({
     });
   };
 
-  const error = validationError || apiError?.[0]?.reason;
+  // Prefix API validation errors with a human-readable field name so a
+  // generic message like "Length must be 0-255 characters" clearly points
+  // to the offending field (e.g. "Name: Length must be 0-255 characters").
+  const FIELD_LABELS: Record<string, string> = {
+    description: 'Description',
+    expiry: 'Expiry',
+    label: 'Name',
+  };
+  const firstApiError = apiError?.[0];
+  const apiErrorMessage = firstApiError
+    ? firstApiError.field && FIELD_LABELS[firstApiError.field]
+      ? `${FIELD_LABELS[firstApiError.field]}: ${firstApiError.reason}`
+      : firstApiError.reason
+    : undefined;
+
+  const error = validationError || apiErrorMessage;
 
   return (
     <>
@@ -111,13 +169,22 @@ export const CreateApiKeyDrawer = ({
               type="error"
             />
           )}
-          <FormField labelPosition="top" style={{ marginBottom: '16px' }}>
+          <FormField
+            annotation={`${label.length}/${LABEL_MAX_LENGTH}`}
+            annotationWhenError
+            error={isLabelTooLong}
+            labelPosition="top"
+            style={{ marginBottom: '16px' }}
+          >
             <FormLabel slot="label">Name</FormLabel>
             <TextField
               onChange={(e) => setLabel(String(e.detail))}
               placeholder=""
               value={label}
             />
+            <FormError slot="error">
+              Name cannot exceed {LABEL_MAX_LENGTH} characters.
+            </FormError>
           </FormField>
 
           <FormField labelPosition="top" style={{ marginBottom: '16px' }}>
@@ -186,6 +253,45 @@ export const CreateApiKeyDrawer = ({
             )}
           </Box>
 
+          <Box sx={{ mb: 2, mt: 2 }}>
+            <Typography
+              sx={{ fontFamily: 'LatoWebBold, sans-serif', mb: 1 }}
+              variant="body1"
+            >
+              Allowed models
+            </Typography>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+              <Checkbox
+                checked={allModelsAllowed}
+                disabled={allModelIds.length === 0}
+                indeterminate={
+                  !allModelsAllowed &&
+                  selectedModels.length > 0 &&
+                  selectedModels.length < allModelIds.length
+                }
+                onChange={(e) => {
+                  const checked = Boolean(e.detail);
+                  setAllModelsAllowed(checked);
+                  if (checked) {
+                    setSelectedModels([]);
+                  }
+                }}
+              >
+                All
+              </Checkbox>
+              {!allModelsAllowed &&
+                sortedModels.map((model) => (
+                  <Checkbox
+                    checked={selectedModels.includes(model.id)}
+                    key={model.id}
+                    onChange={(e) => toggleModel(model.id, Boolean(e.detail))}
+                  >
+                    {model.id}
+                  </Checkbox>
+                ))}
+            </Box>
+          </Box>
+
           <Box
             sx={{
               display: 'flex',
@@ -203,6 +309,7 @@ export const CreateApiKeyDrawer = ({
             </Button>
             <Button
               data-testid="create-api-key-submit"
+              disabled={isLabelTooLong}
               onClick={handleSubmit}
               processing={isSubmitting}
               variant="primary"

@@ -42,7 +42,7 @@ describe('InterfaceType', () => {
     expect(getByRole('radiogroup')).toBeVisible();
   });
 
-  it('renders tooltip icons for each interface type', () => {
+  it('renders tooltip icons for each interface type along with the header', () => {
     const { getAllByRole } = renderWithThemeAndHookFormContext({
       component: <InterfaceType disabled={false} index={0} />,
       useFormOptions: {
@@ -50,9 +50,9 @@ describe('InterfaceType', () => {
       },
     });
 
-    // Should have tooltip buttons for each interface option
+    // Should have tooltip buttons for each interface option along with the header
     const tooltipButtons = getAllByRole('button');
-    expect(tooltipButtons.length).toBe(3);
+    expect(tooltipButtons.length).toBe(4);
   });
 
   it('selects the correct radio based on form value', () => {

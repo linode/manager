@@ -20,7 +20,9 @@ export type AccountRoleType =
   | 'account_ip_viewer'
   | 'account_linode_admin'
   | 'account_linode_creator'
+  | 'account_lkecluster_admin'
   | 'account_lkecluster_creator'
+  | 'account_lkecluster_viewer'
   | 'account_longview_creator'
   | 'account_longview_subscription_admin'
   | 'account_maintenance_viewer'
@@ -50,6 +52,8 @@ export type EntityRoleType =
   | 'linode_contributor'
   | 'linode_viewer'
   | 'lkecluster_admin'
+  | 'lkecluster_contributor'
+  | 'lkecluster_kubeconfigadmin'
   | 'lkecluster_viewer'
   | 'longview_admin'
   | 'longview_viewer'
@@ -109,6 +113,7 @@ export type AccountAdmin =
   | 'list_user_delegate_accounts'
   | 'list_user_grants'
   | 'list_user_permissions'
+  | 'list_volume_quotas'
   | 'revoke_profile_app'
   | 'revoke_profile_device'
   | 'send_profile_phone_number_verification_code'
@@ -138,12 +143,15 @@ export type AccountAdmin =
   | 'view_service_transfer'
   | 'view_user'
   | 'view_user_preferences'
+  | 'view_volume_quota'
+  | 'view_volume_quota_usage'
   | AccountBillingAdmin
   | AccountEventViewer
   | AccountFirewallAdmin
   | AccountIDPAdmin
   | AccountImageAdmin
   | AccountLinodeAdmin
+  | AccountLkeClusterAdmin
   | AccountMaintenanceViewer
   | AccountNodeBalancerAdmin
   | AccountNotificationViewer
@@ -204,8 +212,22 @@ export type AccountNodeBalancerAdmin =
 /** Permissions associated with the "account_nodebalancer_creator" role. */
 export type AccountNodeBalancerCreator = 'create_nodebalancer';
 
+/** Permissions associated with the "account_lkecluster_creator" role. */
+export type AccountLkeClusterCreator = 'create_lkecluster';
+
+/** Permissions associated with the "account_lkecluster_admin" role. */
+export type AccountLkeClusterAdmin = AccountLkeClusterCreator | LkeClusterAdmin;
+
+/** Permissions associated with the "account_lkecluster_viewer" role. */
+export type AccountLkeClusterViewer = LkeClusterViewer;
+
 /** Permissions associated with the "account_volume_admin" role. */
-export type AccountVolumeAdmin = AccountVolumeCreator | VolumeAdmin;
+export type AccountVolumeAdmin =
+  | 'list_volume_quotas'
+  | 'view_volume_quota'
+  | 'view_volume_quota_usage'
+  | AccountVolumeCreator
+  | VolumeAdmin;
 
 /** Permissions associated with the "account_volume_creator" role. */
 export type AccountVolumeCreator = 'create_volume';
@@ -291,6 +313,7 @@ export type AccountViewer =
   | 'list_service_transfers'
   | 'list_user_grants'
   | 'list_user_permissions'
+  | 'list_volume_quotas'
   | 'view_account'
   | 'view_account_login'
   | 'view_account_settings'
@@ -301,6 +324,8 @@ export type AccountViewer =
   | 'view_service_transfer'
   | 'view_user'
   | 'view_user_preferences'
+  | 'view_volume_quota'
+  | 'view_volume_quota_usage'
   | AccountBillingViewer
   | AccountEventViewer
   | AccountMaintenanceViewer
@@ -434,6 +459,37 @@ export type NodeBalancerViewer =
   | 'view_nodebalancer_config_node'
   | 'view_nodebalancer_statistics'
   | 'view_nodebalancer_vpc_config';
+
+/** Permissions associated with the "lkecluster_viewer" role. */
+export type LkeClusterViewer =
+  | 'view_lkecluster'
+  | 'view_lkecluster_api_endpoints'
+  | 'view_lkecluster_control_plane_acl'
+  | 'view_lkecluster_nodepool'
+  | 'view_lkecluster_nodepool_nodes';
+
+/** Permissions associated with the "lkecluster_kubeconfigadmin" role. */
+export type LkeClusterKubeconfigAdmin =
+  | 'view_lkecluster_kubeconfig'
+  | LkeClusterViewer;
+
+/** Permissions associated with the "lkecluster_contributor" role. */
+export type LkeClusterContributor =
+  | 'create_lkecluster_nodepool'
+  | 'delete_lkecluster_control_plane_acl'
+  | 'delete_lkecluster_nodepool'
+  | 'delete_lkecluster_nodepool_nodes'
+  | 'recycle_lkecluster'
+  | 'recycle_lkecluster_nodepool'
+  | 'recycle_lkecluster_nodepool_nodes'
+  | 'regenerate_lkecluster'
+  | 'update_lkecluster'
+  | 'update_lkecluster_control_plane_acl'
+  | 'update_lkecluster_nodepool'
+  | LkeClusterKubeconfigAdmin;
+
+/** Permissions associated with the "lkecluster_admin" role. */
+export type LkeClusterAdmin = 'delete_lkecluster' | LkeClusterContributor;
 
 /** Permissions associated with the "volume_admin" role. */
 export type VolumeAdmin = 'delete_volume' | VolumeContributor;

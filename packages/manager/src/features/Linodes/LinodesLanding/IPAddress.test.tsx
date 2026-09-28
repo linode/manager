@@ -7,6 +7,18 @@ import { IPAddress, sortIPAddress } from './IPAddress';
 
 import type { ManagerPreferences } from '@linode/utilities';
 
+const queryMocks = vi.hoisted(() => ({
+  usePreferences: vi.fn().mockReturnValue({}),
+}));
+
+vi.mock('@linode/queries', async () => {
+  const actual = await vi.importActual('@linode/queries');
+  return {
+    ...actual,
+    usePreferences: queryMocks.usePreferences,
+  };
+});
+
 const publicIP = '8.8.8.8';
 const publicIP2 = '45.45.45.45';
 const privateIP = '192.168.220.103';
@@ -101,25 +113,11 @@ describe('IP address sorting', () => {
 });
 
 describe('IPAddress masked', () => {
-  const preferences: ManagerPreferences = {
-    maskSensitiveData: true,
-  };
-
-  const queryMocks = vi.hoisted(() => ({
-    usePreferences: vi.fn().mockReturnValue({}),
-  }));
-
-  vi.mock('@linode/queries', async () => {
-    const actual = await vi.importActual('@linode/queries');
-    return {
-      ...actual,
-      usePreferences: queryMocks.usePreferences,
-    };
-  });
+  const preference: ManagerPreferences['maskSensitiveData'] = true;
 
   it('should mask all shown IP addresses if the maskSensitiveData preference is enabled', async () => {
     queryMocks.usePreferences.mockReturnValue({
-      data: preferences,
+      data: preference,
     });
 
     const { getAllByTestId, getAllByText, getByText } = renderWithTheme(
@@ -149,7 +147,7 @@ describe('IPAddress masked', () => {
 
   it('should mask IP addresses if the maskSensitiveData preference is enabled and showMore is enabled', async () => {
     queryMocks.usePreferences.mockReturnValue({
-      data: preferences,
+      data: preference,
     });
 
     const { container, getAllByTestId, getAllByText, getByText, queryByText } =

@@ -17,12 +17,13 @@ import {
 } from '@akamai/cds-components/react';
 import { Spacing } from '@akamai/cds-tokens';
 import { capitalizeAllWords } from '@akamai/compute-ui-core/formatting';
-import { useLocation, useNavigate, useSearch } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import React, { useState } from 'react';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useDelegationRole } from '../../hooks/useDelegationRole';
 import { useHasTableStripingEnabled } from '../../hooks/useHasTableStripingEnabled';
+import { useOrder } from '../../hooks/useOrder';
 import { usePagination } from '../../hooks/usePagination';
 import { usePermissions } from '../../hooks/usePermissions';
 import { Box } from '../../Shared/Box/Box';
@@ -43,12 +44,7 @@ import { RolesTableActionMenu } from './RolesTableActionMenu';
 import { RolesTableExpandedRow } from './RolesTableExpandedRow';
 
 import type { RoleView, SelectOption } from '../../Shared/types';
-import type { Order } from '@akamai/cds-components/react/Table';
-
-const ALL_ROLES_OPTION: SelectOption = {
-  label: 'All Roles',
-  value: 'all',
-};
+import type { AccessType } from '@linode/api-v4';
 
 const COLUMN_WIDTHS = {
   name: '26%',
@@ -57,9 +53,17 @@ const COLUMN_WIDTHS = {
   actions: '10%',
 };
 
+/** URL / useOrder keys → RoleView fields used by sortRows */
+const SORT_COLUMN_TO_FIELD = {
+  role: 'name',
+  role_type: 'access',
+} as const;
+
 const TABLE_CELL_BASE_STYLE = {
   boxSizing: 'border-box' as const,
 };
+
+const ROLES_URL = '/iam/roles';
 interface Props {
   roles?: RoleView[];
 }
@@ -68,17 +72,22 @@ const DEFAULT_PAGE_SIZE = 10;
 export const RolesTable = ({ roles = [] }: Props) => {
   const isSmUp = useBreakpoint('up', 'sm');
   const navigate = useNavigate();
-  const location = useLocation();
-  const { query } = useSearch({
+  const { query, roleType: roleTypeParam } = useSearch({
     strict: false,
   });
   const hasTableStripingEnabled = useHasTableStripingEnabled();
 
-  const [filterableEntityType, setFilterableEntityType] =
-    useState<null | SelectOption>(ALL_ROLES_OPTION);
-  const [sort, setSort] = useState<
-    undefined | { column: string; order: Order }
-  >({ column: 'name', order: 'asc' });
+  const order = useOrder({
+    initialRoute: {
+      defaultOrder: {
+        order: 'asc',
+        orderBy: 'role',
+      },
+      from: ROLES_URL,
+    },
+    preferenceKey: `${ROLES_TABLE_PREFERENCE_KEY}-order`,
+  });
+
   const [selectedRows, setSelectedRows] = useState<RoleView[]>([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
 
@@ -86,36 +95,35 @@ export const RolesTable = ({ roles = [] }: Props) => {
   const isAccountAdmin = permissions?.is_account_admin;
   const { isDelegateUserType, isChildUserType } = useDelegationRole();
   // Filtering
-  const getFilteredRows = (
-    text: string,
-    entityTypeVal = ALL_ROLES_OPTION.value
-  ) => {
+  const filteredRows = React.useMemo(() => {
     return roles.filter(
       (r) =>
-        (entityTypeVal === ALL_ROLES_OPTION.value ||
-          entityTypeVal === r.entity_type) &&
-        (r.name.includes(text) ||
-          r.description.includes(text) ||
-          r.access.includes(text))
+        (!roleTypeParam || roleTypeParam === r.entity_type) &&
+        (r.name.includes(query ?? '') ||
+          r.description.includes(query ?? '') ||
+          r.access.includes(query ?? ''))
     );
-  };
-
-  const filteredRows = React.useMemo(() => {
-    return getFilteredRows(query ?? '', filterableEntityType?.value);
-  }, [roles, query, filterableEntityType]);
+  }, [roles, query, roleTypeParam]);
 
   // Get just the list of entity types from this list of roles, to be used in the selection filter
   const filterableOptions = React.useMemo(() => {
-    return [ALL_ROLES_OPTION, ...mapEntityTypesForSelect(roles, ' Roles')];
+    return [...mapEntityTypesForSelect(roles, ' Roles')];
   }, [roles]);
 
+  const selectedRoleType = React.useMemo(() => {
+    return filterableOptions.find((opt) => opt.value === roleTypeParam) ?? null;
+  }, [filterableOptions, roleTypeParam]);
+
   const sortedRows = React.useMemo(() => {
-    if (!sort) return filteredRows;
-    return sortRows(filteredRows, sort.order, sort.column);
-  }, [filteredRows, sort]);
+    const sortField =
+      SORT_COLUMN_TO_FIELD[
+        order.orderBy as keyof typeof SORT_COLUMN_TO_FIELD
+      ] ?? order.orderBy;
+    return sortRows(filteredRows, order.order, sortField);
+  }, [filteredRows, order.order, order.orderBy]);
 
   const pagination = usePagination({
-    currentRoute: '/iam/roles',
+    currentRoute: ROLES_URL,
     defaultPageSize: DEFAULT_PAGE_SIZE,
     initialPage: 1,
     preferenceKey: ROLES_TABLE_PREFERENCE_KEY,
@@ -130,10 +138,6 @@ export const RolesTable = ({ roles = [] }: Props) => {
     );
   }, [pagination.paginatedData, selectedRows]);
 
-  const handleSort = (event: CustomEvent, column: string) => {
-    setSort({ column, order: event.detail as Order });
-  };
-
   const handleSelect = (event: CustomEvent, row: 'all' | RoleView) => {
     if (row === 'all') {
       setSelectedRows(areAllSelected ? [] : pagination.paginatedData);
@@ -147,17 +151,28 @@ export const RolesTable = ({ roles = [] }: Props) => {
   const handleTextFilter = React.useCallback(
     (fs: string) => {
       navigate({
-        to: location.pathname,
-        search: { query: fs !== '' ? fs : undefined },
+        to: ROLES_URL,
+        search: (prev) => ({
+          ...prev,
+          page: 1,
+          query: fs !== '' ? fs : undefined,
+        }),
       });
     },
-    [navigate, location.pathname]
+    [navigate]
   );
 
   const handleChangeEntityTypeFilter = (event: CustomEvent) => {
     const entityType = event.detail as null | SelectOption;
 
-    setFilterableEntityType(entityType ?? ALL_ROLES_OPTION);
+    navigate({
+      to: ROLES_URL,
+      search: (prev) => ({
+        ...prev,
+        page: 1,
+        roleType: entityType ? (entityType.value as AccessType) : undefined,
+      }),
+    });
   };
 
   const assignRoleRow = (row: RoleView) => {
@@ -219,10 +234,12 @@ export const RolesTable = ({ roles = [] }: Props) => {
               />
             </FormField>
             <Select
+              autocomplete
+              clearable
               items={filterableOptions}
               onChange={handleChangeEntityTypeFilter}
-              placeholder="All Roles"
-              selected={filterableEntityType}
+              placeholder="Filter by type"
+              selected={selectedRoleType}
               style={{ minWidth: 250, maxWidth: 360 }}
               valueFn={(item) => (item as SelectOption).label}
             />
@@ -267,9 +284,16 @@ export const RolesTable = ({ roles = [] }: Props) => {
               selected={areAllSelected}
             >
               <TableHeaderCell
-                onSort={(event) => handleSort(event, 'name')}
+                onSort={() =>
+                  order.handleOrderChange(
+                    'role',
+                    order.order === 'asc' && order.orderBy === 'role'
+                      ? 'desc'
+                      : 'asc'
+                  )
+                }
                 sortable
-                sorted={sort?.column === 'name' ? sort.order : undefined}
+                sorted={order.orderBy === 'role' ? order.order : undefined}
                 style={{
                   minWidth: COLUMN_WIDTHS.name,
                   ...TABLE_CELL_BASE_STYLE,
@@ -279,9 +303,18 @@ export const RolesTable = ({ roles = [] }: Props) => {
               </TableHeaderCell>
               {isSmUp && (
                 <TableHeaderCell
-                  onSort={(event) => handleSort(event, 'access')}
+                  onSort={() =>
+                    order.handleOrderChange(
+                      'role_type',
+                      order.order === 'asc' && order.orderBy === 'role_type'
+                        ? 'desc'
+                        : 'asc'
+                    )
+                  }
                   sortable
-                  sorted={sort?.column === 'access' ? sort.order : undefined}
+                  sorted={
+                    order.orderBy === 'role_type' ? order.order : undefined
+                  }
                   style={{
                     minWidth: COLUMN_WIDTHS.access,
                     ...TABLE_CELL_BASE_STYLE,
@@ -401,17 +434,15 @@ export const RolesTable = ({ roles = [] }: Props) => {
             )}
           </TableBody>
         </Table>
-        {sortedRows.length !== 0 && sortedRows.length > DEFAULT_PAGE_SIZE && (
-          <Pagination
-            count={sortedRows.length}
-            itemsLabel="Roles"
-            onPageChange={handlePageChange}
-            onPageSizeChange={handlePageSizeChange}
-            page={pagination.page}
-            pageSize={pagination.pageSize}
-            style={{ border: 0 }}
-          />
-        )}
+        <Pagination
+          count={sortedRows.length}
+          itemsLabel="Roles"
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+          page={pagination.page}
+          pageSize={pagination.pageSize}
+          style={{ border: 0 }}
+        />
       </Box>
       <AssignSelectedRolesDrawer
         onClose={() => setIsDrawerOpen(false)}

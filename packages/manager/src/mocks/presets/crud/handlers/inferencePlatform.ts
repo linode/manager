@@ -5,12 +5,15 @@ import {
   makeResponse,
 } from 'src/mocks/utilities/response';
 
+import { getInferenceParameters, mockModels } from './mockInferenceModels';
+
 import type {
   ApiKey,
   ApiKeyType,
   ChatResponseBody,
   InferenceModel,
   InferenceUsage,
+  InferenceUsageCredits,
   InferenceUsageTimeSeries,
 } from '@linode/api-v4';
 import type { StrictResponse } from 'msw';
@@ -150,170 +153,6 @@ const mockApiKeys: ApiKey[] = [
   }),
 ];
 
-// Mock Models data
-const mockModels: InferenceModel[] = [
-  {
-    capabilities: ['chat', 'completion'],
-    description:
-      'Qwen3 8B is a powerful language model with strong reasoning capabilities and multilingual support.',
-    id: 'qwen3-8b',
-    label: 'Qwen3 8B',
-    lifecycle_status: 'active',
-    modalities: {
-      input: ['text'],
-      output: ['text'],
-    },
-    parameters: {
-      context_window: 32768,
-      max_output_tokens: 8192,
-      parameter_count_billions: 8,
-    },
-    playground_available: true,
-    provider: {
-      id: 'qwen',
-      name: 'Qwen',
-    },
-    regions: ['us-ord', 'us-sea'],
-    tags: ['instruction-tuned'],
-    type: 'text-generation',
-    use_cases: ['chatbots', 'content-generation'],
-  },
-  {
-    capabilities: ['chat', 'completion'],
-    description:
-      'Qwen3 4B is a compact yet capable model optimized for efficient inference.',
-    id: 'qwen3-4b',
-    label: 'Qwen3 4B',
-    lifecycle_status: 'active',
-    modalities: {
-      input: ['text'],
-      output: ['text'],
-    },
-    parameters: {
-      context_window: 32768,
-      max_output_tokens: 8192,
-      parameter_count_billions: 4,
-    },
-    playground_available: true,
-    provider: {
-      id: 'qwen',
-      name: 'Qwen',
-    },
-    regions: ['us-ord', 'us-sea'],
-    tags: ['instruction-tuned', 'efficient'],
-    type: 'text-generation',
-    use_cases: ['chatbots', 'content-generation'],
-  },
-  {
-    capabilities: ['chat', 'completion'],
-    description:
-      "Google's Gemma 4 26B parameter instruction-tuned model with extended context window support up to 262K tokens.",
-    id: 'gemma-4-26b-a4b-it',
-    label: 'Gemma 4 26B A4B IT',
-    lifecycle_status: 'active',
-    modalities: {
-      input: ['text'],
-      output: ['text'],
-    },
-    parameters: {
-      context_window: 262144,
-      max_output_tokens: 8192,
-      parameter_count_billions: 26,
-    },
-    playground_available: true,
-    provider: {
-      id: 'google',
-      name: 'Google',
-    },
-    regions: ['us-ord', 'us-sea', 'eu-mil'],
-    tags: ['instruction-tuned', 'long-context'],
-    type: 'text-generation',
-    use_cases: ['chatbots', 'content-generation', 'long-context'],
-  },
-  {
-    capabilities: ['chat', 'completion'],
-    description:
-      'Meta Llama 3.3 70B Instruct is a large language model optimized for instruction following and complex reasoning.',
-    id: 'llama-3.3-70b-instruct',
-    label: 'Llama 3.3 70B Instruct',
-    lifecycle_status: 'active',
-    modalities: {
-      input: ['text'],
-      output: ['text'],
-    },
-    parameters: {
-      context_window: 131072,
-      max_output_tokens: 8192,
-      parameter_count_billions: 70,
-    },
-    playground_available: true,
-    provider: {
-      id: 'meta',
-      name: 'Meta',
-    },
-    regions: ['us-ord', 'us-sea'],
-    tags: ['instruction-tuned', 'large'],
-    type: 'text-generation',
-    use_cases: ['chatbots', 'content-generation', 'reasoning'],
-    price_input_per_million: 0.2,
-    price_output_per_million: 0.5,
-  },
-  {
-    capabilities: ['embedding'],
-    description:
-      'Qwen3 Embedding 4B is optimized for generating high-quality text embeddings.',
-    id: 'qwen3-embedding-4b',
-    label: 'Qwen3 Embedding 4B',
-    lifecycle_status: 'active',
-    modalities: {
-      input: ['text'],
-      output: ['embedding'],
-    },
-    parameters: {
-      context_window: 8192,
-      max_output_tokens: 0,
-      parameter_count_billions: 4,
-    },
-    playground_available: false,
-    provider: {
-      id: 'qwen',
-      name: 'Qwen',
-    },
-    regions: ['us-ord'],
-    tags: ['embedding'],
-    type: 'embedding',
-    use_cases: ['semantic-search', 'rag'],
-  },
-  {
-    capabilities: ['chat', 'completion'],
-    description:
-      'DeepSeek R1 is a reasoning-focused model with strong performance on complex tasks.',
-    id: 'deepseek-r1-0528',
-    label: 'DeepSeek R1',
-    lifecycle_status: 'active',
-    modalities: {
-      input: ['text'],
-      output: ['text'],
-    },
-    parameters: {
-      context_window: 65536,
-      max_output_tokens: 8192,
-      parameter_count_billions: 67,
-    },
-    playground_available: true,
-    provider: {
-      id: 'deepseek',
-      name: 'DeepSeek',
-    },
-    regions: ['us-ord', 'us-sea'],
-    tags: ['reasoning'],
-    type: 'text-generation',
-    use_cases: ['reasoning', 'code-generation'],
-    price_input_per_million: 0.2,
-    price_output_per_million: 0.5,
-  },
-];
-
 // Canned markdown response returned by the mock inference endpoint.
 const CANNED_RESPONSE_CONTENT = `Serverless inference is a great choice for **variable or bursty workloads**. Here's a quick breakdown:
 
@@ -341,7 +180,7 @@ const response = await fetch('https://api.inference.example.com/v1/chat', {
 
 export const createChatCompletion = (_mockState: MockState) => [
   http.post(
-    '*/v4beta/inference/chat/completions',
+    '*/chat/completions',
     async (): Promise<StrictResponse<ChatResponseBody>> => {
       await new Promise((resolve) => setTimeout(resolve, 3000));
       const now = Math.floor(Date.now() / 1000);
@@ -369,16 +208,62 @@ export const createChatCompletion = (_mockState: MockState) => [
 
 /**
  * GET /v4beta/inference/models
- * Returns list of available models
+ * Returns the list of available models.
  */
 export const getModels = (_mockState: MockState) => [
   http.get('*/v4beta/inference/models', async () => {
-    // Simulate network delay
     await new Promise((resolve) => setTimeout(resolve, 300));
 
     return makeResponse({
       data: mockModels,
     });
+  }),
+];
+
+/**
+ * GET /v4beta/inference/models/:modelId/detail
+ * Returns a single model with `inference_parameters` (used by the playground
+ * options sidebar to render dynamic controls).
+ */
+export const getModelDetail = (_mockState: MockState) => [
+  http.get('*/v4beta/inference/models/:modelId/detail', async ({ params }) => {
+    const model = mockModels.find((entry) => entry.id === params.modelId);
+
+    if (!model) {
+      return new Response(null, { status: 404 });
+    }
+
+    const details: InferenceModel = {
+      ...model,
+      inference_parameters: getInferenceParameters(model.id),
+    };
+
+    return makeResponse(details);
+  }),
+];
+
+/**
+ * GET /v4beta/inference/usage/credits
+ * Returns the current credits (max, used) for the account.
+ * The UI derives `percent_used` from `used_credits / max_credits`.
+ */
+export const getUsageCreditsSummary = (_mockState: MockState) => [
+  http.get('*/v4beta/inference/usage/credits', async () => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    // Randomize between 100M and 500M max credits, in 50M increments.
+    const maxCreditsMillions = 100 + Math.floor(Math.random() * 9) * 50;
+    // Used credits: between 5% and 95% of max, rounded to 0.01M precision.
+    const usedRatio = Math.random() * 0.9 + 0.05;
+    const usedCreditsMillions =
+      Math.round(maxCreditsMillions * usedRatio * 100) / 100;
+
+    const credits: InferenceUsageCredits = {
+      max_credits: maxCreditsMillions * 1_000_000,
+      used_credits: usedCreditsMillions * 1_000_000,
+    };
+
+    return makeResponse(credits);
   }),
 ];
 

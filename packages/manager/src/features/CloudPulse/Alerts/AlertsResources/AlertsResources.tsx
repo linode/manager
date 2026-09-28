@@ -154,8 +154,14 @@ export const AlertResources = React.memo((props: AlertResourcesProp) => {
     React.useState<string[]>(alertResourceIds);
   const [selectedOnly, setSelectedOnly] = React.useState<boolean>(false);
   const [additionalFilters, setAdditionalFilters] = React.useState<
-    Record<AlertAdditionalFilterKey, AlertFilterType>
-  >({ engineType: undefined, tags: undefined, endpoint: undefined });
+    Partial<Record<AlertAdditionalFilterKey, AlertFilterType>>
+  >({
+    apiKey: undefined,
+    engineType: undefined,
+    endpoint: undefined,
+    model: undefined,
+    tags: undefined,
+  });
 
   const {
     data: regions,
@@ -173,6 +179,7 @@ export const AlertResources = React.memo((props: AlertResourcesProp) => {
       serviceType === 'firewall' ||
       serviceType === 'objectstorage' ||
       serviceType === 'blockstorage' ||
+      serviceType === 'inference' ||
       !supportedRegionIds?.length
     ) {
       return undefined;
@@ -231,9 +238,10 @@ export const AlertResources = React.memo((props: AlertResourcesProp) => {
       serviceType &&
         (serviceType === 'firewall' ||
           serviceType === 'logs' ||
+          serviceType === 'inference' ||
           supportedRegionIds?.length)
     ), // Enable query only if serviceType and supportedRegionIds are available, in case of firewall only serviceType is needed
-    serviceType,
+    serviceType === 'inference' ? 'inference-both' : serviceType,
     {},
     xFilterToBeApplied,
     serviceType === 'firewall' && entityType ? entityType : undefined,
@@ -509,6 +517,18 @@ export const AlertResources = React.memo((props: AlertResourcesProp) => {
                   handleFilterChange,
                   handleFilteredRegionsChange,
                   endpointOptions,
+                  apiKeyOptions: Array.from(
+                    new Set(
+                      regionFilteredResources?.map(({ label }) => label) ?? []
+                    )
+                  ),
+                  modelOptions: Array.from(
+                    new Set(
+                      regionFilteredResources?.flatMap(
+                        ({ model_name }) => model_name ?? []
+                      ) ?? []
+                    )
+                  ),
                   regionOptions,
                   tagOptions: Array.from(
                     new Set(

@@ -46,6 +46,19 @@ import type { MetricsDimensionFilter } from '../Widget/components/DimensionFilte
 import type { Dimension } from '@linode/api-v4';
 import type { AclpServices } from 'src/featureFlags';
 
+const queryMocks = vi.hoisted(() => ({
+  useRegionsQuery: vi.fn(),
+}));
+
+vi.mock('@linode/queries', async () => {
+  const actual = await vi.importActual('@linode/queries');
+
+  return {
+    ...actual,
+    useRegionsQuery: queryMocks.useRegionsQuery,
+  };
+});
+
 describe('isValidPort', () => {
   it('should return valid for empty string and valid ports', () => {
     expect(isValidPort('')).toBe(undefined);
@@ -172,19 +185,6 @@ describe('validate useIsAclpSupportedRegion function', () => {
       label: 'Chennai',
     }),
   ];
-
-  const queryMocks = vi.hoisted(() => ({
-    useRegionsQuery: vi.fn(),
-  }));
-
-  vi.mock('@linode/queries', async () => {
-    const actual = await vi.importActual('@linode/queries');
-
-    return {
-      ...actual,
-      useRegionsQuery: queryMocks.useRegionsQuery,
-    };
-  });
 
   beforeEach(() => {
     queryMocks.useRegionsQuery.mockReturnValue({

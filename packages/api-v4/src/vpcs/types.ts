@@ -1,3 +1,5 @@
+import { type AssignedNATGatewayDetail } from '../natgateways/types';
+
 export interface VPCIPv6 {
   range?: string;
 }
@@ -45,23 +47,33 @@ interface VPCIPv6Subnet {
   range: string;
 }
 
+export interface SubnetNATGatewayPayload {
+  id: null | number;
+}
+
 export interface CreateSubnetPayload {
   ipv4?: string;
   ipv6?: VPCIPv6Subnet[];
   label: string;
+  natgateway?: SubnetNATGatewayPayload;
 }
 
-export interface Subnet extends CreateSubnetPayload {
+export interface Subnet {
   created: string;
   databases: SubnetAssignedDatabaseData[];
   id: number;
+  ipv4?: string;
+  ipv6?: VPCIPv6Subnet[];
+  label: string;
   linodes: SubnetAssignedLinodeData[];
+  natgateway?: AssignedNATGatewayDetail;
   nodebalancers: SubnetAssignedNodeBalancerData[];
   updated: string;
 }
 
 export interface ModifySubnetPayload {
   label: string;
+  natgateway?: SubnetNATGatewayPayload;
 }
 
 export interface SubnetLinodeInterfaceData {

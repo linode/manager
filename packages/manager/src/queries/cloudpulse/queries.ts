@@ -4,6 +4,7 @@ import {
   getCloudPulseServiceTypes,
   getDashboardById,
   getDashboards,
+  getInferenceModels,
   getJWEToken,
   getMetricDefinitionsByServiceType,
   getNotificationChannelById,
@@ -12,7 +13,9 @@ import {
   databaseQueries,
   deliveryQueries,
   firewallQueries,
+  getAllApiKeys,
   getAllLinodesRequest,
+  inferenceQueries,
   networkLoadBalancerQueries,
   nodebalancerQueries,
   volumeQueries,
@@ -41,7 +44,7 @@ import type {
   Params,
 } from '@linode/api-v4';
 
-const key = 'Clousepulse';
+const key = 'Cloudpulse';
 
 export const queryFactory = createQueryKeys(key, {
   alerts: {
@@ -152,6 +155,13 @@ export const queryFactory = createQueryKeys(key, {
         return databaseQueries.databases._ctx.all(params, filters);
       case 'firewall':
         return firewallQueries.firewalls._ctx.all(params, filters);
+      case 'inference':
+        return inferenceQueries.allApiKeys();
+      case 'inference-both':
+        return {
+          queryFn: getAllInferenceResources,
+          queryKey: ['inference-both'],
+        };
       case 'linode':
         return {
           queryFn: () => getAllLinodesRequest(params, filters), // since we don't have query factory implementation, in linodes.ts, once it is ready we will reuse that, untill then we will use same query keys
@@ -205,4 +215,23 @@ const getAllBuckets = async () => {
   return allBuckets.buckets.filter(
     (bucket) => bucket.endpoint_type !== 'E0' && bucket.endpoint_type !== 'E1'
   );
+};
+
+const getAllInferenceResources = async () => {
+  const [apiKeys, models] = await Promise.all([
+    getAllApiKeys(),
+    getInferenceModels(),
+  ]);
+  const modelLabels = new Map(models.data.map(({ id, label }) => [id, label]));
+  const allModelLabels = models.data.map(({ label }) => label);
+
+  return apiKeys.map((apiKey) => {
+    const hasAllModels =
+      apiKey.allowed_models.length === 0 || apiKey.allowed_models.includes('*');
+    const allowedModels = hasAllModels
+      ? allModelLabels
+      : apiKey.allowed_models.map((model) => modelLabels.get(model) ?? model);
+
+    return { ...apiKey, allowed_models: allowedModels };
+  });
 };

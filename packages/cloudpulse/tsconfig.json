@@ -12,7 +12,7 @@
         "types": [
             "vite/client",
             "vitest/globals",
-            "@testing-library/jest-dom"
+            "@testing-library/jest-dom/vitest"
         ],
         "skipLibCheck": true,
         "moduleResolution": "bundler",

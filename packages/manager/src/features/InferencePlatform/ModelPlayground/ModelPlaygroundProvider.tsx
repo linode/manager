@@ -1,5 +1,5 @@
 import { createChatCompletion } from '@linode/api-v4';
-import { useProfile } from '@linode/queries';
+import { useInferenceModelDetailQuery, useProfile } from '@linode/queries';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import React, {
   useCallback,
@@ -11,6 +11,11 @@ import React, {
 } from 'react';
 
 import { getExtraPresets, isMSWEnabled } from 'src/dev-tools/utils';
+import { useFlags } from 'src/hooks/useFlags';
+import {
+  getInferenceParameters,
+  mockModels,
+} from 'src/mocks/presets/crud/handlers/mockInferenceModels';
 
 import { useInferenceStream } from '../hooks/useInferenceStream';
 import {
@@ -31,8 +36,12 @@ import {
   ModelPlaygroundOptionsContext,
   ModelPlaygroundOutputContext,
 } from './ModelPlaygroundContext';
-import { mapSettingsToApiOptions } from './types';
-import { parseThinking } from './utils';
+import {
+  buildApiOptionsForModel,
+  getPlaygroundSettingsFromModelDetails,
+  INITIAL_PLAYGROUND_SETTINGS,
+  parseThinking,
+} from './utils';
 
 const MOCK_PROVIDER = 'google';
 
@@ -54,18 +63,77 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
   );
   const [selectedModel, setSelectedModel] = useState(modelFromUrl ?? '');
 
-  const { settings } = useContext(ModelPlaygroundOptionsContext);
+  const flags = useFlags();
+
+  const { onSettingsChange, settings } = useContext(
+    ModelPlaygroundOptionsContext
+  );
+  const {
+    data: apiModelDetails,
+    isError: isApiModelDetailsError,
+    isLoading: isApiModelDetailsLoading,
+  } = useInferenceModelDetailQuery(selectedModel);
+
+  // When the 2026 beta features flag is OFF, fall back to the local mock
+  // catalog (`mockModels` + `getInferenceParameters`) whenever the real API
+  // returned no data or errored for the selected model. This keeps the
+  // playground functional in pre-beta environments where the detail
+  // endpoint may not yet return the rich parameter schema, while still
+  // preferring live data whenever the API provides it.
+  const mockModelDetails = useMemo(() => {
+    if (!selectedModel) {
+      return undefined;
+    }
+    const base = mockModels.find((m) => m.id === selectedModel);
+    if (!base) {
+      return undefined;
+    }
+    return {
+      ...base,
+      inference_parameters: getInferenceParameters(base.id),
+    };
+  }, [selectedModel]);
+
+  const modelDetails = useMemo(() => {
+    if (flags.inferencePlatform2026Beta) {
+      return apiModelDetails;
+    }
+    // Prefer the mock schema immediately when available so controls render
+    // without waiting for the API round-trip. Fall back to whatever the API
+    // eventually returns if we don't have a mock for the selected model.
+    return mockModelDetails ?? apiModelDetails;
+  }, [flags.inferencePlatform2026Beta, apiModelDetails, mockModelDetails]);
+
+  // Suppress the "Unable to load this model's options" fallback message
+  // whenever we're actually rendering usable mock data — the controls will
+  // work fine off the mock schema, so surfacing an error would be
+  // misleading.
+  const isModelDetailsError =
+    isApiModelDetailsError &&
+    !(!flags.inferencePlatform2026Beta && mockModelDetails !== undefined);
+
+  // While the mock is providing controls, don't block the sidebar behind
+  // a loading spinner waiting for the (irrelevant) API call.
+  const isModelDetailsLoading =
+    isApiModelDetailsLoading &&
+    !(!flags.inferencePlatform2026Beta && mockModelDetails !== undefined);
 
   const onModelChange = useCallback(
     (model: string) => {
       setSelectedModel(model);
+      onSettingsChange(INITIAL_PLAYGROUND_SETTINGS);
       navigate({
         search: (prev) => ({ ...prev, model: model || undefined }),
         to: '/inference-platform/model-playground',
       });
     },
-    [navigate]
+    [navigate, onSettingsChange]
   );
+
+  useEffect(() => {
+    if (!modelDetails || modelDetails.id !== selectedModel) return;
+    onSettingsChange(getPlaygroundSettingsFromModelDetails(modelDetails));
+  }, [modelDetails, onSettingsChange, selectedModel]);
 
   const { cancel, stream } = useInferenceStream();
   const nonStreamAbortRef = useRef<AbortController | null>(null);
@@ -82,12 +150,14 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
   const inputValueRef = useRef(inputValue);
   const isLoadingRef = useRef(isLoading);
   const messagesRef = useRef(messages);
+  const modelDetailsRef = useRef(modelDetails);
   const selectedModelRef = useRef(selectedModel);
   const settingsRef = useRef(settings);
 
   inputValueRef.current = inputValue;
   isLoadingRef.current = isLoading;
   messagesRef.current = messages;
+  modelDetailsRef.current = modelDetails;
   selectedModelRef.current = selectedModel;
   settingsRef.current = settings;
 
@@ -207,7 +277,8 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
             onError: applyStreamError,
             onStart: applyStreamStart,
           },
-          settingsRef.current
+          settingsRef.current,
+          modelDetailsRef.current
         );
         return;
       }
@@ -224,7 +295,10 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
       }, INFERENCE_REQUEST_TIMEOUT_MS);
 
       try {
-        const apiOptions = mapSettingsToApiOptions(settingsRef.current);
+        const apiOptions = buildApiOptionsForModel(
+          settingsRef.current,
+          modelDetailsRef.current
+        );
         const requestMessages = settingsRef.current.systemPrompt
           ? [
               {
@@ -367,10 +441,19 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
 
   const modelContextValue = useMemo(
     () => ({
+      isModelDetailsError,
+      isModelDetailsLoading,
+      modelDetails,
       onModelChange,
       selectedModel,
     }),
-    [onModelChange, selectedModel]
+    [
+      isModelDetailsError,
+      isModelDetailsLoading,
+      modelDetails,
+      onModelChange,
+      selectedModel,
+    ]
   );
 
   const outputContextValue = useMemo(

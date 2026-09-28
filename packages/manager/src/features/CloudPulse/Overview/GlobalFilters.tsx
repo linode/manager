@@ -91,6 +91,7 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
     preferences,
     updateGlobalFilterPreference: updatePreferences,
     isLoading: isPreferenceLoading,
+    updateTimeDurationPreference,
   } = useAclpPreference();
   const [selectedDashboard, setSelectedDashboard] = React.useState<
     Dashboard | undefined
@@ -128,7 +129,7 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
   const handleTimeRangeChange = React.useCallback(
     (timeDuration: DateTimeWithPreset, savePref: boolean = false) => {
       if (savePref) {
-        updatePreferences({ [TIME_DURATION]: timeDuration });
+        updateTimeDurationPreference(timeDuration);
       }
       setTimeDuration(timeDuration);
       handleTimeDurationChange({
@@ -142,21 +143,20 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
 
   const onDashboardChange = React.useCallback(
     (dashboard: Dashboard | undefined, savePref: boolean = false) => {
-      if (savePref) {
-        updatePreferences({
-          [DASHBOARD_ID]: dashboard?.id,
-        });
-      }
-      setSelectedDashboard(dashboard);
       const defaultTimeDurationPreset = dashboard?.service_type
         ? flags.aclpServices?.[dashboard?.service_type]?.metrics?.defaultPreset
         : undefined;
-
       const timeDuration = defaultTimeDuration(
         timezone,
         defaultTimeDurationPreset
       );
-
+      if (savePref) {
+        updatePreferences({
+          [DASHBOARD_ID]: dashboard?.id,
+          [TIME_DURATION]: timeDuration,
+        });
+      }
+      setSelectedDashboard(dashboard);
       setTimeDuration(timeDuration);
       handleDashboardChange(
         dashboard,
@@ -218,6 +218,10 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
     false;
   const isDashboardDiscoveryReady = dashboardDiscoveryState.status === 'ready';
 
+  const isGlobalGroupByNotNeeded = selectedDashboard?.widget_groups?.some(
+    (widgetGroup) => widgetGroup.group_by_type === 'toggles'
+  );
+
   return (
     <GridLegacy container>
       <GridLegacy item xs={12}>
@@ -227,11 +231,12 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
           flexDirection={{ lg: 'row', xs: 'column' }}
           flexWrap="wrap"
           gap={2}
+          height={{ lg: 50 }}
           justifyContent="space-between"
-          marginBottom={1}
-          marginLeft={2}
-          marginRight={2}
-          marginTop={1}
+          marginBottom={0}
+          marginTop={0}
+          px={{ lg: 2 }}
+          py={{ lg: 1 }}
         >
           <CloudPulseDashboardSelect
             defaultValue={preferences?.dashboardId}
@@ -240,6 +245,7 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
             savePreferences={!isImpersonatedUser} // no need to save preferences impersonated user, as it is disabled
           />
           <Box
+            alignItems="center"
             display="flex"
             flexDirection={{ md: 'row', xs: 'column' }}
             flexWrap="wrap"
@@ -265,10 +271,6 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
                 disabled={!selectedDashboard}
                 onClick={handleGlobalRefresh}
                 size="small"
-                sx={(theme) => ({
-                  marginBlockEnd: 'auto',
-                  marginTop: { md: theme.spacingFunction(24) },
-                })}
               >
                 <Reload height="24px" width="24px" />
               </IconButton>
@@ -287,26 +289,23 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
                   loading={isDownloadingPdf}
                   onClick={handleDownloadPDF}
                   size="small"
-                  sx={(theme) => ({
-                    marginBlockEnd: 'auto',
-                    marginTop: { md: theme.spacingFunction(24) },
-                  })}
                 >
                   <DownloadIcon height="24px" width="24px" />
                 </IconButton>
               </CloudPulseTooltip>
             )}
-            <GlobalFilterGroupByRenderer
-              handleChange={onGroupByChange}
-              preferenceGroupBy={preferences?.[GROUP_BY]}
-              savePreferences={!isImpersonatedUser} // no need to save preferences impersonated user, as it is disabled
-              selectedDashboard={
-                preferences?.[DASHBOARD_ID] === selectedDashboard?.id ||
-                isImpersonatedUser // wait for dashboard id in preference to match selected dashboard id or if impersonated user, then show the group by filter
-                  ? selectedDashboard
-                  : undefined
-              }
-            />
+            {!isGlobalGroupByNotNeeded && (
+              <GlobalFilterGroupByRenderer
+                handleChange={onGroupByChange}
+                preferenceGroupBy={preferences?.[GROUP_BY]}
+                savePreferences={!isImpersonatedUser} // no need to save preferences impersonated user, as it is disabled
+                selectedDashboard={
+                  preferences?.[DASHBOARD_ID] === selectedDashboard?.id // wait for dashboard id in preference to match selected dashboard id
+                    ? selectedDashboard
+                    : undefined
+                }
+              />
+            )}
           </Box>
         </Box>
       </GridLegacy>

@@ -3,7 +3,13 @@ import {
   useSubnetQuery,
   useSubnetsQuery,
 } from '@linode/queries';
-import { Box, Button, CircleProgress, ErrorState } from '@linode/ui';
+import {
+  Box,
+  Button,
+  CircleProgress,
+  ErrorState,
+  TooltipIcon,
+} from '@linode/ui';
 import { Hidden } from '@linode/ui';
 import { useTheme } from '@mui/material/styles';
 import {
@@ -17,6 +23,7 @@ import * as React from 'react';
 
 import { CollapsibleTable } from 'src/components/CollapsibleTable/CollapsibleTable';
 import { DebouncedSearchTextField } from 'src/components/DebouncedSearchTextField';
+import { Link } from 'src/components/Link';
 import { PaginationFooter } from 'src/components/PaginationFooter/PaginationFooter';
 import { Table } from 'src/components/Table';
 import { TableBody } from 'src/components/TableBody';
@@ -29,6 +36,7 @@ import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { PowerActionsDialog } from 'src/features/Linodes/PowerActionsDialogOrDrawer';
 import { SubnetActionMenu } from 'src/features/VPCs/VPCDetail/SubnetActionMenu';
 import { useIsGpuRdmaPlanEnabled } from 'src/hooks/useIsGpuRdmaPlanEnabled';
+import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 import { useVPCDualStack } from 'src/hooks/useVPCDualStack';
@@ -48,6 +56,7 @@ import {
 } from './SubnetNodebalancerRow';
 import { SubnetRDMALinodeRow } from './SubnetRDMALinodeRow';
 import { SubnetUnassignLinodesDrawer } from './SubnetUnassignLinodesDrawer';
+import { SubnetUnassignNATGatewayDialog } from './SubnetUnassignNATGatewayDialog';
 
 import type { Linode } from '@linode/api-v4/lib/linodes/types';
 import type { Subnet, VPCType } from '@linode/api-v4/lib/vpcs/types';
@@ -99,6 +108,9 @@ export const VPCSubnetsTable = (props: Props) => {
   const { query } = search;
 
   const { isDualStackEnabled } = useVPCDualStack();
+
+  const { isNATGatewaysEnabled } = useIsNATGatewaysEnabled();
+  const NAT_INFO_TOOLTIP_TEXT = `The NAT Gateway assigned to this subnet. The numbers in parentheses show the gateway's currently allocated ports out of its maximum capacity.`;
 
   const { data: permissions } = usePermissions(
     'vpc',
@@ -210,6 +222,17 @@ export const VPCSubnetsTable = (props: Props) => {
     });
   };
 
+  const handleSubnetUnassignNATGateway = (subnet: Subnet) => {
+    navigate({
+      params: {
+        subnetAction: 'unassign-natgateway',
+        subnetId: subnet.id,
+        vpcId,
+      },
+      to: SUBNET_ACTION_PATH,
+    });
+  };
+
   const handleSubnetUnassignLinode = (linode: Linode, subnet: Subnet) => {
     navigate({
       params: {
@@ -313,6 +336,16 @@ export const VPCSubnetsTable = (props: Props) => {
         Subnet {isDualStackEnabled ? 'IPv4' : 'IP'} Range
       </TableCell>
       {isDualStackEnabled && <TableCell>Subnet IPv6 Range</TableCell>}
+      {isNATGatewaysEnabled && (
+        <TableCell>
+          NAT Gateway
+          <TooltipIcon
+            status="info"
+            text={NAT_INFO_TOOLTIP_TEXT}
+            tooltipPosition="top"
+          />
+        </TableCell>
+      )}
       <Hidden smDown>
         <TableCell sx={{ width: '10%' }}>Resources</TableCell>
       </Hidden>
@@ -333,6 +366,20 @@ export const VPCSubnetsTable = (props: Props) => {
           {isDualStackEnabled && (
             <TableCell>{subnet.ipv6?.[0]?.range ?? '—'}</TableCell>
           )}
+          {isNATGatewaysEnabled && (
+            <TableCell>
+              {subnet.natgateway?.id ? (
+                <Link
+                  data-pendo-id="VPC Details Subnets NAT Gateway"
+                  to={`/natgateways/${subnet.natgateway.id}`}
+                >
+                  {subnet.natgateway.label}
+                </Link>
+              ) : (
+                <span>—</span>
+              )}
+            </TableCell>
+          )}
           <Hidden smDown>
             <TableCell>
               {uniqueResourcesFromSubnet.numUniqueResources}
@@ -344,6 +391,7 @@ export const VPCSubnetsTable = (props: Props) => {
               handleDelete={handleSubnetDelete}
               handleEdit={handleSubnetEdit}
               handleUnassignLinodes={handleSubnetUnassignLinodes}
+              handleUnassignNATGateway={handleSubnetUnassignNATGateway}
               numUniqueResources={uniqueResourcesFromSubnet.numUniqueResources}
               subnet={subnet}
               vpcId={vpcId}
@@ -531,6 +579,14 @@ export const VPCSubnetsTable = (props: Props) => {
         isFetching={isFetchingSubnet}
         onClose={onCloseSubnetDrawer}
         open={params.subnetAction === 'delete'}
+        subnet={selectedSubnet}
+        subnetError={selectedSubnetError}
+        vpcId={vpcId}
+      />
+      <SubnetUnassignNATGatewayDialog
+        isFetching={isFetchingSubnet}
+        onClose={onCloseSubnetDrawer}
+        open={params.subnetAction === 'unassign-natgateway'}
         subnet={selectedSubnet}
         subnetError={selectedSubnetError}
         vpcId={vpcId}

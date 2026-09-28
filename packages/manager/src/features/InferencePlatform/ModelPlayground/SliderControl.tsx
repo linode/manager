@@ -1,8 +1,8 @@
 import { NumericSpinner, Tooltip } from '@akamai/cds-components/react';
 import { InfoOutline } from '@akamai/cds-icons/react';
-import { Box, Typography } from '@linode/ui';
 import React from 'react';
 
+import { Box, Typography } from '../components';
 import { StyledSlider } from './SliderControl.styles';
 
 const stepDecimals = (step: number) =>
@@ -20,11 +20,11 @@ const roundedDecrement = (value: null | number, step: number): number => {
 
 export interface SliderControlProps {
   label: string;
-  max: number;
-  min: number;
+  max: number | undefined;
+  min: number | undefined;
   onChange: (value: number) => void;
   step: number;
-  tooltip: string;
+  tooltip?: string;
   value: number | undefined;
 }
 
@@ -37,36 +37,45 @@ export const SliderControl = ({
   tooltip,
   value,
 }: SliderControlProps) => {
-  const effectiveValue = value ?? min;
+  const hasBounds = min !== undefined && max !== undefined;
+  const effectiveValue = value ?? min ?? null;
 
   const handleInputChange = (e: CustomEvent<null | number>) => {
     if (e.detail !== null) {
-      onChange(Math.min(max, Math.max(min, e.detail)));
+      const minimumClampedValue =
+        min === undefined ? e.detail : Math.max(min, e.detail);
+      const clampedValue =
+        max === undefined
+          ? minimumClampedValue
+          : Math.min(max, minimumClampedValue);
+      onChange(clampedValue);
     }
   };
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+    <Box style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
       <Box
-        sx={{
+        style={{
           alignItems: 'center',
           display: 'flex',
           justifyContent: 'space-between',
         }}
       >
-        <Box sx={{ alignItems: 'center', display: 'flex', gap: 1 }}>
-          <Typography variant="body2">{label}</Typography>
-          <Tooltip tooltipText={tooltip}>
-            <span
-              style={{
-                alignItems: 'center',
-                display: 'flex',
-                marginRight: 8,
-              }}
-            >
-              <InfoOutline height={16} width={16} />
-            </span>
-          </Tooltip>
+        <Box style={{ alignItems: 'center', display: 'flex', gap: '8px' }}>
+          <Typography style={{ fontSize: '0.875rem' }}>{label}</Typography>
+          {tooltip && (
+            <Tooltip tooltipText={tooltip}>
+              <span
+                style={{
+                  alignItems: 'center',
+                  display: 'flex',
+                  marginRight: 8,
+                }}
+              >
+                <InfoOutline height={16} width={16} />
+              </span>
+            </Tooltip>
+          )}
         </Box>
         <NumericSpinner
           decrementFn={roundedDecrement}
@@ -79,14 +88,16 @@ export const SliderControl = ({
           value={effectiveValue}
         />
       </Box>
-      <StyledSlider
-        max={max}
-        min={min}
-        onChange={(_e, val) => onChange(val as number)}
-        size="small"
-        step={step}
-        value={effectiveValue}
-      />
+      {hasBounds && (
+        <StyledSlider
+          max={max}
+          min={min}
+          onChange={(_e, val) => onChange(val as number)}
+          size="small"
+          step={step}
+          value={value ?? min!}
+        />
+      )}
     </Box>
   );
 };

@@ -2,11 +2,14 @@ import {
   createApiKey,
   deleteApiKey,
   getApiKeys,
+  getInferenceModelDetail,
   getInferenceModels,
   getInferenceUsage,
+  getInferenceUsageCredits,
   revokeApiKey,
   updateApiKey,
 } from '@linode/api-v4';
+import { getInferenceModelsResourcePage } from '@linode/api-v4';
 import { getAll } from '@linode/utilities';
 import { createQueryKeys } from '@lukemorales/query-key-factory';
 import {
@@ -22,8 +25,10 @@ import type {
   CreateApiKeyPayload,
   CreateApiKeyResponse,
   Filter,
+  InferenceModel,
   InferenceModelsResponse,
   InferenceUsage,
+  InferenceUsageCredits,
   InferenceUsageRequest,
   Params,
   ResourcePage,
@@ -33,9 +38,23 @@ import type {
 /**
  * Fetches all API keys by paginating through all pages.
  */
-const getAllApiKeys = (passedParams: Params = {}, passedFilter: Filter = {}) =>
+export const getAllApiKeys = (
+  passedParams: Params = {},
+  passedFilter: Filter = {},
+) =>
   getAll<ApiKey>((params, filter) =>
     getApiKeys({ ...params, ...passedParams }, { ...filter, ...passedFilter }),
+  )().then((data) => data.data);
+
+export const getAllInferenceModels = (
+  passedParams: Params = {},
+  passedFilter: Filter = {},
+) =>
+  getAll<InferenceModelsResponse>((params, filter) =>
+    getInferenceModelsResourcePage(
+      { ...params, ...passedParams },
+      { ...filter, ...passedFilter },
+    ),
   )().then((data) => data.data);
 
 export const inferenceQueries = createQueryKeys('inference', {
@@ -47,6 +66,10 @@ export const inferenceQueries = createQueryKeys('inference', {
     queryFn: () => getApiKeys(params, filter),
     queryKey: [params, filter],
   }),
+  modelDetail: (modelId: string) => ({
+    queryFn: () => getInferenceModelDetail(modelId),
+    queryKey: [modelId],
+  }),
   models: {
     queryFn: getInferenceModels,
     queryKey: null,
@@ -55,6 +78,10 @@ export const inferenceQueries = createQueryKeys('inference', {
     queryFn: () => getInferenceUsage(data),
     queryKey: [data],
   }),
+  usageCredits: {
+    queryFn: getInferenceUsageCredits,
+    queryKey: null,
+  },
 });
 
 /**
@@ -97,7 +124,19 @@ export const useInferenceModelsQuery = (enabled = true) =>
   });
 
 /**
+ * Hook to fetch full details for a single inference model.
+ */
+export const useInferenceModelDetailQuery = (modelId: string, enabled = true) =>
+  useQuery<InferenceModel, APIError[]>({
+    ...inferenceQueries.modelDetail(modelId),
+    enabled: enabled && Boolean(modelId),
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+/**
  * Hook to fetch usage statistics for the Inference Platform.
+ * Polls every five minutes while the window is focused. Refocusing the window
+ * also refetches unless the latest successful response is under 10 seconds old.
  */
 export const useInferenceUsageQuery = (
   data?: InferenceUsageRequest,
@@ -107,6 +146,21 @@ export const useInferenceUsageQuery = (
     ...inferenceQueries.usage(data),
     enabled,
     placeholderData: keepPreviousData,
+    refetchInterval: 5 * 60 * 1000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: (query) =>
+      Date.now() - query.state.dataUpdatedAt >= 10 * 1000 ? 'always' : false,
+  });
+
+/**
+ * Hook to fetch the current credits summary for the Inference Platform
+ * (total, used, and remaining credits for the current billing period).
+ */
+export const useInferenceUsageCreditsSummaryQuery = (enabled = true) =>
+  useQuery<InferenceUsageCredits, APIError[]>({
+    ...inferenceQueries.usageCredits,
+    enabled,
+    staleTime: 60 * 1000, // Cache for 1 minute
   });
 
 /**

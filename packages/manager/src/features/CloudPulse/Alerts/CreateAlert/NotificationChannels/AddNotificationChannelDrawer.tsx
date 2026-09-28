@@ -10,8 +10,12 @@ import { GridLegacy } from '@mui/material';
 import React from 'react';
 import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form';
 
-import { channelTypeOptions } from '../../constants';
-import { getAlertBoxStyles } from '../../Utils/utils';
+import { useFlags } from 'src/hooks/useFlags';
+
+import {
+  getAlertBoxStyles,
+  getFilteredChannelTypeOptions,
+} from '../../Utils/utils';
 import { notificationChannelSchema } from '../schemas';
 import { RenderChannelDetails } from './RenderChannelDetails';
 
@@ -60,6 +64,15 @@ export const AddNotificationChannelDrawer = (
     open,
     templateData,
   } = props;
+
+  const flags = useFlags();
+  const filteredChannelTypeOptions = React.useMemo(
+    () =>
+      getFilteredChannelTypeOptions(
+        flags.aclpAlerting?.notificationChannelTypes
+      ),
+    [flags.aclpAlerting?.notificationChannelTypes]
+  );
 
   const formMethods = useForm<NotificationChannelForm>({
     defaultValues: {
@@ -146,10 +159,10 @@ export const AddNotificationChannelDrawer = (
                       setValue('label', null);
                     }
                   }}
-                  options={channelTypeOptions}
+                  options={filteredChannelTypeOptions}
                   placeholder="Select a Type"
                   value={
-                    channelTypeOptions.find(
+                    filteredChannelTypeOptions.find(
                       (option) => option.value === field.value
                     ) ?? null
                   }
@@ -197,26 +210,31 @@ export const AddNotificationChannelDrawer = (
                 )}
               />
             </Box>
-            {selectedTemplate && selectedTemplate.channel_type === 'email' && (
-              <Box paddingTop={2}>
-                <GridLegacy container>
-                  <GridLegacy item md={1} sm={1} xs={2}>
-                    <Typography variant="h3">To:</Typography>
+            {selectedTemplate &&
+              (selectedTemplate.channel_type === 'email' ||
+                selectedTemplate.channel_type === 'webhook') && (
+                <Box paddingTop={2}>
+                  <GridLegacy container>
+                    <GridLegacy item md={1} sm={1} xs={2}>
+                      <Typography variant="h3">To:</Typography>
+                    </GridLegacy>
+                    <GridLegacy
+                      item
+                      md="auto"
+                      sx={{
+                        overflow: 'auto',
+                        paddingRight: 1,
+                      }}
+                      xs={12}
+                    >
+                      <RenderChannelDetails
+                        template={selectedTemplate}
+                        variant="drawer"
+                      />
+                    </GridLegacy>
                   </GridLegacy>
-                  <GridLegacy
-                    item
-                    md="auto"
-                    sx={{
-                      overflow: 'auto',
-                      paddingRight: 1,
-                    }}
-                    xs={12}
-                  >
-                    <RenderChannelDetails template={selectedTemplate} />
-                  </GridLegacy>
-                </GridLegacy>
-              </Box>
-            )}
+                </Box>
+              )}
           </Box>
           <ActionsPanel
             primaryButtonProps={{

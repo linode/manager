@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
   deriveMaintenanceStartISO,
+  getMaintenancePolicyLabel,
   getUpcomingRelativeLabel,
 } from './utilities';
 
@@ -178,6 +179,29 @@ describe('Account Maintenance utilities', () => {
       const derivedStart = deriveMaintenanceStartISO(m);
       // `when` equals start time (no addition needed)
       expect(derivedStart).toBe('2025-11-06T16:12:41.000Z');
+    });
+  });
+
+  describe('getMaintenancePolicyLabel', () => {
+    it('maps linode/migrate to "Migrate"', () => {
+      expect(getMaintenancePolicyLabel('linode/migrate')).toBe('Migrate');
+    });
+
+    it('maps linode/power_off_on to "Power Off / On"', () => {
+      expect(getMaintenancePolicyLabel('linode/power_off_on')).toBe(
+        'Power Off / On'
+      );
+    });
+
+    it('returns an em dash for null or undefined', () => {
+      expect(getMaintenancePolicyLabel(null)).toBe('—');
+      expect(getMaintenancePolicyLabel(undefined)).toBe('—');
+    });
+
+    it('falls back to the raw slug for an unknown policy', () => {
+      expect(getMaintenancePolicyLabel('linode/unknown' as any)).toBe(
+        'linode/unknown'
+      );
     });
   });
 });

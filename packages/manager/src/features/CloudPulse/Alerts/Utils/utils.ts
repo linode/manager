@@ -4,6 +4,7 @@ import {
   type AlertDefinitionType,
   type APIError,
   capabilityServiceTypeMapping,
+  type ChannelType,
   type CloudPulseServiceType,
   type EditAlertPayloadWithService,
   type NotificationChannel,
@@ -16,6 +17,7 @@ import { array, object, string } from 'yup';
 import { filterFirewallResources } from '../../Utils/utils';
 import {
   aggregationTypeMap,
+  channelTypeOptions,
   CLONE_ALERT_NAME_SUFFIX,
   metricOperatorTypeMap,
 } from '../constants';
@@ -24,6 +26,7 @@ import type { CloudPulseResources } from '../../shared/CloudPulseResourcesSelect
 import type { AssociatedEntityType } from '../../shared/types';
 import type { AlertRegion } from '../AlertRegions/DisplayAlertRegions';
 import type { AlertDimensionsProp } from '../AlertsDetail/DisplayAlertDetailChips';
+import type { Item } from '../constants';
 import type { CreateAlertDefinitionForm } from '../CreateAlert/types';
 import type {
   Firewall,
@@ -271,8 +274,8 @@ export const getChipLabels = (
     };
   } else {
     return {
-      label: 'Webhook URL',
-      values: [value.details.webhook.webhook_url ?? ''],
+      label: 'Endpoint URL',
+      values: [value.details.webhook.endpoint_url ?? ''],
     };
   }
 };
@@ -660,4 +663,43 @@ export const filterLinodeResources = (linodes: Linode[]): Linode[] => {
  */
 export const getClonedAlertLabel = (label: string) => {
   return `${label}${CLONE_ALERT_NAME_SUFFIX}`;
+};
+
+/**
+ * Filters the selectable channel type options based on the
+ * `aclpAlerting.notificationChannelTypes` feature flag.
+ * Returns all options when the flag is undefined or empty,
+ * preserving the current UI.
+ */
+export const getFilteredChannelTypeOptions = (
+  supportedChannelTypes?: ChannelType[]
+): Item<string, ChannelType>[] => {
+  if (!supportedChannelTypes || supportedChannelTypes.length === 0) {
+    return channelTypeOptions;
+  }
+  return channelTypeOptions.filter((option) =>
+    supportedChannelTypes.includes(option.value)
+  );
+};
+
+/**
+ * Determines whether a notification channel should be shown in the
+ * listing when `aclpAlerting.notificationChannelTypes` is set.
+ * Channel types that are not selectable (e.g. slack, pagerduty) are
+ * always shown.
+ */
+export const shouldShowNotificationChannel = (
+  channelType: ChannelType,
+  supportedChannelTypes?: ChannelType[]
+): boolean => {
+  if (!supportedChannelTypes || supportedChannelTypes.length === 0) {
+    return true;
+  }
+
+  const selectableValues = channelTypeOptions.map((option) => option.value);
+  if (!selectableValues.includes(channelType)) {
+    return true;
+  }
+
+  return supportedChannelTypes.includes(channelType);
 };

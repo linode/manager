@@ -55,6 +55,31 @@ export const getMaintenanceDateLabel = (type: MaintenanceTableType): string => {
 };
 
 /**
+ * Human-friendly labels for the applied maintenance policy (`maintenance_policy_set`).
+ *
+ * During emergency maintenance the applied policy may differ from the policy the
+ * customer selected (e.g. a live migration forces `linode/migrate`, while warm/cold
+ * migrations force `linode/power_off_on`). This maps the API slug to the label shown
+ * in the "Applied Policy" column.
+ */
+export const MAINTENANCE_POLICY_LABEL_MAP: Record<
+  AccountMaintenance['maintenance_policy_set'],
+  string
+> = {
+  'linode/migrate': 'Migrate',
+  'linode/power_off_on': 'Power Off / On',
+};
+
+export const getMaintenancePolicyLabel = (
+  policy: AccountMaintenance['maintenance_policy_set'] | null | undefined
+): string => {
+  if (!policy) {
+    return '—';
+  }
+  return MAINTENANCE_POLICY_LABEL_MAP[policy] ?? policy;
+};
+
+/**
  * Derive the maintenance start timestamp.
  *
  * The `when` and `start_time` fields are equivalent timestamps representing
