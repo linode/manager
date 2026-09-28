@@ -83,6 +83,7 @@ const iamActions = {
   'change-role-for-entity': 'change-role-for-entity',
   'delete-user': 'delete-user',
   'edit-user': 'edit-user',
+  'assign-role': 'assign-role',
   'unassign-role': 'unassign-role',
   'update-delegation': 'update-delegation',
   'update-entities': 'update-entities',

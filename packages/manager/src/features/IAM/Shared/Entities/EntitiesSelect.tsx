@@ -9,14 +9,15 @@ import { SelectionPanel } from '../SelectionPanel/SelectionPanel';
 import { getFormattedEntityType } from '../utilities';
 import { getCreateLinkForEntityType, getPlaceholder } from './utils';
 
-import type { DrawerModes, EntitiesOption } from '../types';
+import type { IAMAction } from '../../routes';
+import type { EntitiesOption } from '../types';
 import type { AccountEntity } from '@linode/api-v4';
 import type { AccessType, IamAccessType } from '@linode/api-v4/lib/iam/types';
 
 interface Props {
   access: IamAccessType;
   errorText?: string;
-  mode?: DrawerModes;
+  mode?: IAMAction;
   onChange: (value: EntitiesOption[]) => void;
   type: AccessType;
   value: EntitiesOption[];
