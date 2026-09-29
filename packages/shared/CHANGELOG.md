@@ -1,5 +1,10 @@
-## [2026-08-24] - v0.15.0
+## [2026-09-28] - v0.16.0
 
+### Tech Stories:
+
+- Bump storybook from `10.5.7` to `10.6.0` ([#816](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/816))
+
+## [2026-08-24] - v0.15.0
 
 ### Tech Stories:
 
@@ -7,13 +12,11 @@
 
 ## [2026-07-29] - v0.14.0
 
-
 ### Tech Stories:
 
 - Bump storybook, @storybook/react-vite from 10.4.6 to 10.5.3 ([#600](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/600))
 
 ## [2026-06-29] - v0.13.0
-
 
 ### Tech Stories:
 
@@ -21,20 +24,17 @@
 
 ## [2026-05-27] - v0.12.0
 
-
 ### Tech Stories:
 
 - Bump `@testing-library/jest-dom` from `6.4.2` to `6.9.1` ([#189](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/189/overview))
 
 ## [2026-04-30] - v0.11.0
 
-
 ### Tech Stories:
 
 - Bump storybook from `9.1.17` to `10.3.3` ([#13546](https://github.com/linode/manager/pull/13546))
 
 ## [2026-03-31] - v0.10.0
-
 
 ### Added:
 

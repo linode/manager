@@ -1,8 +1,21 @@
+## [2026-09-28] - v0.90.0
+
+### Fixed:
+
+- Fix VPC Edit Schema ([#840](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/840))
+
+### Upcoming Features:
+
+- Integrate NAT Gateways with VPC creation flow ([#745](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/745))
+- Stream Logs new Destination Type - Traffic Peak validation ([#758](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/758))
+- Implemented the Unassign NAT Gateway flow for VPC subnets: ([#762](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/762))
+- Update the notification channel schema for the webhook components for create notification channel flow for ACLP-Alerts ([#763](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/763))
+- Update the notification channel schemas for the Edit flow for webhook notification channel for ACLP Alerts ([#802](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/802))
+- Introduce rdma_vpc field along with other interfaces under interfaces array of create linode payload ([#822](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/822))
+
 ## [2026-08-24] - v0.89.0
 
-
 ### Added:
-
 
 ### Changed:
 
@@ -21,7 +34,6 @@
 
 ## [2026-07-29] - v0.88.0
 
-
 ### Added:
 
 - Validation of Bearer Token Authentication Details for Logs Destination ([#574](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/574))
@@ -36,7 +48,6 @@
 - TFA Enforcement support ([#522](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/522))
 
 ## [2026-06-29] - v0.87.0
-
 
 ### Fixed:
 
@@ -53,14 +64,11 @@
 
 ## [2026-06-03] - v0.86.1
 
-
 ### Fixed:
 
 - Validation in TLS Hostname field in Destination Form ([#319](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/319))
 
-
 ## [2026-05-27] - v0.86.0
-
 
 ### Changed:
 
@@ -72,14 +80,12 @@
 
 ### Tech Stories:
 
-
 ### Upcoming Features:
 
 - Private Image Sharing: Add validation for the Share group label ([#187](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/187/overview))
 - Add optional validation for the group_by field in Create and Edit Alert Definition validation schema ([#246](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/246/overview))
 
 ## [2026-04-30] - v0.85.0
-
 
 ### Changed:
 
@@ -95,7 +101,6 @@
 
 ## [2026-03-31] - v0.84.0
 
-
 ### Upcoming Features:
 
 - Simplify `UpdateLinodeAlertsSchema` to support simultaneous legacy and ACLP alerting ([#13455](https://github.com/linode/manager/pull/13455))
@@ -103,13 +108,11 @@
 
 ## [2026-03-16] - v0.83.0
 
-
 ### Changed:
 
 - Delivery Logs - additional validation in Endpoint URL and Custom Header Name fields ([#13392](https://github.com/linode/manager/pull/13392))
 
 ## [2026-02-25] - v0.82.0
-
 
 ### Changed:
 
@@ -125,13 +128,11 @@
 
 ## [2026-01-26] - v0.81.0
 
-
 ### Fixed:
 
 - End character validation for name,description fields in ACLP-Alerting Create Alert form ([#13297](https://github.com/linode/manager/pull/13297))
 
 ## [2026-01-12] - v0.80.0
-
 
 ### Changed:
 
@@ -139,7 +140,6 @@
 - Use UpdateConfigProfileInterfacesSchema in UpdateLinodeConfigSchema for interfaces property ([#13209](https://github.com/linode/manager/pull/13209))
 
 ## [2025-12-09] - v0.79.0
-
 
 ### Changed:
 
@@ -163,9 +163,7 @@
 
 - Rename "Linode Object Storage" to "Akamai Object Storage" in various schema names ([#12977](https://github.com/linode/manager/pull/12977))
 
-
 ## [2025-10-07] - v0.76.0
-
 
 ### Upcoming Features:
 

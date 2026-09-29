@@ -1,12 +1,16 @@
-## [2026-08-24] - v0.30.0
+## [2026-09-28] - v0.31.0
 
+### Tech Stories:
+
+- Bump storybook from `10.5.7` to `10.6.0` ([#816](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/816))
+
+## [2026-08-24] - v0.30.0
 
 ### Tech Stories:
 
 - Bump react and react-dom from 19.2.5 to 19.2.8; storybook and @storybook/react-vite from 10.5.3 to 10.5.7 ([#705](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/705))
 
 ## [2026-07-29] - v0.29.0
-
 
 ### Added:
 
@@ -18,7 +22,6 @@
 
 ## [2026-06-29] - v0.28.0
 
-
 ### Tech Stories:
 
 - Bump storybook from 10.3.3 to 10.4.6 ([#468](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/468))
@@ -29,7 +32,6 @@
 
 ## [2026-05-27] - v0.27.0
 
-
 ### Tech Stories:
 
 - Bump `@testing-library/jest-dom` from `6.4.2` to `6.9.1` ([#189](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/189/overview))
@@ -38,20 +40,17 @@
 
 ## [2026-04-30] - v0.26.0
 
-
 ### Tech Stories:
 
 - Bump storybook from `9.1.17` to `10.3.3` ([#13546](https://github.com/linode/manager/pull/13546))
 
 ## [2026-03-16] - v0.25.0
 
-
 ### Upcoming Features:
 
 - Add `ZeroStateSearchNarrowIcon` to UI package ([#13418](https://github.com/linode/manager/pull/13418))
 
 ## [2026-02-25] - v0.24.0
-
 
 ### Added:
 
@@ -60,13 +59,11 @@
 
 ## [2025-11-04] - v0.23.0
 
-
 ### Fixed:
 
 - Misaligned focus indicator on the Toggle component causing visual inconsistency when navigating via keyboard ([#12988](https://github.com/linode/manager/pull/12988))
 
 ## [2025-10-21] - v0.22.0
-
 
 ### Fixed:
 

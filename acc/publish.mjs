@@ -37,7 +37,17 @@ if (isDev || isStage) {
   deployJson.version = pkg.version;
   fs.writeFileSync(pathToDeployJson, JSON.stringify(deployJson, null, 2) + '\n');
 
-  execSync("pnpm publish --no-git-checks", {
+  // Each environment gets its own dist-tag. Sharing one tag across envs means the
+  // last publish wins, so a staging-flavoured bundle could be resolved as the
+  // develop artifact (and vice versa). This matters on release/* branches, where
+  // Jenkins runs "Build develop" (--env=develop) followed by "Build staging"
+  // (--env=staging) in the same pipeline: without distinct tags, the staging
+  // publish would silently overwrite the tag the develop publish just set.
+  // `develop` keeps the historical `snapshot` tag so existing consumers of
+  // `@snapshot` are unaffected.
+  const distTag = env === "develop" ? "snapshot" : env;
+
+  execSync(`pnpm publish --no-git-checks --tag ${distTag}`, {
     cwd: path.join(__dirname, "../packages/manager"),
     stdio: "inherit",
   });

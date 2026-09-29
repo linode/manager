@@ -25,7 +25,6 @@ import { prop, uniqBy } from 'ramda';
 import * as React from 'react';
 
 import Undo from 'src/assets/icons/undo.svg';
-import { Link } from 'src/components/Link';
 import { MaskableText } from 'src/components/MaskableText/MaskableText';
 import { Table } from 'src/components/Table';
 import { TableBody } from 'src/components/TableBody';
@@ -461,13 +460,13 @@ const FirewallRuleTableRow = React.memo((props: FirewallRuleTableRowProps) => {
                 sx={{ flexShrink: 0 }}
               />
               {rulesetDetails && (
-                <Link
+                <LinkButton
                   onClick={() =>
                     handleOpenRuleSetDrawerForViewing?.(rulesetDetails.id)
                   }
                 >
                   {rulesetDetails?.label}
-                </Link>
+                </LinkButton>
               )}
             </Box>
             <Box sx={{ whiteSpace: 'nowrap' }}>
