@@ -67,7 +67,7 @@ export const MAINTENANCE_POLICY_LABEL_MAP: Record<
   string
 > = {
   'linode/migrate': 'Migrate',
-  'linode/power_off_on': 'Power Off / Power On',
+  'linode/power_off_on': 'Power Off / On',
 };
 
 export const getMaintenancePolicyLabel = (

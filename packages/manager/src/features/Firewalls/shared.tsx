@@ -1,10 +1,16 @@
 import { capitalize } from '@akamai/compute-ui-core/formatting';
 import { useAccount } from '@linode/queries';
-import { BetaChip, Box, Chip, NewFeatureChip, Tooltip } from '@linode/ui';
+import {
+  BetaChip,
+  Box,
+  Chip,
+  LinkButton,
+  NewFeatureChip,
+  Tooltip,
+} from '@linode/ui';
 import { isFeatureEnabledV2, truncateAndJoinList } from '@linode/utilities';
 import React from 'react';
 
-import { Link } from 'src/components/Link';
 import { useFlags } from 'src/hooks/useFlags';
 import { useIsGpuRdmaPlanEnabled } from 'src/hooks/useIsGpuRdmaPlanEnabled';
 
@@ -465,7 +471,7 @@ export const generateAddressesLabelV2 = (
     }
 
     elements.push(
-      <Link
+      <LinkButton
         key={pl}
         onClick={(e) => {
           e.preventDefault();
@@ -473,7 +479,7 @@ export const generateAddressesLabelV2 = (
         }}
       >
         {`${pl} ${plRuleRefTag}`}
-      </Link>
+      </LinkButton>
     );
   });
 

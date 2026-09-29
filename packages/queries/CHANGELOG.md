@@ -1,5 +1,14 @@
-## [2026-08-24] - v0.28.0
+## [2026-09-28] - v0.29.0
 
+### Added:
+
+- Stream quota queries with `useStreamsQuotasQuery` ([#744](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/744))
+
+### Fixed:
+
+- Fix VPC Edit Schema ([#840](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/840))
+
+## [2026-08-24] - v0.28.0
 
 ### Tech Stories:
 
@@ -10,7 +19,6 @@
 - Added new API queries for NAT Gateways ([#582](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/582))
 
 ## [2026-07-29] - v0.27.0
-
 
 ### Removed:
 
@@ -24,7 +32,6 @@
 
 ## [2026-06-29] - v0.26.0
 
-
 ### Upcoming Features:
 
 - Private Image Sharing: Add useShareGroupTokenQuery(), useShareGroupFromTokenQuery(), and useShareGroupImagesFromTokenQuery() ([#221](https://github.com/linode/manager/pull/221))
@@ -37,9 +44,7 @@
 
 ## [2026-05-27] - v0.25.0
 
-
 ### :
-
 
 ### Removed:
 
@@ -62,16 +67,13 @@
 
 ## [2026-04-30] - v0.24.0
 
-
 ### Added:
-
 
 ### Upcoming Features:
 
 - Reserved IPs: Added queries for Reserved IPs ([#13517](https://github.com/linode/manager/pull/13517))
 
 ## [2026-03-31] - v0.23.0
-
 
 ### Changed:
 
@@ -83,13 +85,11 @@
 
 ## [2026-03-16] - v0.22.0
 
-
 ### Fixed:
 
 - IAM: fix useGetChildAccountsQuery ([#13419](https://github.com/linode/manager/pull/13419))
 
 ## [2026-02-25] - v0.21.0
-
 
 ### Tech Stories:
 
@@ -97,13 +97,11 @@
 
 ## [2026-01-26] - v0.20.0
 
-
 ### Upcoming Features:
 
 - Add API queries for MarketplaceV2 ([#13255](https://github.com/linode/manager/pull/13255))
 
 ## [2026-01-12] - v0.19.0
-
 
 ### Changed:
 
@@ -111,10 +109,9 @@
 
 ### Upcoming Features:
 
-- Add new API queries for CRUD of locks for Resource Locking feature(RESPROT2)  ([#13187](https://github.com/linode/manager/pull/13187))
+- Add new API queries for CRUD of locks for Resource Locking feature(RESPROT2) ([#13187](https://github.com/linode/manager/pull/13187))
 
 ## [2025-12-09] - v0.18.0
-
 
 ### Changed:
 
@@ -126,7 +123,6 @@
 - Added Database Connection Pool queries ([#13148](https://github.com/linode/manager/pull/13148))
 
 ## [2025-11-18] - v0.17.0
-
 
 ### Upcoming Features:
 
@@ -140,7 +136,6 @@
 - `useAllGetDelegatedChildAccountsForUserQuery` for IAM User Delegation ([#12920](https://github.com/linode/manager/pull/12920))
 
 ## [2025-10-07] - v0.15.0
-
 
 ### Added:
 
@@ -156,7 +151,7 @@
 ### Removed:
 
 - `isUsingBetaEndpoint` logic for kubernetes queries since all kubernetes endpoints
-now use /v4beta ([#12867](https://github.com/linode/manager/pull/12867))
+  now use /v4beta ([#12867](https://github.com/linode/manager/pull/12867))
 
 ### Upcoming Features:
 

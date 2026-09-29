@@ -4,8 +4,69 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [2026-09-15] - v2.0.1
+## [2026-09-28] - v2.1.0
 
+### Added:
+
+- Context state for the Region and Endpoint bucket filters ([#722](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/722))
+- Query invalidation for bucket updates ([#730](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/730))
+- New Model Details page ([#760](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/760))
+- Added new maintenance page experience ([#788](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/788))
+
+### Changed:
+
+- Brought up to date with develop ([#669](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/669))
+- Revert adding a segmented view in the Quota Usage Bar ([#716](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/716))
+- Disable Create Stream when stream quota limits are reached, show a tooltip explaining why it is unavailable ([#744](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/744))
+- Inference Platform: allow scoping API keys to all models or a specific subset via Create/Details drawers, and sort model lists alphabetically ([#800](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/800))
+- Spacing, Styles across multiple components in ACLP-Metrics to match the relevant figma mockups ([#801](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/801))
+- Improved the Model Playground experience and updated usage timestamps to respect the configured timezone ([#807](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/807))
+- Rename Inference Platform UI labels to "AI Inference" and rename the "Dashboard" tab to "Serverless" ([#811](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/811))
+- Added a beta-gated Model Details button to the Inference Playground ([#815](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/815))
+- Maintenance policy label to a short one ([#837](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/837))
+
+### Fixed:
+
+- LISH Console unexpectedly rendering with header/side menu/footer ([#694](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/694))
+- Create volume description text width ([#718](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/718))
+- UIE-12657 - fix styles for delete button in Tag component ([#748](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/748))
+- Endpoint multiselect state ([#764](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/764))
+- Premium Nodebalancers UI issues ([#767](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/767))
+- Changes for issue in time duration to switch from reset to default duration on selection of dashboard and issue related to preferences in cloudpulse ([#774](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/774))
+- Surface API validation errors when saving Inference Platform API keys, keep the drawer open on failure, and prefix messages with the offending field (e.g. "Name: Length must be 1-255 characters") ([#779](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/779))
+- Improved Usage tab data refresh behavior and prevented unavailable credits requests when the beta flag is disabled ([#817](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/817))
+- Fixed OnClick Links for RulesetDrawer and PrefixlistDrawer ([#842](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/842))
+
+### Removed:
+
+- Removed NAT Gateways from CM distributed repo ([#824](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/824))
+
+### Tech Stories:
+
+- Bump storybook from `10.5.7` to `10.6.0`, vite from `8.2.1` to `8.3.0` and vitest from `4.1.10` to `5.0.1` ([#816](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/816))
+
+### Upcoming Features:
+
+- Integrate AppLoader into Cloud Manager ([#668](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/668))
+- Implement Node Balancer changes for Custom IP address capability ([#712](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/712))
+- Type setup and extraction and Timed bar chart support in CloudPulse metrics ([#742](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/742))
+- Integrate NAT Gateways with VPC. Creation flow ([#745](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/745))
+- Add support for single cell charts along tiny area chart for cloudpulse metrics in the widget render flow ([#751](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/751))
+- Stream Logs new Destination type - Traffic Peak ([#758](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/758))
+- Bar chart and integration changes for support in cloudpulse metrics ([#761](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/761))
+- Implemented the Unassign NAT Gateway flow for VPC subnets ([#762](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/762))
+- Integrate NAT Gateways with Linode Details summary section ([#762](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/762))
+- Create flow for the Webhook Notification Channel, introduce NotificationChannelWebhook components for the ACLP-Alerts Notification Channels ([#763](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/763))
+- Introduce group by tabs support for rendering widgets in `cloudpulse metrics` ([#768](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/768))
+- Onboarding changes for AI inference service in cloudpulse metrics ([#772](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/772))
+- Introduce toggle by dimensions support in the widget groups in cloudpulse metrics ([#784](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/784))
+- Add model-aware inference parameter controls to Model Playground ([#787](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/787))
+- Edit flow, show details flow and render webhook channel details in Alert flows for ACLP-Alerts ([#802](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/802))
+- Onboard AI Inference service for ACLP Alerts ([#809](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/809))
+- Update Create linode page to create RDMA interfaces as per nitro requirement ([#822](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/822))
+- Add feature flag control to notification channel types in ACLP Alert Notification channel flows ([#823](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/823))
+
+## [2026-09-15] - v2.0.1
 
 ### Upcoming Features:
 
@@ -13,13 +74,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [2026-08-31] - v1.166.1
 
-
 ### Fixed:
 
 - Add ability to disable Download CA Cert button for Valkey clusters.
 
 ## [2026-08-24] - v1.166.0
-
 
 ### Added:
 
@@ -82,37 +141,30 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Show VPC type and add RDMA interfaces table under subnets only for RDMA VPCs in VPC details page ([#642](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/642))
 - Remove optional text for the group_by and add required() validation in schemas for ACLP-Alerts ([#647](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/647))
 - Tooltip customisation support for area chart graphs in `cloudpulse metrics` ([#679](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/679))
-- Show RDMA interfaces and IP address for RDMA interfaces in RDMA linode details page  ([#696](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/696))
+- Show RDMA interfaces and IP address for RDMA interfaces in RDMA linode details page ([#696](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/696))
 - Allow All and custom protocol options in Firewall Rule drawer ([#709](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/709))
 - Integrated enhanced dashboard select component , updated tests, styles for the new component in ACLP-Metrics ([#710](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/710))
 - Add IPv4 field in Edit VPC drawer to update VPC IPv4 address range ([#721](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/721))
 
 ## [2026-08-17] - v1.165.3
 
-
 ### Fixed:
 
 - Update Jenkins to skip publish step with exit(0) for "@akamai/cloudpulse" package if no changes made in it.
 
-
 ## [2026-08-12] - v1.165.2
-
 
 ### Fixed:
 
 - Update Jenkins to skip publish step for "@akamai/cloudpulse" package if no changes made in it.
 
-
 ## [2026-08-12] - v1.165.1
-
 
 ### Added:
 
 - COMPUTE_CHAT_* environment variables for live chat to the Jenkins configuration
 
-
 ## [2026-07-29] - v1.165.0
-
 
 ### Added:
 
@@ -137,7 +189,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Wrong parenthesis direction in the tooltip ([#523](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/523))
 - Flexible Placement Groups limit not honored properly ([#534](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/534))
 - Fix Model Playground metadata bar incorrectly displaying a numeric stop_reason token ID as a stop sequence warning ([#545](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/545))
-- Handle empty errorText without rendering 0 in `AlertsResources.tsx`  ([#547](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/547))
+- Handle empty errorText without rendering 0 in `AlertsResources.tsx` ([#547](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/547))
 - DOM XSS via postMessage (design.linode.com) ([#559](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/559))
 - Hide Database Name row in Valkey summary page ([#592](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/592))
 - Correct a bug when buckets returned from a search bar provided incorrect links ([#601](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/601))
@@ -188,7 +240,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Abort live chat initialization when the support dialog closes and show the Live Chat fallback notice near the ticket fields instead of near the title ([#594](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/594))
 
 ## [2026-06-29] - v1.164.0
-
 
 ### Added:
 
@@ -293,7 +344,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [2026-05-27] - v1.163.0
 
-
 ### Added:
 
 - Object storage bucket tab filters ([#85](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/85))
@@ -342,7 +392,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Added live chat support for Account/Billing in Support Tickets, with fallback to ticket creation when chat is unavailable. ([#104](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/104/overview))
 - Private Image Sharing: Joined Groups tab landing content ([#114](https://github.com/linode/manager/pull/114))
 - Private Image Sharing: Implement the Share group details page ([#126](https://github.com/linode/manager/pull/126))
-- Private Image Sharing: Add unit tests, sorting, and pendo IDs to Share Group Details  ([#145](https://github.com/linode/manager/pull/145))
+- Private Image Sharing: Add unit tests, sorting, and pendo IDs to Share Group Details ([#145](https://github.com/linode/manager/pull/145))
 - Handle Unauthorized error message state for cloudpulse metrics dashboards ([#129](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/129))
 - Reserved IP: Implement quick search integration ([#130](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/130))
 - Reserve IP - Integrate Reserve IP feature in Nodebalancer details page ([#133](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/133/overview))
@@ -355,7 +405,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Upcoming: [UIE-10551, UIE-10552] - Update Database Create to support Valkey engine (#176)
 - Private Image Sharing: Implement the group details drawer ([#187](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/187/overview))
 - Private Image Sharing: rename ShareGroupsLanding to ShareGroupsTabs for sake of consistency ([#200](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/200))
--  Add CloneAlertDefinition, update CloneAlertLanding for ACLP-Alerts ([#209](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/209/overview))
+- Add CloneAlertDefinition, update CloneAlertLanding for ACLP-Alerts ([#209](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/209/overview))
 - Compute Pricing: Add hourly only pricing tooltip to monthly column in create linode flow ([#215](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/215/overview))
 - Private Image Sharing: Implement the Add Members drawer ([#216](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/216/overview))
 - Private Image Sharing: Implement the Revoke member access dialog ([#228](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/228/overview))
@@ -363,7 +413,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Add Group-by dimensions feature for ACLP-Alerts by introducing CloudPulseAlertsGroupBy component ([#246](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/246/overview))
 
 ## [2026-04-30] - v1.162.0
-
 
 ### :
 
@@ -380,7 +429,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - Use API error message in Stream and Destination Create and Edit forms snack bars ([#13552](https://github.com/linode/manager/pull/13552))
 - Logs Delivery copy based on tech writing updates ([#13556](https://github.com/linode/manager/pull/13556))
-- IAM: remove LA badge and add only New badge, text update for  User's Account Delegation search result ([#13571](https://github.com/linode/manager/pull/13571))
+- IAM: remove LA badge and add only New badge, text update for User's Account Delegation search result ([#13571](https://github.com/linode/manager/pull/13571))
 
 ### Fixed:
 
@@ -425,7 +474,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [2026-03-31] - v1.161.0
 
-
 ### Added:
 
 - Quota resource metrics enum ([#13447](https://github.com/linode/manager/pull/13447))
@@ -459,7 +507,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Tests:
 
 - Added automation spec for edit notifiation channel ([#13431](https://github.com/linode/manager/pull/13431))
-- Adding  spec for show details notification channel ([#13449](https://github.com/linode/manager/pull/13449))
+- Adding spec for show details notification channel ([#13449](https://github.com/linode/manager/pull/13449))
 - Fix test failures in lke-create.spec.ts following feature flag change ([#13526](https://github.com/linode/manager/pull/13526))
 
 ### Upcoming Features:
@@ -478,7 +526,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Configure new feature chip and banner messaging for ACLP Linode Alerts and Metrics ([#13509](https://github.com/linode/manager/pull/13509))
 
 ## [2026-03-16] - v1.160.0
-
 
 ### :
 
@@ -546,13 +593,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [2026-02-26] - v1.159.1
 
-
 ### Fixed:
 
 - Throughput quota resource metric formatting ([#13427](https://github.com/linode/manager/pull/13427))
 
 ## [2026-02-25] - v1.159.0
-
 
 ### :
 
@@ -576,7 +621,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Logs Stream Create - filter clusters by Log Generation ([#13335](https://github.com/linode/manager/pull/13335))
 - Logs - (optional) text added to Log Path Prefix field label ([#13338](https://github.com/linode/manager/pull/13338))
 - Hide placeholder once a value is selected in Autocomplete multi-select mode ([#13341](https://github.com/linode/manager/pull/13341))
-- IAM Parent/Child - Enable server side filters, pagination and search on Child Delegations  ([#13342](https://github.com/linode/manager/pull/13342))
+- IAM Parent/Child - Enable server side filters, pagination and search on Child Delegations ([#13342](https://github.com/linode/manager/pull/13342))
 - Logs Stream and Destination tables mobile view ([#13343](https://github.com/linode/manager/pull/13343))
 - UIE-10060 : Support new GPU v3 RTX Pro 6000 Blackwell plans in Kubernetes for both LKE and LKE-E ([#13347](https://github.com/linode/manager/pull/13347))
 - Logs Stream and Destination landing mobile layout corrected ([#13349](https://github.com/linode/manager/pull/13349))
@@ -589,7 +634,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - Only show Maintenance Policy for Linodes that actually have a Maintenance Policy ([#13269](https://github.com/linode/manager/pull/13269))
 - IAM Delegation: "Remove" button in remove assignment confirmation popup is not disabled after clicking it ([#13290](https://github.com/linode/manager/pull/13290))
-- IAM Delegation: The selected user type is not applied after reloading the page  ([#13332](https://github.com/linode/manager/pull/13332))
+- IAM Delegation: The selected user type is not applied after reloading the page ([#13332](https://github.com/linode/manager/pull/13332))
 - Replaced `name` to `label` for ACLP-Alerting CreateNotificationChannelForm interface to keep it consistent with API error message fields ([#13345](https://github.com/linode/manager/pull/13345))
 - IAM: Assigned Roles table pagination fixes ([#13346](https://github.com/linode/manager/pull/13346))
 - Database advanced config inline errors not displaying ([#13350](https://github.com/linode/manager/pull/13350))
@@ -620,7 +665,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Add spec for delete notification channel ([#13327](https://github.com/linode/manager/pull/13327))
 - Fix flaky clone-linode.spec.ts ([#13353](https://github.com/linode/manager/pull/13353))
 - Fix flaky machine-image-upload.spec.ts tests ([#13354](https://github.com/linode/manager/pull/13354))
-- Add spec for create nofitication  channel ([#13383](https://github.com/linode/manager/pull/13383))
+- Add spec for create nofitication channel ([#13383](https://github.com/linode/manager/pull/13383))
 
 ### Upcoming Features:
 
@@ -657,7 +702,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [2026-01-26] - v1.158.0
 
-
 ### Added:
 
 - Add Mistral 7B instruct and ChromaDB to the Marketplace ([#13270](https://github.com/linode/manager/pull/13270))
@@ -682,7 +726,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Fixed:
 
 - Hide dual stack option if no IPv6 prefixes available in create VPC flow ([#13245](https://github.com/linode/manager/pull/13245))
-- IAM Delegation: UX copy update, wrong breadcrumb fix  ([#13259](https://github.com/linode/manager/pull/13259))
+- IAM Delegation: UX copy update, wrong breadcrumb fix ([#13259](https://github.com/linode/manager/pull/13259))
 - IAM Delegation: fix payload for updateChildAccountDelegates ([#13260](https://github.com/linode/manager/pull/13260))
 - IAM hydration error on User Detail pages ([#13265](https://github.com/linode/manager/pull/13265))
 - IAM: removing entity/role can cause an empty page ([#13268](https://github.com/linode/manager/pull/13268))
@@ -722,7 +766,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - CloudPulse-Alerts: Exclude account/region alerts in api payload while updating alerts for a linode and fix state reset issue on save ([#13301](https://github.com/linode/manager/pull/13301))
 
 ## [2026-01-12] - v1.157.0
-
 
 ### Added:
 
@@ -795,7 +838,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [2025-12-16] - v1.156.1
 
-
 ### Changed:
 
 - Logs: in Stream Form limit access to "lke_audit_logs" type based on Akamai Cloud Pulse Logs LKE-E Audit capability ([#13171](https://github.com/linode/manager/pull/13171))
@@ -806,7 +848,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - IAM: Remove Role filter (already assigned roles) in ChangeRoleForEntityDrawer ([#13201](https://github.com/linode/manager/pull/13201))
 
 ## [2025-12-09] - v1.156.0
-
 
 ### Added:
 
@@ -901,7 +942,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [2025-11-18] - v1.155.0
 
-
 ### Added:
 
 - IAM Parent/Child: delegate permissions for child account ([#13033](https://github.com/linode/manager/pull/13033))
@@ -918,10 +958,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Fixed:
 
 - Typo + expose search filters on /iam/roles route ([#13034](https://github.com/linode/manager/pull/13034))
-- Address oAuth issue with IAM OAuthCallback  ([#13037](https://github.com/linode/manager/pull/13037))
+- Address oAuth issue with IAM OAuthCallback ([#13037](https://github.com/linode/manager/pull/13037))
 - IAM: tags editing was enabled for restricted users ([#13046](https://github.com/linode/manager/pull/13046))
 - IAM Child Account - user not found error handling ([#13047](https://github.com/linode/manager/pull/13047))
-- IAM: restricted  users could access delete and detach popups without permissions ([#13049](https://github.com/linode/manager/pull/13049))
+- IAM: restricted users could access delete and detach popups without permissions ([#13049](https://github.com/linode/manager/pull/13049))
 - Race condition with Preferences overrides in PrimaryNav ([#13056](https://github.com/linode/manager/pull/13056))
 - IAM: add tooltips for disabled buttons for nodebalancers, remove notification banner ([#13058](https://github.com/linode/manager/pull/13058))
 - IAM: incorrect permission check disabled Clone Volume for volume_admin role ([#13065](https://github.com/linode/manager/pull/13065))
@@ -931,7 +971,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Tech Stories:
 
 - Replace Formik with React Hook Form in DatabaseManageNetworkingDrawer ([#13002](https://github.com/linode/manager/pull/13002))
-- Replace Formik with React Hook Form in ManageAccessControlDrawer  ([#13044](https://github.com/linode/manager/pull/13044))
+- Replace Formik with React Hook Form in ManageAccessControlDrawer ([#13044](https://github.com/linode/manager/pull/13044))
 - Add MSW crud support for types API ([#13067](https://github.com/linode/manager/pull/13067))
 
 ### Tests:

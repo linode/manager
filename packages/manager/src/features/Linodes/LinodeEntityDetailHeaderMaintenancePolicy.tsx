@@ -54,7 +54,7 @@ export const LinodeEntityDetailHeaderMaintenancePolicy = (
           })}
         >
           {linodeMaintenancePolicySet === 'linode/power_off_on'
-            ? 'Power Off / Power On'
+            ? 'Power Off / On'
             : isInProgress
               ? 'Migrating'
               : 'Migrate'}
