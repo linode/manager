@@ -243,12 +243,12 @@ export const getModelDetail = (_mockState: MockState) => [
 ];
 
 /**
- * GET /v4beta/inference/usage/credits
+ * GET /v4beta/inference/usage/limits
  * Returns the current credits (max, used) for the account.
  * The UI derives `percent_used` from `used_credits / max_credits`.
  */
 export const getUsageCreditsSummary = (_mockState: MockState) => [
-  http.get('*/v4beta/inference/usage/credits', async () => {
+  http.get('*/v4beta/inference/usage/limits', async () => {
     await new Promise((resolve) => setTimeout(resolve, 200));
 
     // Randomize between 100M and 500M max credits, in 50M increments.

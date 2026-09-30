@@ -10,7 +10,7 @@ import { Usage } from './Usage';
 
 // Constants
 const USAGE_ENDPOINT = '*/v4beta/inference/usage';
-const USAGE_CREDITS_ENDPOINT = '*/v4beta/inference/usage/credits';
+const USAGE_CREDITS_ENDPOINT = '*/v4beta/inference/usage/limits';
 const TOTAL_TOKENS_BY_MODEL = 'Total Tokens by Model';
 
 // Model group definitions

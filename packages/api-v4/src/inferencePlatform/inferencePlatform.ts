@@ -161,6 +161,6 @@ export const getInferenceUsage = (data?: InferenceUsageRequest) =>
  */
 export const getInferenceUsageCredits = () =>
   Request<InferenceUsageCredits>(
-    setURL(`${BETA_API_ROOT}/inference/usage/credits`),
+    setURL(`${BETA_API_ROOT}/inference/usage/limits`),
     setMethod('GET'),
   );
