@@ -13,6 +13,7 @@ import {
 } from '@tanstack/react-query';
 
 import { queryPresets } from '../base';
+import { accountQueries } from './queries';
 import { getAllTfaOptionalUsers } from './requests';
 
 import type {
@@ -135,6 +136,10 @@ export const useUpdateTfaOptionalUsersMutation = (): UseMutationResult<
     onSuccess() {
       queryClient.invalidateQueries({
         queryKey: tfaEnforcementQueries.tfaOptionalUsers.queryKey,
+      });
+      // A user's tfa_enforced value depends on the optional users list, so refetch affected users too.
+      queryClient.invalidateQueries({
+        queryKey: accountQueries.users.queryKey,
       });
     },
   });
