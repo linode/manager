@@ -6,6 +6,14 @@ import type { Model, ModelFilterState, SortKey } from './modelLibrary.types';
 import type { InferenceModel } from '@linode/api-v4';
 
 /**
+ * Default lower bounds for the parameter-count and context-length sliders,
+ * shared between `DEFAULT_FILTER_STATE` in `ModelLibrary.tsx` and the
+ * "unknown value" branches in `applyModelFilters`. Keep in sync.
+ */
+export const PARAMETERS_MIN_FLOOR = 1;
+export const CONTEXT_LENGTH_MIN_FLOOR = 8;
+
+/**
  * Descriptions for common use cases. Used for tooltips in the UI.
  */
 const USE_CASE_DESCRIPTIONS: Record<string, string> = {
@@ -208,21 +216,40 @@ export function applyModelFilters(
     if (filters.providerLabel && m.providerName !== filters.providerLabel)
       return false;
 
-    // 5. Parameter range
-    if (m.parametersB < filters.minParametersB) return false;
-    if (
-      filters.maxParametersB !== null &&
-      m.parametersB > filters.maxParametersB
-    )
-      return false;
+    // 5. Parameter range. `parametersB === 0` means the API did not return
+    // `parameters.parameter_count_billions`. Let unknowns pass ONLY when the
+    // user has not narrowed the range from its default (min at floor AND no
+    // max set). As soon as either bound is user-narrowed, unknowns must
+    // prove they match and are dropped.
+    const isParamRangeAtDefault =
+      filters.minParametersB <= PARAMETERS_MIN_FLOOR &&
+      filters.maxParametersB === null;
+    if (m.parametersB === 0) {
+      if (!isParamRangeAtDefault) return false;
+    } else {
+      if (m.parametersB < filters.minParametersB) return false;
+      if (
+        filters.maxParametersB !== null &&
+        m.parametersB > filters.maxParametersB
+      )
+        return false;
+    }
 
-    // 6. Context length range
-    if (m.contextLengthK < filters.minContextLengthK) return false;
-    if (
-      filters.maxContextLengthK !== null &&
-      m.contextLengthK > filters.maxContextLengthK
-    )
-      return false;
+    // 6. Context length range. Same "unknown passes only at default state"
+    // treatment as parameters above.
+    const isContextRangeAtDefault =
+      filters.minContextLengthK <= CONTEXT_LENGTH_MIN_FLOOR &&
+      filters.maxContextLengthK === null;
+    if (m.contextLengthK === 0) {
+      if (!isContextRangeAtDefault) return false;
+    } else {
+      if (m.contextLengthK < filters.minContextLengthK) return false;
+      if (
+        filters.maxContextLengthK !== null &&
+        m.contextLengthK > filters.maxContextLengthK
+      )
+        return false;
+    }
 
     // 7. Input modes — AND logic: model must support every selected input mode
     if (filters.inputModes.length > 0) {

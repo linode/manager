@@ -134,7 +134,7 @@ export const getInferenceModelsResourcePage = (
 export const getInferenceModelDetail = (modelId: string) =>
   Request<InferenceModel>(
     setURL(
-      `${BETA_API_ROOT}/inference/models/${encodeURIComponent(modelId)}/detail`,
+      `${BETA_API_ROOT}/inference/models/${encodeURIComponent(modelId)}/details`,
     ),
     setMethod('GET'),
   );

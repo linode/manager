@@ -221,12 +221,12 @@ export const getModels = (_mockState: MockState) => [
 ];
 
 /**
- * GET /v4beta/inference/models/:modelId/detail
+ * GET /v4beta/inference/models/:modelId/details
  * Returns a single model with `inference_parameters` (used by the playground
  * options sidebar to render dynamic controls).
  */
 export const getModelDetail = (_mockState: MockState) => [
-  http.get('*/v4beta/inference/models/:modelId/detail', async ({ params }) => {
+  http.get('*/v4beta/inference/models/:modelId/details', async ({ params }) => {
     const model = mockModels.find((entry) => entry.id === params.modelId);
 
     if (!model) {
