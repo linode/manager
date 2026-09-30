@@ -9,6 +9,8 @@ import { Spacing } from '@akamai/cds-tokens';
 import { Outlet, useLocation, useNavigate } from '@tanstack/react-router';
 import * as React from 'react';
 
+import { useFlags } from 'src/hooks/useFlags';
+
 import { useDelegationRole } from './hooks/useDelegationRole';
 import { useIsIAMFederationEnabled } from './hooks/useIsIAMFederationEnabled';
 import { useIsIAMTfaEnforcementEnabled } from './hooks/useIsIAMTfaEnforcementEnabled';
@@ -29,6 +31,7 @@ import type { TabsElement } from '@akamai/cds-components/react';
 export const IdentityAccessLanding = React.memo(() => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { 'compute-ui-applications': computeUiApplications } = useFlags();
   const { isParentUserType } = useDelegationRole();
   const { isIAMFederationEnabled } = useIsIAMFederationEnabled();
   const { isIAMTfaEnforcementEnabled } = useIsIAMTfaEnforcementEnabled();
@@ -62,7 +65,10 @@ export const IdentityAccessLanding = React.memo(() => {
     tabsRef
   );
 
-  if (location.pathname === '/iam') {
+  if (
+    location.pathname === '/iam' &&
+    !computeUiApplications?.['compute-ui-iam']?.enabled
+  ) {
     navigate({ to: '/iam/users', replace: true });
   }
 
