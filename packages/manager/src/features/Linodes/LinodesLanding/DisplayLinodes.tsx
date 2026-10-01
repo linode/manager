@@ -1,5 +1,5 @@
 import { useIsGeckoEnabled } from '@linode/shared';
-import { Box, CircleProgress, IconButton, Paper, Tooltip } from '@linode/ui';
+import { Box, IconButton, Paper, Tooltip } from '@linode/ui';
 import Grid from '@mui/material/Grid';
 import { useSearch } from '@tanstack/react-router';
 import * as React from 'react';
@@ -8,13 +8,13 @@ import GridView from 'src/assets/icons/grid-view.svg';
 import GroupByTag from 'src/assets/icons/group-by-tag.svg';
 import Paginate from 'src/components/Paginate';
 import { PaginationFooter } from 'src/components/PaginationFooter/PaginationFooter';
-import { getMinimumPageSizeForNumberOfItems } from 'src/components/PaginationFooter/PaginationFooter.utils';
 import { TableBody } from 'src/components/TableBody';
 import { TableRowLoading } from 'src/components/TableRowLoading/TableRowLoading';
 import { useFlags } from 'src/hooks/useFlags';
 import { useInfinitePageSize } from 'src/hooks/useInfinitePageSize';
 
 import { StyledControlHeader } from './DisplayLinodes.styles';
+import { getLinodesLandingPageSize } from './getLinodesLandingPageSize';
 import { RegionTypeFilter } from './RegionTypeFilter';
 import TableWrapper from './TableWrapper';
 
@@ -87,21 +87,38 @@ export const DisplayLinodes = React.memo((props: DisplayLinodesProps) => {
   const { infinitePageSize, setInfinitePageSize } = useInfinitePageSize();
   const flags = useFlags();
 
+  const [readyForDisplay, setReadyForDisplay] = React.useState<
+    'grid' | 'list' | null
+  >(null);
+  const isLayoutReady = readyForDisplay === display;
+
+  React.useEffect(() => {
+    const frameId = requestAnimationFrame(() => {
+      React.startTransition(() => {
+        setReadyForDisplay(display);
+      });
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [display]);
+
   const numberOfLinodesWithMaintenance = React.useMemo(() => {
+    if (!isLayoutReady) {
+      return 0;
+    }
     return data.reduce((acc, thisLinode) => {
       if (thisLinode.maintenance) {
         acc++;
       }
       return acc;
     }, 0);
-  }, [JSON.stringify(data)]);
+  }, [data, isLayoutReady]);
 
   const count = data.length;
 
-  const pageSize =
-    numberOfLinodesWithMaintenance > infinitePageSize
-      ? getMinimumPageSizeForNumberOfItems(numberOfLinodesWithMaintenance)
-      : infinitePageSize;
+  const pageSize = getLinodesLandingPageSize(
+    numberOfLinodesWithMaintenance,
+    infinitePageSize
+  );
   const maxPageNumber = Math.ceil(count / pageSize);
 
   const search = useSearch({ strict: false });
@@ -116,8 +133,6 @@ export const DisplayLinodes = React.memo((props: DisplayLinodesProps) => {
     <Paginate
       data={data}
       page={queryPage}
-      // If there are more Linodes with maintenance than the current page size, show the minimum
-      // page size needed to show ALL Linodes with maintenance.
       pageSize={pageSize}
       pageSizeSetter={setInfinitePageSize}
       updatePageUrl={updatePageUrl}
@@ -168,7 +183,7 @@ export const DisplayLinodes = React.memo((props: DisplayLinodesProps) => {
                   toggleLinodeView={toggleLinodeView}
                 >
                   <TableBody>
-                    {filteredLinodesLoading ? (
+                    {filteredLinodesLoading || !isLayoutReady ? (
                       <TableRowLoading columns={7} />
                     ) : (
                       <Component showHead {...componentProps} />
@@ -244,8 +259,18 @@ export const DisplayLinodes = React.memo((props: DisplayLinodesProps) => {
                     </Box>
                   </StyledControlHeader>
                 </Grid>
-                {filteredLinodesLoading ? (
-                  <CircleProgress />
+                {filteredLinodesLoading || !isLayoutReady ? (
+                  <TableWrapper
+                    {...tableWrapperProps}
+                    linodesAreGrouped={linodesAreGrouped}
+                    linodeViewPreference={linodeViewPreference}
+                    toggleGroupLinodes={toggleGroupLinodes}
+                    toggleLinodeView={toggleLinodeView}
+                  >
+                    <TableBody>
+                      <TableRowLoading columns={7} />
+                    </TableBody>
+                  </TableWrapper>
                 ) : (
                   <Component showHead {...componentProps} />
                 )}
