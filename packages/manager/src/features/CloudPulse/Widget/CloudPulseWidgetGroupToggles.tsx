@@ -6,8 +6,9 @@ import { Spacing, Typography } from '@akamai/cds-tokens';
 import * as React from 'react';
 
 import { useCloudPulseContext } from '../Context/useCloudPulseContext';
-import { RenderWidgets } from './CloudPulseWidgetRenderer';
+import { useAclpPreference } from '../Utils/UserPreference';
 import './CloudPulseWidgetGroupToggles.css';
+import { RenderWidgets } from './CloudPulseWidgetRenderer';
 
 import type { WidgetProps } from './CloudPulseWidgetRenderer';
 import type { WidgetGroupOptions, Widgets } from '@linode/api-v4';
@@ -33,23 +34,51 @@ export const CloudPulseWidgetGroupToggles = React.memo(
     toggles,
     widgetGroup,
     widgetGroups,
+    preferences,
+    savePref,
     ...widgetProps
   }: Props) => {
     const { setGlobalGroupBy } = useCloudPulseContext();
 
+    const { updateGlobalFilterPreference } = useAclpPreference();
+
     const selectedSegmentInitial = React.useMemo(() => {
-      return toggles?.find((option) => option.is_checked)?.dimension;
-    }, [toggles]);
+      const widgetGroupPreference = savePref
+        ? preferences?.widgetGroup
+        : undefined;
+      const preferredToggle =
+        widgetGroupPreference?.name === widgetGroup &&
+        typeof widgetGroupPreference.toggle === 'string'
+          ? toggles?.find(
+              ({ dimension }) => dimension === widgetGroupPreference.toggle
+            )
+          : undefined;
+
+      return (
+        preferredToggle?.dimension ??
+        toggles?.find((option) => option.is_checked)?.dimension
+      );
+    }, [preferences?.widgetGroup, savePref, toggles, widgetGroup]);
+
     const [selectedSegment, setSelectedSegment] = React.useState(
       selectedSegmentInitial ?? ''
     );
+
+    React.useEffect(() => {
+      setSelectedSegment(selectedSegmentInitial ?? '');
+    }, [selectedSegmentInitial]);
 
     const handleChange = React.useCallback(
       (event: CustomEvent<{ value: string }>) => {
         const { value } = event.detail;
         setSelectedSegment(value);
+        if (savePref) {
+          updateGlobalFilterPreference({
+            widgetGroup: { name: widgetGroup, toggle: value },
+          });
+        }
       },
-      []
+      [savePref, updateGlobalFilterPreference, widgetGroup]
     );
 
     React.useEffect(() => {
@@ -105,6 +134,8 @@ export const CloudPulseWidgetGroupToggles = React.memo(
               : widgetProps.groupBy
           }
           isActiveGroup={isActiveGroup}
+          preferences={preferences}
+          savePref={savePref}
           widgetGroup={widgetGroup}
           widgetGroups={widgetGroups}
         />

@@ -2415,6 +2415,36 @@ export const handlers = [
   http.get('*/profile/preferences', () => {
     return HttpResponse.json({
       theme: getStorage(MOCK_THEME_STORAGE_KEY) ?? 'system',
+      aclpPreference: {
+        dashboardId: 12,
+        dateTimeDuration: {
+          preset: 'Last 12 hours',
+          start: '2026-09-17T17:39:00.915+00:00',
+          end: '2026-09-18T05:39:00.915+00:00',
+          timeZone: 'Etc/GMT',
+        },
+        widgetGroup: {
+          name: 'Usage & Traffic',
+          toggle: 'model_id',
+        },
+        widgets: {
+          Tokens: {
+            label: 'Tokens',
+            timeGranularity: {
+              unit: 'min',
+              value: 5,
+            },
+            aggregateFunction: 'avg',
+          },
+          'Request Volume': {
+            label: 'Request Volume',
+            timeGranularity: {
+              unit: 'min',
+              value: 1,
+            },
+          },
+        },
+      },
     });
   }),
   http.get('*/profile/devices', () => {

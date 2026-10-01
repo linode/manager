@@ -416,7 +416,8 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
 
   const handleDimensionFiltersChange = React.useCallback(
     (selectedFilters: MetricsDimensionFilter[]) => {
-      if (savePref) {
+      if (savePref && serviceType !== 'inference') {
+        // we don't have dimension filters for inference service
         updatePreferences(widget.label, {
           filters: selectedFilters
             .map((filter) => {
@@ -439,7 +440,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
       }
       setDimensionFilters(selectedFilters);
     },
-    [savePref, updatePreferences, widget.label]
+    [savePref, serviceType, updatePreferences, widget.label]
   );
 
   const handleZoomStateChange = React.useCallback(
