@@ -24,6 +24,7 @@ import { TableRow } from 'src/components/TableRow';
 import { ISO_DATETIME_NO_TZ_FORMAT } from 'src/constants';
 import { useIsInferencePlatformEnabled } from 'src/features/InferencePlatform/utils';
 import { VPC_READ_ONLY_TOOLTIP } from 'src/features/VPCs/constants';
+import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 import { useRestrictedGlobalGrantCheck } from 'src/hooks/useRestrictedGlobalGrantCheck';
 
 import { AccessCell } from './AccessCell';
@@ -120,12 +121,17 @@ export const CreateAPITokenDrawer = (props: Props) => {
 
   const { isInferencePlatformEnabled } = useIsInferencePlatformEnabled();
 
+  const { isNATGatewaysEnabled } = useIsNATGatewaysEnabled();
+
   // Visually hide the "Child Account Access" permission even though it's still part of the base perms.
   const hideChildAccountAccessScope =
     profile?.user_type !== 'parent' || isChildAccountAccessRestricted;
 
   // Hide Inference scope when the feature is not enabled
   const hideInferenceScope = !isInferencePlatformEnabled;
+
+  // Hide NAT Gateways scope when the feature is not enabled
+  const hideNATGatewaysScope = !isNATGatewaysEnabled;
 
   const form = useFormik<{
     expiry: string;
@@ -134,12 +140,17 @@ export const CreateAPITokenDrawer = (props: Props) => {
   }>({
     initialValues,
     async onSubmit(values) {
-      const excludedScopes: Array<'child_account' | 'inference'> = [];
+      const excludedScopes: Array<
+        'child_account' | 'inference' | 'natgateways'
+      > = [];
       if (hideChildAccountAccessScope) {
         excludedScopes.push('child_account');
       }
       if (hideInferenceScope) {
         excludedScopes.push('inference');
+      }
+      if (hideNATGatewaysScope) {
+        excludedScopes.push('natgateways');
       }
       const { token } = await createPersonalAccessToken({
         expiry: values.expiry,
@@ -222,6 +233,19 @@ export const CreateAPITokenDrawer = (props: Props) => {
               levelMap.none,
             ],
             name: 'inference',
+          },
+        ]
+      : []),
+    ...(hideNATGatewaysScope
+      ? [
+          {
+            defaultAccessLevel: levelMap.hidden,
+            invalidAccessLevels: [
+              levelMap.read_only,
+              levelMap.read_write,
+              levelMap.none,
+            ],
+            name: 'natgateways',
           },
         ]
       : []),
@@ -329,7 +353,9 @@ export const CreateAPITokenDrawer = (props: Props) => {
               (hideChildAccountAccessScope &&
                 basePermNameMap[scopeTup[0]] === 'Child Account Access') ||
               (hideInferenceScope &&
-                basePermNameMap[scopeTup[0]] === 'Inference')
+                basePermNameMap[scopeTup[0]] === 'Inference') ||
+              (hideNATGatewaysScope &&
+                basePermNameMap[scopeTup[0]] === 'NAT Gateways')
             ) {
               return null;
             }
@@ -391,7 +417,8 @@ export const CreateAPITokenDrawer = (props: Props) => {
           disabled: !hasAccessBeenSelectedForAllScopes(form.values.scopes, [
             ...(hideChildAccountAccessScope ? ['child_account'] : []),
             ...(hideInferenceScope ? ['inference'] : []),
-          ] as Array<'child_account' | 'inference'>),
+            ...(hideNATGatewaysScope ? ['natgateways'] : []),
+          ] as Array<'child_account' | 'inference' | 'natgateways'>),
           label: 'Create Token',
           loading: isPending,
           onClick: () => form.handleSubmit(),

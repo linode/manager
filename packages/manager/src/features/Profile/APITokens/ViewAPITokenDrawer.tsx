@@ -7,6 +7,7 @@ import { TableCell } from 'src/components/TableCell';
 import { TableHead } from 'src/components/TableHead';
 import { TableRow } from 'src/components/TableRow';
 import { useIsInferencePlatformEnabled } from 'src/features/InferencePlatform/utils';
+import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 import { useRestrictedGlobalGrantCheck } from 'src/hooks/useRestrictedGlobalGrantCheck';
 
 import { AccessCell } from './AccessCell';
@@ -36,6 +37,8 @@ export const ViewAPITokenDrawer = (props: Props) => {
 
   const { isInferencePlatformEnabled } = useIsInferencePlatformEnabled();
 
+  const { isNATGatewaysEnabled } = useIsNATGatewaysEnabled();
+
   const allPermissions = scopeStringToPermTuples(token?.scopes ?? '');
 
   // Visually hide the "Child Account Access" permission even though it's still part of the base perms.
@@ -44,6 +47,9 @@ export const ViewAPITokenDrawer = (props: Props) => {
 
   // Hide Inference scope when the feature is not enabled
   const hideInferenceScope = !isInferencePlatformEnabled;
+
+  // Hide NAT Gateways scope when the feature is not enabled
+  const hideNATGatewaysScope = !isNATGatewaysEnabled;
 
   return (
     <Drawer onClose={onClose} open={open} title={token?.label ?? 'Token'}>
@@ -73,7 +79,9 @@ export const ViewAPITokenDrawer = (props: Props) => {
               (hideChildAccountAccessScope &&
                 basePermNameMap[scopeTup[0]] === 'Child Account Access') ||
               (hideInferenceScope &&
-                basePermNameMap[scopeTup[0]] === 'Inference')
+                basePermNameMap[scopeTup[0]] === 'Inference') ||
+              (hideNATGatewaysScope &&
+                basePermNameMap[scopeTup[0]] === 'NAT Gateways')
             ) {
               return null;
             }
