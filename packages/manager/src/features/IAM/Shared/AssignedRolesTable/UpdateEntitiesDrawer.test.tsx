@@ -17,6 +17,7 @@ const queryMocks = vi.hoisted(() => ({
   useParams: vi.fn().mockReturnValue({}),
   useAccountRoles: vi.fn().mockReturnValue({}),
   useUserRoles: vi.fn().mockReturnValue({}),
+  useSearch: vi.fn().mockReturnValue({}),
 }));
 
 vi.mock('@linode/queries', async () => {
@@ -33,6 +34,7 @@ vi.mock('@tanstack/react-router', async () => {
   return {
     ...actual,
     useParams: queryMocks.useParams,
+    useSearch: queryMocks.useSearch,
   };
 });
 
@@ -92,6 +94,7 @@ describe('UpdateEntitiesDrawer', () => {
     queryMocks.useParams.mockReturnValue({
       username: 'test_user',
     });
+    queryMocks.useSearch.mockReturnValue({ action: 'update-entities' });
   });
 
   it('should render correctly', async () => {

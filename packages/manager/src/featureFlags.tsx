@@ -289,6 +289,7 @@ export interface Flags {
   blockStorageVolumeLimit: boolean;
   cloudManagerDesignUpdatesBanner: DesignUpdatesBannerFlag;
   cloudNat: CloudNatFlag;
+  'compute-ui-applications': ComputeUIApplicationsFlag;
   computePricing: ComputePricing;
   databaseBeta: boolean;
   databasePremium: boolean;
@@ -366,6 +367,18 @@ export interface Flags {
   udp: boolean;
   vmHostMaintenance: VMHostMaintenanceFlag;
   vpcIpv6: boolean;
+}
+
+interface ComputeUIApplicationsFlag {
+  'compute-ui-databases'?: BaseFeatureFlag;
+  'compute-ui-iam'?: BaseFeatureFlag;
+  'compute-ui-natgateways'?: BaseFeatureFlag;
+  'compute-ui-nfs'?: BaseFeatureFlag;
+  default?: {
+    app: string;
+    enabled: boolean;
+  };
+  enabled?: boolean;
 }
 
 interface MarketplaceAppOverride {

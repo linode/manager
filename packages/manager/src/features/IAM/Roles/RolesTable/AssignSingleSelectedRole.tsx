@@ -37,7 +37,6 @@ export const AssignSingleSelectedRole = ({
               <AssignedPermissionsPanel
                 errorText={fieldState.error?.message}
                 hideDetails={hideDetails}
-                mode="assign-role"
                 onChange={(updatedEntities) => {
                   onChange(updatedEntities);
                 }}

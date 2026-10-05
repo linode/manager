@@ -40,7 +40,11 @@ export const LinodeEntityDetailFooter = React.memo((props: FooterProps) => {
     linodeTags,
   } = props;
 
-  const { data: permissions } = usePermissions('account', ['is_account_admin']);
+  const { data: permissions } = usePermissions(
+    'linode',
+    ['update_linode'],
+    linodeId
+  );
 
   const { mutateAsync: updateLinode } = useLinodeUpdateMutation(linodeId);
 
@@ -146,7 +150,7 @@ export const LinodeEntityDetailFooter = React.memo((props: FooterProps) => {
           // A restricted user can technically add tags to a Linode if they have read-write permission on the Linode,
           // but for the sake of the user experience, we choose to disable the "Add a tag" button in the UI because
           // restricted users can't see account tags using GET /v4/tags
-          disabled={!permissions.is_account_admin}
+          disabled={!permissions?.update_linode}
           entity="Linode"
           entityLabel={linodeLabel}
           sx={{

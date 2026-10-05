@@ -21,17 +21,31 @@ const queryMocks = vi.hoisted(() => ({
   usePermissions: vi.fn(),
 }));
 
+// Mirrors the real TagCell: the "Add a tag" button is gated by the account-wide
+// is_account_admin permission, while `disabled` (tag editing/deleting) is
+// whatever the consumer passes in.
 vi.mock('src/components/TagCell/TagCell', () => ({
   TagCell: (props: MockTagCellProps) => {
     queryMocks.mockTagCell(props);
 
+    const { data: accountPermissions } = queryMocks.usePermissions('account', [
+      'is_account_admin',
+    ]);
+
     return (
       <div>
         <div>{props.entity}</div>
-        <button aria-disabled={props.disabled ? 'true' : undefined}>
+        <button
+          aria-disabled={
+            !accountPermissions?.is_account_admin ? 'true' : undefined
+          }
+        >
           Add a tag
         </button>
-        <button onClick={() => void props.updateTags(['updated-tag'])}>
+        <button
+          aria-disabled={props.disabled ? 'true' : undefined}
+          onClick={() => void props.updateTags(['updated-tag'])}
+        >
           Save tags
         </button>
         <div>{props.tags.join(', ')}</div>
@@ -59,6 +73,21 @@ describe('NodeBalancerDetailFooter', () => {
     tags: ['very-long-tag'],
   });
 
+  const mockPermissions = (permissions: {
+    is_account_admin?: boolean;
+    update_nodebalancer?: boolean;
+  }) => {
+    queryMocks.usePermissions.mockImplementation((resource: string) =>
+      resource === 'account'
+        ? { data: { is_account_admin: permissions.is_account_admin ?? false } }
+        : {
+            data: {
+              update_nodebalancer: permissions.update_nodebalancer ?? false,
+            },
+          }
+    );
+  };
+
   beforeEach(() => {
     queryMocks.mockTagCell.mockReset();
     queryMocks.updateNodeBalancer.mockReset();
@@ -66,11 +95,7 @@ describe('NodeBalancerDetailFooter', () => {
     queryMocks.useNodebalancerUpdateMutation.mockReturnValue({
       mutateAsync: queryMocks.updateNodeBalancer,
     });
-    queryMocks.usePermissions.mockReturnValue({
-      data: {
-        is_account_admin: false,
-      },
-    });
+    mockPermissions({});
   });
 
   afterEach(() => {
@@ -78,11 +103,25 @@ describe('NodeBalancerDetailFooter', () => {
   });
 
   it('disables Add a tag when the user is not an account admin', () => {
+    mockPermissions({ is_account_admin: false, update_nodebalancer: true });
+
     const { getByText } = renderWithTheme(
       <NodeBalancerDetailFooter nodebalancer={nodebalancer} />
     );
 
     expect(getByText('Add a tag')).toHaveAttribute('aria-disabled', 'true');
+    expect(getByText('Save tags')).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('disables tag editing when the user lacks nodebalancer update permission', () => {
+    mockPermissions({ is_account_admin: false, update_nodebalancer: false });
+
+    const { getByText } = renderWithTheme(
+      <NodeBalancerDetailFooter nodebalancer={nodebalancer} />
+    );
+
+    expect(getByText('Add a tag')).toHaveAttribute('aria-disabled', 'true');
+    expect(getByText('Save tags')).toHaveAttribute('aria-disabled', 'true');
     expect(queryMocks.mockTagCell).toHaveBeenCalledWith(
       expect.objectContaining({
         disabled: true,
@@ -93,18 +132,12 @@ describe('NodeBalancerDetailFooter', () => {
     );
   });
 
-  it('enables Add a tag and updates nodebalancer tags when the user has permission', async () => {
-    queryMocks.usePermissions.mockReturnValue({
-      data: {
-        is_account_admin: true,
-      },
-    });
+  it('updates nodebalancer tags when the user has update permission', async () => {
+    mockPermissions({ is_account_admin: true, update_nodebalancer: true });
 
     const { getByText } = renderWithTheme(
       <NodeBalancerDetailFooter nodebalancer={nodebalancer} />
     );
-
-    expect(getByText('Add a tag')).not.toHaveAttribute('aria-disabled', 'true');
 
     fireEvent.click(getByText('Save tags'));
 
