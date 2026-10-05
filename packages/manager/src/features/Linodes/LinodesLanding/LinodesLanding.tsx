@@ -1,4 +1,5 @@
-import { CircleProgress, ErrorState } from '@linode/ui';
+import { useIsGeckoEnabled } from '@linode/shared';
+import { CircleProgress, ErrorState, Paper } from '@linode/ui';
 import * as React from 'react';
 import type { JSX } from 'react';
 
@@ -10,12 +11,15 @@ import { MaintenanceBannerV2 } from 'src/components/MaintenanceBanner/Maintenanc
 import { PlatformMaintenanceBanner } from 'src/components/PlatformMaintenanceBanner/PlatformMaintenanceBanner';
 import { PreferenceToggle } from 'src/components/PreferenceToggle/PreferenceToggle';
 import { ProductInformationBanner } from 'src/components/ProductInformationBanner/ProductInformationBanner';
+import { TableBody } from 'src/components/TableBody';
+import { TableRowLoading } from 'src/components/TableRowLoading/TableRowLoading';
 import { TransferDisplay } from 'src/components/TransferDisplay/TransferDisplay';
 import { withFeatureFlags } from 'src/containers/flags.container';
 import { withProfile } from 'src/containers/profile.container';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
 import { BackupsCTA } from 'src/features/Backups/BackupsCTA';
 import { MigrateLinode } from 'src/features/Linodes/MigrateLinode/MigrateLinode';
+import { useFlags } from 'src/hooks/useFlags';
 import {
   sendGroupByTagEnabledEvent,
   sendLinodesViewEvent,
@@ -39,6 +43,8 @@ import {
 import { LinodesLandingCSVDownload } from './LinodesLandingCSVDownload';
 import { LinodesLandingEmptyState } from './LinodesLandingEmptyState';
 import { ListView } from './ListView';
+import { RegionTypeFilter } from './RegionTypeFilter';
+import TableWrapper from './TableWrapper';
 
 import type { Action } from '../PowerActionsDialogOrDrawer';
 import type { RegionFilter } from '@akamai/compute-ui-core/browser';
@@ -434,42 +440,54 @@ class ListLinodes extends React.Component<CombinedProps, State> {
                           />
                         )}
                       </React.Fragment>
-                      {linodesAreGrouped ? (
-                        <DisplayGroupedLinodes
-                          {...finalProps}
-                          component={
-                            linodeViewPreference === 'grid'
-                              ? CardView
-                              : ListView
-                          }
-                          display={linodeViewPreference}
-                          filteredLinodesLoading={filteredLinodesLoading}
-                          handleRegionFilter={handleRegionFilter}
-                          linodesAreGrouped={true}
-                          linodeViewPreference={linodeViewPreference}
-                          regionFilter={regionFilter}
-                          toggleGroupLinodes={toggleGroupLinodes}
-                          toggleLinodeView={toggleLinodeView}
-                        />
-                      ) : (
-                        <DisplayLinodes
-                          {...finalProps}
-                          component={
-                            linodeViewPreference === 'grid'
-                              ? CardView
-                              : ListView
-                          }
-                          display={linodeViewPreference}
-                          filteredLinodesLoading={filteredLinodesLoading}
-                          handleRegionFilter={handleRegionFilter}
-                          linodesAreGrouped={false}
-                          linodeViewPreference={linodeViewPreference}
-                          regionFilter={regionFilter}
-                          toggleGroupLinodes={toggleGroupLinodes}
-                          toggleLinodeView={toggleLinodeView}
-                          updatePageUrl={this.updatePageUrl}
-                        />
-                      )}
+                      <DeferredLinodesLayout
+                        grouped={linodesAreGrouped}
+                        skeleton={
+                          <LinodesLandingSwitchSkeleton
+                            handleOrderChange={handleOrderChange}
+                            handleRegionFilter={handleRegionFilter}
+                            linodesAreGrouped={linodesAreGrouped}
+                            linodeViewPreference={linodeViewPreference}
+                            order={order}
+                            orderBy={orderBy}
+                            regionFilter={regionFilter}
+                            toggleGroupLinodes={toggleGroupLinodes}
+                            toggleLinodeView={toggleLinodeView}
+                          />
+                        }
+                        view={linodeViewPreference}
+                      >
+                        {({ grouped, view }) =>
+                          grouped ? (
+                            <DisplayGroupedLinodes
+                              {...finalProps}
+                              component={view === 'grid' ? CardView : ListView}
+                              display={view}
+                              filteredLinodesLoading={filteredLinodesLoading}
+                              handleRegionFilter={handleRegionFilter}
+                              linodesAreGrouped={true}
+                              linodeViewPreference={view}
+                              regionFilter={regionFilter}
+                              toggleGroupLinodes={toggleGroupLinodes}
+                              toggleLinodeView={toggleLinodeView}
+                            />
+                          ) : (
+                            <DisplayLinodes
+                              {...finalProps}
+                              component={view === 'grid' ? CardView : ListView}
+                              display={view}
+                              filteredLinodesLoading={filteredLinodesLoading}
+                              handleRegionFilter={handleRegionFilter}
+                              linodesAreGrouped={false}
+                              linodeViewPreference={view}
+                              regionFilter={regionFilter}
+                              toggleGroupLinodes={toggleGroupLinodes}
+                              toggleLinodeView={toggleLinodeView}
+                              updatePageUrl={this.updatePageUrl}
+                            />
+                          )
+                        }
+                      </DeferredLinodesLayout>
                       <StyledWrapperGrid container justifyContent="flex-end">
                         <StyledLinkContainerGrid>
                           <LinodesLandingCSVDownload />
@@ -501,6 +519,148 @@ const eventCategory = 'linodes landing';
 
 const sendGroupByAnalytic = (value: boolean) => {
   sendGroupByTagEnabledEvent(eventCategory, value);
+};
+
+type LinodesLandingView = 'grid' | 'list';
+
+const LinodesLandingSwitchSkeleton = ({
+  handleOrderChange,
+  handleRegionFilter,
+  linodesAreGrouped,
+  linodeViewPreference,
+  order,
+  orderBy,
+  regionFilter,
+  toggleGroupLinodes,
+  toggleLinodeView,
+}: {
+  handleOrderChange: (newOrderBy: string, newOrder: Order) => void;
+  handleRegionFilter: (regionFilter: RegionFilter) => void;
+  linodesAreGrouped: boolean;
+  linodeViewPreference: LinodesLandingView;
+  order: Order;
+  orderBy: string;
+  regionFilter: RegionFilter;
+  toggleGroupLinodes: () => boolean;
+  toggleLinodeView: () => LinodesLandingView;
+}) => {
+  const flags = useFlags();
+  const { isGeckoLAEnabled } = useIsGeckoEnabled(
+    flags.gecko2?.enabled,
+    flags.gecko2?.la
+  );
+
+  return (
+    <>
+      {isGeckoLAEnabled && (
+        <Paper sx={{ borderBottom: 0, padding: 1 }} variant="outlined">
+          <RegionTypeFilter
+            handleRegionFilter={handleRegionFilter}
+            regionFilter={regionFilter}
+          />
+        </Paper>
+      )}
+      <TableWrapper
+        dataLength={0}
+        handleOrderChange={handleOrderChange}
+        linodesAreGrouped={linodesAreGrouped}
+        linodeViewPreference={linodeViewPreference}
+        order={order}
+        orderBy={orderBy}
+        toggleGroupLinodes={toggleGroupLinodes}
+        toggleLinodeView={toggleLinodeView}
+      >
+        <TableBody>
+          <TableRowLoading columns={7} />
+        </TableBody>
+      </TableWrapper>
+    </>
+  );
+};
+
+interface DeferredLinodesLayoutProps {
+  children: (committed: {
+    grouped: boolean;
+    view: LinodesLandingView;
+  }) => React.ReactNode;
+  grouped: boolean;
+  skeleton: React.ReactNode;
+  view: LinodesLandingView;
+}
+
+/**
+ * Skips re-rendering the current landing tree while a view switch is pending,
+ * paints the table skeleton, then swaps after a frame so ungroup/summary
+ * don't freeze before a loader is visible.
+ */
+class FrozenSubtree extends React.Component<{
+  children: React.ReactNode;
+  freeze: boolean;
+}> {
+  public render() {
+    return this.props.children;
+  }
+
+  public shouldComponentUpdate(nextProps: { freeze: boolean }) {
+    return !nextProps.freeze;
+  }
+}
+
+const DeferredLinodesLayout = ({
+  children,
+  grouped: desiredGrouped,
+  skeleton,
+  view: desiredView,
+}: DeferredLinodesLayoutProps) => {
+  const [committed, setCommitted] = React.useState({
+    grouped: desiredGrouped,
+    view: desiredView,
+  });
+  const isPending =
+    committed.grouped !== desiredGrouped || committed.view !== desiredView;
+
+  React.useEffect(() => {
+    if (!isPending) {
+      return;
+    }
+
+    let innerFrameId = 0;
+    const outerFrameId = requestAnimationFrame(() => {
+      innerFrameId = requestAnimationFrame(() => {
+        React.startTransition(() => {
+          setCommitted({ grouped: desiredGrouped, view: desiredView });
+        });
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(outerFrameId);
+      cancelAnimationFrame(innerFrameId);
+    };
+  }, [desiredGrouped, desiredView, isPending]);
+
+  return (
+    <>
+      {isPending && skeleton}
+      <div
+        aria-hidden={isPending}
+        style={
+          isPending
+            ? {
+                height: 0,
+                overflow: 'hidden',
+                pointerEvents: 'none',
+                visibility: 'hidden',
+              }
+            : undefined
+        }
+      >
+        <FrozenSubtree freeze={isPending}>
+          {children({ grouped: committed.grouped, view: committed.view })}
+        </FrozenSubtree>
+      </div>
+    </>
+  );
 };
 
 export default withProfile(withFeatureFlags(ListLinodes));
