@@ -66,7 +66,7 @@ export const youtubeLinkData: ResourcesLinkSection = {
   moreInfo: {
     text: youtubeMoreLinkText,
     to: youtubeChannelLink,
-    pendoId: 'NodeBalancers Landing Empty-Additional NodeBalancers Docs',
+    pendoId: 'NodeBalancers Landing Empty-Video YouTube Channel',
   },
   title: 'Video Playlist',
 };
