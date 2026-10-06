@@ -113,13 +113,13 @@ export const getInferenceModels = () =>
 /**
  * getInferenceModelsResourcePage
  *
- * Returns a paginated list of API keys for the Inference Platform.
+ * Returns a paginated list of inference models.
  */
 export const getInferenceModelsResourcePage = (
   params?: Params,
   filter?: Filter,
 ) =>
-  Request<ResourcePage<InferenceModelsResponse>>(
+  Request<ResourcePage<InferenceModel>>(
     setURL(`${BETA_API_ROOT}/inference/models`),
     setMethod('GET'),
     setParams(params),

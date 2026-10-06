@@ -1,6 +1,7 @@
 import { transformDimensionValue } from '../CreateAlert/Criteria/DimensionFilterValue/utils';
 import {
   LINODE_DIMENSION_LABEL,
+  MODEL_DIMENSION_LABEL,
   NODEBALANCER_DIMENSION_LABEL,
   transformationAllowedOperators,
   VPC_SUBNET_DIMENSION_LABEL,
@@ -84,6 +85,10 @@ export interface ResolvedDimensionValueProps {
    */
   linodeMap: Record<string, string>;
   /**
+   * inference model id to label map.
+   */
+  modelMap?: Record<string, string>;
+  /**
    * nodebalancer id to label map.
    */
   nodebalancersMap: Record<string, string>;
@@ -110,6 +115,7 @@ export const getResolvedDimensionValue = (
     dimensionFilterKey,
     dimensionOperator,
     linodeMap,
+    modelMap,
     serviceType,
     value,
     vpcSubnetMap,
@@ -138,6 +144,13 @@ export const getResolvedDimensionValue = (
     transformationAllowedOperators.includes(dimensionOperator)
   ) {
     resolvedValue = resolveIds(value, nodebalancersMap);
+  }
+
+  if (
+    dimensionFilterKey === MODEL_DIMENSION_LABEL &&
+    transformationAllowedOperators.includes(dimensionOperator)
+  ) {
+    resolvedValue = resolveIds(value, modelMap ?? {});
   }
 
   return transformationAllowedOperators.includes(dimensionOperator)

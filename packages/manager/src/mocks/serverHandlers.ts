@@ -3823,6 +3823,68 @@ export const handlers = [
         service_type: 'logs',
         type: 'user',
       }),
+      alertFactory.build({
+        id: 701,
+        label: 'Inference - Token Usage',
+        service_type: 'inference',
+        type: 'user',
+        scope: 'entity',
+        rule_criteria: {
+          rules: [
+            {
+              label: 'Token Usage',
+              metric: 'inference_tokens_total',
+              unit: 'count',
+              aggregate_function: 'sum',
+              operator: 'gt',
+              threshold: 120,
+              dimension_filters: [
+                {
+                  label: 'Model Name',
+                  dimension_label: 'model_id',
+                  operator: 'eq',
+                  value: 'qwen3-4b',
+                },
+              ],
+            },
+          ],
+        },
+        group_by: ['entity_id'],
+      }),
+      alertFactory.build({
+        id: 702,
+        label: 'Inference - Request Volume',
+        service_type: 'inference',
+        type: 'user',
+        scope: 'entity',
+        rule_criteria: {
+          rules: [
+            {
+              label: 'Request Volume',
+              metric: 'inference_requests_successful_total',
+              unit: 'count',
+              aggregate_function: 'sum',
+              operator: 'gt',
+              threshold: 100,
+              dimension_filters: [
+                {
+                  label: 'Model Name',
+                  dimension_label: 'model_id',
+                  operator: 'in',
+                  value: 'qwen3-4b,qwen3-8b',
+                },
+                {
+                  label: 'Outcome',
+                  dimension_label: 'outcome',
+                  operator: 'eq',
+                  value: 'success',
+                },
+              ],
+            },
+          ],
+        },
+        group_by: ['entity_id'],
+      }),
       ...alertFactory.buildList(3, { status: 'enabling', type: 'user' }),
       ...alertFactory.buildList(3, { status: 'disabling', type: 'user' }),
       ...alertFactory.buildList(3, { status: 'provisioning', type: 'user' }),
@@ -3929,6 +3991,76 @@ export const handlers = [
             rule_criteria: {
               rules: [logsAlertMetricCriteria.build()],
             },
+          })
+        );
+      }
+      if (params.id === '701' && params.serviceType === 'inference') {
+        return HttpResponse.json(
+          alertFactory.build({
+            id: 701,
+            label: 'Inference - Token Usage',
+            service_type: 'inference',
+            type: 'user',
+            scope: 'entity',
+            rule_criteria: {
+              rules: [
+                {
+                  label: 'Token Usage',
+                  metric: 'inference_tokens_total',
+                  unit: 'count',
+                  aggregate_function: 'sum',
+                  operator: 'gt',
+                  threshold: 120,
+                  dimension_filters: [
+                    {
+                      label: 'Model Name',
+                      dimension_label: 'model_id',
+                      operator: 'eq',
+                      value: 'qwen3-4b',
+                    },
+                  ],
+                },
+              ],
+            },
+            group_by: ['entity_id'],
+          })
+        );
+      }
+      if (params.id === '702' && params.serviceType === 'inference') {
+        return HttpResponse.json(
+          alertFactory.build({
+            id: 702,
+            label: 'Inference - Request Volume',
+            service_type: 'inference',
+            type: 'user',
+            scope: 'entity',
+            rule_criteria: {
+              rules: [
+                {
+                  label: 'Request Volume',
+                  metric: 'inference_requests_successful_total',
+                  unit: 'count',
+                  aggregate_function: 'sum',
+                  operator: 'gt',
+                  threshold: 100,
+                  dimension_filters: [
+                    {
+                      label: 'Model Name',
+                      dimension_label: 'model_id',
+                      operator: 'in',
+                      value: 'qwen3-4b,qwen3-8b',
+                    },
+                    {
+                      label: 'Outcome',
+                      dimension_label: 'outcome',
+                      operator: 'eq',
+                      value: 'success',
+                    },
+                  ],
+                },
+              ],
+            },
+            group_by: ['entity_id'],
           })
         );
       }
@@ -4121,6 +4253,25 @@ export const handlers = [
             label: 'delivery-2',
             type: 'logs',
             url: '/v4/logs/instances/2',
+          }),
+        ];
+      } else if (
+        (alertId === '701' || alertId === '702') &&
+        serviceType === 'inference'
+      ) {
+        // Inference alerts: entities are API keys (match api-keys mock IDs)
+        entities = [
+          entitiesFactory.build({
+            id: '2441',
+            label: 'apikeyaug19',
+            type: 'inference',
+            url: '/v4beta/inference/api-keys/2441',
+          }),
+          entitiesFactory.build({
+            id: '1215',
+            label: 'test_apikey',
+            type: 'inference',
+            url: '/v4beta/inference/api-keys/1215',
           }),
         ];
       } else if (serviceType === 'linode') {
@@ -5365,92 +5516,140 @@ export const handlers = [
           {
             available_aggregate_functions: ['sum'],
             dimensions: [
-              { dimension_label: 'api_key_id', label: 'API Key', values: null },
               {
                 dimension_label: 'model_id',
                 label: 'Model Name',
-                values: null,
+                values: [],
               },
-              { dimension_label: 'region_id', label: 'Region', values: null },
               {
                 dimension_label: 'token_type',
                 label: 'Token Type',
-                values: ['prompt_tokens', 'completion_tokens'],
+                values: ['input', 'output', 'cached', 'reasoning'],
               },
             ],
             is_alertable: true,
             label: 'Token Usage',
-            metric: 'inference_tokens_usage',
+            metric: 'inference_tokens_total',
             metric_type: 'gauge',
             scrape_interval: '300s',
             unit: 'count',
           },
-          ...[
-            ['p50', 'Time to First Token (TTFT) p50'],
-            ['p95', 'Time to First Token (TTFT) p95'],
-            ['p99', 'Time to First Token (TTFT) p99'],
-          ].map(([percentile, label]) => ({
-            available_aggregate_functions: ['avg'],
-            dimensions: [
-              { dimension_label: 'api_key_id', label: 'API Key', values: null },
-              {
-                dimension_label: 'model_id',
-                label: 'Model Name',
-                values: null,
-              },
-              { dimension_label: 'region_id', label: 'Region', values: null },
-            ],
-            is_alertable: true,
-            label,
-            metric: `inference_tokens_ttft_ms_${percentile}`,
-            metric_type: 'gauge',
-            scrape_interval: '300s',
-            unit: 'ms',
-          })),
-          ...[
-            ['p50', 'Time per Output Token (TPOT) p50'],
-            ['p95', 'Time per Output Token (TPOT) p95'],
-            ['p99', 'Time per Output Token (TPOT) p99'],
-          ].map(([percentile, label]) => ({
-            available_aggregate_functions: ['avg'],
-            dimensions: [
-              { dimension_label: 'api_key_id', label: 'API Key', values: null },
-              {
-                dimension_label: 'model_id',
-                label: 'Model Name',
-                values: null,
-              },
-              { dimension_label: 'region_id', label: 'Region', values: null },
-            ],
-            is_alertable: true,
-            label,
-            metric: `inference_tokens_tpot_ms_${percentile}`,
-            metric_type: 'gauge',
-            scrape_interval: '300s',
-            unit: 'ms',
-          })),
           {
-            available_aggregate_functions: ['avg'],
+            available_aggregate_functions: ['sum'],
             dimensions: [
-              { dimension_label: 'api_key_id', label: 'API Key', values: null },
               {
                 dimension_label: 'model_id',
                 label: 'Model Name',
-                values: null,
+                values: [],
               },
-              { dimension_label: 'region_id', label: 'Region', values: null },
+            ],
+            is_alertable: true,
+            label: 'Input Tokens',
+            metric: 'inference_tokens_input_total',
+            metric_type: 'gauge',
+            scrape_interval: '300s',
+            unit: 'count',
+          },
+          {
+            available_aggregate_functions: ['sum'],
+            dimensions: [
               {
-                dimension_label: 'status_code',
-                label: 'Status Code',
-                values: ['success'],
+                dimension_label: 'model_id',
+                label: 'Model Name',
+                values: [],
+              },
+            ],
+            is_alertable: true,
+            label: 'Output Tokens',
+            metric: 'inference_tokens_output_total',
+            metric_type: 'gauge',
+            scrape_interval: '300s',
+            unit: 'count',
+          },
+          {
+            available_aggregate_functions: ['sum'],
+            dimensions: [
+              {
+                dimension_label: 'model_id',
+                label: 'Model Name',
+                values: [],
+              },
+            ],
+            is_alertable: true,
+            label: 'Cached Input Tokens',
+            metric: 'inference_tokens_cached_input_total',
+            metric_type: 'gauge',
+            scrape_interval: '300s',
+            unit: 'count',
+          },
+          {
+            available_aggregate_functions: ['sum'],
+            dimensions: [
+              {
+                dimension_label: 'model_id',
+                label: 'Model Name',
+                values: [],
+              },
+              {
+                dimension_label: 'outcome',
+                label: 'Outcome',
+                values: ['success', 'error', 'throttled'],
               },
             ],
             is_alertable: true,
             label: 'Request Volume',
-            metric: 'inference_requests_status_success_rps',
+            metric: 'inference_requests_successful_total',
             metric_type: 'gauge',
             scrape_interval: '300s',
-            unit: 'requests_per_second',
+            unit: 'count',
+          },
+          {
+            available_aggregate_functions: ['avg'],
+            dimensions: [
+              {
+                dimension_label: 'model_id',
+                label: 'Model Name',
+                values: [],
+              },
+            ],
+            is_alertable: true,
+            label: 'Time to First Token (TTFT) p95',
+            metric: 'inference_tokens_ttft_ms_p95',
+            metric_type: 'gauge',
+            scrape_interval: '300s',
+            unit: 'ms',
+          },
+          {
+            available_aggregate_functions: ['avg'],
+            dimensions: [
+              {
+                dimension_label: 'model_id',
+                label: 'Model Name',
+                values: [],
+              },
+            ],
+            is_alertable: true,
+            label: 'Time per Output Token (TPOT) p95',
+            metric: 'inference_tokens_tpot_ms_p95',
+            metric_type: 'gauge',
+            scrape_interval: '300s',
+            unit: 'ms',
+          },
+          {
+            available_aggregate_functions: ['avg'],
+            dimensions: [
+              {
+                dimension_label: 'model_id',
+                label: 'Model Name',
+                values: [],
+              },
+            ],
+            is_alertable: true,
+            label: 'Request Latency p95',
+            metric: 'inference_request_latency_ms_p95',
+            metric_type: 'gauge',
+            scrape_interval: '300s',
+            unit: 'ms',
           },
         ],
       };

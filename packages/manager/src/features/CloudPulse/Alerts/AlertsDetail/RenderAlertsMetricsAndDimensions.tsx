@@ -6,6 +6,7 @@ import {
   useAllLinodesQuery,
   useAllNodeBalancersQuery,
   useAllVPCsQuery,
+  useInferenceModelsQuery,
 } from '@linode/queries';
 import { Divider } from '@linode/ui';
 import { GridLegacy } from '@mui/material';
@@ -21,6 +22,7 @@ import {
 import { getVPCSubnets } from '../CreateAlert/Criteria/DimensionFilterValue/utils';
 import {
   LINODE_DIMENSION_LABEL,
+  MODEL_DIMENSION_LABEL,
   NODEBALANCER_DIMENSION_LABEL,
   VPC_SUBNET_DIMENSION_LABEL,
 } from './constants';
@@ -56,6 +58,10 @@ export const RenderAlertMetricsAndDimensions = React.memo(
       ruleCriteria,
       NODEBALANCER_DIMENSION_LABEL
     );
+    const isModelRequired = isCheckRequired(
+      ruleCriteria,
+      MODEL_DIMENSION_LABEL
+    );
     // Initialize the query, but only run when needed
     const { data: linodes } = useAllLinodesQuery({}, {}, isLinodeRequired);
     const { data: vpcs } = useAllVPCsQuery({ enabled: isVPCRequired });
@@ -64,6 +70,7 @@ export const RenderAlertMetricsAndDimensions = React.memo(
       {},
       {}
     );
+    const { data: modelsResponse } = useInferenceModelsQuery(isModelRequired);
 
     // create a map of id to labels for lookup
     const linodeMap = useMemo(
@@ -97,6 +104,17 @@ export const RenderAlertMetricsAndDimensions = React.memo(
         }, {}) ?? {}
       );
     }, [nodebalancers]);
+
+    const modelMap = useMemo(() => {
+      return (
+        modelsResponse?.data.reduce<Record<string, string>>((acc, model) => {
+          return {
+            ...acc,
+            [model.id]: model.label,
+          };
+        }, {}) ?? {}
+      );
+    }, [modelsResponse]);
 
     if (!ruleCriteria.rules?.length) {
       return <NullComponent />;
@@ -147,6 +165,7 @@ export const RenderAlertMetricsAndDimensions = React.memo(
                       dimensionFilterKey,
                       dimensionOperator,
                       linodeMap,
+                      modelMap,
                       serviceType,
                       value,
                       vpcSubnetMap,

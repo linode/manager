@@ -8,7 +8,7 @@ import type {
   DatabaseInstance,
   DatabaseType,
   Firewall,
-  InferenceModelsResponse,
+  InferenceModel,
   KubernetesCluster,
   Linode,
   NetworkLoadBalancer,
@@ -67,7 +67,7 @@ export type QueryFunctionType =
   | DatabaseInstance[]
   | DatabaseType[]
   | Firewall[]
-  | InferenceModelsResponse[]
+  | InferenceModel[]
   | KubernetesCluster[]
   | Linode[]
   | NetworkLoadBalancer[]
