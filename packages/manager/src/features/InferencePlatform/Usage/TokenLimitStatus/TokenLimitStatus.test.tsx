@@ -43,7 +43,7 @@ describe('TokenLimitStatus', () => {
       <TokenLimitStatus animateBar={false} tokenLimit={makeTokenLimit(42)} />
     );
 
-    expect(getByText('Monthly Tokens Credits Status')).toBeVisible();
+    expect(getByText('Monthly Usage Limit Status')).toBeVisible();
     // The percentage is shown in both the gauge and the description sentence.
     expect(getAllByText('42%').length).toBeGreaterThan(0);
   });

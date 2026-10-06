@@ -61,7 +61,7 @@ export const TokenLimitStatus = ({
       className={`${styles.paper} ${getRiskClassName(percentUsed)}`}
       variant="outlined"
     >
-      <h3 className={styles.title}>Monthly Tokens Credits Status</h3>
+      <h3 className={styles.title}>Monthly Usage Limit Status</h3>
 
       <div className={styles.gaugeRow}>
         <div className={styles.gauge}>
