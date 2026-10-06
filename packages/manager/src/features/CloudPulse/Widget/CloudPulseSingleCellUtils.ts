@@ -28,12 +28,20 @@ export const calculateAggregatedValue = (
 
   switch (fn) {
     case 'avg': {
-      const sum = data.reduce((acc, curr) => acc + (curr.value ?? 0), 0);
-      return sum / data.length;
+      const validData = data.filter(
+        (point) => point.value !== null && point.value !== undefined
+      ); // considering only valid data points, like how we do for legend row calculations
+      if (validData.length === 0) {
+        return 0;
+      }
+      const sum = validData.reduce((acc, curr) => acc + (curr.value ?? 0), 0);
+      return sum / validData.length;
     }
 
     case 'count': {
-      return data.length;
+      return data.filter(
+        (point) => point.value !== null && point.value !== undefined
+      ).length; // counting only valid data points, like how we do for legend row calculations
     }
 
     case 'max': {

@@ -30,6 +30,41 @@ describe('calculateAggregatedValue', () => {
     expect(calculateAggregatedValue(data, 'avg')).toBe(20);
   });
 
+  it('excludes null values from the average while retaining zero values', () => {
+    const data: ChartData[] = [
+      { timestamp: 100, value: 0 },
+      { timestamp: 200, value: null },
+      { timestamp: 300, value: 20 },
+    ];
+    expect(calculateAggregatedValue(data, 'avg')).toBe(10);
+    expect(data).toHaveLength(3);
+  });
+
+  it('returns 0 for an average when all values are null', () => {
+    const data: ChartData[] = [
+      { timestamp: 100, value: null },
+      { timestamp: 200, value: null },
+    ];
+    expect(calculateAggregatedValue(data, 'avg')).toBe(0);
+  });
+
+  it('counts valid values including zero and excludes null values', () => {
+    const data: ChartData[] = [
+      { timestamp: 100, value: 0 },
+      { timestamp: 200, value: null },
+      { timestamp: 300, value: 20 },
+    ];
+    expect(calculateAggregatedValue(data, 'count')).toBe(2);
+  });
+
+  it('returns 0 for a count when all values are null', () => {
+    const data: ChartData[] = [
+      { timestamp: 100, value: null },
+      { timestamp: 200, value: null },
+    ];
+    expect(calculateAggregatedValue(data, 'count')).toBe(0);
+  });
+
   it('calculates maximum value correctly', () => {
     const data: ChartData[] = [
       { timestamp: 100, value: 10 },

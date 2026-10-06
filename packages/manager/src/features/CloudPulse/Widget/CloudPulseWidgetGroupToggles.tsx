@@ -104,7 +104,7 @@ export const CloudPulseWidgetGroupToggles = React.memo(
             <h5
               style={{
                 marginTop: Spacing.S2,
-                font: Typography.Heading.S,
+                font: Typography.Heading.Xs,
               }}
             >
               Metrics By
