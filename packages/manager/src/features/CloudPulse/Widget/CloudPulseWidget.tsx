@@ -618,14 +618,17 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                   display: 'flex',
                   flex: isMaximizedWidget ? '0 0 auto' : 1,
                   gap: 1,
-                  minWidth: 0,
+                  minWidth: {
+                    sm: isMaximizedWidget ? 0 : 200,
+                    xs: 0,
+                  },
                 }}
               >
                 <Typography
                   marginLeft={1}
                   sx={{
                     fontSize: Font.FontSize.Xs,
-                    flex: isMaximizedWidget ? '0 0 auto' : 1,
+                    flex: isMaximizedWidget ? '0 0 auto' : '0 1 auto',
                     minWidth: 0,
                     overflow: isMaximizedWidget ? 'visible' : 'hidden',
                     textOverflow: isMaximizedWidget ? 'unset' : 'clip',
