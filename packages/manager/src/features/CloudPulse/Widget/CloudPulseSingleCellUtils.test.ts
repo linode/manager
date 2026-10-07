@@ -97,25 +97,15 @@ describe('calculateAggregatedValue', () => {
 });
 
 describe('single-cell display scaling', () => {
-  it('scales the unit to fit a sum larger than any individual sample', () => {
-    const data: ChartData[] = [
-      { timestamp: 100, value: 600 },
-      { timestamp: 200, value: 600 },
-    ];
-
-    expect(getSingleCellDisplayValue(data, 1200, 'B')).toEqual({
+  it('scales the unit based on the aggregated value', () => {
+    expect(getSingleCellDisplayValue(1200, 'B')).toEqual({
       unit: 'KB',
       value: 1.17,
     });
   });
 
-  it('preserves the configured unit when there are no valid samples', () => {
-    const data: ChartData[] = [
-      { timestamp: 100, value: null },
-      { timestamp: 200, value: null },
-    ];
-
-    expect(getSingleCellDisplayValue(data, 0, 'ms')).toEqual({
+  it('keeps zero in the configured unit when the base unit is milliseconds', () => {
+    expect(getSingleCellDisplayValue(0, 'ms')).toEqual({
       unit: 'ms',
       value: 0,
     });

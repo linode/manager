@@ -99,7 +99,6 @@ export const CloudPulseSingleCellWidget = React.memo(
     );
 
     const { unit: maxUnit, value: convertedValue } = getSingleCellDisplayValue(
-      singleMetricChartData,
       aggregatedValue,
       widget.unit
     );
