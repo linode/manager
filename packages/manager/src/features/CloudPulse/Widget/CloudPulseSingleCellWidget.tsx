@@ -9,8 +9,10 @@ import { constructAdditionalRequestFilters } from '../Utils/FilterBuilder';
 import { humanizeLargeData } from '../Utils/utils';
 import {
   calculateAggregatedValue,
+  getSingleCellDisplayValue,
   getWidgetPeriodLabel,
   isCloudPulseMetricsResponse,
+  isHumanizableUnit,
 } from './CloudPulseSingleCellUtils';
 
 import type { CloudPulseWidgetProperties } from './CloudPulseWidget';
@@ -38,6 +40,7 @@ export const CloudPulseSingleCellWidget = React.memo(
     const {
       data: metricsList,
       error,
+      isError,
       isLoading,
     } = useCloudPulseMetricsQuery(
       serviceType,
@@ -95,14 +98,36 @@ export const CloudPulseSingleCellWidget = React.memo(
       [duration, singleMetricChartData]
     );
 
+    const { unit: maxUnit, value: convertedValue } = getSingleCellDisplayValue(
+      singleMetricChartData,
+      aggregatedValue,
+      widget.unit
+    );
+    const shouldHumanizeValue = isHumanizableUnit(
+      flags.aclp?.humanizableUnits ?? [],
+      widget.unit
+    );
+
     return (
       <SingleKpiChart
         chartData={singleMetricChartData ?? []}
-        error={error && error.length > 0 ? error[0].reason : undefined}
+        error={
+          error && error.length > 0
+            ? error[0].reason
+            : isError
+              ? 'Error While rendering graph'
+              : undefined
+        }
         isLoading={isLoading || isJweTokenFetching}
-        label={widget.label + '(' + widget.unit + ')'}
+        label={`${widget.label} (${maxUnit}${widget.unit.endsWith('ps') && !maxUnit.endsWith('ps') ? '/s' : ''})`}
         periodLabel={periodLabel}
-        value={aggregatedValue ? humanizeLargeData(aggregatedValue) : 0}
+        value={
+          convertedValue
+            ? shouldHumanizeValue
+              ? humanizeLargeData(convertedValue)
+              : convertedValue
+            : 0
+        }
       />
     );
   }

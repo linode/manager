@@ -1,3 +1,7 @@
+import {
+  convertValueToUnit,
+  generateUnitByBaseUnit,
+} from '../Utils/unitConversion';
 import { convertStringToCamelCasesWithSpaces } from '../Utils/utils';
 import {
   formatDateTime,
@@ -10,6 +14,45 @@ import type {
   MetricAggregationType,
 } from '@linode/api-v4';
 import type { ChartData } from 'src/components/SingleKpiChart';
+
+/**
+ * @param data The chart data for which the unit and value need to be calculated
+ * @param value The aggregated value based on data
+ * @param baseUnit The base unit from dashboards api data
+ */
+export const getSingleCellDisplayValue = (
+  data: ChartData[],
+  value: number,
+  baseUnit: string
+): { unit: string; value: number } => {
+  let hasValidValues = false;
+  let maxValue = Number.isFinite(value) ? Math.abs(value) : 0;
+
+  for (const point of data) {
+    if (Number.isFinite(point.value)) {
+      hasValidValues = true;
+      maxValue = Math.max(maxValue, Math.abs(point.value!));
+    }
+  }
+
+  if (!hasValidValues) {
+    return { unit: baseUnit, value: convertValueToUnit(value, baseUnit) };
+  }
+
+  const unit = generateUnitByBaseUnit(maxValue, baseUnit);
+
+  return { unit, value: convertValueToUnit(value, unit) };
+};
+
+/**
+ * Checks if the given unit is humanizable.
+ * @param humanizableUnits - Array of units that can be humanized.
+ * @param unit - The unit to check.
+ */
+export const isHumanizableUnit = (
+  humanizableUnits: string[],
+  unit: string
+): boolean => humanizableUnits.includes(unit);
 
 /**
  * Calculates aggregated values based on the provided aggregate function.
