@@ -1,6 +1,8 @@
 import {
   calculateAggregatedValue,
+  getSingleCellDisplayValue,
   getWidgetPeriodLabel,
+  isHumanizableUnit,
 } from './CloudPulseSingleCellUtils';
 import {
   formatDateTime,
@@ -91,6 +93,28 @@ describe('calculateAggregatedValue', () => {
     expect(calculateAggregatedValue(data, 'sum')).toBe(30);
     expect(calculateAggregatedValue(data)).toBe(30);
     expect(calculateAggregatedValue(data, undefined)).toBe(30);
+  });
+});
+
+describe('single-cell display scaling', () => {
+  it('scales the unit based on the aggregated value', () => {
+    expect(getSingleCellDisplayValue(1200, 'B')).toEqual({
+      unit: 'KB',
+      value: 1.17,
+    });
+  });
+
+  it('keeps zero in the configured unit when the base unit is milliseconds', () => {
+    expect(getSingleCellDisplayValue(0, 'ms')).toEqual({
+      unit: 'ms',
+      value: 0,
+    });
+  });
+
+  it('matches humanizable units case-sensitively', () => {
+    expect(isHumanizableUnit(['Count'], 'Count')).toBe(true);
+    expect(isHumanizableUnit(['Count'], 'count')).toBe(false);
+    expect(isHumanizableUnit([], 'Count')).toBe(false);
   });
 });
 

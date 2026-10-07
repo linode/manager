@@ -127,7 +127,8 @@ export const CloudPulseResourcesSelect = React.memo(
         (item) => item.serviceType === resourceType
       );
       return (
-        obj?.maxResourceSelections || (resourceType !== 'ai' ? 10 : Infinity)
+        obj?.maxResourceSelections ||
+        (resourceType !== 'inference' ? 10 : Infinity)
       );
     }, [resourceType, flags.aclpResourceTypeMap]);
 
