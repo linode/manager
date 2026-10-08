@@ -4,40 +4,49 @@ import type { InferenceModel, InferenceParameterDef } from '@linode/api-v4';
 const API_REF_URL =
   'https://techdocs.akamai.com/cloud-computing/reference/inference-api';
 const DOCS_URL = 'https://techdocs.akamai.com/cloud-computing/docs/inference';
-// Provider / model icon slugs. These are consumed by the `providerIcon` /
-// `modelIcon` helpers in `src/features/InferencePlatform/utils.ts`, which
-// switch on the slug and return the matching bundled SVG component.
-// The real API is expected to return image URLs here; `InferenceLogo`
-// renders `<img>` when the value is a URL and falls back to the local
-// slug switch otherwise. Swap in a real URL below to exercise the URL path.
-// Provider slugs (used for `provider.provider_icon`).
+// Provider / model icon URLs. The API returns image URLs here, which
+// `InferenceLogo` fetches, inlines, and themes (for known icons) or renders
+// as-is (for unknown icons).
+// Provider icon URLs (used for `provider.provider_icon`).
 const QWEN_PROVIDER =
-  'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/qwen.svg';
+  'https://static-dev.akamai-inference.com/providers/qwen.svg';
 const META_PROVIDER =
-  'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/meta.svg';
-const GOOGLE_PROVIDER = 'google';
-const DEEPSEEK_PROVIDER = 'deepseek';
-const OPENAI_PROVIDER = `openai`;
-const MOONSHOT_PROVIDER = 'moonshot';
+  'https://static-dev.akamai-inference.com/providers/meta.svg';
+const GOOGLE_PROVIDER =
+  'https://static-dev.akamai-inference.com/providers/google.svg';
+const DEEPSEEK_PROVIDER =
+  'https://static-dev.akamai-inference.com/providers/deepseek.svg';
+const OPENAI_PROVIDER = `https://static-dev.akamai-inference.com/providers/openai.svg`;
+const MOONSHOT_PROVIDER =
+  'https://static-dev.akamai-inference.com/providers/moonshot.svg';
 const ZHIPUAI_PROVIDER =
-  'https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/zhipu-color.svg';
+  'https://static-dev.akamai-inference.com/providers/zhipu.svg';
 const NVIDIA_PROVIDER =
-  'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/nvidia.svg';
+  'https://static-dev.akamai-inference.com/providers/nvidia.svg';
+const UNKNOWN_PROVIDER = '';
+const PNG_PROVIDER =
+  'https://static-dev.akamai-inference.com/providers/nvidia.png';
 
-// Model-icon slugs (used for `model_icon`).
+// Model icon URLs (used for `model_icon`).
 const QWEN_MODEL_ICON =
-  'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/qwen.svg';
+  'https://static-dev.akamai-inference.com/models/qwen.svg';
 const GEMMA_MODEL_ICON =
-  'https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/gemma-color.svg';
+  'https://static-dev.akamai-inference.com/models/gemma.svg';
 const LLAMA_MODEL_ICON =
-  'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/meta.svg';
-const DEEPSEEK_MODEL_ICON = 'deepseek';
-const OPENAI_MODEL_ICON = 'openai';
-const MOONSHOT_MODEL_ICON = 'moonshot';
+  'https://static-dev.akamai-inference.com/providers/meta.svg';
+const DEEPSEEK_MODEL_ICON =
+  'https://static-dev.akamai-inference.com/providers/deepseek.svg';
+const OPENAI_MODEL_ICON =
+  'https://static-dev.akamai-inference.com/providers/openai.svg';
+const MOONSHOT_MODEL_ICON =
+  'https://static-dev.akamai-inference.com/providers/moonshot.svg';
 const GLM_MODEL_ICON =
-  'https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/zhipu-color.svg';
+  'https://static-dev.akamai-inference.com/providers/zhipu.svg';
 const NEMOTRON_MODEL_ICON =
-  'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/nvidia.svg';
+  'https://static-dev.akamai-inference.com/models/nemotron.svg';
+const UNKNOWN_MODEL_ICON = '';
+const PNG_MODEL_ICON =
+  'https://static-dev.akamai-inference.com/models/nemotron.png';
 
 // Per-million-token pricing rows. Each model gets distinct hourly prices
 // (input / output / cached) roughly scaled by model size / capability tier.
@@ -1320,6 +1329,178 @@ export const mockModels: InferenceModel[] = [
       release_date: '2025-04-07',
       sunset_date: null,
       versions: ['v1'],
+    },
+  },
+  {
+    api_reference_url: API_REF_URL,
+    capabilities: ['chat', 'completion'],
+    created_at: '2025-04-15T00:00:00Z',
+    description:
+      'Unknown 8B is an open-weights chat model with strong instruction-following and multilingual capabilities, suitable for general-purpose chat and content generation.',
+    documentation_url: DOCS_URL,
+    id: 'Unknown 8b',
+    label: 'Unknown',
+    license: {
+      attribution_required: false,
+      commercial_use: true,
+      name: 'Apache 2.0',
+      url: 'https://www.apache.org/licenses/LICENSE-2.0',
+    },
+    lifecycle_status: 'active',
+    limits: {
+      max_concurrent_requests: 16,
+      max_requests_per_minute: 300,
+      max_tokens_per_minute: 120000,
+      max_tokens_per_request: 8192,
+    },
+    modalities: {
+      input: ['text'],
+      output: ['text'],
+    },
+    model_icon: UNKNOWN_MODEL_ICON,
+    more_info: {
+      highlights: [
+        {
+          item_text:
+            'Strong instruction-following performance for an 8B-class model.',
+          title: 'Instruction Following',
+        },
+        {
+          item_text:
+            'Solid multilingual coverage across 29+ languages with a 32K context window.',
+          title: 'Multilingual',
+        },
+      ],
+      long_description:
+        'Qwen3 8B is an open-weights chat model from the Qwen team. It offers a strong balance of quality and cost for general-purpose chat, RAG, and content generation workloads.',
+    },
+    parameters: {
+      architecture: 'transformer',
+      context_window: 32768,
+      max_output_tokens: 8192,
+      parameter_count_billions: 8,
+      precision: 'bf16',
+      total_params: '8B',
+    },
+    performance: {
+      benchmark_date: '2025-05-01',
+      latency_p50_ms: 210,
+      latency_p99_ms: 650,
+      throughput_tokens_per_sec: 140,
+      time_to_first_token_ms: 95,
+    },
+    playground_available: true,
+    prices: QWEN3_8B_PRICES,
+    provider: {
+      id: 'Unknown',
+      name: 'Unknown',
+      provider_icon: UNKNOWN_PROVIDER,
+    },
+    regional_availability: [
+      { capacity: 'high', operational_status: 'operational', region: 'us-ord' },
+      {
+        capacity: 'medium',
+        operational_status: 'operational',
+        region: 'us-sea',
+      },
+    ],
+    regions: ['us-ord', 'us-sea'],
+    tags: ['instruction-tuned'],
+    type: 'text-generation',
+    updated_at: '2025-05-01T00:00:00Z',
+    use_cases: ['chatbots', 'content-generation'],
+    version_info: {
+      current_version: '3.0',
+      deprecation_date: null,
+      release_date: '2025-04-15',
+      sunset_date: null,
+      versions: ['2.5', '3.0'],
+    },
+  },
+  {
+    api_reference_url: API_REF_URL,
+    capabilities: ['chat', 'completion'],
+    created_at: '2025-04-15T00:00:00Z',
+    description:
+      'PNG ICON 8B is an open-weights chat model with strong instruction-following and multilingual capabilities, suitable for general-purpose chat and content generation.',
+    documentation_url: DOCS_URL,
+    id: 'PNG ICON 8b',
+    label: 'PNG ICON',
+    license: {
+      attribution_required: false,
+      commercial_use: true,
+      name: 'Apache 2.0',
+      url: 'https://www.apache.org/licenses/LICENSE-2.0',
+    },
+    lifecycle_status: 'active',
+    limits: {
+      max_concurrent_requests: 16,
+      max_requests_per_minute: 300,
+      max_tokens_per_minute: 120000,
+      max_tokens_per_request: 8192,
+    },
+    modalities: {
+      input: ['text'],
+      output: ['text'],
+    },
+    model_icon: PNG_MODEL_ICON,
+    more_info: {
+      highlights: [
+        {
+          item_text:
+            'Strong instruction-following performance for an 8B-class model.',
+          title: 'Instruction Following',
+        },
+        {
+          item_text:
+            'Solid multilingual coverage across 29+ languages with a 32K context window.',
+          title: 'Multilingual',
+        },
+      ],
+      long_description:
+        'PNG ICON 8B is an open-weights chat model from the Qwen team. It offers a strong balance of quality and cost for general-purpose chat, RAG, and content generation workloads.',
+    },
+    parameters: {
+      architecture: 'transformer',
+      context_window: 32768,
+      max_output_tokens: 8192,
+      parameter_count_billions: 8,
+      precision: 'bf16',
+      total_params: '8B',
+    },
+    performance: {
+      benchmark_date: '2025-05-01',
+      latency_p50_ms: 210,
+      latency_p99_ms: 650,
+      throughput_tokens_per_sec: 140,
+      time_to_first_token_ms: 95,
+    },
+    playground_available: true,
+    prices: QWEN3_8B_PRICES,
+    provider: {
+      id: 'PNG ICON',
+      name: 'PNG ICON',
+      provider_icon: PNG_PROVIDER,
+    },
+    regional_availability: [
+      { capacity: 'high', operational_status: 'operational', region: 'us-ord' },
+      {
+        capacity: 'medium',
+        operational_status: 'operational',
+        region: 'us-sea',
+      },
+    ],
+    regions: ['us-ord', 'us-sea'],
+    tags: ['instruction-tuned'],
+    type: 'text-generation',
+    updated_at: '2025-05-01T00:00:00Z',
+    use_cases: ['chatbots', 'content-generation'],
+    version_info: {
+      current_version: '3.0',
+      deprecation_date: null,
+      release_date: '2025-04-15',
+      sunset_date: null,
+      versions: ['2.5', '3.0'],
     },
   },
 ];
