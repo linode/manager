@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@linode/tsconfig": "workspace:*",
-    "@storybook/react-vite": "^10.6.0",
+    "@storybook/react-vite": "^10.6.1",
     "@testing-library/dom": "^10.1.0",
     "@testing-library/jest-dom": "~6.9.1",
     "@testing-library/react": "~16.0.0",
@@ -43,7 +43,7 @@
     "@types/luxon": "3.4.2",
     "@types/react": "^19.2.4",
     "@types/react-dom": "^19.2.4",
-    "storybook": "^10.6.0",
+    "storybook": "^10.6.1",
     "vite-plugin-svgr": "^5.2.0"
   },
   "lint-staged": {
