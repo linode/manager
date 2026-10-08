@@ -1,4 +1,11 @@
 import {
+  Table,
+  TableBody,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@akamai/cds-components/react/Table';
+import {
   useLinodeQuery,
   useLinodeVolumesQuery,
   useRegionsQuery,
@@ -10,15 +17,9 @@ import * as React from 'react';
 
 import { useIsBlockStorageEncryptionFeatureEnabled } from 'src/components/Encryption/utils';
 import { PaginationFooter } from 'src/components/PaginationFooter/PaginationFooter';
-import { Table } from 'src/components/Table';
-import { TableBody } from 'src/components/TableBody';
-import { TableCell } from 'src/components/TableCell';
-import { TableHead } from 'src/components/TableHead';
-import { TableRow } from 'src/components/TableRow';
 import { TableRowEmpty } from 'src/components/TableRowEmpty/TableRowEmpty';
 import { TableRowError } from 'src/components/TableRowError/TableRowError';
 import { TableRowLoading } from 'src/components/TableRowLoading/TableRowLoading';
-import { TableSortCell } from 'src/components/TableSortCell';
 import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { DeleteVolumeDialog } from 'src/features/Volumes/Dialogs/DeleteVolumeDialog';
 import { DetachVolumeDialog } from 'src/features/Volumes/Dialogs/DetachVolumeDialog';
@@ -35,6 +36,8 @@ import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 import type { Volume } from '@linode/api-v4';
 
 export const preferenceKey = 'linode-volumes';
+
+type OrderDirection = 'asc' | 'desc';
 
 export const LinodeVolumes = () => {
   const { linodeId } = useParams({ from: '/linodes/$linodeId' });
@@ -217,44 +220,78 @@ export const LinodeVolumes = () => {
           Add Volume
         </Button>
       </Paper>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableSortCell
-              active={orderBy === 'label'}
-              direction={order}
-              handleClick={handleOrderChange}
-              label="label"
+
+      <div style={{ overflowX: 'auto', width: '100%', margin: 0 }}>
+        <Table
+          style={
+            {
+              border: '1px solid var(--token-alias-border-normal)',
+              marginTop: '10px',
+              minWidth: '800px',
+              '--token-component-table-header-outlined-border':
+                'var(--token-component-table-row-border)',
+            } as React.CSSProperties
+          }
+        >
+          <TableHead>
+            <TableRow
+              headerbackground="var(--token-component-table-header-nested-background)"
+              headerborder
             >
-              Label
-            </TableSortCell>
-            <TableSortCell
-              active={orderBy === 'status'}
-              direction={order}
-              handleClick={handleOrderChange}
-              label="status"
-            >
-              Status
-            </TableSortCell>
-            <TableSortCell
-              active={orderBy === 'size'}
-              direction={order}
-              handleClick={handleOrderChange}
-              label="size"
-            >
-              Size
-            </TableSortCell>
-            <Hidden xsDown>
-              <TableCell>File System Path</TableCell>
-            </Hidden>
-            {isBlockStorageEncryptionFeatureEnabled && (
-              <TableCell>Encryption</TableCell>
-            )}
-            <TableCell />
-          </TableRow>
-        </TableHead>
-        <TableBody>{renderTableContent()}</TableBody>
-      </Table>
+              <TableHeaderCell
+                onSort={({ detail }) =>
+                  handleOrderChange('label', detail as OrderDirection)
+                }
+                sortable
+                sorted={orderBy === 'label' ? order : undefined}
+                style={{ flex: '0 1 25%' }}
+              >
+                Label
+              </TableHeaderCell>
+
+              <TableHeaderCell
+                onSort={({ detail }) =>
+                  handleOrderChange('status', detail as OrderDirection)
+                }
+                sortable
+                sorted={orderBy === 'status' ? order : undefined}
+                style={{ flex: '0 1 12%' }}
+              >
+                Status
+              </TableHeaderCell>
+
+              <TableHeaderCell
+                onSort={({ detail }) =>
+                  handleOrderChange('size', detail as OrderDirection)
+                }
+                sortable
+                sorted={orderBy === 'size' ? order : undefined}
+                style={{ flex: '0 1 12%' }}
+              >
+                Size
+              </TableHeaderCell>
+
+              <Hidden xsDown>
+                <TableHeaderCell style={{ width: '35%' }}>
+                  File System Path
+                </TableHeaderCell>
+              </Hidden>
+
+              {isBlockStorageEncryptionFeatureEnabled && (
+                <TableHeaderCell
+                  style={{ textWrap: 'nowrap', flex: '0 1 15%' }}
+                >
+                  Encryption
+                </TableHeaderCell>
+              )}
+
+              <TableHeaderCell style={{ maxWidth: 40 }} />
+            </TableRow>
+          </TableHead>
+          <TableBody>{renderTableContent()}</TableBody>
+        </Table>
+      </div>
+
       <PaginationFooter
         count={data?.results ?? 0}
         eventCategory="Volumes Table"
@@ -263,6 +300,7 @@ export const LinodeVolumes = () => {
         page={pagination.page}
         pageSize={pagination.pageSize}
       />
+
       {linode && (
         <LinodeVolumeAddDrawer
           linode={linode}
