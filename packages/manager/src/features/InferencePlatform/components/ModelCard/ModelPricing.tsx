@@ -18,19 +18,19 @@ export const ModelPricing = ({
   return (
     <Stack className={styles.pricing}>
       <Box className={styles.modelPricing}>
-        {priceInputPerMillion !== undefined && (
-          <Stack className={styles.priceBlock}>
-            <Box className={styles.amountLabel}>Input</Box>
-            <Box className={styles.amount}>
-              ${priceInputPerMillion.toFixed(2)}
-            </Box>
-          </Stack>
-        )}{' '}
         {priceInputCachedPerMillion !== undefined && (
           <Stack className={styles.priceBlock}>
             <Box className={styles.amountLabel}>Cached</Box>
             <Box className={styles.amount}>
               ${priceInputCachedPerMillion.toFixed(2)}
+            </Box>
+          </Stack>
+        )}{' '}
+        {priceInputPerMillion !== undefined && (
+          <Stack className={styles.priceBlock}>
+            <Box className={styles.amountLabel}>Input</Box>
+            <Box className={styles.amount}>
+              ${priceInputPerMillion.toFixed(2)}
             </Box>
           </Stack>
         )}
