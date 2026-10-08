@@ -16,26 +16,27 @@ const makeTokenLimit = (percentUsed: number): InferenceUsageCredits => ({
 });
 
 const SUPPORT_COPY = /Contact support to increase limit/;
+const WIDGET_TITLE = 'Monthly Usage Limit Status';
 
 describe('TokenLimitStatus', () => {
-  it('renders nothing while loading', () => {
-    const { container } = renderWithTheme(
-      <TokenLimitStatus
-        animateBar={false}
-        isLoading
-        tokenLimit={makeTokenLimit(50)}
-      />
+  it('shows a loading message while loading', () => {
+    const { getByText } = renderWithTheme(
+      <TokenLimitStatus animateBar={false} isLoading tokenLimit={undefined} />
     );
 
-    expect(container).toBeEmptyDOMElement();
+    expect(getByText(WIDGET_TITLE)).toBeVisible();
+    expect(getByText('Loading your token usage limit\u2026')).toBeVisible();
   });
 
-  it('renders nothing when there is no token limit data', () => {
-    const { container } = renderWithTheme(
+  it('shows an unavailable message when there is no token limit data', () => {
+    const { getByText } = renderWithTheme(
       <TokenLimitStatus animateBar={false} tokenLimit={undefined} />
     );
 
-    expect(container).toBeEmptyDOMElement();
+    expect(getByText(WIDGET_TITLE)).toBeVisible();
+    expect(
+      getByText('Token usage limit data is currently unavailable.')
+    ).toBeVisible();
   });
 
   it('renders the title and percentage once data is ready', () => {
@@ -43,7 +44,7 @@ describe('TokenLimitStatus', () => {
       <TokenLimitStatus animateBar={false} tokenLimit={makeTokenLimit(42)} />
     );
 
-    expect(getByText('Monthly Usage Limit Status')).toBeVisible();
+    expect(getByText(WIDGET_TITLE)).toBeVisible();
     // The percentage is shown in both the gauge and the description sentence.
     expect(getAllByText('42%').length).toBeGreaterThan(0);
   });

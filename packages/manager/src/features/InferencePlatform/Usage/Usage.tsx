@@ -74,7 +74,8 @@ const UsageContent = ({
   const dynamicData = useUsageData();
   const flags = useFlags();
 
-  // Account-level credits, used by the Monthly Token Limit widget.
+  // Account-level credits, used by the Monthly Token Limit widget. Gated
+  // behind the 2026 beta flag.
   const { data: tokenLimit, isLoading: isTokenLimitLoading } =
     useInferenceUsageCreditsSummaryQuery(
       Boolean(flags.inferencePlatform2026Beta)
@@ -166,10 +167,12 @@ const UsageContent = ({
         selectedModel={selectedValue}
       />
 
-      <TokenLimitStatus
-        isLoading={isTokenLimitLoading}
-        tokenLimit={tokenLimit}
-      />
+      {Boolean(flags.inferencePlatform2026Beta) && (
+        <TokenLimitStatus
+          isLoading={isTokenLimitLoading}
+          tokenLimit={tokenLimit}
+        />
+      )}
 
       <Stack direction={{ lg: 'row', xs: 'column' }} gap={2}>
         <Box sx={{ flex: 1 }}>
