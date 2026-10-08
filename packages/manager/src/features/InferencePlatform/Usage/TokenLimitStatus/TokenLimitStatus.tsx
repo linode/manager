@@ -70,10 +70,12 @@ export const TokenLimitStatus = ({
                   : 'none',
               },
             }}
-            value={animateBar ? barValue : percentUsed}
+            value={hasData ? (animateBar ? barValue : percentUsed) : 0}
           />
         </div>
-        <span className={styles.percent}>{percentUsed}%</span>
+        <span className={styles.percent}>
+          {hasData ? `${percentUsed}%` : '---%'}
+        </span>
       </div>
 
       <div className={styles.footerRow}>
