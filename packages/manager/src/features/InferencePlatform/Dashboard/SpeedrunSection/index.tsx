@@ -1,10 +1,15 @@
+import { useNavigate } from '@tanstack/react-router';
 import React from 'react';
 
 import { Box, Paper, Typography } from '../../components';
+import { HIGHLIGHT_QUICKSTART_EVENT } from '../QuickstartSection/constants';
 import styles from './SpeedrunSection.module.css';
 import { SpeedrunSectionCard } from './SpeedrunSectionCard';
 
 import type { SpeedrunStep } from './SpeedrunSectionCard';
+
+const API_KEYS_TAB_PATH = '/inference-platform/api-key-management';
+const DEVELOPER_QUICKSTART_ANCHOR = 'developer-quickstart';
 
 const steps: SpeedrunStep[] = [
   {
@@ -23,6 +28,35 @@ const steps: SpeedrunStep[] = [
 ];
 
 export const SpeedrunSection = () => {
+  const navigate = useNavigate();
+
+  const handleApiKeyClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    navigate({ to: API_KEYS_TAB_PATH });
+  };
+
+  const handleQuickstartClick = (
+    event: React.MouseEvent<HTMLAnchorElement>
+  ) => {
+    event.preventDefault();
+    document
+      .getElementById(DEVELOPER_QUICKSTART_ANCHOR)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.dispatchEvent(new CustomEvent(HIGHLIGHT_QUICKSTART_EVENT));
+  };
+
+  const stepLinkProps: Partial<
+    React.ComponentProps<typeof SpeedrunSectionCard>
+  >[] = [
+    { href: API_KEYS_TAB_PATH, isLink: true, onClick: handleApiKeyClick },
+    {
+      href: `#${DEVELOPER_QUICKSTART_ANCHOR}`,
+      isLink: true,
+      onClick: handleQuickstartClick,
+    },
+    {},
+  ];
+
   return (
     <Paper className={styles.speedrunSection}>
       <Typography className={styles.inferenceSpeedrun}>Get Started</Typography>
@@ -33,6 +67,7 @@ export const SpeedrunSection = () => {
             key={step.title}
             step={step}
             stepNumber={index + 1}
+            {...stepLinkProps[index]}
           />
         ))}
       </Box>

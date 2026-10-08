@@ -7,9 +7,11 @@ import * as React from 'react';
 import { DocumentTitleSegment } from 'src/components/DocumentTitle';
 import { LandingHeader } from 'src/components/LandingHeader';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { useAPLAvailability } from 'src/features/Kubernetes/kubeUtils';
-import { getKubeHighAvailability } from 'src/features/Kubernetes/kubeUtils';
-import { useIsResourceRestricted } from 'src/hooks/useIsResourceRestricted';
+import { useLkePermissions } from 'src/features/IAM/hooks/useLkePermissions';
+import {
+  getKubeHighAvailability,
+  useAPLAvailability,
+} from 'src/features/Kubernetes/kubeUtils';
 import {
   useKubernetesClusterMutation,
   useKubernetesClusterQuery,
@@ -48,11 +50,11 @@ export const KubernetesClusterDetail = () => {
   const [updateError, setUpdateError] = React.useState<string | undefined>();
   const [isUpgradeToHAOpen, setIsUpgradeToHAOpen] = React.useState(false);
 
-  const isClusterReadOnly = useIsResourceRestricted({
-    grantLevel: 'read_only',
-    grantType: 'lkecluster',
-    id: cluster?.id,
-  });
+  const { data: permissions } = useLkePermissions(
+    'lkecluster',
+    ['update_lkecluster', 'delete_lkecluster', 'recycle_lkecluster'],
+    cluster?.id
+  );
 
   if (error) {
     return (
@@ -91,14 +93,14 @@ export const KubernetesClusterDetail = () => {
       <DocumentTitleSegment
         segment={`${cluster?.label} | Kubernetes Cluster`}
       />
-      {!isClusterReadOnly && (
+      {!permissions?.update_lkecluster && (
         <UpgradeKubernetesVersionBanner
           clusterID={cluster?.id}
           clusterTier={cluster?.tier ?? 'standard'} // TODO LKE: remove fallback once LKE-E is in GA and tier is required
           currentVersion={cluster?.k8s_version}
         />
       )}
-      {isClusterReadOnly && (
+      {!permissions?.update_lkecluster && (
         <Notice
           text={getRestrictedResourceText({
             action: 'edit',
@@ -120,11 +122,18 @@ export const KubernetesClusterDetail = () => {
           },
           pathname: location.pathname,
         }}
+        buttonDataAttrs={{
+          tooltipText: permissions?.update_lkecluster
+            ? false
+            : "You don't have permissions to upgrade this cluster to HA. Please contact your account administrator to request the necessary permissions.",
+        }}
         createButtonText="Upgrade to HA"
+        disabledBreadcrumbEditButton={!permissions?.update_lkecluster}
+        disabledCreateButton={!permissions?.update_lkecluster}
         docsLabel="Docs"
         docsLink="https://techdocs.akamai.com/cloud-computing/docs/getting-started-with-lke-linode-kubernetes-engine"
         onButtonClick={
-          !isClusterHighlyAvailable && !isClusterReadOnly
+          !isClusterHighlyAvailable && permissions?.update_lkecluster
             ? handleUpgradeToHA
             : undefined
         }
@@ -152,7 +161,6 @@ export const KubernetesClusterDetail = () => {
             clusterRegionId={cluster.region}
             clusterTier={cluster.tier ?? 'standard'}
             clusterVersion={cluster.k8s_version}
-            isLkeClusterRestricted={isClusterReadOnly}
           />
         </Stack>
         <UpgradeKubernetesClusterToHADialog

@@ -59,6 +59,7 @@ export const Dashboard = () => {
   return (
     <Stack className={styles.dashboard}>
       <ModelExploreCardsSection />
+      <SpeedrunSection />
       {isEngagementLoading ? (
         <UsageSectionSkeleton />
       ) : hasEngagement ? (
@@ -68,7 +69,6 @@ export const Dashboard = () => {
         isLoading={isModelsLoading}
         models={featuredModels}
       />
-      <SpeedrunSection />
       <QuickstartSection />
       <PromoCardsSection />
       <LearnSection />

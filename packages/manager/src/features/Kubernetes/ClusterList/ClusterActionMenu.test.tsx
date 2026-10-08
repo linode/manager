@@ -23,6 +23,19 @@ vi.mock('notistack', async () => {
   };
 });
 
+const queryMocks = vi.hoisted(() => ({
+  userPermissions: vi.fn(() => ({
+    data: {
+      delete_lkecluster: true,
+      view_lkecluster_kubeconfig: true,
+    },
+  })),
+}));
+
+vi.mock('src/features/IAM/hooks/usePermissions', () => ({
+  usePermissions: queryMocks.userPermissions,
+}));
+
 const props = {
   closeSnackbar: vi.fn(),
   clusterId: 123456,
@@ -32,6 +45,16 @@ const props = {
 };
 
 describe('Kubernetes cluster action menu', () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+    queryMocks.userPermissions.mockReturnValue({
+      data: {
+        delete_lkecluster: true,
+        view_lkecluster_kubeconfig: true,
+      },
+    });
+  });
+
   it('should include the correct Kube actions', async () => {
     resizeScreenSize(breakpoints.values.sm);
     const { getByText, queryByLabelText } = render(
@@ -54,5 +77,64 @@ describe('Kubernetes cluster action menu', () => {
 
     await fireEvent.click(getByText(/download/i));
     expect(mockGetKubeConfig).toHaveBeenCalledWith(123456);
+  });
+
+  it('disables Download kubeconfig and enables Delete when only delete is granted', () => {
+    queryMocks.userPermissions.mockReturnValue({
+      data: {
+        delete_lkecluster: true,
+        view_lkecluster_kubeconfig: false,
+      },
+    });
+    resizeScreenSize(breakpoints.values.lg);
+    const { getByText } = render(
+      wrapWithTheme(<ClusterActionMenu {...props} />)
+    );
+
+    expect(getByText('Download kubeconfig').closest('button')).toBeDisabled();
+    expect(getByText('Delete').closest('button')).not.toBeDisabled();
+  });
+
+  it('disables Delete and enables Download kubeconfig when only kubeconfig is granted', () => {
+    queryMocks.userPermissions.mockReturnValue({
+      data: {
+        delete_lkecluster: false,
+        view_lkecluster_kubeconfig: true,
+      },
+    });
+    resizeScreenSize(breakpoints.values.lg);
+    const { getByText } = render(
+      wrapWithTheme(<ClusterActionMenu {...props} />)
+    );
+
+    expect(
+      getByText('Download kubeconfig').closest('button')
+    ).not.toBeDisabled();
+    expect(getByText('Delete').closest('button')).toBeDisabled();
+  });
+
+  it('disables both actions in the overflow menu when no permissions are granted', async () => {
+    queryMocks.userPermissions.mockReturnValue({
+      data: {
+        delete_lkecluster: false,
+        view_lkecluster_kubeconfig: false,
+      },
+    });
+    resizeScreenSize(breakpoints.values.sm);
+    const { getByText, queryByLabelText } = render(
+      wrapWithTheme(<ClusterActionMenu {...props} />)
+    );
+
+    const actionMenuButton = queryByLabelText(/^Action menu for/)!;
+    await userEvent.click(actionMenuButton);
+
+    expect(getByText('Download kubeconfig').closest('li')).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    expect(getByText('Delete').closest('li')).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
   });
 });

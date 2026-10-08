@@ -11,15 +11,14 @@ import { ActionMenu } from 'src/components/ActionMenu/ActionMenu';
 import { InlineMenuAction } from 'src/components/InlineMenuAction/InlineMenuAction';
 import { reportException } from 'src/exceptionReporting';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
+import { useLkePermissions } from 'src/features/IAM/hooks/useLkePermissions';
 
 import type { Theme } from '@mui/material/styles';
 import type { Action } from 'src/components/ActionMenu/ActionMenu';
-import type { ActionType } from 'src/features/Account/utils';
 
 interface Props {
   clusterId: number;
   clusterLabel: string;
-  disabled?: boolean;
   openDialog: () => void;
 }
 
@@ -28,34 +27,42 @@ export const ClusterActionMenu = (props: Props) => {
   const { enqueueSnackbar } = useSnackbar();
   const matchesSmDown = useMediaQuery(theme.breakpoints.down('md'));
 
-  const { clusterId, clusterLabel, disabled, openDialog } = props;
+  const { clusterId, clusterLabel, openDialog } = props;
 
-  const getTooltipText = (action: ActionType) => {
-    return disabled
-      ? getRestrictedResourceText({
-          action,
-          isSingular: true,
-          resourceType: 'LKE Clusters',
-        })
-      : undefined;
-  };
+  const { data: permissions } = useLkePermissions(
+    'lkecluster',
+    ['view_lkecluster_kubeconfig', 'delete_lkecluster'],
+    clusterId
+  );
 
   const actions: Action[] = [
     {
+      disabled: !permissions.view_lkecluster_kubeconfig,
       onClick: () => {
         downloadKubeConfig();
       },
-      disabled,
       title: 'Download kubeconfig',
-      tooltip: getTooltipText('download'),
+      tooltip: !permissions.view_lkecluster_kubeconfig
+        ? getRestrictedResourceText({
+            action: 'download',
+            isSingular: true,
+            resourceType: 'LKE Clusters',
+          })
+        : undefined,
     },
     {
+      disabled: !permissions.delete_lkecluster,
       onClick: () => {
         openDialog();
       },
-      disabled,
       title: 'Delete',
-      tooltip: getTooltipText('delete'),
+      tooltip: !permissions.delete_lkecluster
+        ? getRestrictedResourceText({
+            action: 'delete',
+            isSingular: true,
+            resourceType: 'LKE Clusters',
+          })
+        : undefined,
     },
   ];
 
@@ -92,7 +99,7 @@ export const ClusterActionMenu = (props: Props) => {
           return (
             <InlineMenuAction
               actionText={action.title}
-              disabled={disabled}
+              disabled={action.disabled}
               key={action.title}
               onClick={action.onClick}
               tooltip={action.tooltip}

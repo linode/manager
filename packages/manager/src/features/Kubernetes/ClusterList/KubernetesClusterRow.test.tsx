@@ -1,3 +1,4 @@
+import { breakpoints } from '@linode/ui';
 import { regionFactory } from '@linode/utilities';
 import * as React from 'react';
 
@@ -6,6 +7,7 @@ import { makeResourcePage } from 'src/mocks/serverHandlers';
 import { http, HttpResponse, server } from 'src/mocks/testServer';
 import {
   renderWithTheme,
+  resizeScreenSize,
   wrapWithTableBody,
   wrapWithTheme,
 } from 'src/utilities/testHelpers';
@@ -14,7 +16,32 @@ import { KubernetesClusterRow } from './KubernetesClusterRow';
 
 import type { Props } from './KubernetesClusterRow';
 
-const cluster = kubernetesClusterFactory.build({ region: 'us-central' });
+const queryMocks = vi.hoisted(() => ({
+  userPermissions: vi.fn(() => ({
+    data: {
+      update_lkecluster: true,
+    },
+  })),
+}));
+
+vi.mock('src/features/IAM/hooks/usePermissions', () => ({
+  usePermissions: queryMocks.userPermissions,
+}));
+
+vi.mock('src/queries/kubernetes', async () => {
+  const actual = await vi.importActual('src/queries/kubernetes');
+  return {
+    ...actual,
+    useKubernetesTieredVersionsQuery: () => ({
+      data: [{ id: '1.21' }, { id: '1.22' }],
+    }),
+  };
+});
+
+const cluster = kubernetesClusterFactory.build({
+  k8s_version: '1.21',
+  region: 'us-central',
+});
 
 const props: Props = {
   cluster,
@@ -23,6 +50,15 @@ const props: Props = {
 };
 
 describe('ClusterRow component', () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+    queryMocks.userPermissions.mockReturnValue({
+      data: {
+        update_lkecluster: true,
+      },
+    });
+  });
+
   it('should render', async () => {
     const { getByTestId } = renderWithTheme(
       wrapWithTheme(wrapWithTableBody(<KubernetesClusterRow {...props} />))
@@ -75,5 +111,39 @@ describe('ClusterRow component', () => {
       )
     );
     expect(queryByTestId('ha-chip')).toBeNull();
+  });
+
+  it('enables the UPGRADE chip when update_lkecluster is granted and an upgrade is available', async () => {
+    resizeScreenSize(breakpoints.values.lg);
+    queryMocks.userPermissions.mockReturnValue({
+      data: { update_lkecluster: true },
+    });
+
+    const { findByText } = renderWithTheme(
+      wrapWithTableBody(
+        <KubernetesClusterRow {...props} cluster={{ ...cluster, id: 1 }} />
+      )
+    );
+
+    const upgradeChip = await findByText('UPGRADE');
+    expect(upgradeChip.closest('.MuiChip-root')).not.toHaveClass(
+      'Mui-disabled'
+    );
+  });
+
+  it('disables the UPGRADE chip when update_lkecluster is denied for that cluster', async () => {
+    resizeScreenSize(breakpoints.values.lg);
+    queryMocks.userPermissions.mockReturnValue({
+      data: { update_lkecluster: false },
+    });
+
+    const { findByText } = renderWithTheme(
+      wrapWithTableBody(
+        <KubernetesClusterRow {...props} cluster={{ ...cluster, id: 2 }} />
+      )
+    );
+
+    const upgradeChip = await findByText('UPGRADE');
+    expect(upgradeChip.closest('.MuiChip-root')).toHaveClass('Mui-disabled');
   });
 });

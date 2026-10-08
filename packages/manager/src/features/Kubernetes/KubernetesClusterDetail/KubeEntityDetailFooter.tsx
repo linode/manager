@@ -11,6 +11,8 @@ import * as React from 'react';
 import { CopyTooltip } from 'src/components/CopyTooltip/CopyTooltip';
 import { Link } from 'src/components/Link';
 import { TagCell } from 'src/components/TagCell/TagCell';
+import { useLkePermissions } from 'src/features/IAM/hooks/useLkePermissions';
+import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import {
   StyledLabelBox,
   StyledListItem,
@@ -25,13 +27,11 @@ import type { KubernetesControlPlaneACLPayload } from '@linode/api-v4';
 import type { SxProps } from '@mui/material/styles';
 interface FooterProps {
   aclData: KubernetesControlPlaneACLPayload | undefined;
-  areClusterLinodesReadOnly: boolean;
   clusterCreated: string;
   clusterId: number;
   clusterLabel: string;
   clusterTags: string[];
   clusterUpdated: string;
-  isClusterReadOnly: boolean;
   isLoadingKubernetesACL: boolean;
   setControlPlaneACLDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   sx?: SxProps;
@@ -47,17 +47,25 @@ export const KubeEntityDetailFooter = React.memo((props: FooterProps) => {
     clusterCreated,
     clusterLabel,
     clusterTags,
-    areClusterLinodesReadOnly,
     clusterId,
     clusterUpdated,
     isLoadingKubernetesACL,
-    isClusterReadOnly,
     setControlPlaneACLDrawerOpen,
     vpcId,
   } = props;
 
   const { isLkeEnterprisePhase2BYOVPCFeatureEnabled } =
     useIsLkeEnterpriseEnabled();
+
+  const { data: accountPermissions } = usePermissions('account', [
+    'is_account_admin',
+  ]);
+
+  const { data: permissions } = useLkePermissions(
+    'lkecluster',
+    ['update_lkecluster_control_plane_acl'],
+    clusterId
+  );
 
   const enabledACL = aclData?.acl.enabled ?? false;
   const totalIPv4 = aclData?.acl.addresses?.ipv4?.length ?? 0;
@@ -175,7 +183,7 @@ export const KubeEntityDetailFooter = React.memo((props: FooterProps) => {
                 </Box>
               ) : (
                 <LinkButton
-                  disabled={isClusterReadOnly}
+                  disabled={!permissions?.update_lkecluster_control_plane_acl}
                   onClick={() => setControlPlaneACLDrawerOpen(true)}
                   sx={(theme) => ({
                     '&:disabled': {
@@ -217,7 +225,7 @@ export const KubeEntityDetailFooter = React.memo((props: FooterProps) => {
         }}
       >
         <TagCell
-          disabled={areClusterLinodesReadOnly}
+          disabled={!accountPermissions?.is_account_admin}
           entity="Kubernetes Cluster"
           entityLabel={clusterLabel}
           sx={{
