@@ -127,12 +127,17 @@ export function mergeInferenceModel(m: InferenceModel): Model {
   delete suppFiltered.releasedAt;
   delete suppFiltered.updatedAt;
 
-  // Map API `prices` rows (by id) to the flat per-million fields used in the UI.
-  const priceByRow = (rowId: string) =>
-    m.prices?.find((p) => p.id === rowId)?.price?.hourly ?? undefined;
-  const priceInput = priceByRow('price_per_million_tokens_input');
-  const priceOutput = priceByRow('price_per_million_tokens_output');
-  const priceCached = priceByRow('price_per_million_tokens_cached');
+  // Map API `prices` rows to the flat per-million fields used in the UI. The
+  // API returns one row per price with a stable `id`
+  // (`price_per_million_tokens_<kind>`) and the value in `price.hourly`
+  // (`monthly` is used as a fallback if hourly is ever null).
+  const priceById = (id: string) => {
+    const row = m.prices?.find((p) => p.id === id);
+    return row?.price?.hourly ?? row?.price?.monthly ?? undefined;
+  };
+  const priceInput = priceById('price_per_million_tokens_input');
+  const priceOutput = priceById('price_per_million_tokens_output');
+  const priceCached = priceById('price_per_million_tokens_cached');
 
   return {
     // Defaults for fields not in API
