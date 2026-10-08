@@ -4,6 +4,40 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2026-10-13] - v2.2.0
+
+
+### Changed:
+
+- Rename "Akamai Inference Cloud" to "Akamai Inference" in the Model Playground empty state ([#856](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/856))
+- Update Token Limit widget title to "Monthly Usage Limit Status" ([#863](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/863))
+- Refine Inference Platform beta UI copy and labels ([#882](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/882))
+
+### Fixed:
+
+- Browser crash with group-by-tag + summary view (large accounts) ([#819](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/819))
+- Skip Cloud Manager redirects to `/iam/users` when the IAM microfrontend is enabled ([#849](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/849))
+- IAM: 2FA - Do not make all user 2FA optional after turning 2FA enforcement OFF ([#851](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/851))
+- Correct Inference Platform model detail endpoint path (`/detail` → `/details`) and stop hiding Model Library entries whose parameter count or context length is not returned by the API ([#854](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/854))
+- Update Inference Platform usage credits endpoint path from `/usage/credits` to `/usage/limits` to match the backend route ([#855](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/855))
+- Pendo ID for Nodebalancers YT channel link ([#868](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/868))
+- Fix Widget label title clipping for small widgets by introducing a min width for each line ([#875](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/875))
+- Rollup in single kpi charts and ai to inference rename in resources selection in cloudpulse metrics ([#879](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/879))
+- Show pricing (Input, Output, and Cached) on Model Library cards when backed by the real API ([#884](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/884))
+- Fixed long selected model names overlapping the dropdown chevron in the Inference Playground ([#883](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/883))
+
+### Tech Stories:
+
+- Bump Axios 1.18.0->1.20.0, DOMPurify 3.4.13->3.4.16, Shiki 4.4.3->4.5.0, Storybook 10.6.0->10.6.1, concurrently 10.0.4->10.0.5, ESLint 10.8.1->10.12.0, Vite 8.3.0->8.3.3 ([#881](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/881))
+
+### Upcoming Features:
+
+- Add preferences support for widget grouping and toggles in cloudpulse metrics ([#852](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/852))
+- Address UI demo feedback and error handling in KPI charts in cloudpulse metrics ([#864](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/864))
+- Add NAT Gateways OAuth scope to Create API Tokens drawer ([#865](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/865))
+- Add dynamic model_id values for Inference alerts with details label fix for ACLP Alerting AI Inference service  ([#867](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/867))
+- Theme SVG provider/model icons served from URLs in the Inference Platform model library ([#872](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/872))
+
 ## [2026-09-28] - v2.1.0
 
 ### Added:

@@ -1,3 +1,18 @@
+## [2026-10-13] - v0.30.0
+
+
+### Added:
+
+- IAM 2FA -Invalidate the account users query cache after updating TFA-optional users  ([#857](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/857))
+
+### Fixed:
+
+- Broaden user mutation cache invalidation to the parent users query key so all list variants ([#858](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/858))
+
+### Upcoming Features:
+
+- Update getAllInferenceModles to fetch getAll<InferenceModels> instead of getAll<InferenceModelsResponse> ([#867](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/867))
+
 ## [2026-09-28] - v0.29.0
 
 ### Added:
