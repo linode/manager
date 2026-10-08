@@ -11,7 +11,7 @@ import { Usage } from './Usage';
 // Constants
 const USAGE_ENDPOINT = '*/v4beta/inference/usage';
 const USAGE_CREDITS_ENDPOINT = '*/v4beta/inference/usage/limits';
-const TOTAL_TOKENS_BY_MODEL = 'Total Tokens by Model';
+const TOTAL_TOKENS_BY_MODEL = 'Tokens by Model';
 
 // Model group definitions
 const LLAMA_MODEL = {
@@ -185,7 +185,7 @@ describe('Usage - Metrics By toggle behavior', () => {
 
     // Titles should update to show "API Key"
     await waitFor(() => {
-      expect(getByText('Total Tokens by API Key')).toBeVisible();
+      expect(getByText('Tokens by API Key')).toBeVisible();
     });
     expect(getByText('Input Tokens by API Key')).toBeVisible();
     expect(getByText('Requests by API Key')).toBeVisible();

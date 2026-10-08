@@ -8,17 +8,16 @@ import type { SpeedrunStep } from './SpeedrunSectionCard';
 
 const steps: SpeedrunStep[] = [
   {
-    description:
-      'Create an inference API key and store as an environment variable.',
-    title: 'Create API Key',
+    description: 'Store the key in an environment variable.',
+    title: 'Create an API Key',
   },
   {
-    description: 'and paste this into your applications code.',
-    title: 'Grab OpenAPI snippet',
+    description: 'Paste the snippet into your application code.',
+    title: 'Copy the code snippet',
   },
   {
     description:
-      'Execute your code and experience inference running on Akamai!.',
+      'Start your application to send the prompt and get a response.',
     title: 'Run inference',
   },
 ];
@@ -26,9 +25,7 @@ const steps: SpeedrunStep[] = [
 export const SpeedrunSection = () => {
   return (
     <Paper className={styles.speedrunSection}>
-      <Typography className={styles.inferenceSpeedrun}>
-        Get started with Serverless Inference
-      </Typography>
+      <Typography className={styles.inferenceSpeedrun}>Get Started</Typography>
 
       <Box className={styles.speedrunSteps}>
         {steps.map((step, index) => (
