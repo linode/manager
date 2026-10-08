@@ -17,6 +17,7 @@ import { apiResponseTimePreset } from './extra/api/api';
 import {
   inferencePlatformApiKeysPreset,
   inferencePlatformModelsPreset,
+  inferencePlatformNewCustomerPreset,
   inferencePlatformPreset,
   inferencePlatformTokenLimitsPreset,
   inferencePlatformUsagePreset,
@@ -66,6 +67,7 @@ export const extraMockPresets: MockPresetExtra[] = [
   inferencePlatformUsagePreset,
   inferencePlatformModelsPreset,
   inferencePlatformTokenLimitsPreset,
+  inferencePlatformNewCustomerPreset,
   linodeLimitsPreset,
   lkeLimitsPreset,
   largeMaintenanceListPreset,

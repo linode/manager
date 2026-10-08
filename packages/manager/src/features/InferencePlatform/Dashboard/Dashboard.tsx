@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { Stack } from '../components';
+import { useHasInferenceEngagement } from '../hooks/useHasInferenceEngagement';
 import { useInferencePlatform } from '../InferencePlatformContext';
 import { mergeInferenceModel } from '../ModelLibrary/modelLibraryUtils';
 import { BenchmarkBannerSection } from './BenchmarkBannerSection';
@@ -12,6 +13,7 @@ import { PromoCardsSection } from './PromoCardsSection';
 import { QuickstartSection } from './QuickstartSection';
 import { SpeedrunSection } from './SpeedrunSection';
 import { UsageSection } from './UsageSection';
+import { UsageSectionSkeleton } from './UsageSection/UsageSectionSkeleton';
 
 /**
  * Model ids to feature on the Serverless dashboard, in display order. Any id
@@ -25,6 +27,12 @@ const FEATURED_MODEL_COUNT = 3;
 
 export const Dashboard = () => {
   const { isModelsLoading, models: rawModels } = useInferencePlatform();
+
+  // Hide the Token Usage chart until the account has an API key or any usage,
+  // so brand-new customers don't see an empty "no data" chart. While resolving,
+  // a height-matched skeleton reserves the space to avoid a layout jump.
+  const { hasEngagement, isLoading: isEngagementLoading } =
+    useHasInferenceEngagement();
 
   const featuredModels = React.useMemo(() => {
     const merged = rawModels.map(mergeInferenceModel);
@@ -51,7 +59,11 @@ export const Dashboard = () => {
   return (
     <Stack className={styles.dashboard}>
       <ModelExploreCardsSection />
-      <UsageSection />
+      {isEngagementLoading ? (
+        <UsageSectionSkeleton />
+      ) : hasEngagement ? (
+        <UsageSection />
+      ) : null}
       <FeaturedModelsSection
         isLoading={isModelsLoading}
         models={featuredModels}

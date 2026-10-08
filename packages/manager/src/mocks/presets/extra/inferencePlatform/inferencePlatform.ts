@@ -4,10 +4,12 @@ import {
   deleteApiKey,
   getApiKey,
   getApiKeys,
+  getApiKeysEmpty,
   getModelDetail,
   getModels,
   getUsage,
   getUsageCreditsSummary,
+  getUsageEmpty,
   revokeApiKey,
   updateApiKey,
 } from 'src/mocks/presets/crud/handlers/inferencePlatform';
@@ -74,6 +76,17 @@ export const inferencePlatformTokenLimitsPreset: MockPresetExtra = {
   handlers: [getUsageCreditsSummary],
   id: 'inferencePlatform:token-limits',
   label: 'Usage Credits',
+};
+
+export const inferencePlatformNewCustomerPreset: MockPresetExtra = {
+  desc: 'Simulates a brand-new customer: no API keys and no usage, so the Dashboard Token Usage chart is hidden. Enable instead of the API Keys / Usage presets.',
+  group: {
+    id: 'Inference Platform',
+    type: 'checkbox',
+  },
+  handlers: [getApiKeysEmpty, getUsageEmpty],
+  id: 'inferencePlatform:new-customer',
+  label: 'New Customer (no keys/usage)',
 };
 
 // Keep the old export for backward compatibility

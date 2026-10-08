@@ -700,3 +700,40 @@ export const getUsage = (_mockState: MockState) => [
     });
   }),
 ];
+
+/**
+ * GET /v4beta/inference/api-keys (new-customer simulation)
+ * Returns an empty list, as if the account has never created an API key.
+ */
+export const getApiKeysEmpty = (_mockState: MockState) => [
+  http.get('*/v4beta/inference/api-keys', async ({ request }) => {
+    return makePaginatedResponse({
+      data: [],
+      request,
+    });
+  }),
+];
+
+/**
+ * POST /v4beta/inference/usage (new-customer simulation)
+ * Returns zeroed usage, as if the account has never run inference.
+ */
+export const getUsageEmpty = (_mockState: MockState) => [
+  http.post('*/v4beta/inference/usage', async () => {
+    const emptyUsage: InferenceUsage = {
+      breakdown: [],
+      summary: {
+        avg_latency_ms: 0,
+        failed_requests: 0,
+        input_tokens: 0,
+        output_tokens: 0,
+        successful_requests: 0,
+        total_requests: 0,
+        total_tokens: 0,
+      },
+      time_series: [],
+    };
+
+    return makeResponse(emptyUsage);
+  }),
+];
