@@ -174,7 +174,7 @@ const clientCertificateDetailsSchema = object({
         this.createError({
           path: `${this.path}.client_private_key`,
           message:
-            'Client Private Key is required when other client certificate details are provided.',
+            'Private Key is required for Certificate-Based (mTLS) authentication.',
         }),
       );
     }
