@@ -10,7 +10,7 @@ export const panelSx = (theme: Theme) => ({
   backgroundColor: theme.tokens.alias.Background.Normal,
   padding: `${theme.spacingFunction(24)} ${theme.spacingFunction(16)} ${theme.spacingFunction(16)}`,
   position: 'absolute',
-  top: `calc(-1 * ${theme.spacingFunction(16)})`,
+  top: `calc(-${theme.spacingFunction(12.8)})`,
   zIndex: theme.zIndex.modal,
   boxShadow: theme.tokens.alias.Elevation.L,
   [theme.breakpoints.down('lg')]: {

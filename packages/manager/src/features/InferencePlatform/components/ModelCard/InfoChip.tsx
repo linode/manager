@@ -65,7 +65,9 @@ const InfoChip = ({
         className={styles.metricChip}
         sx={(theme) => ({ background: theme.palette.background.default })}
       >
-        <Typography className={styles.metricChipText}>{content}</Typography>
+        <Typography className={styles.metricChipText} component="div">
+          {content}
+        </Typography>
       </Box>
     );
   }

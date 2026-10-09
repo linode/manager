@@ -16,6 +16,8 @@ import {
 import { generate12HourTicks, humanizeLargeData } from '../AreaChart/utils';
 import { useTooltipWrapper } from '../chartHooks';
 import {
+  CHART_LEGEND_ROW_STYLES,
+  CHART_LEGEND_WRAPPER_STYLES,
   computeXAxisDomain,
   formatXAxisTick,
   getHideAxis,
@@ -209,7 +211,9 @@ export const BarChart = (props: BaseChartProps) => {
           }}
           cursor={
             isTooltipVisible ? (
-              <TooltipCursor fill={theme.color.grey1} />
+              <TooltipCursor
+                fill={theme.tokens.alias.Interaction.Background.PrimaryHover}
+              />
             ) : (
               false
             )
@@ -225,7 +229,12 @@ export const BarChart = (props: BaseChartProps) => {
         {showLegend && !legendRows && (
           <Legend
             formatter={(value) => (
-              <span style={{ color: theme.color.label, cursor: 'pointer' }}>
+              <span
+                style={{
+                  color: theme.color.label,
+                  ...CHART_LEGEND_ROW_STYLES,
+                }}
+              >
                 {value}
               </span>
             )}
@@ -235,7 +244,11 @@ export const BarChart = (props: BaseChartProps) => {
                 handleLegendClick(dataKey as string);
               }
             }}
-            wrapperStyle={legendStyles}
+            wrapperStyle={{
+              ...legendStyles,
+              maxHeight: legendHeight,
+              ...CHART_LEGEND_WRAPPER_STYLES,
+            }}
           />
         )}
         {showLegend && legendRows && (

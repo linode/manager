@@ -86,6 +86,10 @@ describe('getResolvedDimensionValue', () => {
     '33': 'nodebalancer-a',
     '44': 'nodebalancer-b',
   };
+  const modelMap = {
+    'qwen3-4b': 'Qwen3 4B Instruct',
+    'qwen3-8b': 'Qwen3 8B',
+  };
   it('should return correct transformed value', () => {
     const linodeResult = getResolvedDimensionValue({
       dimensionFilterKey: 'linode_id',
@@ -121,6 +125,31 @@ describe('getResolvedDimensionValue', () => {
       nodebalancersMap,
     });
     expect(nodebalancerResult).toBe('nodebalancer-a, nodebalancer-b');
+  });
+  it('should resolve inference model ids to labels', () => {
+    const single = getResolvedDimensionValue({
+      dimensionFilterKey: 'model_id',
+      dimensionOperator: 'eq',
+      value: 'qwen3-4b',
+      serviceType: 'inference',
+      linodeMap,
+      vpcSubnetMap,
+      nodebalancersMap,
+      modelMap,
+    });
+    expect(single).toBe('Qwen3 4B Instruct');
+
+    const multi = getResolvedDimensionValue({
+      dimensionFilterKey: 'model_id',
+      dimensionOperator: 'in',
+      value: 'qwen3-4b,qwen3-8b',
+      serviceType: 'inference',
+      linodeMap,
+      vpcSubnetMap,
+      nodebalancersMap,
+      modelMap,
+    });
+    expect(multi).toBe('Qwen3 4B Instruct, Qwen3 8B');
   });
   it('should not transform value if operator is not in allowed list', () => {
     const result = getResolvedDimensionValue({

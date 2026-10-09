@@ -169,6 +169,11 @@ export const CreateApiKeyDrawer = ({
               type="error"
             />
           )}
+          <Typography style={{ marginBottom: '16px' }} variant="body1">
+            Create an API key to authenticate requests to Akamai Inference
+            models. To control what the key can do, set its expiry and allowed
+            models.
+          </Typography>
           <FormField
             annotation={`${label.length}/${LABEL_MAX_LENGTH}`}
             annotationWhenError

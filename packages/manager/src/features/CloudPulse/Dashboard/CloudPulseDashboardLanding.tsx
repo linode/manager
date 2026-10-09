@@ -98,7 +98,7 @@ export const CloudPulseDashboardLanding = () => {
         }); // clear the filter values on dashboard change
 
         // before setting the time duration to default, check if the dashboard has a default time duration preset defined in the feature flags
-        const serviceType = dashboardObj.service_type;
+        const serviceType = dashboardObj?.service_type;
         const defaultTimeDurationPreset =
           flags.aclpServices?.[serviceType]?.metrics?.defaultPreset;
 

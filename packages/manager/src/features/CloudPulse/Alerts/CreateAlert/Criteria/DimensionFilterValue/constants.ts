@@ -398,6 +398,27 @@ export const valueFieldConfig: ValueFieldConfigMap = {
       inputType: 'number',
     },
   },
+  model_id: {
+    eq_neq: {
+      type: 'autocomplete',
+      multiple: false,
+      useCustomFetch: 'inference',
+    },
+    startswith_endswith: {
+      type: 'textfield',
+      placeholder: 'e.g., qwen3-8b',
+      inputType: 'text',
+    },
+    in: {
+      type: 'autocomplete',
+      multiple: true,
+      useCustomFetch: 'inference',
+    },
+    '*': {
+      type: 'textfield',
+      inputType: 'text',
+    },
+  },
   emptyValue: {
     eq_neq: {
       type: 'textfield',

@@ -9,14 +9,16 @@ export const getQuickstartSnippets = (
   baseUrl: string
 ): Record<string, string> => ({
   curl: `curl -X POST "${baseUrl}/chat/completions" \\
-  -H "Authorization: Bearer <AKAMAI_API_KEY>" \\
+  -H "Authorization: Bearer \${AKAMAI_API_KEY}" \\
   -H "Content-Type: application/json" \\
   -d '{"model":"gemma-4-26b-a4b-it","messages":[{"role":"user","content":"Write a release note summary."}]}'`,
-  python: `from openai import OpenAI
+  python: `import os
+
+from openai import OpenAI
 
 client = OpenAI(
     base_url="${baseUrl}",
-    api_key="AKAMAI_API_KEY",
+    api_key=os.environ["AKAMAI_API_KEY"],
 )
 
 response = client.chat.completions.create(
@@ -29,7 +31,7 @@ print(response.choices[0].message.content)`,
 
 const client = new OpenAI({
   baseURL: "${baseUrl}",
-  apiKey: "AKAMAI_API_KEY",
+  apiKey: process.env.AKAMAI_API_KEY,
 });
 
 const response = await client.chat.completions.create({

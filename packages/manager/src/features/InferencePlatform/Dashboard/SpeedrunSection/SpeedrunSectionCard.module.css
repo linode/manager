@@ -59,16 +59,34 @@ body[data-theme='dark'] .stepThree {
 
 .speedrunSectionCard {
   background-color: hsl(220, 0%, 100%);
+  border: 1px solid transparent;
   border-radius: 3px;
   box-sizing: border-box;
   flex: 1;
   /* +3px over the tallest card's natural height */
   padding: 12px 12px 15px;
   position: relative;
+  transition: border-color 150ms ease-in-out;
   z-index: 1;
 }
 body[data-theme='dark'] .speedrunSectionCard {
   background-color: hsl(220, 11%, 18%);
+}
+
+/* Clickable link card: highlight with the step's accent colour on hover/focus. */
+.isLink {
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.isLink:hover .speedrunSectionCard,
+.isLink:focus-visible .speedrunSectionCard {
+  border-color: color-mix(in srgb, var(--speedrun-accent-color) 50%, transparent);
+}
+
+.isLink:focus-visible {
+  outline: none;
 }
 
 .speedrunSectionCardContent {

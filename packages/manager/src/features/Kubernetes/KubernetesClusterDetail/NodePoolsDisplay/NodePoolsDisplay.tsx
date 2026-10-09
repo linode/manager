@@ -3,11 +3,11 @@ import {
   Button,
   CircleProgress,
   ErrorState,
+  Hidden,
   Select,
   Stack,
   Typography,
 } from '@linode/ui';
-import { Hidden } from '@linode/ui';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import React, { useState } from 'react';
@@ -15,6 +15,7 @@ import { Waypoint } from 'react-waypoint';
 
 import { ActionMenu } from 'src/components/ActionMenu/ActionMenu';
 import { FormLabel } from 'src/components/FormLabel';
+import { useLkePermissions } from 'src/features/IAM/hooks/useLkePermissions';
 import { useDefaultExpandedNodePools } from 'src/hooks/useDefaultExpandedNodePools';
 import { useAllKubernetesNodePoolQuery } from 'src/queries/kubernetes';
 
@@ -66,7 +67,6 @@ export interface Props {
   clusterRegionId: string;
   clusterTier: KubernetesTier;
   clusterVersion: string;
-  isLkeClusterRestricted: boolean;
 }
 
 export const NodePoolsDisplay = (props: Props) => {
@@ -77,7 +77,6 @@ export const NodePoolsDisplay = (props: Props) => {
     clusterRegionId,
     clusterTier,
     clusterVersion,
-    isLkeClusterRestricted,
   } = props;
 
   const {
@@ -85,6 +84,12 @@ export const NodePoolsDisplay = (props: Props) => {
     error: poolsError,
     isLoading,
   } = useAllKubernetesNodePoolQuery(clusterID, { refetchInterval: 15000 });
+
+  const { data: permissions } = useLkePermissions(
+    'lkecluster',
+    ['create_lkecluster_nodepool', 'recycle_lkecluster'],
+    clusterID
+  );
 
   const [selectedNodeId, setSelectedNodeId] = useState<string>('');
 
@@ -237,14 +242,20 @@ export const NodePoolsDisplay = (props: Props) => {
               <ActionMenu
                 actionsList={[
                   {
-                    disabled: isLkeClusterRestricted,
+                    disabled: !permissions.recycle_lkecluster,
                     onClick: () => setIsRecycleClusterOpen(true),
                     title: 'Recycle All Nodes',
+                    tooltip: !permissions.recycle_lkecluster
+                      ? 'You do not have permission to recycle this cluster.'
+                      : undefined,
                   },
                   {
-                    disabled: isLkeClusterRestricted,
+                    disabled: !permissions.create_lkecluster_nodepool,
                     onClick: handleOpenAddDrawer,
                     title: 'Add a Node Pool',
+                    tooltip: !permissions.create_lkecluster_nodepool
+                      ? 'You do not have permission to add a node pool.'
+                      : undefined,
                   },
                 ]}
                 ariaLabel={`Action menu for Node Pools header`}
@@ -254,15 +265,25 @@ export const NodePoolsDisplay = (props: Props) => {
           <Hidden mdDown>
             <Button
               buttonType="outlined"
-              disabled={isLkeClusterRestricted}
+              disabled={!permissions.recycle_lkecluster}
               onClick={() => setIsRecycleClusterOpen(true)}
+              tooltipText={
+                !permissions.recycle_lkecluster
+                  ? 'You do not have permission to recycle this cluster.'
+                  : undefined
+              }
             >
               Recycle All Nodes
             </Button>
             <Button
               buttonType="primary"
-              disabled={isLkeClusterRestricted}
+              disabled={!permissions.create_lkecluster_nodepool}
               onClick={handleOpenAddDrawer}
+              tooltipText={
+                !permissions.create_lkecluster_nodepool
+                  ? 'You do not have permission to add a node pool.'
+                  : undefined
+              }
             >
               Add a Node Pool
             </Button>
@@ -292,7 +313,6 @@ export const NodePoolsDisplay = (props: Props) => {
               handleClickConfigureNodePool={handleOpenConfigureNodePoolDrawer}
               handleClickLabelsAndTaints={handleOpenLabelsAndTaintsDrawer}
               handleClickResize={handleOpenResizeDrawer}
-              isLkeClusterRestricted={isLkeClusterRestricted}
               isOnlyNodePool={pools?.length === 1}
               key={id}
               label={label}

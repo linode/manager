@@ -15,6 +15,17 @@ import { CloudPulseWidgetGroups } from './CloudPulseWidgetGroups';
 import type { WidgetProps } from './CloudPulseWidgetRenderer';
 import type { WidgetGroup, Widgets } from '@linode/api-v4';
 
+const { mockUpdateGlobalFilterPreference } = vi.hoisted(() => ({
+  mockUpdateGlobalFilterPreference: vi.fn(),
+}));
+
+const GROUP_A = 'Group A';
+const GROUP_A_WIDGET = 'Group A widget';
+const GROUP_A_WIDGETS_LABEL = `widgets-${GROUP_A}`;
+const GROUP_B = 'Group B';
+const GROUP_B_WIDGET = 'Group B widget';
+const GROUP_B_WIDGETS_LABEL = `widgets-${GROUP_B}`;
+
 const props: WidgetProps = {
   additionalFilters: [],
   dashboard: dashboardFactory.build(),
@@ -37,26 +48,60 @@ const props: WidgetProps = {
 };
 
 vi.mock('@akamai/cds-components/react', () => ({
-  Tab: ({ children, label }: { children: React.ReactNode; label: string }) => (
-    <section aria-label={`tab-${label}`}>
-      <h2>{label}</h2>
-      {children}
-    </section>
-  ),
-  SegmentedButton: ({
-    children,
-    value,
-  }: {
-    children: React.ReactNode;
-    value: string;
-  }) => (
-    <button type="button" value={value}>
-      {children}
-    </button>
-  ),
-  SegmentedButtonGroup: ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
-  ),
+  ...(() => {
+    const SegmentedButtonGroupContext = React.createContext<
+      (value: string) => void
+    >(() => undefined);
+
+    return {
+      Tab: ({
+        children,
+        label,
+      }: {
+        children: React.ReactNode;
+        label: string;
+      }) => (
+        <section aria-label={`tab-${label}`}>
+          <h2>{label}</h2>
+          {children}
+        </section>
+      ),
+      SegmentedButton: ({
+        children,
+        value,
+      }: {
+        children: React.ReactNode;
+        value: string;
+      }) => {
+        const handleChange = React.useContext(SegmentedButtonGroupContext);
+
+        return (
+          <button
+            onClick={() => handleChange(value)}
+            type="button"
+            value={value}
+          >
+            {children}
+          </button>
+        );
+      },
+      SegmentedButtonGroup: ({
+        children,
+        onChange,
+      }: {
+        children: React.ReactNode;
+        onChange: (event: CustomEvent<{ value: string }>) => void;
+      }) => (
+        <SegmentedButtonGroupContext.Provider
+          value={(value) =>
+            onChange(new CustomEvent('change', { detail: { value } }))
+          }
+        >
+          <div>{children}</div>
+        </SegmentedButtonGroupContext.Provider>
+      ),
+    };
+  })(),
   Tabs: ({
     children,
     onTabsChange,
@@ -89,6 +134,12 @@ vi.mock('@akamai/cds-components/react', () => ({
       })}
     </div>
   ),
+}));
+
+vi.mock('../Utils/UserPreference', () => ({
+  useAclpPreference: () => ({
+    updateGlobalFilterPreference: mockUpdateGlobalFilterPreference,
+  }),
 }));
 
 vi.mock('./CloudPulseWidgetRenderer', () => ({
@@ -134,6 +185,10 @@ const createProps = (
 });
 
 describe('CloudPulseWidgetGroups', () => {
+  beforeEach(() => {
+    mockUpdateGlobalFilterPreference.mockClear();
+  });
+
   it('renders ungrouped widgets in widget order', () => {
     const { getByLabelText, queryByLabelText } = renderWithTheme(
       <CloudPulseWidgetGroups
@@ -150,17 +205,16 @@ describe('CloudPulseWidgetGroups', () => {
   });
 
   it('renders only the active group widgets in widget order', async () => {
-    const groupAWidgetsLabel = 'widgets-Group A';
-    const groupBWidgetsLabel = 'widgets-Group B';
+    const groupBWidgetsLabel = GROUP_B_WIDGETS_LABEL;
     const user = userEvent.setup();
     const { getByLabelText, getAllByRole, getByRole, queryByLabelText } =
       renderWithTheme(
         <CloudPulseWidgetGroups
           {...createProps([
-            createWidget('Group B later', 4, 'Group B'),
-            createWidget('Group A later', 3, 'Group A'),
-            createWidget('Group B first', 1, 'Group B'),
-            createWidget('Group A first', 2, 'Group A'),
+            createWidget('Group B later', 4, GROUP_B),
+            createWidget('Group A later', 3, GROUP_A),
+            createWidget('Group B first', 1, GROUP_B),
+            createWidget('Group A first', 2, GROUP_A),
           ])}
         />
       );
@@ -172,13 +226,13 @@ describe('CloudPulseWidgetGroups', () => {
       within(getByLabelText(groupBWidgetsLabel)).getByText('Group B first')
     ).toBeInTheDocument();
     expect(getByLabelText(groupBWidgetsLabel)).toBeVisible();
-    expect(queryByLabelText(groupAWidgetsLabel)).not.toBeInTheDocument();
+    expect(queryByLabelText(GROUP_A_WIDGETS_LABEL)).not.toBeInTheDocument();
 
-    await user.click(getByRole('tab', { name: 'Group A' }));
+    await user.click(getByRole('tab', { name: GROUP_A }));
 
     expect(getByLabelText(groupBWidgetsLabel)).not.toBeVisible();
-    expect(getByLabelText(groupAWidgetsLabel)).toBeVisible();
-    expect(getByLabelText(groupAWidgetsLabel)).toHaveTextContent(
+    expect(getByLabelText(GROUP_A_WIDGETS_LABEL)).toBeVisible();
+    expect(getByLabelText(GROUP_A_WIDGETS_LABEL)).toHaveTextContent(
       'Group A firstGroup A later'
     );
   });
@@ -189,13 +243,13 @@ describe('CloudPulseWidgetGroups', () => {
       <CloudPulseWidgetGroups
         {...createProps(
           [
-            createWidget('Group A widget', 1, 'Group A'),
-            createWidget('Group B widget', 2, 'Group B'),
+            createWidget(GROUP_A_WIDGET, 1, GROUP_A),
+            createWidget(GROUP_B_WIDGET, 2, GROUP_B),
           ],
           [
             {
               group_by_type: 'toggles',
-              name: 'Group A',
+              name: GROUP_A,
               options: {
                 toggles: [
                   { dimension: 'region', is_checked: true, name: 'Region' },
@@ -204,7 +258,7 @@ describe('CloudPulseWidgetGroups', () => {
             },
             {
               group_by_type: 'toggles',
-              name: 'Group B',
+              name: GROUP_B,
               options: {
                 toggles: [
                   { dimension: 'status', is_checked: true, name: 'Status' },
@@ -216,14 +270,115 @@ describe('CloudPulseWidgetGroups', () => {
       />
     );
 
-    expect(getByLabelText('widgets-Group A')).toHaveTextContent(
+    expect(getByLabelText(GROUP_A_WIDGETS_LABEL)).toHaveTextContent(
       'Group by: region'
     );
 
-    await user.click(getByRole('tab', { name: 'Group B' }));
+    await user.click(getByRole('tab', { name: GROUP_B }));
 
-    expect(getByLabelText('widgets-Group B')).toHaveTextContent(
+    expect(getByLabelText(GROUP_B_WIDGETS_LABEL)).toHaveTextContent(
       'Group by: status'
+    );
+    expect(mockUpdateGlobalFilterPreference).toHaveBeenCalledWith({
+      widgetGroup: { name: GROUP_B },
+    });
+  });
+
+  it('restores the selected widget group by name', () => {
+    const { getByLabelText, queryByLabelText } = renderWithTheme(
+      <CloudPulseWidgetGroups
+        {...createProps([
+          createWidget(GROUP_A_WIDGET, 1, GROUP_A),
+          createWidget(GROUP_B_WIDGET, 2, GROUP_B),
+        ])}
+        preferences={{ widgetGroup: { name: GROUP_B } }}
+      />
+    );
+
+    expect(getByLabelText(GROUP_B_WIDGETS_LABEL)).toBeVisible();
+    expect(queryByLabelText(GROUP_A_WIDGETS_LABEL)).not.toBeInTheDocument();
+  });
+
+  it('uses the matching toggle dimension from preferences', () => {
+    const { getByLabelText } = renderWithTheme(
+      <CloudPulseWidgetGroups
+        {...createProps(
+          [createWidget(GROUP_A_WIDGET, 1, GROUP_A)],
+          [
+            {
+              group_by_type: 'toggles',
+              name: GROUP_A,
+              options: {
+                toggles: [
+                  { dimension: 'region', is_checked: true, name: 'Region' },
+                  { dimension: 'status', is_checked: false, name: 'Status' },
+                ],
+              },
+            },
+          ]
+        )}
+        preferences={{ widgetGroup: { name: GROUP_A, toggle: 'status' } }}
+      />
+    );
+
+    expect(getByLabelText(GROUP_A_WIDGETS_LABEL)).toHaveTextContent(
+      'Group by: status'
+    );
+  });
+
+  it('stores the current group with the selected toggle dimension', async () => {
+    const user = userEvent.setup();
+    const { getByRole } = renderWithTheme(
+      <CloudPulseWidgetGroups
+        {...createProps(
+          [createWidget(GROUP_A_WIDGET, 1, GROUP_A)],
+          [
+            {
+              group_by_type: 'toggles',
+              name: GROUP_A,
+              options: {
+                toggles: [
+                  { dimension: 'region', is_checked: true, name: 'Region' },
+                  { dimension: 'status', is_checked: false, name: 'Status' },
+                ],
+              },
+            },
+          ]
+        )}
+      />
+    );
+
+    await user.click(getByRole('button', { name: 'Status' }));
+
+    expect(mockUpdateGlobalFilterPreference).toHaveBeenCalledWith({
+      widgetGroup: { name: GROUP_A, toggle: 'status' },
+    });
+  });
+
+  it('uses the first checked toggle when the preference does not match', () => {
+    const { getByLabelText } = renderWithTheme(
+      <CloudPulseWidgetGroups
+        {...createProps(
+          [createWidget(GROUP_A_WIDGET, 1, GROUP_A)],
+          [
+            {
+              group_by_type: 'toggles',
+              name: GROUP_A,
+              options: {
+                toggles: [
+                  { dimension: 'region', is_checked: true, name: 'Region' },
+                  { dimension: 'status', is_checked: false, name: 'Status' },
+                ],
+              },
+            },
+          ]
+        )}
+        preferences={{ widgetGroup: { name: GROUP_B, toggle: 'status' } }}
+      />
+    );
+
+    expect(getByLabelText(GROUP_A_WIDGETS_LABEL)).toHaveTextContent(
+      'Group by: region'
     );
   });
 });

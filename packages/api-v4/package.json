@@ -1,6 +1,6 @@
 {
   "name": "@linode/api-v4",
-  "version": "0.165.0",
+  "version": "0.166.0",
   "homepage": "https://github.com/linode/manager/tree/develop/packages/api-v4",
   "bugs": {
     "url": "https://github.com/linode/manager/issues"
@@ -44,7 +44,7 @@
   "dependencies": {
     "@akamai/compute-ui-core": "^1.2.0",
     "@linode/validation": "workspace:*",
-    "axios": "~1.18.0",
+    "axios": "^1.20.0",
     "ipaddr.js": "^2.0.0",
     "yup": "^1.4.0"
   },
@@ -52,7 +52,7 @@
     "@linode/tsconfig": "workspace:*",
     "@types/node": "^22.13.14",
     "axios-mock-adapter": "^1.22.0",
-    "concurrently": "^10.0.4",
+    "concurrently": "^10.0.5",
     "tsup": "^8.5.1"
   },
   "lint-staged": {

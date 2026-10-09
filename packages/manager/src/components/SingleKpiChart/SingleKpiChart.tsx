@@ -74,29 +74,55 @@ export const SingleKpiChart = ({
         }}
         variant="outlined"
       >
-        <Box
+        <Stack
+          gap={1.5}
           sx={{
+            height: '100%',
+            justifyContent: 'space-between',
+            minWidth: 0,
+            transition: `opacity 600ms ease`,
             width: '100%',
-            display: 'flex',
-            justifyContent: 'center',
           }}
         >
-          {error && (
-            <ErrorState
-              compact
-              CustomIconStyles={{
-                height: 24,
-                width: 24,
-              }}
-              errorText={error}
-              typographySx={{
-                fontSize: '14px',
-                lineHeight: 1.3,
-              }}
-            />
-          )}
-          {isLoading && <CircleProgress size="md" />}
-        </Box>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={(theme) => ({
+                color: theme.tokens.alias.Content.Text.Secondary.Default,
+                font: theme.font.normal,
+                fontSize: Font.FontSize.Xs,
+              })}
+              variant="h3"
+            >
+              {label}
+            </Typography>
+          </Box>
+          <Box
+            sx={{
+              alignItems: 'center',
+              display: 'flex',
+              flex: 1,
+              justifyContent: 'center',
+              minHeight: 0,
+              width: '100%',
+            }}
+          >
+            {error && (
+              <ErrorState
+                compact
+                CustomIconStyles={{
+                  height: 24,
+                  width: 24,
+                }}
+                errorText={error}
+                typographySx={{
+                  fontSize: Font.FontSize.Xxxs,
+                  lineHeight: 1.3,
+                }}
+              />
+            )}
+            {isLoading && <CircleProgress size="md" />}
+          </Box>
+        </Stack>
       </Paper>
     );
   }
@@ -118,7 +144,7 @@ export const SingleKpiChart = ({
       variant="outlined"
     >
       <Stack
-        gap={0.5}
+        gap={1.5}
         sx={{
           height: '100%',
           justifyContent: 'space-between',
@@ -171,6 +197,7 @@ export const SingleKpiChart = ({
         {chartData && chartData.length > 0 && (
           <Box
             aria-label={`single-metric-chart-container - ${label}`}
+            paddingBottom={1.5}
             sx={{ height: 50, width: '100%' }}
           >
             <ResponsiveContainer

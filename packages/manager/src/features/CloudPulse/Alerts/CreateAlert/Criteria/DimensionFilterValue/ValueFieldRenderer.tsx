@@ -12,6 +12,7 @@ import {
 } from './constants';
 import { DimensionFilterAutocomplete } from './DimensionFilterAutocomplete';
 import { FirewallDimensionFilterAutocomplete } from './FirewallDimensionFilterAutocomplete';
+import { InferenceDimensionFilterAutocomplete } from './InferenceDimensionFilterAutocomplete';
 import { ObjectStorageDimensionFilterAutocomplete } from './ObjectStorageDimensionFilterAutocomplete';
 import { getOperatorGroup } from './utils';
 
@@ -207,6 +208,15 @@ export const ValueFieldRenderer = (props: ValueFieldRendererProps) => {
             entities={entities}
             entityType={entityType}
             placeholderText={config.placeholder ?? autocompletePlaceholder}
+            scope={scope}
+            selectedRegions={selectedRegions}
+          />
+        );
+      case 'inference':
+        return (
+          <InferenceDimensionFilterAutocomplete
+            {...commonAutocompleteProps}
+            entities={entities}
             scope={scope}
             selectedRegions={selectedRegions}
           />

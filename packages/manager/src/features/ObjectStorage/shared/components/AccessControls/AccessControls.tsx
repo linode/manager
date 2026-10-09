@@ -184,7 +184,7 @@ export const AccessControls = React.memo((props: Props) => {
         control={control}
         name="acl"
         render={({ field }) => (
-          <FormField labelPosition="top">
+          <FormField labelPosition="top" style={{ maxWidth: 435 }}>
             <FormLabel>Access Control List (ACL)</FormLabel>
             <Select
               autocomplete={true}

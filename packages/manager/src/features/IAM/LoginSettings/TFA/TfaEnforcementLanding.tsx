@@ -11,7 +11,6 @@ import {
 } from '@akamai/cds-components/react';
 import { Spacing, Typography } from '@akamai/cds-tokens';
 import {
-  useAllAccountUsersQuery,
   useAllTfaOptionalUsersQuery,
   useGetTfaEnforcementAccountSettingsQuery,
   useUpdateTfaEnforcementAccountSettingsMutation,
@@ -37,7 +36,7 @@ import { IAM_TFA_ENFORCE_PENDO_IDS } from '../constants';
 import { AccountUsersTable } from './AccountUsersTable';
 import { SummarySection } from './SummarySection';
 
-import type { APIError, TfaOptionalUser, User } from '@linode/api-v4';
+import type { APIError, TfaOptionalUser } from '@linode/api-v4';
 
 export interface TfaEnforcementFormValues {
   isAcknowledged: boolean;
@@ -70,12 +69,6 @@ export const TfaEnforcementLanding = () => {
     isLoading: isOptionalUsersLoading,
     error: tfaOptionalUsersError,
   } = useAllTfaOptionalUsersQuery();
-
-  const { data: allUsers } = useAllAccountUsersQuery(true);
-  const allUsernames = React.useMemo(
-    () => (allUsers ?? []).map((user: User) => user.username),
-    [allUsers]
-  );
 
   const tfaOptionalUsersOptions = React.useMemo(() => {
     return tfaOptionalUsers?.map((user: TfaOptionalUser) => user.username);
@@ -111,15 +104,12 @@ export const TfaEnforcementLanding = () => {
       const requests: Promise<unknown>[] = [
         updateTfaSettings({ tfa_enforced: values.tfa_enforced }),
       ];
-      // Only update optional users when enforcement is on; when off, the list
-      // is irrelevant and submitting stale data would be incorrect.
-      if (values.tfa_enforced) {
+      // Only update optional users when enforcement is on and the list actually changed;
+      // when off, or when untouched, leave the existing optional users list untouched.
+      if (values.tfa_enforced && dirtyFields.tfaOptionalUsers) {
         requests.push(
           updateOptionalUsers({ usernames: values.tfaOptionalUsers })
         );
-      } else {
-        // Enforcement off: all users become optional.
-        requests.push(updateOptionalUsers({ usernames: allUsernames }));
       }
       await Promise.all(requests);
       toast.open({

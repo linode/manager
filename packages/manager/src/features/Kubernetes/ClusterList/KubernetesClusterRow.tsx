@@ -1,5 +1,5 @@
 import { useRegionsQuery, useSpecificTypes } from '@linode/queries';
-import { Chip, Stack } from '@linode/ui';
+import { Chip, Stack, Tooltip } from '@linode/ui';
 import { Hidden } from '@linode/ui';
 import React from 'react';
 
@@ -7,7 +7,8 @@ import { DateTimeDisplay } from 'src/components/DateTimeDisplay';
 import { Link } from 'src/components/Link';
 import { TableCell } from 'src/components/TableCell';
 import { TableRow } from 'src/components/TableRow';
-import { useIsResourceRestricted } from 'src/hooks/useIsResourceRestricted';
+import { getRestrictedResourceText } from 'src/features/Account/utils';
+import { useLkePermissions } from 'src/features/IAM/hooks/useLkePermissions';
 import {
   useAllKubernetesNodePoolQuery,
   useKubernetesTieredVersionsQuery,
@@ -47,11 +48,11 @@ export const KubernetesClusterRow = (props: Props) => {
     cluster?.tier ?? 'standard'
   );
 
-  const isLKEClusterReadOnly = useIsResourceRestricted({
-    grantLevel: 'read_only',
-    grantType: 'lkecluster',
-    id: cluster.id,
-  });
+  const { data: permissions } = useLkePermissions(
+    'lkecluster',
+    ['update_lkecluster'],
+    cluster.id
+  );
 
   const nextVersion = getNextVersion(cluster.k8s_version, versions ?? []);
 
@@ -84,14 +85,26 @@ export const KubernetesClusterRow = (props: Props) => {
       <Hidden mdDown>
         <TableCell data-qa-cluster-version>
           {cluster.k8s_version}
-          {hasUpgrade && !isLKEClusterReadOnly && (
-            <Chip
-              clickable
-              label="UPGRADE"
-              onClick={openUpgradeDialog}
-              size="small"
-              sx={{ mx: 2 }}
-            />
+          {hasUpgrade && (
+            <Tooltip
+              title={
+                !permissions.update_lkecluster
+                  ? getRestrictedResourceText({
+                      isSingular: true,
+                      resourceType: 'LKE Clusters',
+                    })
+                  : ''
+              }
+            >
+              <Chip
+                clickable={permissions.update_lkecluster}
+                disabled={!permissions.update_lkecluster}
+                label="UPGRADE"
+                onClick={openUpgradeDialog}
+                size="small"
+                sx={{ mx: 2 }}
+              />
+            </Tooltip>
           )}
         </TableCell>
         <TableCell data-qa-cluster-date>
@@ -111,7 +124,6 @@ export const KubernetesClusterRow = (props: Props) => {
         <ClusterActionMenu
           clusterId={cluster.id}
           clusterLabel={cluster.label}
-          disabled={isLKEClusterReadOnly}
           openDialog={() =>
             openDeleteDialog(cluster.id, cluster.label, pools ?? [])
           }

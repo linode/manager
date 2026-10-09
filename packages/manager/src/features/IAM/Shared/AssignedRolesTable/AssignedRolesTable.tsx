@@ -57,7 +57,6 @@ import {
 import type { IAMAction } from '../../routes';
 import type {
   CombinedEntity,
-  DrawerModes,
   EntitiesRole,
   ExtendedRoleView,
   RoleView,
@@ -150,9 +149,6 @@ export const AssignedRolesTable = () => {
       }),
     });
   };
-
-  const [drawerMode, setDrawerMode] =
-    React.useState<DrawerModes>('assign-role');
 
   const { data: accountRoles, isLoading: accountPermissionsLoading } =
     useAccountRoles();
@@ -300,7 +296,6 @@ export const AssignedRolesTable = () => {
 
   const handleChangeRole = (role: ExtendedRoleView) => {
     actionHandler('change-role', { role: role.name, overlayRole: role });
-    setDrawerMode('change-role');
   };
 
   const handleUnassignRole = (role: ExtendedRoleView) => {
@@ -538,7 +533,6 @@ export const AssignedRolesTable = () => {
       />
       <ChangeRoleDrawer
         isRolesLoading={isRolesLoading}
-        mode={drawerMode}
         onClose={() => closeDrawer('change-role')}
         open={action === 'change-role'}
         role={selectedRole}

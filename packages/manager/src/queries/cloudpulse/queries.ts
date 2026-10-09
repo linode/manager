@@ -4,7 +4,6 @@ import {
   getCloudPulseServiceTypes,
   getDashboardById,
   getDashboards,
-  getInferenceModels,
   getJWEToken,
   getMetricDefinitionsByServiceType,
   getNotificationChannelById,
@@ -14,6 +13,7 @@ import {
   deliveryQueries,
   firewallQueries,
   getAllApiKeys,
+  getAllInferenceModels,
   getAllLinodesRequest,
   inferenceQueries,
   networkLoadBalancerQueries,
@@ -218,19 +218,19 @@ const getAllBuckets = async () => {
 };
 
 const getAllInferenceResources = async () => {
-  const [apiKeys, models] = await Promise.all([
+  const [apiKeys, allModels] = await Promise.all([
     getAllApiKeys(),
-    getInferenceModels(),
+    getAllInferenceModels(),
   ]);
-  const modelLabels = new Map(models.data.map(({ id, label }) => [id, label]));
-  const allModelLabels = models.data.map(({ label }) => label);
+  const modelLabels = new Map(allModels.map(({ id, label }) => [id, label]));
+  const allModelLabels = allModels.map(({ label }) => label);
 
   return apiKeys.map((apiKey) => {
-    const hasAllModels =
-      apiKey.allowed_models.length === 0 || apiKey.allowed_models.includes('*');
+    const allowedModelsList = apiKey.allowed_models ?? [];
+    const hasAllModels = allowedModelsList.includes('*');
     const allowedModels = hasAllModels
       ? allModelLabels
-      : apiKey.allowed_models.map((model) => modelLabels.get(model) ?? model);
+      : allowedModelsList.map((model) => modelLabels.get(model) ?? model);
 
     return { ...apiKey, allowed_models: allowedModels };
   });

@@ -2,8 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import { logger } from './logger.mjs';
 import { promisify } from 'util';
-import { changesetDirectory } from "./constants.mjs";
-import simpleGit from 'simple-git';
+import { changesetDirectory } from './constants.mjs';
+import { simpleGit } from 'simple-git';
 
 const readdir = promisify(fs.readdir);
 const unlink = promisify(fs.unlink);
@@ -20,19 +20,18 @@ export const deleteChangesets = async (linodePackage) => {
     const files = await readdir(changesetDir);
 
     for (const file of files) {
-
-      if (file === "README.md") {
+      if (file === 'README.md') {
         continue;
       }
-      
+
       const filePath = changesetDir + path.sep + file;
-      
+
       try {
         await unlink(filePath);
-        console.warn("Deleted:", filePath);
+        console.warn('Deleted:', filePath);
         await git.rm(filePath);
       } catch (error) {
-        console.error("Error occurred while deleting:", filePath, error);
+        console.error('Error occurred while deleting:', filePath, error);
       }
     }
 

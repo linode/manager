@@ -40,17 +40,6 @@ export interface CombinedEntity {
   name: string;
 }
 
-/**
- * DrawerModes:
- * - 'assign-role': Default mode for assigning roles.
- * - 'change-role': In this mode, the Entities component is read-only.
- * - 'change-role-for-entity': In this mode, the Entities component is hidden.
- */
-export type DrawerModes =
-  | 'assign-role'
-  | 'change-role'
-  | 'change-role-for-entity';
-
 export interface FilteredRolesOptions {
   entityType?: 'all' | AccessType;
   getSearchableFields: (role: EntitiesRole | ExtendedRoleView) => string[];

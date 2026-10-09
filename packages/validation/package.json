@@ -1,6 +1,6 @@
 {
   "name": "@linode/validation",
-  "version": "0.90.0",
+  "version": "0.91.0",
   "description": "Yup validation schemas for use with the Linode APIv4",
   "keywords": [
     "api",
@@ -50,7 +50,7 @@
   },
   "devDependencies": {
     "@linode/tsconfig": "workspace:*",
-    "concurrently": "^10.0.4",
+    "concurrently": "^10.0.5",
     "tsup": "^8.5.1"
   },
   "lint-staged": {

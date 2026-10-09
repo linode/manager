@@ -164,7 +164,13 @@ export const Drawer = React.forwardRef<HTMLDivElement, DrawerProps>(
           })}
           wrap="nowrap"
         >
-          <Grid>
+          <Grid
+            sx={{
+              // Reserve space for the absolutely positioned close button so wrapped
+              // title text never renders underneath it, regardless of title length or viewport size.
+              paddingRight: '20px',
+            }}
+          >
             {isFetching ? null : (
               <Box
                 alignItems="center"

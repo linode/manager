@@ -3,6 +3,8 @@ import { Accordion, Box, Divider, Hidden, Stack, Typography } from '@linode/ui';
 import React from 'react';
 
 import { ActionMenu } from 'src/components/ActionMenu/ActionMenu';
+import { useLkePermissions } from 'src/features/IAM/hooks/useLkePermissions';
+import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 
 import { useIsLkeEnterpriseEnabled } from '../../kubeUtils';
 import { NodePoolFooter } from './NodePoolFooter';
@@ -31,7 +33,6 @@ interface Props {
   handleClickConfigureNodePool: (poolId: number) => void;
   handleClickLabelsAndTaints: (poolId: number) => void;
   handleClickResize: (poolId: number) => void;
-  isLkeClusterRestricted: boolean;
   isOnlyNodePool: boolean;
   label: string;
   nodes: PoolNodeResponse[];
@@ -60,7 +61,6 @@ export const NodePool = (props: Props) => {
     handleClickConfigureNodePool,
     handleClickLabelsAndTaints,
     handleClickResize,
-    isLkeClusterRestricted,
     isOnlyNodePool,
     nodes,
     openDeletePoolDialog,
@@ -77,6 +77,16 @@ export const NodePool = (props: Props) => {
 
   const { isLkeEnterprisePostLAFeatureEnabled } = useIsLkeEnterpriseEnabled();
   const nodePoolLabel = useNodePoolDisplayLabel({ label, type });
+
+  const { data: accountPermissions } = usePermissions('account', [
+    'is_account_admin',
+  ]);
+
+  const { data: permissions } = useLkePermissions(
+    'lkecluster',
+    ['update_lkecluster', 'delete_lkecluster', 'recycle_lkecluster'],
+    clusterId
+  );
 
   return (
     <Accordion
@@ -116,39 +126,56 @@ export const NodePool = (props: Props) => {
                 isLkeEnterprisePostLAFeatureEnabled
                   ? [
                       {
-                        disabled: isLkeClusterRestricted,
+                        disabled: !permissions?.update_lkecluster,
                         onClick: () => handleClickConfigureNodePool(poolId),
                         title: 'Configure Pool',
+                        tooltip: !permissions?.update_lkecluster
+                          ? 'You do not have permission to configure this node pool.'
+                          : undefined,
                       },
                     ]
                   : []),
                 {
-                  disabled: isLkeClusterRestricted,
+                  disabled: !permissions?.update_lkecluster,
                   onClick: () => handleClickLabelsAndTaints(poolId),
                   title: 'Labels and Taints',
+                  tooltip: !permissions?.update_lkecluster
+                    ? 'You do not have permission to update this node pool.'
+                    : undefined,
                 },
                 {
-                  disabled: isLkeClusterRestricted,
+                  disabled: !permissions?.update_lkecluster,
                   onClick: () => handleClickAutoscale(poolId),
                   title: 'Autoscale Pool',
+                  tooltip: !permissions?.update_lkecluster
+                    ? 'You do not have permission to autoscale this node pool.'
+                    : undefined,
                 },
                 {
-                  disabled: isLkeClusterRestricted,
+                  disabled: !permissions?.update_lkecluster,
                   onClick: () => handleClickResize(poolId),
                   title: 'Resize Pool',
+                  tooltip: !permissions?.update_lkecluster
+                    ? 'You do not have permission to resize this node pool.'
+                    : undefined,
                 },
                 {
-                  disabled: isLkeClusterRestricted,
+                  disabled: !permissions?.recycle_lkecluster,
                   onClick: () => openRecycleAllNodesDialog(poolId),
                   title: 'Recycle Pool Nodes',
+                  tooltip: !permissions?.recycle_lkecluster
+                    ? 'You do not have permission to recycle this node pool.'
+                    : undefined,
                 },
                 {
-                  disabled: isLkeClusterRestricted || isOnlyNodePool,
+                  disabled: !permissions?.delete_lkecluster || isOnlyNodePool,
                   onClick: () => openDeletePoolDialog(poolId),
                   title: 'Delete Pool',
-                  tooltip: isOnlyNodePool
-                    ? 'Clusters must contain at least one node pool.'
-                    : undefined,
+                  tooltip: !permissions?.delete_lkecluster
+                    ? 'You do not have permission to delete this node pool.'
+                    : isOnlyNodePool
+                      ? 'Clusters must contain at least one node pool.'
+                      : undefined,
                 },
               ]}
               ariaLabel={`Action menu for Node Pool ${poolId}`}
@@ -173,7 +200,7 @@ export const NodePool = (props: Props) => {
       <NodeTable
         clusterCreated={clusterCreated}
         clusterTier={clusterTier}
-        isLkeClusterRestricted={isLkeClusterRestricted}
+        isLkeClusterRestricted={!permissions?.recycle_lkecluster}
         nodePoolType={type}
         nodes={nodes}
         openRecycleNodeDialog={openRecycleNodeDialog}
@@ -183,7 +210,7 @@ export const NodePool = (props: Props) => {
         clusterId={clusterId}
         clusterTier={clusterTier}
         encryptionStatus={encryptionStatus}
-        isLkeClusterRestricted={isLkeClusterRestricted}
+        isLkeClusterRestricted={!accountPermissions?.is_account_admin}
         poolFirewallId={poolFirewallId}
         poolId={poolId}
         poolVersion={poolVersion}

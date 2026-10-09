@@ -45,13 +45,13 @@ import { Link } from 'src/components/Link';
 import { RegionSelect } from 'src/components/RegionSelect/RegionSelect';
 import { RegionHelperText } from 'src/components/SelectRegionPanel/RegionHelperText';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
+import { useLkePermissions } from 'src/features/IAM/hooks/useLkePermissions';
 import {
   getLatestVersion,
   useAPLAvailability,
   useIsLkeEnterpriseEnabled,
 } from 'src/features/Kubernetes/kubeUtils';
 import { useFlags } from 'src/hooks/useFlags';
-import { useRestrictedGlobalGrantCheck } from 'src/hooks/useRestrictedGlobalGrantCheck';
 import {
   useCreateKubernetesClusterMutation,
   useKubernetesTieredVersionsQuery,
@@ -240,9 +240,9 @@ export const CreateCluster = () => {
     (type) => type.id === 'lke-e'
   );
 
-  const isCreateClusterRestricted = useRestrictedGlobalGrantCheck({
-    globalGrantType: 'add_lkes',
-  });
+  const { data: permissions } = useLkePermissions('account', [
+    'create_lkecluster',
+  ]);
 
   const isInterfaceIncompatible =
     accountSettings?.interfaces_for_new_linodes === 'linode_only';
@@ -475,272 +475,275 @@ export const CreateCluster = () => {
         docsLink="https://techdocs.akamai.com/cloud-computing/docs/getting-started-with-lke-linode-kubernetes-engine"
         title="Create Cluster"
       />
-      <Grid container ref={formContainerRef} spacing={2}>
-        <Grid size={{ lg: 9, md: 12, sm: 12, xs: 12 }}>
-          {generalError && (
-            <Notice variant="error">
-              <ErrorMessage
-                entity={{ type: 'lkecluster_id' }}
-                formPayloadValues={{ node_pools: form.getValues('nodePools') }}
-                message={generalError}
-              />
-            </Notice>
-          )}
-          {isCreateClusterRestricted && (
-            <Notice
-              sx={{ marginBottom: 2 }}
-              text={getRestrictedResourceText({
-                action: 'create',
-                isSingular: false,
-                resourceType: 'LKE Clusters',
-              })}
-              variant="error"
-            />
-          )}
-          {isInterfaceIncompatible && (
-            <Notice sx={{ marginBottom: 2 }} variant="warning">
-              <Typography>
-                Your account’s{' '}
-                <strong>
-                  Network Interface Type setting is incompatible with LKE
-                </strong>
-                . To create a cluster, update this setting to allow the option
-                for Configuration Profile Interfaces.{' '}
-                <Link to={'/account-settings#interface-type'}>
-                  Account settings
-                </Link>
-              </Typography>
-            </Notice>
-          )}
-          <Paper data-qa-label-header>
-            <TextField
-              data-qa-label-input
-              disabled={isCreateClusterRestricted}
-              errorText={errorMap.label}
-              label="Cluster Label"
-              noMarginTop
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateLabel(e.target.value)
-              }
-              value={label || ''}
-            />
-            {isLkeEnterpriseLAFlagEnabled && (
-              <>
-                <Divider sx={{ marginBottom: 4, marginTop: 4 }} />
-                <ClusterTierPanel
-                  handleClusterTierSelection={handleClusterTierSelection}
-                  isUserRestricted={isCreateClusterRestricted}
-                  selectedTier={selectedTier}
-                />
-              </>
-            )}
-            <Divider sx={{ marginTop: 4, marginBottom: 2 }} />
-            <StyledStackWithTabletBreakpoint>
-              <Stack>
-                <RegionSelect
-                  currentCapability={
-                    isLkeEnterpriseLAFeatureEnabled &&
-                    selectedTier === 'enterprise'
-                      ? 'Kubernetes Enterprise'
-                      : 'Kubernetes'
-                  }
-                  disableClearable
-                  disabled={isCreateClusterRestricted}
-                  errorText={errorMap.region}
-                  isGeckoLAEnabled={isGeckoLAEnabled}
-                  onChange={(e, region) => setSelectedRegion(region)}
-                  regions={regionsData}
-                  textFieldProps={{
-                    helperText: <RegionHelperText mb={2} />,
-                    helperTextPosition: 'top',
+      {!permissions.create_lkecluster ? (
+        <Notice
+          sx={{ marginBottom: 2 }}
+          text={getRestrictedResourceText({
+            action: 'create',
+            isSingular: false,
+            resourceType: 'LKE Clusters',
+          })}
+          variant="error"
+        />
+      ) : (
+        <Grid container ref={formContainerRef} spacing={2}>
+          <Grid size={{ lg: 9, md: 12, sm: 12, xs: 12 }}>
+            {generalError && (
+              <Notice variant="error">
+                <ErrorMessage
+                  entity={{ type: 'lkecluster_id' }}
+                  formPayloadValues={{
+                    node_pools: form.getValues('nodePools'),
                   }}
-                  tooltipText={
-                    isLkeEnterpriseLAFeatureEnabled &&
-                    selectedTier === 'enterprise'
-                      ? 'Only regions that support LKE Enterprise clusters are listed.'
-                      : undefined
-                  }
-                  value={selectedRegion?.id || null}
+                  message={generalError}
                 />
-              </Stack>
-              <StyledDocsLinkContainer
-                sx={(theme) => ({ marginTop: theme.spacing(2) })}
-              >
-                <DocsLink
-                  href="https://www.linode.com/pricing"
-                  label={DOCS_LINK_LABEL_DC_PRICING}
-                />
-              </StyledDocsLinkContainer>
-            </StyledStackWithTabletBreakpoint>
-            <Divider sx={{ marginTop: 4, marginBottom: 2 }} />
-            <StyledStackWithTabletBreakpoint>
-              <Stack>
-                <Select
-                  disabled={isCreateClusterRestricted}
-                  errorText={errorMap.k8s_version}
-                  label="Kubernetes Version"
-                  loading={isLoadingVersions}
-                  onChange={(_, selected) => {
-                    setVersion(selected?.value);
-                  }}
-                  options={versions}
-                  placeholder={' '}
-                  sx={{ minWidth: 416 }}
-                  value={versions.find((v) => v.value === version) ?? null}
-                />
-              </Stack>
-              <StyledDocsLinkContainer
-                sx={(theme) => ({ marginTop: theme.spacing(2) })}
-              >
-                <DocsLink
-                  href={CLUSTER_VERSIONS_DOCS_LINK}
-                  label="Kubernetes Versions"
-                />
-              </StyledDocsLinkContainer>
-            </StyledStackWithTabletBreakpoint>
-            {showAPL && (
-              <>
-                <Divider sx={{ marginTop: 4, marginBottom: 2 }} />
-                <StyledStackWithTabletBreakpoint>
-                  <Stack>
-                    <ApplicationPlatform
-                      isEnterpriseTier={selectedTier === 'enterprise'}
-                      isSectionDisabled={!isAPLSupported}
-                      setAPL={setAplEnabled}
-                      setHighAvailability={setHighAvailability}
-                    />
-                  </Stack>
-                </StyledStackWithTabletBreakpoint>
-              </>
+              </Notice>
             )}
-            <Divider
-              sx={{
-                marginBottom: selectedTier === 'enterprise' ? 4 : 2,
-                marginTop: showAPL ? 2 : 4,
-              }}
-            />
-            {selectedTier !== 'enterprise' && (
-              <Box data-testid="ha-control-plane">
-                <HAControlPlane
-                  highAvailabilityPrice={
-                    isErrorKubernetesTypes || !highAvailabilityPrice
-                      ? UNKNOWN_PRICE
-                      : highAvailabilityPrice
-                  }
-                  isErrorKubernetesTypes={isErrorKubernetesTypes}
-                  isLoadingKubernetesTypes={isLoadingKubernetesTypes}
-                  selectedRegionId={selectedRegion?.id}
-                  setHighAvailability={setHighAvailability}
-                />
-              </Box>
+
+            {isInterfaceIncompatible && (
+              <Notice sx={{ marginBottom: 2 }} variant="warning">
+                <Typography>
+                  Your account’s{' '}
+                  <strong>
+                    Network Interface Type setting is incompatible with LKE
+                  </strong>
+                  . To create a cluster, update this setting to allow the option
+                  for Configuration Profile Interfaces.{' '}
+                  <Link to={'/account-settings#interface-type'}>
+                    Account settings
+                  </Link>
+                </Typography>
+              </Notice>
             )}
-            {selectedTier === 'enterprise' && (
-              <ClusterNetworkingPanel
-                selectedRegionId={selectedRegion?.id}
-                subnetErrorText={errorMap.subnet_id}
-                vpcErrorText={errorMap.vpc_id}
+            <Paper data-qa-label-header>
+              <TextField
+                data-qa-label-input
+                errorText={errorMap.label}
+                label="Cluster Label"
+                noMarginTop
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  updateLabel(e.target.value)
+                }
+                value={label || ''}
               />
-            )}
-            <>
+              {isLkeEnterpriseLAFlagEnabled && (
+                <>
+                  <Divider sx={{ marginBottom: 4, marginTop: 4 }} />
+                  <ClusterTierPanel
+                    handleClusterTierSelection={handleClusterTierSelection}
+                    isUserRestricted={false}
+                    selectedTier={selectedTier}
+                  />
+                </>
+              )}
+              <Divider sx={{ marginTop: 4, marginBottom: 2 }} />
+              <StyledStackWithTabletBreakpoint>
+                <Stack>
+                  <RegionSelect
+                    currentCapability={
+                      isLkeEnterpriseLAFeatureEnabled &&
+                      selectedTier === 'enterprise'
+                        ? 'Kubernetes Enterprise'
+                        : 'Kubernetes'
+                    }
+                    disableClearable
+                    errorText={errorMap.region}
+                    isGeckoLAEnabled={isGeckoLAEnabled}
+                    onChange={(e, region) => setSelectedRegion(region)}
+                    regions={regionsData}
+                    textFieldProps={{
+                      helperText: <RegionHelperText mb={2} />,
+                      helperTextPosition: 'top',
+                    }}
+                    tooltipText={
+                      isLkeEnterpriseLAFeatureEnabled &&
+                      selectedTier === 'enterprise'
+                        ? 'Only regions that support LKE Enterprise clusters are listed.'
+                        : undefined
+                    }
+                    value={selectedRegion?.id || null}
+                  />
+                </Stack>
+                <StyledDocsLinkContainer
+                  sx={(theme) => ({ marginTop: theme.spacing(2) })}
+                >
+                  <DocsLink
+                    href="https://www.linode.com/pricing"
+                    label={DOCS_LINK_LABEL_DC_PRICING}
+                  />
+                </StyledDocsLinkContainer>
+              </StyledStackWithTabletBreakpoint>
+              <Divider sx={{ marginTop: 4, marginBottom: 2 }} />
+              <StyledStackWithTabletBreakpoint>
+                <Stack>
+                  <Select
+                    errorText={errorMap.k8s_version}
+                    label="Kubernetes Version"
+                    loading={isLoadingVersions}
+                    onChange={(_, selected) => {
+                      setVersion(selected?.value);
+                    }}
+                    options={versions}
+                    placeholder={' '}
+                    sx={{ minWidth: 416 }}
+                    value={versions.find((v) => v.value === version) ?? null}
+                  />
+                </Stack>
+                <StyledDocsLinkContainer
+                  sx={(theme) => ({ marginTop: theme.spacing(2) })}
+                >
+                  <DocsLink
+                    href={CLUSTER_VERSIONS_DOCS_LINK}
+                    label="Kubernetes Versions"
+                  />
+                </StyledDocsLinkContainer>
+              </StyledStackWithTabletBreakpoint>
+              {showAPL && (
+                <>
+                  <Divider sx={{ marginTop: 4, marginBottom: 2 }} />
+                  <StyledStackWithTabletBreakpoint>
+                    <Stack>
+                      <ApplicationPlatform
+                        isEnterpriseTier={selectedTier === 'enterprise'}
+                        isSectionDisabled={!isAPLSupported}
+                        setAPL={setAplEnabled}
+                        setHighAvailability={setHighAvailability}
+                      />
+                    </Stack>
+                  </StyledStackWithTabletBreakpoint>
+                </>
+              )}
               <Divider
                 sx={{
-                  marginTop: selectedTier === 'enterprise' ? 4 : 2,
-                  marginBottom: 2,
+                  marginBottom: selectedTier === 'enterprise' ? 4 : 2,
+                  marginTop: showAPL ? 2 : 4,
                 }}
               />
-              <ControlPlaneACLPane
-                enableControlPlaneACL={controlPlaneACL}
-                errorText={errorMap.control_plane}
-                handleIPv4Change={(newIpV4Addr: ExtendedIP[]) => {
-                  const validatedIPs = validateIPs(newIpV4Addr, {
-                    allowEmptyAddress: true,
-                    errorMessage: 'Must be a valid IPv4 address.',
-                  });
-                  setIPv4Addr(validatedIPs);
-                }}
-                handleIPv6Change={(newIpV6Addr: ExtendedIP[]) => {
-                  const validatedIPs = validateIPs(newIpV6Addr, {
-                    allowEmptyAddress: true,
-                    errorMessage: 'Must be a valid IPv6 address.',
-                  });
-                  setIPv6Addr(validatedIPs);
-                }}
-                handleIsAcknowledgementChecked={(isChecked: boolean) => {
-                  setIsACLAcknowledgementChecked(isChecked);
-                  setIPv4Addr([stringToExtendedIP('')]);
-                  setIPv6Addr([stringToExtendedIP('')]);
-                }}
-                ipV4Addr={ipV4Addr}
-                ipV6Addr={ipV6Addr}
-                isAcknowledgementChecked={isACLAcknowledgementChecked}
-                selectedTier={selectedTier}
-                setControlPlaneACL={setControlPlaneACL}
-              />
-            </>
+              {selectedTier !== 'enterprise' && (
+                <Box data-testid="ha-control-plane">
+                  <HAControlPlane
+                    highAvailabilityPrice={
+                      isErrorKubernetesTypes || !highAvailabilityPrice
+                        ? UNKNOWN_PRICE
+                        : highAvailabilityPrice
+                    }
+                    isErrorKubernetesTypes={isErrorKubernetesTypes}
+                    isLoadingKubernetesTypes={isLoadingKubernetesTypes}
+                    selectedRegionId={selectedRegion?.id}
+                    setHighAvailability={setHighAvailability}
+                  />
+                </Box>
+              )}
+              {selectedTier === 'enterprise' && (
+                <ClusterNetworkingPanel
+                  selectedRegionId={selectedRegion?.id}
+                  subnetErrorText={errorMap.subnet_id}
+                  vpcErrorText={errorMap.vpc_id}
+                />
+              )}
+              <>
+                <Divider
+                  sx={{
+                    marginTop: selectedTier === 'enterprise' ? 4 : 2,
+                    marginBottom: 2,
+                  }}
+                />
+                <ControlPlaneACLPane
+                  enableControlPlaneACL={controlPlaneACL}
+                  errorText={errorMap.control_plane}
+                  handleIPv4Change={(newIpV4Addr: ExtendedIP[]) => {
+                    const validatedIPs = validateIPs(newIpV4Addr, {
+                      allowEmptyAddress: true,
+                      errorMessage: 'Must be a valid IPv4 address.',
+                    });
+                    setIPv4Addr(validatedIPs);
+                  }}
+                  handleIPv6Change={(newIpV6Addr: ExtendedIP[]) => {
+                    const validatedIPs = validateIPs(newIpV6Addr, {
+                      allowEmptyAddress: true,
+                      errorMessage: 'Must be a valid IPv6 address.',
+                    });
+                    setIPv6Addr(validatedIPs);
+                  }}
+                  handleIsAcknowledgementChecked={(isChecked: boolean) => {
+                    setIsACLAcknowledgementChecked(isChecked);
+                    setIPv4Addr([stringToExtendedIP('')]);
+                    setIPv6Addr([stringToExtendedIP('')]);
+                  }}
+                  ipV4Addr={ipV4Addr}
+                  ipV6Addr={ipV6Addr}
+                  isAcknowledgementChecked={isACLAcknowledgementChecked}
+                  selectedTier={selectedTier}
+                  setControlPlaneACL={setControlPlaneACL}
+                />
+              </>
 
-            <Divider sx={{ marginBottom: 4, marginTop: 4 }} />
-            <NodePoolPanel
-              apiError={errorMap.node_pools}
-              handleConfigurePool={handleOpenNodePoolConfigDrawer}
-              hasSelectedRegion={hasSelectedRegion}
-              isAPLEnabled={aplEnabled}
-              isPlanPanelDisabled={isPlanPanelDisabled}
-              isSelectedRegionEligibleForPlan={isSelectedRegionEligibleForPlan}
-              regionsData={regionsData}
-              selectedRegionId={selectedRegion?.id}
-              selectedTier={selectedTier}
-              types={typesData || []}
-              typesError={
-                typesError
-                  ? getAPIErrorOrDefault(
-                      typesError,
-                      'Error loading Linode type information.'
-                    )[0].reason
+              <Divider sx={{ marginBottom: 4, marginTop: 4 }} />
+              <NodePoolPanel
+                apiError={errorMap.node_pools}
+                handleConfigurePool={handleOpenNodePoolConfigDrawer}
+                hasSelectedRegion={hasSelectedRegion}
+                isAPLEnabled={aplEnabled}
+                isPlanPanelDisabled={isPlanPanelDisabled}
+                isSelectedRegionEligibleForPlan={
+                  isSelectedRegionEligibleForPlan
+                }
+                regionsData={regionsData}
+                selectedRegionId={selectedRegion?.id}
+                selectedTier={selectedTier}
+                types={typesData || []}
+                typesError={
+                  typesError
+                    ? getAPIErrorOrDefault(
+                        typesError,
+                        'Error loading Linode type information.'
+                      )[0].reason
+                    : undefined
+                }
+                typesLoading={typesLoading}
+              />
+            </Paper>
+          </Grid>
+          <Grid
+            data-testid="kube-checkout-bar"
+            size={{ lg: 3, md: 12, sm: 12, xs: 12 }}
+          >
+            <KubeCheckoutBar
+              createCluster={createCluster}
+              enterprisePrice={
+                isLkeEnterpriseLAFeatureEnabled &&
+                selectedTier === 'enterprise' &&
+                lkeEnterpriseType?.price.monthly
+                  ? lkeEnterpriseType?.price.monthly
                   : undefined
               }
-              typesLoading={typesLoading}
+              handleConfigurePool={handleOpenNodePoolConfigDrawer}
+              hasAgreed={hasAgreed}
+              highAvailability={highAvailability}
+              highAvailabilityPrice={
+                isErrorKubernetesTypes || !highAvailabilityPrice
+                  ? UNKNOWN_PRICE
+                  : highAvailabilityPrice
+              }
+              isInterfaceIncompatible={isInterfaceIncompatible}
+              pools={nodePools}
+              region={selectedRegion?.id}
+              regionsData={regionsData}
+              submitting={submitting}
+              toggleHasAgreed={toggleHasAgreed}
+              updateFor={[
+                hasAgreed,
+                highAvailability,
+                selectedRegion?.id,
+                nodePools,
+                submitting,
+                typesData,
+                createCluster,
+              ]}
             />
-          </Paper>
+          </Grid>
         </Grid>
-        <Grid
-          data-testid="kube-checkout-bar"
-          size={{ lg: 3, md: 12, sm: 12, xs: 12 }}
-        >
-          <KubeCheckoutBar
-            createCluster={createCluster}
-            enterprisePrice={
-              isLkeEnterpriseLAFeatureEnabled &&
-              selectedTier === 'enterprise' &&
-              lkeEnterpriseType?.price.monthly
-                ? lkeEnterpriseType?.price.monthly
-                : undefined
-            }
-            handleConfigurePool={handleOpenNodePoolConfigDrawer}
-            hasAgreed={hasAgreed}
-            highAvailability={highAvailability}
-            highAvailabilityPrice={
-              isErrorKubernetesTypes || !highAvailabilityPrice
-                ? UNKNOWN_PRICE
-                : highAvailabilityPrice
-            }
-            isInterfaceIncompatible={isInterfaceIncompatible}
-            pools={nodePools}
-            region={selectedRegion?.id}
-            regionsData={regionsData}
-            submitting={submitting}
-            toggleHasAgreed={toggleHasAgreed}
-            updateFor={[
-              hasAgreed,
-              highAvailability,
-              selectedRegion?.id,
-              nodePools,
-              submitting,
-              typesData,
-              createCluster,
-            ]}
-          />
-        </Grid>
-      </Grid>
+      )}
       <NodePoolConfigDrawer
         mode={nodePoolConfigDrawerMode}
         onClose={() => setIsNodePoolConfigDrawerOpen(false)}

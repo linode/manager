@@ -1,4 +1,5 @@
 import { Spacing, Typography } from '@akamai/cds-tokens';
+import { useSearch } from '@tanstack/react-router';
 import * as React from 'react';
 
 import styles from '../../Shared/global.module.css';
@@ -9,12 +10,12 @@ import { Paper } from '../Paper/Paper';
 import { Permissions } from '../Permissions/Permissions';
 import { type ExtendedRole, getFacadeRoleDescription } from '../utilities';
 
-import type { DrawerModes, EntitiesOption, ExtendedRoleView } from '../types';
+import type { IAMAction } from '../../routes';
+import type { EntitiesOption, ExtendedRoleView } from '../types';
 
 interface Props {
   errorText?: string;
   hideDetails?: boolean;
-  mode?: DrawerModes;
   onChange?: (value: EntitiesOption[]) => void;
   role: ExtendedRole | ExtendedRoleView | undefined;
   showName?: boolean;
@@ -25,13 +26,16 @@ interface Props {
 export const AssignedPermissionsPanel = ({
   errorText,
   hideDetails,
-  mode,
   onChange,
   role,
   showName,
   style,
   value,
 }: Props) => {
+  const { action: mode }: { action: IAMAction } = useSearch({
+    strict: false,
+  });
+
   if (!role) {
     return null;
   }
