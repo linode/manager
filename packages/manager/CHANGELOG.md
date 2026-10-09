@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Rename "Akamai Inference Cloud" to "Akamai Inference" in the Model Playground empty state ([#856](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/856))
 - Update Token Limit widget title to "Monthly Usage Limit Status" ([#863](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/863))
 - Refine Inference Platform beta UI copy and labels ([#882](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/882))
+- Endpoint type selector ([#853](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/853))
+- Moved quickstart section above fold and added links ([#887](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/887))
+- Pull API keys from env in Code snippets ([#889](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/889))
+- Hide Dashboard Usage chart for new users ([#894](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/894))
 
 ### Fixed:
 
@@ -25,6 +29,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Rollup in single kpi charts and ai to inference rename in resources selection in cloudpulse metrics ([#879](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/879))
 - Show pricing (Input, Output, and Cached) on Model Library cards when backed by the real API ([#884](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/884))
 - Fixed long selected model names overlapping the dropdown chevron in the Inference Playground ([#883](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/883))
+- UIE-12889 - VPC subnet drawer title overlap ([#818](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/818))
+- Access control dropdown max width ([#827](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/827))
+- Linode volumes table ([#845](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/845))
+- Made Bucket optional when creating support ticket for Object storage ([#873](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/873))
+- Show pricing in the Model Library row view when backed by the real API ([#893](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/893))
+Feature a curated set of models on the Serverless dashboard ([#893](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/893))
+- Always show the Token Limits widget on the Inference Platform Usage tab when the beta flag is enabled, displaying an empty bar with `--%` when no usage data is available ([#895](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/895))
+
 
 ### Tech Stories:
 
