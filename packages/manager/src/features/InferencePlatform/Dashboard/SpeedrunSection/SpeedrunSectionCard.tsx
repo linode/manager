@@ -9,6 +9,11 @@ export interface SpeedrunStep {
 }
 
 interface SpeedrunSectionCardProps {
+  /** Anchor target for the clickable card (only used when `isLink`). */
+  href?: string;
+  /** Renders the card as a clickable link that highlights with the step's accent colour on hover. */
+  isLink?: boolean;
+  onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
   step: SpeedrunStep;
   stepNumber: number;
 }
@@ -16,14 +21,25 @@ interface SpeedrunSectionCardProps {
 const stepColorClasses = [styles.stepOne, styles.stepTwo, styles.stepThree];
 
 export const SpeedrunSectionCard = ({
+  href,
+  isLink = false,
+  onClick,
   step,
   stepNumber,
 }: SpeedrunSectionCardProps) => {
   const colorClass =
     stepColorClasses[(stepNumber - 1) % stepColorClasses.length];
 
-  return (
-    <Box className={`${styles.speedrunSectionCardWrapper} ${colorClass}`}>
+  const wrapperClassName = [
+    styles.speedrunSectionCardWrapper,
+    colorClass,
+    isLink ? styles.isLink : undefined,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const content = (
+    <>
       <Box className={styles.speedrunSectionCardTab} />
       <Paper className={styles.speedrunSectionCard}>
         <Stack className={styles.speedrunSectionCardContent}>
@@ -50,6 +66,21 @@ export const SpeedrunSectionCard = ({
           </Stack>
         </Stack>
       </Paper>
-    </Box>
+    </>
   );
+
+  if (isLink) {
+    return (
+      <a
+        aria-label={step.title}
+        className={wrapperClassName}
+        href={href}
+        onClick={onClick}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return <Box className={wrapperClassName}>{content}</Box>;
 };

@@ -1,5 +1,7 @@
+import { Spacing } from '@akamai/cds-tokens';
 // Pure, stateless helpers shared between AreaChart and BarChart.
 import { DateTime } from 'luxon';
+import type { CSSProperties } from 'react';
 
 import type { DataSet } from './chartTypes';
 
@@ -8,6 +10,18 @@ export const CHART_LEGEND_STYLES = {
   bottom: 0,
   left: 0,
   width: '100%',
+};
+
+export const CHART_LEGEND_ROW_STYLES = {
+  cursor: 'pointer',
+  display: 'inline-block',
+  marginTop: Spacing.S16,
+};
+
+export const CHART_LEGEND_WRAPPER_STYLES: CSSProperties = {
+  paddingTop: Spacing.S8,
+  overflowY: 'auto',
+  scrollbarWidth: 'thin',
 };
 
 // Whether axes should be hidden because there's no data to plot.

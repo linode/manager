@@ -1,3 +1,4 @@
+import { useInferenceModelDetailQuery } from '@linode/queries';
 import { useTheme } from '@linode/ui';
 import { useNavigate } from '@tanstack/react-router';
 import React from 'react';
@@ -6,6 +7,7 @@ import { Skeleton } from 'src/components/Skeleton';
 import { useFlags } from 'src/hooks/useFlags';
 
 import { InferenceLogo } from '../../InferenceLogo';
+import { mergeInferenceModel } from '../../ModelLibrary/modelLibraryUtils';
 import { Box } from '../Box/Box';
 import { ModelFeatureChip } from '../ModelFeatureChip';
 import { Paper } from '../Paper/Paper';
@@ -31,6 +33,36 @@ export const ModelCard = ({ model, location }: ModelCardProps) => {
   // Model Details is gated behind the 2026 beta features flag. When the flag
   // is off, the card is not clickable and no navigation happens.
   const isDetailsEnabled = Boolean(flags.inferencePlatform2026Beta);
+
+  // The list endpoint (`GET /inference/models`) does not return `prices`, so
+  // card pricing is missing when backed by the real API (mocks return it on
+  // both endpoints). When pricing is absent, fetch the per-model detail
+  // endpoint (which does include `prices`) to fill it in. Gated on the beta
+  // flag, since the detail endpoint is beta-only.
+  const hasListPricing =
+    model.priceInputPerMillion !== undefined &&
+    model.priceOutputPerMillion !== undefined;
+
+  const { data: detailModel } = useInferenceModelDetailQuery(
+    model.id,
+    isDetailsEnabled && !hasListPricing && Boolean(model.id)
+  );
+
+  const mergedDetail = React.useMemo(
+    () => (detailModel ? mergeInferenceModel(detailModel) : undefined),
+    [detailModel]
+  );
+
+  // Prefer list pricing; fall back to detail-endpoint pricing when available.
+  const priceInputPerMillion = hasListPricing
+    ? model.priceInputPerMillion
+    : mergedDetail?.priceInputPerMillion;
+  const priceOutputPerMillion = hasListPricing
+    ? model.priceOutputPerMillion
+    : mergedDetail?.priceOutputPerMillion;
+  const priceInputCachedPerMillion = hasListPricing
+    ? model.priceInputCachedPerMillion
+    : mergedDetail?.priceInputCachedPerMillion;
 
   const navigateToModelDetails = () => {
     if (!isDetailsEnabled) {
@@ -160,12 +192,12 @@ export const ModelCard = ({ model, location }: ModelCardProps) => {
         </Stack>
 
         {/* Pricing - only show if pricing data is available */}
-        {model.priceInputPerMillion !== undefined &&
-          model.priceOutputPerMillion !== undefined && (
+        {priceInputPerMillion !== undefined &&
+          priceOutputPerMillion !== undefined && (
             <ModelPricing
-              priceInputCachedPerMillion={model.priceInputCachedPerMillion}
-              priceInputPerMillion={model.priceInputPerMillion}
-              priceOutputPerMillion={model.priceOutputPerMillion}
+              priceInputCachedPerMillion={priceInputCachedPerMillion}
+              priceInputPerMillion={priceInputPerMillion}
+              priceOutputPerMillion={priceOutputPerMillion}
             />
           )}
       </Stack>

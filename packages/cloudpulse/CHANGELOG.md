@@ -1,3 +1,10 @@
+## [2026-10-13] - v1.4.0
+
+
+### Tech Stories:
+
+- Bump Axios from 1.18.0 to 1.20.0 and Vite from 8.3.0 to 8.3.3 ([#881](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/881))
+
 ## [2026-09-28] - v1.3.0
 
 ### Tech Stories:

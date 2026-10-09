@@ -82,7 +82,7 @@ export const useUpdateUserMutation = (username: string) => {
     mutationFn: (data) => updateUser(username, data),
     onSuccess(user) {
       queryClient.invalidateQueries({
-        queryKey: accountQueries.users._ctx.paginated._def,
+        queryKey: accountQueries.users.queryKey,
       });
       queryClient.invalidateQueries({
         queryKey: delegationQueries.childAccounts._def,
@@ -116,7 +116,7 @@ export const useAccountUserDeleteMutation = (username: string) => {
     mutationFn: () => deleteUser(username),
     onSuccess() {
       queryClient.invalidateQueries({
-        queryKey: accountQueries.users._ctx.paginated._def,
+        queryKey: accountQueries.users.queryKey,
       });
       queryClient.invalidateQueries({
         queryKey: delegationQueries.childAccounts._def,
@@ -155,7 +155,7 @@ export const useCreateUserMutation = () => {
     mutationFn: (data) => createUser(data),
     onSuccess: (user) => {
       queryClient.invalidateQueries({
-        queryKey: accountQueries.users._ctx.paginated._def,
+        queryKey: accountQueries.users.queryKey,
       });
 
       queryClient.setQueryData(

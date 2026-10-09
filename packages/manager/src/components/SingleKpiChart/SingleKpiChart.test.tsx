@@ -7,9 +7,11 @@ import { SingleKpiChart } from './SingleKpiChart';
 
 import type { SingleMetricChartProps } from './SingleKpiChart';
 
+const KPI_LABEL = 'CPU Usage(%)';
+
 describe('SingleMetricCellChart', () => {
   const defaultProps: SingleMetricChartProps = {
-    label: 'CPU Usage(%)',
+    label: KPI_LABEL,
     periodLabel: 'Last 24 Hours',
     value: 45.2,
     chartData: [
@@ -22,18 +24,18 @@ describe('SingleMetricCellChart', () => {
     renderWithTheme(<SingleKpiChart {...defaultProps} />);
 
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
-      'CPU Usage(%)'
+      KPI_LABEL
     );
     screen.getByText('45.2');
     screen.getByText('Last 24 Hours');
-    screen.getByLabelText('single-metric-chart-container - CPU Usage(%)');
+    screen.getByLabelText(`single-metric-chart-container - ${KPI_LABEL}`);
   });
 
-  it('renders progress indicator and hides content when isLoading is true', () => {
+  it('renders the label above the progress indicator when loading', () => {
     renderWithTheme(<SingleKpiChart {...defaultProps} isLoading />);
 
-    // Primary content should not be displayed
-    expect(screen.queryByText('CPU Usage(%)')).not.toBeInTheDocument();
+    screen.getByText(KPI_LABEL);
+    screen.getByRole('progressbar');
     expect(screen.queryByText('45.2')).not.toBeInTheDocument();
   });
 

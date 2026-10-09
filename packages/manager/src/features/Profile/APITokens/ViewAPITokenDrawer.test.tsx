@@ -26,8 +26,14 @@ vi.mock('@linode/queries', async () => {
 
 // The account factory includes the 'AI Inference' capability by default, which
 // is required (along with the feature flag) for the Inference scope to render.
+// We add the 'NAT Gateway' capability here so tests can enable the NAT Gateways
+// scope via the feature flag alone.
 beforeEach(() => {
-  queryMocks.useAccount.mockReturnValue({ data: accountFactory.build() });
+  queryMocks.useAccount.mockReturnValue({
+    data: accountFactory.build({
+      capabilities: ['AI Inference', 'NAT Gateway'],
+    }),
+  });
 });
 
 // TODO: Parent/Child - add back after API code is in prod. Replace basePerms with nonParentPerms.
@@ -61,7 +67,10 @@ describe('View API Token Drawer', () => {
     });
 
     const { getByTestId } = renderWithTheme(<ViewAPITokenDrawer {...props} />, {
-      flags: { inferencePlatform: true },
+      flags: {
+        inferencePlatform: true,
+        natgateway: { beta: false, enabled: true, ga: true },
+      },
     });
     for (const permissionName of basePerms) {
       expect(getByTestId(`perm-${permissionName}`)).toHaveAttribute(
@@ -79,7 +88,12 @@ describe('View API Token Drawer', () => {
 
     const { getByTestId } = renderWithTheme(
       <ViewAPITokenDrawer {...props} token={limitedToken} />,
-      { flags: { inferencePlatform: true } }
+      {
+        flags: {
+          inferencePlatform: true,
+          natgateway: { beta: false, enabled: true, ga: true },
+        },
+      }
     );
     for (const permissionName of basePerms) {
       expect(getByTestId(`perm-${permissionName}`)).toHaveAttribute(
@@ -100,7 +114,12 @@ describe('View API Token Drawer', () => {
         {...props}
         token={appTokenFactory.build({ scopes: 'account:read_write' })}
       />,
-      { flags: { inferencePlatform: true } }
+      {
+        flags: {
+          inferencePlatform: true,
+          natgateway: { beta: false, enabled: true, ga: true },
+        },
+      }
     );
     for (const permissionName of basePerms) {
       // We only expect account to have read/write for this test
@@ -123,10 +142,15 @@ describe('View API Token Drawer', () => {
         {...props}
         token={appTokenFactory.build({
           scopes:
-            'databases:read_only domains:read_write child_account:read_write events:read_write firewall:read_write images:read_write ips:read_write linodes:read_only lke:read_only longview:read_write monitor:read_only nodebalancers:read_write object_storage:read_only stackscripts:read_write volumes:read_only vpc:read_write',
+            'databases:read_only domains:read_write child_account:read_write events:read_write firewall:read_write images:read_write ips:read_write linodes:read_only lke:read_only longview:read_write monitor:read_only natgateways:read_write nodebalancers:read_write object_storage:read_only stackscripts:read_write volumes:read_only vpc:read_write',
         })}
       />,
-      { flags: { inferencePlatform: true } }
+      {
+        flags: {
+          inferencePlatform: true,
+          natgateway: { beta: false, enabled: true, ga: true },
+        },
+      }
     );
 
     const expectedScopeLevels = {
@@ -143,6 +167,7 @@ describe('View API Token Drawer', () => {
       lke: 1,
       longview: 2,
       monitor: 1,
+      natgateways: 2,
       nodebalancers: 2,
       object_storage: 1,
       stackscripts: 2,
@@ -214,6 +239,44 @@ describe('View API Token Drawer', () => {
       );
       const inferenceScope = queryByText('Inference');
       expect(inferenceScope).not.toBeInTheDocument();
+    });
+  });
+
+  describe('NAT Gateways scope visibility', () => {
+    const tokenWithNATGateways = appTokenFactory.build({
+      label: 'token-with-natgateways',
+      scopes: 'natgateways:read_write',
+    });
+
+    it('should show the NAT Gateways scope when the feature is enabled', () => {
+      const { getByText } = renderWithTheme(
+        <ViewAPITokenDrawer {...props} token={tokenWithNATGateways} />,
+        { flags: { natgateway: { beta: false, enabled: true, ga: true } } }
+      );
+      const natGatewaysScope = getByText('NAT Gateways');
+      expect(natGatewaysScope).toBeInTheDocument();
+    });
+
+    it('should not show the NAT Gateways scope when the feature flag is disabled', () => {
+      const { queryByText } = renderWithTheme(
+        <ViewAPITokenDrawer {...props} token={tokenWithNATGateways} />,
+        { flags: { natgateway: { beta: false, enabled: false, ga: true } } }
+      );
+      const natGatewaysScope = queryByText('NAT Gateways');
+      expect(natGatewaysScope).not.toBeInTheDocument();
+    });
+
+    it('should not show the NAT Gateways scope when the account lacks the capability', () => {
+      queryMocks.useAccount.mockReturnValue({
+        data: accountFactory.build({ capabilities: ['AI Inference'] }),
+      });
+
+      const { queryByText } = renderWithTheme(
+        <ViewAPITokenDrawer {...props} token={tokenWithNATGateways} />,
+        { flags: { natgateway: { beta: false, enabled: true, ga: true } } }
+      );
+      const natGatewaysScope = queryByText('NAT Gateways');
+      expect(natGatewaysScope).not.toBeInTheDocument();
     });
   });
 });

@@ -17,7 +17,12 @@ import MetricsDisplay from 'src/components/LineGraph/MetricsDisplay';
 import { StyledBottomLegend } from 'src/features/NodeBalancers/NodeBalancerDetail/NodeBalancerSummary/TablesPanel';
 
 import { useTooltipWrapper } from '../chartHooks';
-import { formatXAxisTick, getHideAxis } from '../chartUtils';
+import {
+  CHART_LEGEND_ROW_STYLES,
+  CHART_LEGEND_WRAPPER_STYLES,
+  formatXAxisTick,
+  getHideAxis,
+} from '../chartUtils';
 import { CustomChartTooltip } from '../CustomChartTooltip';
 import { generate12HourTicks, humanizeLargeData } from './utils';
 
@@ -218,7 +223,12 @@ export const AreaChart = (props: BaseChartProps) => {
           {showLegend && !legendRows && (
             <Legend
               formatter={(value) => (
-                <span style={{ color: theme.color.label, cursor: 'pointer' }}>
+                <span
+                  style={{
+                    color: theme.color.label,
+                    ...CHART_LEGEND_ROW_STYLES,
+                  }}
+                >
                   {value}
                 </span>
               )}
@@ -228,7 +238,11 @@ export const AreaChart = (props: BaseChartProps) => {
                   handleLegendClick(dataKey as string);
                 }
               }}
-              wrapperStyle={legendStyles}
+              wrapperStyle={{
+                ...legendStyles,
+                maxHeight: legendHeight,
+                ...CHART_LEGEND_WRAPPER_STYLES,
+              }}
             />
           )}
           {showLegend && legendRows && (

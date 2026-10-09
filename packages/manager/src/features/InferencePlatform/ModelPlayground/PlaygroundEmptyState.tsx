@@ -120,7 +120,7 @@ export const PlaygroundEmptyState = () => {
                   width: 'auto',
                 }}
               />
-              Akamai Inference Cloud
+              Akamai Inference
             </Box>
           </Typography>
         )}

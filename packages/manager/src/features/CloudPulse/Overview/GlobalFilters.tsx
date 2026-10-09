@@ -236,7 +236,7 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
           marginBottom={0}
           marginTop={0}
           px={{ lg: 2 }}
-          py={{ lg: 1 }}
+          py={{ lg: 0 }}
         >
           <CloudPulseDashboardSelect
             defaultValue={preferences?.dashboardId}
@@ -271,6 +271,9 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
                 disabled={!selectedDashboard}
                 onClick={handleGlobalRefresh}
                 size="small"
+                sx={{
+                  marginTop:1
+                }}
               >
                 <Reload height="24px" width="24px" />
               </IconButton>
@@ -289,6 +292,9 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
                   loading={isDownloadingPdf}
                   onClick={handleDownloadPDF}
                   size="small"
+                  sx={{
+                    marginTop: 1
+                  }}
                 >
                   <DownloadIcon height="24px" width="24px" />
                 </IconButton>
@@ -314,7 +320,7 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
           <Divider
             sx={(theme) => ({
               borderColor: theme.color.grey5,
-              margin: 0,
+              marginTop: 1,
             })}
           />
         </GridLegacy>

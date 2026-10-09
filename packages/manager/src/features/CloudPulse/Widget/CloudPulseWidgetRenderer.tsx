@@ -219,10 +219,8 @@ export const RenderWidgets = React.memo(
                   data-qa-id={`cloud-pulse-single-cell-widget-${widget.label}`}
                   key={index}
                   sx={{
-                    borderRadius: 1,
                     minWidth: 0,
                     width: '100%',
-                    boxShadow: '0px 8px 20px rgba(0, 0, 0, 0.1)',
                   }}
                 >
                   <CloudPulseSingleCellWidget

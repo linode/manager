@@ -416,7 +416,8 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
 
   const handleDimensionFiltersChange = React.useCallback(
     (selectedFilters: MetricsDimensionFilter[]) => {
-      if (savePref) {
+      if (savePref && serviceType !== 'inference') {
+        // we don't have dimension filters for inference service
         updatePreferences(widget.label, {
           filters: selectedFilters
             .map((filter) => {
@@ -439,7 +440,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
       }
       setDimensionFilters(selectedFilters);
     },
-    [savePref, updatePreferences, widget.label]
+    [savePref, serviceType, updatePreferences, widget.label]
   );
 
   const handleZoomStateChange = React.useCallback(
@@ -617,14 +618,17 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                   display: 'flex',
                   flex: isMaximizedWidget ? '0 0 auto' : 1,
                   gap: 1,
-                  minWidth: 0,
+                  minWidth: {
+                    sm: isMaximizedWidget ? 0 : 200,
+                    xs: 0,
+                  },
                 }}
               >
                 <Typography
                   marginLeft={1}
                   sx={{
                     fontSize: Font.FontSize.Xs,
-                    flex: isMaximizedWidget ? '0 0 auto' : 1,
+                    flex: isMaximizedWidget ? '0 0 auto' : '0 1 auto',
                     minWidth: 0,
                     overflow: isMaximizedWidget ? 'visible' : 'hidden',
                     textOverflow: isMaximizedWidget ? 'unset' : 'clip',

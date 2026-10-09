@@ -42,6 +42,7 @@ export const providerIcon = (
     case 'openai':
       return OpenAI;
 
+    case 'zhipu':
     case 'zhipuai':
       return Zhipu;
 
@@ -99,6 +100,7 @@ export const providerIconStyles = (
         '--open-ai-dark': 'hsl(255, 0%, 0%)',
       };
 
+    case 'zhipu':
     case 'zhipuai':
       return {
         '--color-a':
@@ -123,12 +125,16 @@ export const modelIcon = (
     case 'deepseek':
       return Deepseek;
 
+    case 'gemma':
     case 'gemma4':
       return Gemma;
 
+    case 'glm':
     case 'glm5':
+    case 'zhipu':
       return Zhipu;
 
+    case 'meta':
     case 'metaLlama':
       return Meta;
 
@@ -159,6 +165,7 @@ export const modelIconStyles = (modelLogo: string, cmTheme: Theme): object => {
             : 'hsl(220, 100%, 65%)',
       };
 
+    case 'gemma':
     case 'gemma4':
       return {
         '--color-a':
@@ -175,7 +182,9 @@ export const modelIconStyles = (modelLogo: string, cmTheme: Theme): object => {
             : 'hsl(224.6, 100%, 96%)',
       };
 
+    case 'glm':
     case 'glm5':
+    case 'zhipu':
       return {
         '--color-a':
           cmTheme.palette.mode === 'light'
@@ -187,6 +196,7 @@ export const modelIconStyles = (modelLogo: string, cmTheme: Theme): object => {
             : 'hsl(210.1, 0%, 99.99%)',
       };
 
+    case 'meta':
     case 'metaLlama':
       return {
         '--color-a':

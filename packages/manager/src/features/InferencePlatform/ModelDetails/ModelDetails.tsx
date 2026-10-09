@@ -46,7 +46,7 @@ export const ModelDetails = () => {
   const isBetaEnabled = Boolean(flags.inferencePlatform2026Beta);
 
   // The Model Details page is driven by the per-model detail endpoint
-  // (`GET /v4beta/inference/models/:id/detail`), which returns the rich
+  // (`GET /v4beta/inference/models/:id/details`), which returns the rich
   // `more_info`, `license`, `limits`, `performance`, etc. fields not
   // available on the list endpoint.
   const { data: apiModel, isLoading } = useInferenceModelDetailQuery(

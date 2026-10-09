@@ -91,6 +91,7 @@ export const GlobalFilterGroupByRenderer = (
             color: isSelected
               ? theme.tokens.component.Button.Primary.Hover.Background
               : 'inherit',
+            marginTop: 1,
           })}
         >
           <GroupByIcon height="24px" width="24px" />

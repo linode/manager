@@ -3,20 +3,19 @@ import { Spacing } from '@akamai/cds-tokens';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useCloudPulseContext } from '../Context/useCloudPulseContext';
+import { useAclpPreference } from '../Utils/UserPreference';
 import { CloudPulseWidgetGroupToggles } from './CloudPulseWidgetGroupToggles';
 import { RenderWidgets } from './CloudPulseWidgetRenderer';
 
 import type { WidgetProps } from './CloudPulseWidgetRenderer';
-import type { WidgetGroup, Widgets } from '@linode/api-v4';
 import './CloudPulseWidgetGroupToggles.css';
 
+import type { WidgetGroup, Widgets } from '@linode/api-v4';
+
 export const CloudPulseWidgetGroups = React.memo((props: WidgetProps) => {
-  const { dashboard } = props;
+  const { dashboard, preferences, savePref } = props;
   const { setActiveWidgetGroup } = useCloudPulseContext();
-  const [activeTabIndex, setActiveTabIndex] = useState(0);
-  const [visitedGroupIndexes, setVisitedGroupIndexes] = useState<Set<number>>(
-    () => new Set([0])
-  );
+  const { updateGlobalFilterPreference } = useAclpPreference();
 
   // Single-pass processing: Sort widgets, build grouping Map, and derive names list
   const { sortedDashboard, widgetGroupNames, widgetGroups } = useMemo(() => {
@@ -65,33 +64,67 @@ export const CloudPulseWidgetGroups = React.memo((props: WidgetProps) => {
     [dashboard.widget_groups]
   );
 
-  // Bounds-check tab index
-  const activeWidgetGroupIndex =
-    activeTabIndex < widgetGroupNames.length ? activeTabIndex : 0;
+  const [activeWidgetGroupName, setActiveWidgetGroupName] = useState(
+    savePref ? (preferences?.widgetGroup?.name ?? '') : ''
+  );
+  const [visitedWidgetGroups, setVisitedWidgetGroups] = useState<Set<string>>(
+    () => new Set()
+  );
+
+  const resolvedActiveWidgetGroupName = widgetGroupNames.includes(
+    activeWidgetGroupName
+  )
+    ? activeWidgetGroupName
+    : widgetGroupNames[0];
+
+  useEffect(() => {
+    if (savePref) {
+      setActiveWidgetGroupName(preferences?.widgetGroup?.name ?? '');
+    }
+  }, [preferences?.widgetGroup?.name, savePref]);
+
+  useEffect(() => {
+    if (!resolvedActiveWidgetGroupName) {
+      return;
+    }
+
+    setVisitedWidgetGroups((previousGroups) =>
+      previousGroups.has(resolvedActiveWidgetGroupName)
+        ? previousGroups
+        : new Set(previousGroups).add(resolvedActiveWidgetGroupName)
+    );
+  }, [resolvedActiveWidgetGroupName]);
 
   // Sync tab change and visited status in a single state pass
   const handleTabsChange = useCallback(
     (event: CustomEvent<{ index: number }>) => {
-      const newIndex = event.detail.index;
-      setActiveTabIndex(newIndex);
-      setVisitedGroupIndexes((prev) =>
-        prev.has(newIndex) ? prev : new Set(prev).add(newIndex)
+      const selectedWidgetGroupName = widgetGroupNames[event.detail.index];
+      if (!selectedWidgetGroupName) {
+        return;
+      }
+
+      setActiveWidgetGroupName(selectedWidgetGroupName);
+      setVisitedWidgetGroups((previousGroups) =>
+        previousGroups.has(selectedWidgetGroupName)
+          ? previousGroups
+          : new Set(previousGroups).add(selectedWidgetGroupName)
       );
+
+      if (savePref) {
+        updateGlobalFilterPreference({
+          widgetGroup: { name: selectedWidgetGroupName },
+        });
+      }
     },
-    []
+    [savePref, updateGlobalFilterPreference, widgetGroupNames]
   );
 
   // Sync active group to Context
   useEffect(() => {
     setActiveWidgetGroup(
-      widgetGroups ? widgetGroupNames[activeWidgetGroupIndex] : undefined
+      widgetGroups ? resolvedActiveWidgetGroupName : undefined
     );
-  }, [
-    activeWidgetGroupIndex,
-    setActiveWidgetGroup,
-    widgetGroupNames,
-    widgetGroups,
-  ]);
+  }, [resolvedActiveWidgetGroupName, setActiveWidgetGroup, widgetGroups]);
 
   if (!widgetGroups) {
     return <RenderWidgets {...props} dashboard={sortedDashboard} />;
@@ -104,9 +137,9 @@ export const CloudPulseWidgetGroups = React.memo((props: WidgetProps) => {
       style={{ width: '100%' }}
       tabMaxWidth={420}
     >
-      {widgetGroupNames.map((groupName, index) => {
-        const isActive = activeWidgetGroupIndex === index;
-        const isVisited = visitedGroupIndexes.has(index);
+      {widgetGroupNames.map((groupName) => {
+        const isActive = resolvedActiveWidgetGroupName === groupName;
+        const isVisited = isActive || visitedWidgetGroups.has(groupName);
 
         return (
           <Tab
@@ -125,6 +158,7 @@ export const CloudPulseWidgetGroups = React.memo((props: WidgetProps) => {
                 <CloudPulseWidgetGroupToggles
                   {...props}
                   isActiveGroup={isActive}
+                  savePref={savePref}
                   toggles={widgetGroupMaps.get(groupName)?.options?.toggles}
                   widgetGroup={groupName}
                   widgetGroups={widgetGroups}

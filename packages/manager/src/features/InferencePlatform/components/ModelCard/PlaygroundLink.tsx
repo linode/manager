@@ -17,7 +17,7 @@ export const PlaygroundLink = ({ modelId }: PlaygroundLinkProps) => {
       to="/inference-platform/model-playground"
     >
       <span className={styles.content}>
-        <span className={styles.text}>Playground</span>
+        <span className={styles.text}>Try in Playground</span>
         <LeftArrowIcon className={styles.arrow} height={18} width={18} />
       </span>
     </Link>

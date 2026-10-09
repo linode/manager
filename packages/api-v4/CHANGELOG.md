@@ -1,3 +1,15 @@
+## [2026-10-13] - v0.166.0
+
+
+### Tech Stories:
+
+- Bump Axios from 1.18.0 to 1.20.0 and concurrently from 10.0.4 to 10.0.5 ([#881](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/881))
+
+### Upcoming Features:
+
+- New widget group preference type for storing widget groups and tabs in cloudpulse metrics ([#852](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/852))
+- Update getInferenceModelsResourcePage to return ResourcePage<InferenceModels> instead of ResourcePage<InferenceModelsResponse> ([#867](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/867))
+
 ## [2026-09-28] - v0.165.0
 
 ### Added:
