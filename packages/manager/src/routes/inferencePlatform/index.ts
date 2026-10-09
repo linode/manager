@@ -1,4 +1,10 @@
+import { inferenceQueries } from '@linode/queries';
 import { createRoute, redirect } from '@tanstack/react-router';
+
+import {
+  ENGAGEMENT_API_KEYS_PARAMS,
+  ENGAGEMENT_USAGE_REQUEST,
+} from 'src/features/InferencePlatform/hooks/useHasInferenceEngagement';
 
 import { rootRoute } from '../root';
 import { InferencePlatformRoute } from './InferencePlatformRoute';
@@ -23,6 +29,17 @@ const inferencePlatformIndexRoute = createRoute({
 
 const inferencePlatformDashboardRoute = createRoute({
   getParentRoute: () => inferencePlatformRoute,
+  // Warm the engagement-gate queries during navigation so the Token Usage
+  // chart's visibility resolves sooner (shortens the skeleton on the Dashboard).
+  loader: ({ context }) => {
+    // Fire-and-forget prefetch; don't block navigation on these requests.
+    context.queryClient
+      .prefetchQuery(inferenceQueries.apiKeys(ENGAGEMENT_API_KEYS_PARAMS))
+      .catch(() => undefined);
+    context.queryClient
+      .prefetchQuery(inferenceQueries.usage(ENGAGEMENT_USAGE_REQUEST))
+      .catch(() => undefined);
+  },
   path: 'dashboard',
 }).lazy(() =>
   import('src/features/InferencePlatform/inferencePlatformLazyRoute').then(

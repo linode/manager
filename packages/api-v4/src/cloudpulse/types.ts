@@ -99,6 +99,11 @@ export interface DateTimeWithPreset {
   timeZone?: string;
 }
 
+export interface WidgetGroupPreference {
+  name: string;
+  toggle?: string;
+}
+
 export interface Widgets {
   aggregate_function: string;
   chart_type: 'area' | 'bar' | 'kpi' | 'line' | 'stacked-bar';
@@ -137,12 +142,14 @@ export type FilterValue =
   | string
   | string[]
   | undefined
-  | WidgetFilterValue;
+  | WidgetFilterValue
+  | WidgetGroupPreference;
 
 type WidgetFilterValue = { [key: string]: AclpWidget };
 
 export interface AclpConfig {
   [key: string]: FilterValue;
+  widgetGroup?: WidgetGroupPreference;
   widgets?: WidgetFilterValue;
 }
 

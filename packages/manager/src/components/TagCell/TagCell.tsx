@@ -11,6 +11,7 @@ import { styled } from '@mui/material/styles';
 import * as React from 'react';
 
 import { Tag } from 'src/components/Tag/Tag';
+import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { useWindowDimensions } from 'src/hooks/useWindowDimensions';
 
 import { AddTag } from './AddTag';
@@ -75,6 +76,10 @@ const checkOverflow = (el: HTMLElement) => {
 export const TagCell = (props: TagCellProps) => {
   const { disabled, sx, tags, updateTags, view, entity } = props;
 
+  const { data: accountPermissions } = usePermissions('account', [
+    'is_account_admin',
+  ]);
+
   const [addingTag, setAddingTag] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
@@ -98,12 +103,14 @@ export const TagCell = (props: TagCellProps) => {
   const AddButton = (props: { panel?: boolean }) => (
     <StyledTagButton
       buttonType="outlined"
-      disabled={disabled}
-      endIcon={<StyledPlusIcon disabled={disabled} />}
+      disabled={!accountPermissions?.is_account_admin}
+      endIcon={
+        <StyledPlusIcon disabled={!accountPermissions?.is_account_admin} />
+      }
       onClick={() => setAddingTag(true)}
       panel={props.panel}
       title="Add a tag"
-      tooltipText={`${disabled ? `You must be an unrestricted User in order to add or modify tags on a ${entity}.` : ''}`}
+      tooltipText={`${!accountPermissions?.is_account_admin ? `You must be an unrestricted User in order to add or modify tags on a ${entity}.` : ''}`}
     >
       Add a tag
     </StyledTagButton>

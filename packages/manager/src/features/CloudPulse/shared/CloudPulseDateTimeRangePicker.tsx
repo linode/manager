@@ -151,14 +151,18 @@ export const CloudPulseDateTimeRangePicker = React.memo(
             onClick={() => {
               setOpenCalendar(true);
             }}
-            sx={{
+            sx={(theme) => ({
               alignItems: 'center',
               '&:hover': {
                 '& .MuiButton-endIcon svg': {
                   color: 'inherit',
                 },
               },
-            }}
+              [theme.breakpoints.down('sm')]: {
+                marginLeft: theme.spacingFunction(16),
+              },
+              marginTop: 1,
+            })}
           >
             {selectedPreset?.preset}
           </Button>
@@ -185,6 +189,11 @@ export const CloudPulseDateTimeRangePicker = React.memo(
               showTimeZone: true,
               timeZoneValue: timezone,
               value: start,
+            }}
+            sx={{
+              [theme.breakpoints.down('sm')]: {
+                marginLeft: theme.spacingFunction(16),
+              },
             }}
             timeZoneProps={{
               defaultValue: timezone,

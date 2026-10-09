@@ -74,10 +74,17 @@ export const ModelSelector = () => {
   const selectedModelDescription = selectedOption?.description;
 
   const renderModelItem = useCallback(
-    (item: ModelOption, bold = false) => {
+    (item: ModelOption, bold = false, truncate = false) => {
       const logo = item.logo;
       return (
-        <span style={{ alignItems: 'center', display: 'flex', gap: '8px' }}>
+        <span
+          style={{
+            alignItems: 'center',
+            display: 'flex',
+            gap: '8px',
+            ...(truncate && { overflow: 'hidden', width: '220px' }),
+          }}
+        >
           {logo && (
             <InferenceLogo
               alt=""
@@ -86,7 +93,17 @@ export const ModelSelector = () => {
               value={logo}
             />
           )}
-          <span style={bold ? { font: theme.font.bold } : undefined}>
+          <span
+            style={{
+              ...(bold && { font: theme.font.bold }),
+              ...(truncate && {
+                minWidth: 0,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }),
+            }}
+          >
             {item.label}
           </span>
         </span>
@@ -138,7 +155,7 @@ export const ModelSelector = () => {
       >
         Model
       </Typography>
-      <Box style={{ minWidth: 220 }}>
+      <Box style={{ flexShrink: 0, width: 260 }}>
         <Select<ModelOption>
           disabled={isModelsLoading || options.length === 0}
           items={options}
@@ -148,7 +165,7 @@ export const ModelSelector = () => {
             isModelsLoading ? 'Loading models...' : 'No models available'
           }
           selected={selectedOption}
-          selectedItemTemplateFn={(item) => renderModelItem(item, true)}
+          selectedItemTemplateFn={(item) => renderModelItem(item, true, true)}
           valueFn={(item: ModelOption) => item.value}
         />
       </Box>

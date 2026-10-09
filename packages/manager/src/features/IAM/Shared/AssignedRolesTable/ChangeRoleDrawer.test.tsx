@@ -21,6 +21,7 @@ const queryMocks = vi.hoisted(() => ({
   useParams: vi.fn().mockReturnValue({}),
   useAccountRoles: vi.fn().mockReturnValue({}),
   useUserRoles: vi.fn().mockReturnValue({}),
+  useSearch: vi.fn().mockReturnValue({}),
 }));
 
 vi.mock('@linode/queries', async () => {
@@ -45,6 +46,7 @@ vi.mock('@tanstack/react-router', async () => {
   return {
     ...actual,
     useParams: queryMocks.useParams,
+    useSearch: queryMocks.useSearch,
   };
 });
 
@@ -96,17 +98,18 @@ describe('ChangeRoleDrawer', () => {
     queryMocks.useParams.mockReturnValue({
       username: 'test_user',
     });
+    queryMocks.useSearch.mockReturnValue({ action: 'change-role' });
   });
 
   it('should render', async () => {
-    renderWithProviders(<ChangeRoleDrawer {...props} mode="change-role" />);
+    renderWithProviders(<ChangeRoleDrawer {...props} />);
 
     // Verify title renders
     expect(screen.getByText('Change Role')).toBeVisible();
   });
 
   it('renders the correct text for account_access roles', async () => {
-    renderWithProviders(<ChangeRoleDrawer {...props} mode="change-role" />);
+    renderWithProviders(<ChangeRoleDrawer {...props} />);
 
     // Check that the correct text is displayed for account_access
     expect(
@@ -116,11 +119,7 @@ describe('ChangeRoleDrawer', () => {
 
   it('renders the correct text for entity_access roles', async () => {
     renderWithProviders(
-      <ChangeRoleDrawer
-        {...props}
-        mode="change-role"
-        role={mockEntityAccessRole}
-      />
+      <ChangeRoleDrawer {...props} role={mockEntityAccessRole} />
     );
 
     // Check that the correct text is displayed for account_access
@@ -155,7 +154,7 @@ describe('ChangeRoleDrawer', () => {
       data: createAccountEntity(),
     });
 
-    renderWithProviders(<ChangeRoleDrawer {...props} mode="change-role" />);
+    renderWithProviders(<ChangeRoleDrawer {...props} />);
 
     const cdsSelect = document.querySelector('cds-select');
     expect(cdsSelect).not.toBeNull();
@@ -217,7 +216,7 @@ describe('ChangeRoleDrawer', () => {
       data: createAccountRoles(),
     });
 
-    renderWithProviders(<ChangeRoleDrawer {...props} mode="change-role" />);
+    renderWithProviders(<ChangeRoleDrawer {...props} />);
 
     const cdsSelect = document.querySelector('cds-select');
     expect(cdsSelect).not.toBeNull();

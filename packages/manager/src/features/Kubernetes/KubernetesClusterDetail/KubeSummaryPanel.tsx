@@ -2,11 +2,11 @@ import { getErrorStringOrDefault } from '@akamai/compute-ui-core/api';
 import {
   ActionsPanel,
   Box,
+  Hidden,
   Stack,
   StyledActionButton,
   Typography,
 } from '@linode/ui';
-import { Hidden } from '@linode/ui';
 import { useSnackbar } from 'notistack';
 import * as React from 'react';
 
@@ -15,9 +15,9 @@ import { ActionMenu } from 'src/components/ActionMenu/ActionMenu';
 import { ConfirmationDialog } from 'src/components/ConfirmationDialog/ConfirmationDialog';
 import { EntityDetail } from 'src/components/EntityDetail/EntityDetail';
 import { EntityHeader } from 'src/components/EntityHeader/EntityHeader';
+import { useLkePermissions } from 'src/features/IAM/hooks/useLkePermissions';
 import { KubeClusterSpecs } from 'src/features/Kubernetes/KubernetesClusterDetail/KubeClusterSpecs';
 import { useIsLkeEnterpriseEnabled } from 'src/features/Kubernetes/kubeUtils';
-import { useIsResourceRestricted } from 'src/hooks/useIsResourceRestricted';
 import {
   useKubernetesControlPlaneACLQuery,
   useKubernetesDashboardQuery,
@@ -57,17 +57,16 @@ export const KubeSummaryPanel = React.memo((props: Props) => {
     mutateAsync: resetKubeConfig,
   } = useResetKubeConfigMutation();
 
-  const areClusterLinodesReadOnly = useIsResourceRestricted({
-    grantLevel: 'read_only',
-    grantType: 'linode',
-    id: cluster.id,
-  });
-
-  const isClusterReadOnly = useIsResourceRestricted({
-    grantLevel: 'read_only',
-    grantType: 'lkecluster',
-    id: cluster.id,
-  });
+  const { data: permissions } = useLkePermissions(
+    'lkecluster',
+    [
+      'update_lkecluster',
+      'delete_lkecluster',
+      'recycle_lkecluster',
+      'view_lkecluster',
+    ],
+    cluster.id
+  );
 
   const {
     data: aclData,
@@ -134,13 +133,11 @@ export const KubeSummaryPanel = React.memo((props: Props) => {
         footer={
           <KubeEntityDetailFooter
             aclData={aclData}
-            areClusterLinodesReadOnly={areClusterLinodesReadOnly}
             clusterCreated={cluster.created}
             clusterId={cluster.id}
             clusterLabel={cluster.label}
             clusterTags={cluster.tags}
             clusterUpdated={cluster.updated}
-            isClusterReadOnly={isClusterReadOnly}
             isLoadingKubernetesACL={isLoadingKubernetesACL}
             setControlPlaneACLDrawerOpen={setControlPlaneACLDrawerOpen}
             vpcId={cluster.vpc_id}
@@ -167,13 +164,20 @@ export const KubeSummaryPanel = React.memo((props: Props) => {
                   actionsList={[
                     {
                       disabled:
-                        Boolean(dashboardError) || !dashboard || !dashboard.url,
+                        Boolean(dashboardError) ||
+                        !dashboard ||
+                        !dashboard.url ||
+                        !permissions?.view_lkecluster,
                       onClick: () => window.open(dashboard?.url, '_blank'),
                       title: 'Kubernetes Dashboard',
                     },
                     {
+                      disabled: !permissions?.delete_lkecluster,
                       onClick: () => setIsDeleteDialogOpen(true),
                       title: 'Delete Cluster',
+                      tooltip: !permissions?.delete_lkecluster
+                        ? "You don't have permissions to delete this cluster. Please contact your account administrator to request the necessary permissions."
+                        : undefined,
                     },
                   ]}
                   ariaLabel={`Action menu for Kubernetes Cluster ${cluster.label}`}
@@ -187,7 +191,7 @@ export const KubeSummaryPanel = React.memo((props: Props) => {
                       Boolean(dashboardError) ||
                       !dashboard ||
                       !dashboard.url ||
-                      isClusterReadOnly
+                      !permissions?.view_lkecluster
                     }
                     endIcon={<ExternalLinkIcon sx={{ height: '14px' }} />}
                     onClick={() => window.open(dashboard?.url, '_blank')}
@@ -196,8 +200,13 @@ export const KubeSummaryPanel = React.memo((props: Props) => {
                   </StyledActionButton>
                 )}
                 <StyledActionButton
-                  disabled={isClusterReadOnly}
+                  disabled={!permissions?.delete_lkecluster}
                   onClick={() => setIsDeleteDialogOpen(true)}
+                  tooltipText={
+                    !permissions?.delete_lkecluster
+                      ? "You don't have permissions to delete this cluster."
+                      : undefined
+                  }
                 >
                   Delete Cluster
                 </StyledActionButton>

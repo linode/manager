@@ -5,33 +5,63 @@ import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import { TagCell } from './TagCell';
 
+const queryMocks = vi.hoisted(() => ({
+  usePermissions: vi.fn(),
+}));
+
+vi.mock('src/features/IAM/hooks/usePermissions', () => ({
+  usePermissions: queryMocks.usePermissions,
+}));
+
 describe('TagCell Component', () => {
   const tags = ['tag1', 'tag2'];
   const updateTags = vi.fn(() => Promise.resolve());
 
-  describe('Disabled States', () => {
-    it('does not allow adding a new tag when disabled', async () => {
+  beforeEach(() => {
+    queryMocks.usePermissions.mockReturnValue({
+      data: { is_account_admin: true },
+    });
+  });
+
+  afterEach(() => {
+    vi.resetAllMocks();
+  });
+
+  describe('Add a tag button', () => {
+    it('is disabled when the user is not an account admin', () => {
+      queryMocks.usePermissions.mockReturnValue({
+        data: { is_account_admin: false },
+      });
       const { getByTestId } = renderWithTheme(
-        <TagCell disabled tags={tags} updateTags={updateTags} view="panel" />
+        <TagCell tags={tags} updateTags={updateTags} view="panel" />
       );
-      const disabledButton = getByTestId('button');
-      expect(disabledButton).toHaveAttribute('aria-disabled', 'true');
+      expect(getByTestId('button')).toHaveAttribute('aria-disabled', 'true');
     });
 
-    it('should display the tooltip if disabled and tooltipText is true', async () => {
+    it('is enabled when the user is an account admin', () => {
+      const { getByTestId } = renderWithTheme(
+        <TagCell tags={tags} updateTags={updateTags} view="panel" />
+      );
+      expect(getByTestId('button')).not.toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
+    });
+
+    it('shows a tooltip explaining why it is disabled', async () => {
+      queryMocks.usePermissions.mockReturnValue({
+        data: { is_account_admin: false },
+      });
       const { getByTestId } = renderWithTheme(
         <TagCell
-          disabled
           entity="Linode"
           tags={tags}
           updateTags={updateTags}
           view="panel"
         />
       );
-      const disabledButton = getByTestId('button');
-      expect(disabledButton).toBeInTheDocument();
 
-      fireEvent.mouseOver(disabledButton);
+      fireEvent.mouseOver(getByTestId('button'));
 
       await waitFor(() => {
         expect(screen.getByRole('tooltip')).toBeInTheDocument();
@@ -42,6 +72,37 @@ describe('TagCell Component', () => {
           'You must be an unrestricted User in order to add or modify tags on a Linode.'
         )
       ).toBeVisible();
+    });
+  });
+
+  describe('Tags', () => {
+    it('cannot be deleted when disabled', () => {
+      renderWithTheme(
+        <TagCell disabled tags={tags} updateTags={updateTags} view="panel" />
+      );
+
+      expect(
+        screen.queryByLabelText("Delete Tag 'tag1'")
+      ).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Search for Tag 'tag1'")).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
+    });
+
+    it('can be deleted when not disabled', async () => {
+      renderWithTheme(
+        <TagCell tags={tags} updateTags={updateTags} view="panel" />
+      );
+      expect(
+        screen.queryByLabelText("Search for Tag 'tag1'")
+      ).not.toHaveAttribute('aria-disabled', 'true');
+
+      fireEvent.click(screen.getByLabelText("Delete Tag 'tag1'"));
+
+      await waitFor(() => {
+        expect(updateTags).toHaveBeenCalledWith(['tag2']);
+      });
     });
   });
 });

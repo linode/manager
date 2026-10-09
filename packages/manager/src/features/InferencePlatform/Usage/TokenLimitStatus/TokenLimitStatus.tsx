@@ -36,7 +36,8 @@ export const TokenLimitStatus = ({
     maxCredits > 0
       ? Math.min(100, Math.round((usedCredits / maxCredits) * 100))
       : 0;
-  const ready = !isLoading && Boolean(tokenLimit);
+  const hasData = Boolean(tokenLimit);
+  const ready = !isLoading && hasData;
 
   // Start the fill at 0 and animate to the value once data is ready, so the
   // bar eases in from empty each time the Usage tab mounts.
@@ -50,18 +51,12 @@ export const TokenLimitStatus = ({
     return () => cancelAnimationFrame(frame);
   }, [animateBar, ready, percentUsed]);
 
-  // Render only once real data is available so the risk color and percentage
-  // are correct on first paint (prevents a blue Nominal -> red HighRisk flash).
-  if (!ready || !tokenLimit) {
-    return null;
-  }
-
   return (
     <Paper
       className={`${styles.paper} ${getRiskClassName(percentUsed)}`}
       variant="outlined"
     >
-      <h3 className={styles.title}>Monthly Tokens Credits Status</h3>
+      <h3 className={styles.title}>Monthly Usage Limit Status</h3>
 
       <div className={styles.gaugeRow}>
         <div className={styles.gauge}>
@@ -75,19 +70,29 @@ export const TokenLimitStatus = ({
                   : 'none',
               },
             }}
-            value={animateBar ? barValue : percentUsed}
+            value={hasData ? (animateBar ? barValue : percentUsed) : 0}
           />
         </div>
-        <span className={styles.percent}>{percentUsed}%</span>
+        <span className={styles.percent}>
+          {hasData ? `${percentUsed}%` : '---%'}
+        </span>
       </div>
 
       <div className={styles.footerRow}>
         <p className={styles.description}>
-          Your token use is at{' '}
-          <span className={styles.descriptionPercent}>{percentUsed}%</span> of
-          your limit.
-          {percentUsed >= 75 &&
-            ' Contact support to increase limit and ensure availability.'}
+          {hasData ? (
+            <>
+              Your token use is at{' '}
+              <span className={styles.descriptionPercent}>{percentUsed}%</span>{' '}
+              of your limit.
+              {percentUsed >= 75 &&
+                ' Contact support to increase limit and ensure availability.'}
+            </>
+          ) : isLoading ? (
+            'Loading your token usage limit\u2026'
+          ) : (
+            'Token usage limit data is currently unavailable.'
+          )}
         </p>
       </div>
     </Paper>

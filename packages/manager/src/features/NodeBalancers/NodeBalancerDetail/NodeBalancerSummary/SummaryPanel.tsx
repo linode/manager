@@ -39,9 +39,11 @@ export const SummaryPanel = () => {
   );
   const displayFirewallLink = !!attachedFirewallData?.data?.length;
 
-  const { data: accountPermissions } = usePermissions('account', [
-    'is_account_admin',
-  ]);
+  const { data: permissions } = usePermissions(
+    'nodebalancer',
+    ['update_nodebalancer'],
+    Number(id)
+  );
 
   const flags = useIsNodebalancerVPCEnabled();
 
@@ -297,7 +299,7 @@ export const SummaryPanel = () => {
           Tags
         </StyledTitle>
         <TagCell
-          disabled={!accountPermissions.is_account_admin}
+          disabled={!permissions.update_nodebalancer}
           entity="NodeBalancer"
           tags={nodebalancer?.tags}
           updateTags={(tags) => updateNodeBalancer({ tags })}

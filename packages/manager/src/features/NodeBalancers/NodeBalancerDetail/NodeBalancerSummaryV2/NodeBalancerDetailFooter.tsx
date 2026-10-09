@@ -17,9 +17,11 @@ export const NodeBalancerDetailFooter = ({ nodebalancer }: Props) => {
   const { mutateAsync: updateNodeBalancer } = useNodebalancerUpdateMutation(
     nodebalancer.id
   );
-  const { data: accountPermissions } = usePermissions('account', [
-    'is_account_admin',
-  ]);
+  const { data: permissions } = usePermissions(
+    'nodebalancer',
+    ['update_nodebalancer'],
+    nodebalancer.id
+  );
 
   const updateTags = React.useCallback(
     async (tags: string[]) => {
@@ -37,7 +39,7 @@ export const NodeBalancerDetailFooter = ({ nodebalancer }: Props) => {
 
   return (
     <TagCell
-      disabled={!accountPermissions?.is_account_admin}
+      disabled={!permissions?.update_nodebalancer}
       entity="NodeBalancer"
       sx={{
         width: '100%',

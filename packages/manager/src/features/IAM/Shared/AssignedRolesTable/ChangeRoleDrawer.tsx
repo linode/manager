@@ -34,12 +34,11 @@ import {
   isEntityRole,
 } from '../utilities';
 
-import type { DrawerModes, EntitiesOption, ExtendedRoleView } from '../types';
+import type { EntitiesOption, ExtendedRoleView } from '../types';
 import type { RolesType } from '../utilities';
 
 interface Props {
   isRolesLoading?: boolean;
-  mode: DrawerModes;
   onClose: () => void;
   open: boolean;
   role: ExtendedRoleView | undefined;
@@ -47,7 +46,6 @@ interface Props {
 
 export const ChangeRoleDrawer = ({
   isRolesLoading = false,
-  mode,
   onClose,
   open,
   role,
@@ -289,7 +287,6 @@ export const ChangeRoleDrawer = ({
           {selectedRole && (
             <AssignedPermissionsPanel
               key={selectedRole.name}
-              mode={mode}
               role={selectedRole}
               style={{ marginBottom: Spacing.S16 }}
               value={formattedAssignedEntities ?? []}

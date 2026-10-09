@@ -1,3 +1,7 @@
+import {
+  convertValueToUnit,
+  generateUnitByBaseUnit,
+} from '../Utils/unitConversion';
 import { convertStringToCamelCasesWithSpaces } from '../Utils/utils';
 import {
   formatDateTime,
@@ -10,6 +14,29 @@ import type {
   MetricAggregationType,
 } from '@linode/api-v4';
 import type { ChartData } from 'src/components/SingleKpiChart';
+
+/**
+ * @param value The aggregated value used to select the display unit
+ * @param baseUnit The base unit from dashboards api data
+ */
+export const getSingleCellDisplayValue = (
+  value: number,
+  baseUnit: string
+): { unit: string; value: number } => {
+  const unit = generateUnitByBaseUnit(Math.abs(value), baseUnit);
+
+  return { unit, value: convertValueToUnit(value, unit) };
+};
+
+/**
+ * Checks if the given unit is humanizable.
+ * @param humanizableUnits - Array of units that can be humanized.
+ * @param unit - The unit to check.
+ */
+export const isHumanizableUnit = (
+  humanizableUnits: string[],
+  unit: string
+): boolean => humanizableUnits.includes(unit);
 
 /**
  * Calculates aggregated values based on the provided aggregate function.
@@ -28,12 +55,20 @@ export const calculateAggregatedValue = (
 
   switch (fn) {
     case 'avg': {
-      const sum = data.reduce((acc, curr) => acc + (curr.value ?? 0), 0);
-      return sum / data.length;
+      const validData = data.filter(
+        (point) => point.value !== null && point.value !== undefined
+      ); // considering only valid data points, like how we do for legend row calculations
+      if (validData.length === 0) {
+        return 0;
+      }
+      const sum = validData.reduce((acc, curr) => acc + (curr.value ?? 0), 0);
+      return sum / validData.length;
     }
 
     case 'count': {
-      return data.length;
+      return data.filter(
+        (point) => point.value !== null && point.value !== undefined
+      ).length; // counting only valid data points, like how we do for legend row calculations
     }
 
     case 'max': {

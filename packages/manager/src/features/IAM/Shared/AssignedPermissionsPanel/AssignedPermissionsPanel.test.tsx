@@ -12,6 +12,7 @@ import type { ExtendedRole } from '../utilities';
 
 const queryMocks = vi.hoisted(() => ({
   useAllAccountEntities: vi.fn().mockReturnValue({}),
+  useSearch: vi.fn().mockReturnValue({}),
 }));
 
 vi.mock('../../queries/entities/entities', async () => {
@@ -19,6 +20,14 @@ vi.mock('../../queries/entities/entities', async () => {
   return {
     ...actual,
     useAllAccountEntities: queryMocks.useAllAccountEntities,
+  };
+});
+
+vi.mock('@tanstack/react-router', async () => {
+  const actual = await vi.importActual('@tanstack/react-router');
+  return {
+    ...actual,
+    useSearch: queryMocks.useSearch,
   };
 });
 
@@ -54,15 +63,15 @@ const mockEntities = [
   }),
 ];
 
-beforeAll(() => mockMatchMedia());
+beforeAll(() => {
+  mockMatchMedia();
+  queryMocks.useSearch.mockReturnValue({ action: 'assign-new-roles' });
+});
 
 describe('AssignedPermissionsPanel', () => {
   it('renders with the correct context when the access is an account', () => {
     renderWithProviders(
-      <AssignedPermissionsPanel
-        mode="assign-role"
-        role={mockAccountAcceessRole}
-      />
+      <AssignedPermissionsPanel role={mockAccountAcceessRole} />
     );
     expect(screen.getByText('Entities')).toBeVisible();
     expect(
@@ -134,11 +143,10 @@ describe('AssignedPermissionsPanel', () => {
   });
 
   it('does not render the Entities component when mode is "change-role-for-entity"', () => {
+    queryMocks.useSearch.mockReturnValue({ action: 'change-role-for-entity' });
+
     renderWithProviders(
-      <AssignedPermissionsPanel
-        mode="change-role-for-entity"
-        role={mockEntitiesAcceessRole}
-      />
+      <AssignedPermissionsPanel role={mockEntitiesAcceessRole} />
     );
 
     // Verify that the Entities component is not rendered

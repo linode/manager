@@ -50,7 +50,7 @@ export const getAllInferenceModels = (
   passedParams: Params = {},
   passedFilter: Filter = {},
 ) =>
-  getAll<InferenceModelsResponse>((params, filter) =>
+  getAll<InferenceModel>((params, filter) =>
     getInferenceModelsResourcePage(
       { ...params, ...passedParams },
       { ...filter, ...passedFilter },

@@ -1,3 +1,10 @@
+## [2026-10-13] - v0.32.0
+
+
+### Tech Stories:
+
+- Bump Storybook from 10.6.0 to 10.6.1 ([#881](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/881))
+
 ## [2026-09-28] - v0.31.0
 
 ### Tech Stories:

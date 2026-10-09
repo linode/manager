@@ -229,7 +229,7 @@ describe('TfaEnforcementLanding', () => {
     expect(screen.getByText(/1 of 3/i)).toBeVisible();
   });
 
-  it('submits enabled enforcement with current optional users', async () => {
+  it('enables enforcement without resubmitting untouched optional users', async () => {
     const { container } = renderComponent();
 
     await clickEnforcementSwitch();
@@ -246,11 +246,7 @@ describe('TfaEnforcementLanding', () => {
       });
     });
 
-    await waitFor(() => {
-      expect(mocks.updateOptionalUsers).toHaveBeenCalledWith({
-        usernames: ['bob', 'carol'],
-      });
-    });
+    expect(mocks.updateOptionalUsers).not.toHaveBeenCalled();
 
     expect(vi.mocked(toast.open)).toHaveBeenCalledWith({
       text: '2FA enforcement updated',
@@ -259,7 +255,40 @@ describe('TfaEnforcementLanding', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('submits disabled enforcement with all account users as optional', async () => {
+  it('submits the updated optional users when the selection changes', async () => {
+    mocks.useGetTfaEnforcementAccountSettingsQuery.mockReturnValue({
+      data: { tfa_enforced: true },
+      error: null,
+      isLoading: false,
+    });
+
+    const { container } = renderComponent();
+
+    const row = Array.from(
+      container.querySelectorAll<HTMLElement>('cds-table-row')
+    ).find((r) => r.textContent?.includes('alice'));
+    expect(row).toBeTruthy();
+    await userEvent.click(row as HTMLElement);
+
+    await acknowledgeChange(
+      'I understand that my changes apply immediately upon saving and block newly-selected users from logging in until they configure two-factor authentication.'
+    );
+
+    const submitButton = await getCdsButtonByText(container, 'Save Changes');
+    await userEvent.click(submitButton as HTMLButtonElement);
+
+    await waitFor(() => {
+      expect(mocks.updateOptionalUsers).toHaveBeenCalledWith({
+        usernames: ['bob', 'carol', 'alice'],
+      });
+    });
+
+    expect(mocks.updateTfaSettings).toHaveBeenCalledWith({
+      tfa_enforced: true,
+    });
+  });
+
+  it('submits disabled enforcement without touching the optional users list', async () => {
     mocks.useGetTfaEnforcementAccountSettingsQuery.mockReturnValue({
       data: { tfa_enforced: true },
       error: null,
@@ -282,10 +311,6 @@ describe('TfaEnforcementLanding', () => {
       });
     });
 
-    await waitFor(() => {
-      expect(mocks.updateOptionalUsers).toHaveBeenCalledWith({
-        usernames: ['alice', 'bob', 'carol'],
-      });
-    });
+    expect(mocks.updateOptionalUsers).not.toHaveBeenCalled();
   });
 });

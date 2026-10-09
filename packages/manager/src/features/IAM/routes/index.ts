@@ -36,7 +36,7 @@ import { createRoute, redirect } from '@tanstack/react-router';
 import { rootRoute } from '../../../routes/root';
 import { IAMRoute } from './IAMRoute';
 
-import type { TableSearchParams } from '../../../routes/types';
+import type { RouterContext, TableSearchParams } from '../../../routes/types';
 import type { AccessType, EntityType, User } from '@linode/api-v4';
 
 interface IamEntitiesSearchParams extends TableSearchParams {
@@ -83,6 +83,7 @@ const iamActions = {
   'change-role-for-entity': 'change-role-for-entity',
   'delete-user': 'delete-user',
   'edit-user': 'edit-user',
+  'assign-role': 'assign-role',
   'unassign-role': 'unassign-role',
   'update-delegation': 'update-delegation',
   'update-entities': 'update-entities',
@@ -102,6 +103,10 @@ export const IAM_ACTIONS = {
   createConfig: iamActions['create-idp-configuration'],
 } as const;
 
+/** IAM microfrontend owns `/iam`. These replaces are what a leftover CM router writes on remount. */
+const isComputeUiIamEnabled = (flags: RouterContext['flags'] | undefined) =>
+  Boolean(flags?.['compute-ui-applications']?.['compute-ui-iam']?.enabled);
+
 const iamRoute = createRoute({
   beforeLoad: ({ context }) => {
     if (!context.isIAMEnabled) {
@@ -117,7 +122,10 @@ const iamRoute = createRoute({
 const iamCatchAllRoute = createRoute({
   getParentRoute: () => iamRoute,
   path: '/$invalidPath',
-  beforeLoad: () => {
+  beforeLoad: ({ context }) => {
+    if (isComputeUiIamEnabled(context.flags)) {
+      return;
+    }
     throw redirect({ to: '/iam/users', replace: true });
   },
 });
@@ -141,7 +149,10 @@ const iamUsersRoute = createRoute({
 const iamUsersCatchAllRoute = createRoute({
   getParentRoute: () => iamUsersRoute,
   path: '/$invalidPath',
-  beforeLoad: () => {
+  beforeLoad: ({ context }) => {
+    if (isComputeUiIamEnabled(context.flags)) {
+      return;
+    }
     throw redirect({ to: '/iam/users', replace: true });
   },
 });
@@ -206,7 +217,7 @@ const iamDelegationsRoute = createRoute({
     const userType = context.profile?.user_type;
     const isChildOrDelegate = userType === 'child' || userType === 'delegate';
 
-    if (isChildOrDelegate) {
+    if (isChildOrDelegate && !isComputeUiIamEnabled(context.flags)) {
       throw redirect({ to: '/iam/users', replace: true });
     }
   },
@@ -360,7 +371,11 @@ const iamSettingsRoute = createRoute({
     const isFederationEnabled = Boolean(context?.flags?.iamFederation);
     const isTfaEnforcementEnabled = Boolean(context?.flags?.iamTfaEnforcement);
 
-    if (!isFederationEnabled && !isTfaEnforcementEnabled) {
+    if (
+      !isFederationEnabled &&
+      !isTfaEnforcementEnabled &&
+      !isComputeUiIamEnabled(context.flags)
+    ) {
       throw redirect({ to: '/iam/users', replace: true });
     }
   },
@@ -384,7 +399,10 @@ const iamSsoRoute = createRoute({
   getParentRoute: () => iamRoute,
   path: '/settings/sso',
   beforeLoad: ({ context }) => {
-    if (!context.flags?.iamFederation) {
+    if (
+      !context.flags?.iamFederation &&
+      !isComputeUiIamEnabled(context.flags)
+    ) {
       throw redirect({ to: '/iam/users', replace: true });
     }
   },
@@ -444,7 +462,7 @@ const iamTfaEnforcementRoute = createRoute({
   beforeLoad: ({ context }) => {
     const isTfaEnforcementEnabled = Boolean(context?.flags?.iamTfaEnforcement);
 
-    if (!isTfaEnforcementEnabled) {
+    if (!isTfaEnforcementEnabled && !isComputeUiIamEnabled(context.flags)) {
       throw redirect({ to: '/iam/users', replace: true });
     }
   },

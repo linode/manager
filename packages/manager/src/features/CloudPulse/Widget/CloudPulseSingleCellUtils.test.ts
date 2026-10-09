@@ -1,6 +1,8 @@
 import {
   calculateAggregatedValue,
+  getSingleCellDisplayValue,
   getWidgetPeriodLabel,
+  isHumanizableUnit,
 } from './CloudPulseSingleCellUtils';
 import {
   formatDateTime,
@@ -30,6 +32,41 @@ describe('calculateAggregatedValue', () => {
     expect(calculateAggregatedValue(data, 'avg')).toBe(20);
   });
 
+  it('excludes null values from the average while retaining zero values', () => {
+    const data: ChartData[] = [
+      { timestamp: 100, value: 0 },
+      { timestamp: 200, value: null },
+      { timestamp: 300, value: 20 },
+    ];
+    expect(calculateAggregatedValue(data, 'avg')).toBe(10);
+    expect(data).toHaveLength(3);
+  });
+
+  it('returns 0 for an average when all values are null', () => {
+    const data: ChartData[] = [
+      { timestamp: 100, value: null },
+      { timestamp: 200, value: null },
+    ];
+    expect(calculateAggregatedValue(data, 'avg')).toBe(0);
+  });
+
+  it('counts valid values including zero and excludes null values', () => {
+    const data: ChartData[] = [
+      { timestamp: 100, value: 0 },
+      { timestamp: 200, value: null },
+      { timestamp: 300, value: 20 },
+    ];
+    expect(calculateAggregatedValue(data, 'count')).toBe(2);
+  });
+
+  it('returns 0 for a count when all values are null', () => {
+    const data: ChartData[] = [
+      { timestamp: 100, value: null },
+      { timestamp: 200, value: null },
+    ];
+    expect(calculateAggregatedValue(data, 'count')).toBe(0);
+  });
+
   it('calculates maximum value correctly', () => {
     const data: ChartData[] = [
       { timestamp: 100, value: 10 },
@@ -56,6 +93,28 @@ describe('calculateAggregatedValue', () => {
     expect(calculateAggregatedValue(data, 'sum')).toBe(30);
     expect(calculateAggregatedValue(data)).toBe(30);
     expect(calculateAggregatedValue(data, undefined)).toBe(30);
+  });
+});
+
+describe('single-cell display scaling', () => {
+  it('scales the unit based on the aggregated value', () => {
+    expect(getSingleCellDisplayValue(1200, 'B')).toEqual({
+      unit: 'KB',
+      value: 1.17,
+    });
+  });
+
+  it('keeps zero in the configured unit when the base unit is milliseconds', () => {
+    expect(getSingleCellDisplayValue(0, 'ms')).toEqual({
+      unit: 'ms',
+      value: 0,
+    });
+  });
+
+  it('matches humanizable units case-sensitively', () => {
+    expect(isHumanizableUnit(['Count'], 'Count')).toBe(true);
+    expect(isHumanizableUnit(['Count'], 'count')).toBe(false);
+    expect(isHumanizableUnit([], 'Count')).toBe(false);
   });
 });
 

@@ -37,7 +37,7 @@ import { AssignedEntitiesTableHead } from './AssignedEntitiesTableHead';
 import { ChangeRoleForEntityDrawer } from './ChangeRoleForEntityDrawer';
 
 import type { IAMAction } from '../../routes';
-import type { DrawerModes, EntitiesRole, SelectOption } from '../types';
+import type { EntitiesRole, SelectOption } from '../types';
 import type { EntityType } from '@linode/api-v4';
 
 type SortOrder = 'asc' | 'desc';
@@ -104,9 +104,6 @@ export const AssignedEntitiesTable = ({ username }: Props) => {
   };
 
   const appliedQuery = queryParam ?? selectedRoleSearchParam ?? '';
-
-  const [drawerMode, setDrawerMode] =
-    React.useState<DrawerModes>('assign-role');
 
   const {
     data: entities,
@@ -188,7 +185,6 @@ export const AssignedEntitiesTable = ({ username }: Props) => {
   };
 
   const handleChangeRole = (role: EntitiesRole) => {
-    setDrawerMode('change-role-for-entity');
     actionHandler(
       'change-role-for-entity',
       undefined,
@@ -390,7 +386,6 @@ export const AssignedEntitiesTable = ({ username }: Props) => {
       </Table>
       <ChangeRoleForEntityDrawer
         isRolesLoading={isRolesLoading}
-        mode={drawerMode}
         onClose={() => closeDrawer('change-role-for-entity')}
         open={action === 'change-role-for-entity'}
         role={selectedRole}

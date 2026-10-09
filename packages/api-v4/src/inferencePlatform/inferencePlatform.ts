@@ -113,13 +113,13 @@ export const getInferenceModels = () =>
 /**
  * getInferenceModelsResourcePage
  *
- * Returns a paginated list of API keys for the Inference Platform.
+ * Returns a paginated list of inference models.
  */
 export const getInferenceModelsResourcePage = (
   params?: Params,
   filter?: Filter,
 ) =>
-  Request<ResourcePage<InferenceModelsResponse>>(
+  Request<ResourcePage<InferenceModel>>(
     setURL(`${BETA_API_ROOT}/inference/models`),
     setMethod('GET'),
     setParams(params),
@@ -134,7 +134,7 @@ export const getInferenceModelsResourcePage = (
 export const getInferenceModelDetail = (modelId: string) =>
   Request<InferenceModel>(
     setURL(
-      `${BETA_API_ROOT}/inference/models/${encodeURIComponent(modelId)}/detail`,
+      `${BETA_API_ROOT}/inference/models/${encodeURIComponent(modelId)}/details`,
     ),
     setMethod('GET'),
   );
@@ -161,6 +161,6 @@ export const getInferenceUsage = (data?: InferenceUsageRequest) =>
  */
 export const getInferenceUsageCredits = () =>
   Request<InferenceUsageCredits>(
-    setURL(`${BETA_API_ROOT}/inference/usage/credits`),
+    setURL(`${BETA_API_ROOT}/inference/usage/limits`),
     setMethod('GET'),
   );

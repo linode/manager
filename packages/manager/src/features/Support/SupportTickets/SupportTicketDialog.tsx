@@ -656,7 +656,8 @@ export const SupportTicketDialog = (props: SupportTicketDialogProps) => {
       ticketType === 'accountLimit' ? 'general' : values.entityType;
     const _entityId = ticketType === 'accountLimit' ? '' : values.entityId;
 
-    if (!['general', 'none'].includes(_entityType) && !_entityId) {
+    // Bucket selection is made optional as part of https://track.akamai.com/jira/browse/PDI-3289
+    if (!['bucket', 'general', 'none'].includes(_entityType) && !_entityId) {
       form.setError('entityId', {
         message: `Please select a ${ENTITY_ID_TO_NAME_MAP[entityType]}.`,
       });
@@ -672,13 +673,17 @@ export const SupportTicketDialog = (props: SupportTicketDialogProps) => {
     };
 
     let requestPayload;
-    if (entityType === 'bucket') {
-      const bucketLabel = values.entityInputValue;
-      requestPayload = {
-        bucket: bucketLabel,
-        region: _entityId,
-        ...baseRequestPayload,
-      };
+    if (_entityType === 'bucket') {
+      requestPayload =
+        _entityId && values.entityInputValue
+          ? {
+              bucket: values.entityInputValue,
+              region: _entityId,
+              ...baseRequestPayload,
+            }
+          : baseRequestPayload;
+    } else if (['general', 'none'].includes(_entityType)) {
+      requestPayload = baseRequestPayload;
     } else {
       requestPayload = {
         [_entityType]: Number(_entityId),

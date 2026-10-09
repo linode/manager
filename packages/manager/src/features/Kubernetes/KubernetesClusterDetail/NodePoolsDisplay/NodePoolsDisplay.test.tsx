@@ -14,7 +14,6 @@ const props: Props = {
   clusterVersion: '',
   clusterRegionId: 'us-east',
   clusterTier: 'standard',
-  isLkeClusterRestricted: false,
 };
 
 describe('NodeTable', () => {

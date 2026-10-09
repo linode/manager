@@ -11,7 +11,7 @@ import CopyIcon from 'src/assets/icons/copy.svg';
 import DownloadIcon from 'src/assets/icons/lke-download.svg';
 import ResetIcon from 'src/assets/icons/reset.svg';
 import { MaskableText } from 'src/components/MaskableText/MaskableText';
-import { useIsResourceRestricted } from 'src/hooks/useIsResourceRestricted';
+import { useLkePermissions } from 'src/features/IAM/hooks/useLkePermissions';
 import {
   useAllKubernetesClusterAPIEndpointsQuery,
   useKubernetesKubeConfigQuery,
@@ -82,8 +82,14 @@ const useStyles = makeStyles()((theme: Theme) => ({
 const renderEndpoint = (
   endpoint: null | string | undefined,
   endpointLoading: boolean,
-  endpointError?: string
+  endpointError?: string,
+  permission?: boolean
 ) => {
+  if (!permission) {
+    return (
+      <Typography>You do not have permission to view this endpoint.</Typography>
+    );
+  }
   if (endpoint) {
     return <MaskableText isToggleable length="plaintext" text={endpoint} />;
   }
@@ -148,11 +154,15 @@ export const KubeConfigDisplay = (props: Props) => {
     isLoading: endpointsLoading,
   } = useAllKubernetesClusterAPIEndpointsQuery(clusterId);
 
-  const isClusterReadOnly = useIsResourceRestricted({
-    grantLevel: 'read_only',
-    grantType: 'lkecluster',
-    id: clusterId,
-  });
+  const { data: permissions } = useLkePermissions(
+    'lkecluster',
+    [
+      'view_lkecluster_api_endpoints',
+      'view_lkecluster_kubeconfig',
+      'regenerate_lkecluster',
+    ],
+    clusterId
+  );
 
   const downloadKubeConfig = async () => {
     try {
@@ -211,7 +221,8 @@ export const KubeConfigDisplay = (props: Props) => {
             endpoints?.map((endpoint) => endpoint.endpoint) ?? []
           ),
           endpointsLoading,
-          endpointsError?.[0].reason
+          endpointsError?.[0].reason,
+          permissions?.view_lkecluster_api_endpoints
         )}
       </Box>
       <Box>
@@ -222,20 +233,25 @@ export const KubeConfigDisplay = (props: Props) => {
           <LinkButton
             aria-label={`Download kubeconfig for ${clusterLabel}`}
             className={classes.kubeconfigElement}
-            disabled={isClusterReadOnly}
+            disabled={!permissions?.view_lkecluster_kubeconfig}
             onClick={downloadKubeConfig}
           >
             <DownloadIcon
               className={cx({
-                [classes.disabled]: isResettingKubeConfig || isClusterReadOnly,
+                [classes.disabled]:
+                  isResettingKubeConfig ||
+                  !permissions?.view_lkecluster_kubeconfig,
                 [classes.kubeconfigIcons]: true,
               })}
               style={{ marginLeft: 0 }}
             />
             <Typography
               className={cx({
-                [classes.disabled]: isResettingKubeConfig || isClusterReadOnly,
-                [classes.kubeconfigFileText]: !isClusterReadOnly,
+                [classes.disabled]:
+                  isResettingKubeConfig ||
+                  !permissions?.view_lkecluster_kubeconfig,
+                [classes.kubeconfigFileText]:
+                  permissions?.view_lkecluster_kubeconfig,
               })}
             >
               {`${clusterLabel}-kubeconfig.yaml`}
@@ -244,19 +260,24 @@ export const KubeConfigDisplay = (props: Props) => {
           <LinkButton
             aria-label="View kubeconfig details"
             className={classes.kubeconfigElement}
-            disabled={isClusterReadOnly}
+            disabled={!permissions?.view_lkecluster_kubeconfig}
             onClick={handleOpenDrawer}
           >
             <DetailsIcon
               className={cx({
-                [classes.disabled]: isResettingKubeConfig || isClusterReadOnly,
+                [classes.disabled]:
+                  isResettingKubeConfig ||
+                  !permissions?.view_lkecluster_kubeconfig,
                 [classes.kubeconfigIcons]: true,
               })}
             />
             <Typography
               className={cx({
-                [classes.disabled]: isResettingKubeConfig || isClusterReadOnly,
-                [classes.kubeconfigFileText]: !isClusterReadOnly,
+                [classes.disabled]:
+                  isResettingKubeConfig ||
+                  !permissions?.view_lkecluster_kubeconfig,
+                [classes.kubeconfigFileText]:
+                  permissions?.view_lkecluster_kubeconfig,
               })}
             >
               View
@@ -265,7 +286,7 @@ export const KubeConfigDisplay = (props: Props) => {
           <LinkButton
             aria-label="Copy kubeconfig token"
             className={classes.kubeconfigElement}
-            disabled={isClusterReadOnly}
+            disabled={!permissions?.view_lkecluster_kubeconfig}
             onClick={onCopyToken}
           >
             {isCopyTokenLoading ? (
@@ -278,15 +299,19 @@ export const KubeConfigDisplay = (props: Props) => {
               <CopyIcon
                 className={cx({
                   [classes.disabled]:
-                    isResettingKubeConfig || isClusterReadOnly,
+                    isResettingKubeConfig ||
+                    !permissions?.view_lkecluster_kubeconfig,
                   [classes.kubeconfigIcons]: true,
                 })}
               />
             )}
             <Box
               className={cx({
-                [classes.disabled]: isResettingKubeConfig || isClusterReadOnly,
-                [classes.kubeconfigFileText]: !isClusterReadOnly,
+                [classes.disabled]:
+                  isResettingKubeConfig ||
+                  !permissions?.view_lkecluster_kubeconfig,
+                [classes.kubeconfigFileText]:
+                  permissions?.view_lkecluster_kubeconfig,
               })}
             >
               Copy Token
@@ -295,19 +320,22 @@ export const KubeConfigDisplay = (props: Props) => {
           <LinkButton
             aria-label="Reset kubeconfig"
             className={classes.kubeconfigElement}
-            disabled={isClusterReadOnly}
+            disabled={!permissions?.regenerate_lkecluster}
             onClick={() => setResetKubeConfigDialogOpen(true)}
           >
             <ResetIcon
               className={cx({
-                [classes.disabled]: isResettingKubeConfig || isClusterReadOnly,
+                [classes.disabled]:
+                  isResettingKubeConfig || !permissions?.regenerate_lkecluster,
                 [classes.kubeconfigIcons]: true,
               })}
             />
             <Typography
               className={cx({
-                [classes.disabled]: isResettingKubeConfig || isClusterReadOnly,
-                [classes.kubeconfigFileText]: !isClusterReadOnly,
+                [classes.disabled]:
+                  isResettingKubeConfig || !permissions?.regenerate_lkecluster,
+                [classes.kubeconfigFileText]:
+                  permissions?.regenerate_lkecluster,
               })}
             >
               Reset
