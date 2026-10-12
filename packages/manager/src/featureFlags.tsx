@@ -342,6 +342,7 @@ export interface Flags {
   nitro: BaseFeatureFlag;
   nodebalancerIpv6: boolean;
   nodebalancerVpc: boolean;
+  objectStorageBucketTypeSelector: boolean;
   objectStorageContextualMetrics: boolean;
   objectStorageSummaryPageLinks: boolean;
   passwordlessLinodes: boolean;

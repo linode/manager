@@ -123,6 +123,10 @@ const options: { flag: keyof Flags; label: string }[] = [
     label: 'Object Storage Contextual Metrics',
   },
   { flag: 'objectStorageSummaryPageLinks', label: 'OBJ Summary Page Links' },
+  {
+    flag: 'objectStorageBucketTypeSelector',
+    label: 'OBJ Bucket Type Selector',
+  },
   { flag: 'vpcIpv6', label: 'VPC IPv6' },
   { flag: 'reserveIp', label: 'Reserve IP' },
   { flag: 'reserveIpNewBadge', label: 'Reserve IP New Badge' },

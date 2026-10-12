@@ -1,0 +1,23 @@
+.radioCardGroup {
+  width: 100%;
+  display: flex;
+  gap: var(--token-global-spacing-s12);
+}
+
+.radioCard {
+  background: none;
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--token-global-spacing-s8);
+  align-items: top;
+  text-align: start;
+  border: 1px solid var(--token-component-select-default-border);
+  cursor: pointer;
+  flex: 1;
+  padding: var(--token-global-spacing-s16) var(--token-global-spacing-s16)
+    var(--token-global-spacing-s16) var(--token-global-spacing-s20);
+}
+
+.radioCardSelected {
+  border: 1px solid var(--token-component-radio-button-active-default-border);
+}

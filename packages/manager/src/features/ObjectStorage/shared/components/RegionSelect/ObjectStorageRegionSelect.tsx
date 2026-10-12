@@ -5,6 +5,9 @@ import * as React from 'react';
 import { RegionSelect } from 'src/components/RegionSelect/RegionSelect';
 import { useFlags } from 'src/hooks/useFlags';
 
+import type { TextFieldProps } from '@linode/ui';
+import type { SxProps, Theme } from '@mui/material';
+
 interface Props {
   disabled?: boolean;
   error?: string;
@@ -12,6 +15,8 @@ interface Props {
   onChange: (value: string) => void;
   required?: boolean;
   selectedRegion: string | undefined;
+  sx?: SxProps<Theme>;
+  textFieldProps?: Partial<TextFieldProps>;
 }
 
 export const ObjectStorageRegionSelect = (props: Props) => {
@@ -41,6 +46,8 @@ export const ObjectStorageRegionSelect = (props: Props) => {
       placeholder="Select a Region"
       regions={regions ?? []}
       required={required}
+      sx={props.sx}
+      textFieldProps={props?.textFieldProps}
       value={selectedRegion ?? null}
     />
   );
