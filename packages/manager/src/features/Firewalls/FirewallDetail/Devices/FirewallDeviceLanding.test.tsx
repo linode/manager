@@ -44,9 +44,21 @@ vi.mock('src/hooks/useOrderV2', async () => {
   };
 });
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.usePermissions,
+vi.mock('src/features/Firewalls/permissions/useFirewallPermissions', () => ({
+  useFirewallPermissions: queryMocks.usePermissions,
 }));
+
+vi.mock(
+  'src/features/Firewalls/permissions/useFirewallPermittedEntities',
+  () => ({
+    useFirewallPermittedEntities: vi.fn(() => ({
+      data: [],
+      error: null,
+      filter: {},
+      isLoading: false,
+    })),
+  })
+);
 
 const baseProps = (
   type: FirewallDeviceEntityType

@@ -9,7 +9,7 @@ import { useSnackbar } from 'notistack';
 import * as React from 'react';
 
 import { ConfirmationDialog } from 'src/components/ConfirmationDialog/ConfirmationDialog';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useFirewallPermissions } from 'src/features/Firewalls/permissions/useFirewallPermissions';
 
 import { formattedTypes } from './constants';
 
@@ -52,18 +52,26 @@ export const RemoveDeviceDialog = React.memo((props: Props) => {
 
   const deviceDialog = formattedTypes[deviceType ?? 'linode'];
 
-  const { data: firewallPermissions } = usePermissions(
-    'firewall',
-    ['delete_firewall_device'],
-    firewallId,
-    firewallId !== -1
-  );
+  const { data: firewallPermissions, isLoading: isFirewallPermissionsLoading } =
+    useFirewallPermissions(
+      'firewall',
+      ['delete_firewall_device'],
+      firewallId,
+      firewallId !== -1
+    );
 
-  const { data: linodePermissions } = usePermissions(
-    'linode',
-    ['update_linode'],
-    device?.entity.id
-  );
+  const { data: linodePermissions, isLoading: isLinodePermissionsLoading } =
+    useFirewallPermissions(
+      'linode',
+      ['update_linode'],
+      device?.entity.id,
+      Boolean(device?.entity.id)
+    );
+
+  const isPermissionsLoading =
+    deviceType === 'nodebalancer'
+      ? isFirewallPermissionsLoading
+      : isLinodePermissionsLoading;
 
   const deleteDisabled =
     deviceType === 'nodebalancer'
@@ -137,9 +145,9 @@ export const RemoveDeviceDialog = React.memo((props: Props) => {
         <ActionsPanel
           primaryButtonProps={{
             label: primaryButtonText,
-            loading: isPending,
+            loading: isPending || isPermissionsLoading,
             onClick: onDelete,
-            disabled: deleteDisabled,
+            disabled: isPermissionsLoading || deleteDisabled,
           }}
           secondaryButtonProps={{
             label: 'Cancel',

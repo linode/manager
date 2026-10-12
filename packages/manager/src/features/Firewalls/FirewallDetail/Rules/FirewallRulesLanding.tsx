@@ -45,6 +45,8 @@ import type { APIError } from '@linode/api-v4/lib/types';
 interface Props {
   disabled: boolean;
   firewallID: number;
+  /** Hide the denied banner until the permission check has settled. */
+  permissionsLoading?: boolean;
   rules: FirewallRules;
 }
 
@@ -60,7 +62,7 @@ interface Drawer {
 // TODO: Refactor this code - Becoming too large and hard to maintain
 
 export const FirewallRulesLanding = React.memo((props: Props) => {
-  const { disabled, firewallID, rules } = props;
+  const { disabled, firewallID, permissionsLoading = false, rules } = props;
   const { mutateAsync: updateFirewallRules } =
     useUpdateFirewallRulesMutation(firewallID);
   const { data: devices } = useAllFirewallDevicesQuery(firewallID);
@@ -439,7 +441,7 @@ export const FirewallRulesLanding = React.memo((props: Props) => {
         </Typography>
       </ConfirmationDialog>
 
-      {disabled ? (
+      {disabled && !permissionsLoading ? (
         <Notice
           text={
             "You don't have permissions to modify this Firewall. Please contact an account administrator for details."

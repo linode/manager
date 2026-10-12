@@ -18,7 +18,7 @@ import { Controller, FormProvider, useForm } from 'react-hook-form';
 
 import { ErrorMessage } from 'src/components/ErrorMessage';
 import { createFirewallFromTemplate } from 'src/components/GenerateFirewallDialog/useCreateFirewallFromTemplate';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useFirewallPermissions } from 'src/features/Firewalls/permissions/useFirewallPermissions';
 import { useGetLinodeCreateType } from 'src/features/Linodes/LinodeCreate/Tabs/utils/useGetLinodeCreateType';
 import { sendLinodeCreateFormStepEvent } from 'src/utilities/analytics/formEventAnalytics';
 
@@ -60,10 +60,8 @@ export const CreateFirewallDrawer = (props: CreateFirewallDrawerProps) => {
 
   const { mutateAsync: createFirewall } = useCreateFirewall();
 
-  const { data: permissions, isLoading: isPermissionsLoading } = usePermissions(
-    'account',
-    ['create_firewall']
-  );
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useFirewallPermissions('account', ['create_firewall']);
 
   const { enqueueSnackbar } = useSnackbar();
 
