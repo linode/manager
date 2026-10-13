@@ -16,11 +16,7 @@ import type { InferType, MixedSchema, Schema } from 'yup';
 const maxLength = 255;
 const maxLengthMessage = 'Length must be 255 characters or less.';
 
-const isValidUrl = (
-  input: string,
-  checkProtocol = true,
-  prohibitIp = false,
-): boolean => {
+const isValidUrl = (input: string, checkProtocol = true): boolean => {
   if (/\s/.test(input)) {
     return false;
   }
@@ -31,18 +27,25 @@ const isValidUrl = (
 
     const { protocol, hostname } = new URL(urlToCheck);
 
+    return (
+      ['http:', 'https:'].includes(protocol) &&
+      !['127.0.0.1', '[::1]', 'localhost'].includes(hostname) &&
+      (hostname.includes('.') || hostname.includes(':'))
+    );
+  } catch {
+    return false;
+  }
+};
+
+const hasIpAddress = (input: string): boolean => {
+  try {
+    const { hostname } = new URL(input);
     const unwrappedHostname =
       hostname.startsWith('[') && hostname.endsWith(']')
         ? hostname.slice(1, -1)
         : hostname;
-    const hasIpAddress = ipaddr.isValid(unwrappedHostname);
 
-    return (
-      ['http:', 'https:'].includes(protocol) &&
-      !['127.0.0.1', '[::1]', 'localhost'].includes(hostname) &&
-      (hostname.includes('.') || hostname.includes(':')) &&
-      (!prohibitIp || !hasIpAddress)
-    );
+    return ipaddr.isValid(unwrappedHostname);
   } catch {
     return false;
   }
@@ -106,6 +109,7 @@ const hasValue = (value: unknown) =>
 
 const clientCertificateDetailsSchema = object({
   tls_hostname: string()
+    .trim()
     .max(maxLength, maxLengthMessage)
     .test(
       'is-valid-url',
@@ -264,12 +268,18 @@ const customHTTPSDetailsSchema = object({
     .test('unique-header-names', customHeadersTestMessage, customHeadersTest),
   data_compression: string().oneOf(['gzip', 'None']).required(),
   endpoint_url: string()
+    .trim()
     .max(maxLength, maxLengthMessage)
     .required('Endpoint URL is required.')
     .test(
+      'is-not-ip-address',
+      "IP addresses aren't allowed.",
+      (value) => !hasIpAddress(value),
+    )
+    .test(
       'is-valid-url-hostname',
-      "Endpoint URL must be a valid URL with a hostname. IP addresses aren't allowed.",
-      (value) => isValidUrl(value, true, true),
+      'Endpoint URL must be a valid URL with a hostname.',
+      (value) => isValidUrl(value),
     ),
 });
 
@@ -288,12 +298,18 @@ const trafficPeakDetailsSchema = object({
     .test('unique-header-names', customHeadersTestMessage, customHeadersTest),
   data_compression: string().oneOf(['gzip', 'None']).required(),
   endpoint_url: string()
+    .trim()
     .max(maxLength, maxLengthMessage)
     .required('Endpoint URL is required.')
     .test(
+      'is-not-ip-address',
+      "IP addresses aren't allowed.",
+      (value) => !hasIpAddress(value),
+    )
+    .test(
       'is-valid-url-hostname',
-      "Endpoint URL must be a valid URL with a hostname. IP addresses aren't allowed.",
-      (value) => isValidUrl(value, true, true),
+      'Endpoint URL must be a valid URL with a hostname.',
+      (value) => isValidUrl(value),
     ),
 });
 
@@ -303,6 +319,7 @@ const hostRgx =
 
 const akamaiObjectStorageDetailsBaseSchema = object({
   host: string()
+    .trim()
     .max(maxLength, maxLengthMessage)
     .required('Endpoint is required.')
     .test('is-valid-url', 'Endpoint must be a valid URL.', (value) =>

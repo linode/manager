@@ -28,6 +28,7 @@ import type {
   CustomHTTPSDetails,
   CustomHTTPSDetailsExtended,
   StreamsQuota,
+  TrafficPeakDetailsExtended,
 } from '@linode/api-v4';
 
 describe('delivery utils functions', () => {
@@ -127,6 +128,27 @@ describe('delivery utils functions', () => {
         expect(result.path).toEqual(baseAkamaiObjectStorageDetails.path);
       });
 
+      it('should trim the endpoint without modifying form values', () => {
+        const details = {
+          ...baseAkamaiObjectStorageDetails,
+          host: ' \t test.com \n ',
+          path: '',
+        };
+
+        expect(
+          getDestinationPayloadDetails(
+            details,
+            destinationType.AkamaiObjectStorage
+          )
+        ).toEqual({
+          access_key_id: 'keyId',
+          access_key_secret: 'secret',
+          bucket_name: 'name',
+          host: 'test.com',
+        });
+        expect(details.host).toBe(' \t test.com \n ');
+      });
+
       it('should return details without path property', () => {
         const result = getDestinationPayloadDetails(
           {
@@ -139,6 +161,32 @@ describe('delivery utils functions', () => {
         expect(result.path).toEqual(undefined);
       });
     });
+
+    it.each([destinationType.CustomHttps, destinationType.TrafficPeak])(
+      'should trim the %s endpoint URL without modifying form values',
+      (type) => {
+        const details: CustomHTTPSDetailsExtended | TrafficPeakDetailsExtended =
+          {
+            authentication: {
+              type: 'basic',
+              details: {
+                basic_authentication_user: 'user',
+                basic_authentication_password: 'password',
+              },
+            },
+            content_type: null,
+            data_compression: 'gzip',
+            endpoint_url: ' \t https://example.com \n ',
+          };
+
+        expect(getDestinationPayloadDetails(details, type)).toEqual({
+          authentication: details.authentication,
+          data_compression: 'gzip',
+          endpoint_url: 'https://example.com',
+        });
+        expect(details.endpoint_url).toBe(' \t https://example.com \n ');
+      }
+    );
 
     describe('and CustomHttps destination type', () => {
       const baseCustomHTTPSDetails: CustomHTTPSDetailsExtended = {
@@ -255,6 +303,40 @@ describe('delivery utils functions', () => {
         expect(result.client_certificate_details).toEqual(
           details.client_certificate_details
         );
+      });
+
+      it('should trim TLS hostname without changing form values or certificate secrets', () => {
+        const certDetails = {
+          client_ca_certificate: ' ca-cert ',
+          client_certificate: ' cert ',
+          client_private_key: ' key ',
+          client_private_key_passphrase: ' passphrase ',
+          tls_hostname: ' \t tls.example.com \n ',
+        };
+        const details: CustomHTTPSDetailsExtended = {
+          ...baseCustomHTTPSDetails,
+          content_type: 'application/json',
+          client_certificate_details: certDetails,
+        };
+
+        const result = getDestinationPayloadDetails(
+          details,
+          destinationType.CustomHttps
+        );
+
+        expect(result).toEqual({
+          ...baseCustomHTTPSDetails,
+          content_type: 'application/json',
+          client_certificate_details: {
+            client_ca_certificate: ' ca-cert ',
+            client_certificate: ' cert ',
+            client_private_key: ' key ',
+            client_private_key_passphrase: ' passphrase ',
+            tls_hostname: 'tls.example.com',
+          },
+        });
+        expect(details.client_certificate_details).toBe(certDetails);
+        expect(certDetails.tls_hostname).toBe(' \t tls.example.com \n ');
       });
 
       it('should keep client_certificate_details when all of of [client_certificate, client_ca_certificate, client_private_key] properties have values but tls_hostname is empty', () => {
