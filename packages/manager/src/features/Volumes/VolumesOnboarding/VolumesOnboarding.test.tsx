@@ -6,9 +6,9 @@ import { makeResourcePage } from 'src/mocks/serverHandlers';
 import { http, HttpResponse, server } from 'src/mocks/testServer';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
-import { VolumesLandingEmptyState } from './VolumesLandingEmptyState';
+import { VolumesOnboarding } from './VolumesOnboarding';
 
-describe('VolumesLandingEmptyState', () => {
+describe('VolumesOnboarding', () => {
   it('disables the create button if the user does not have permission to create volumes', async () => {
     server.use(
       http.get('*/v4/profile', () => {
@@ -24,7 +24,7 @@ describe('VolumesLandingEmptyState', () => {
       })
     );
 
-    const { getByText } = renderWithTheme(<VolumesLandingEmptyState />);
+    const { getByText } = renderWithTheme(<VolumesOnboarding />);
 
     await waitFor(() => {
       const createVolumeButton = getByText('Create Volume').closest('button');

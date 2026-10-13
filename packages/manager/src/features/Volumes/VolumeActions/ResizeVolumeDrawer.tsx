@@ -14,8 +14,8 @@ import {
 } from 'src/utilities/formikErrorUtils';
 import { PRICES_RELOAD_ERROR_NOTICE_TEXT } from 'src/utilities/pricing/constants';
 
-import { PricePanel } from './VolumeDrawer/PricePanel';
-import { SizeField } from './VolumeDrawer/SizeField';
+import { PricePanel } from '../shared/components/PricePanel';
+import { SizeField } from '../shared/components/SizeField';
 
 import type { APIError, Volume } from '@linode/api-v4';
 

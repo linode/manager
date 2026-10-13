@@ -7,17 +7,17 @@ import { SuspenseLoader } from 'src/components/SuspenseLoader';
 import { TabPanels } from 'src/components/Tabs/TabPanels';
 import { Tabs } from 'src/components/Tabs/Tabs';
 import { TanStackTabLinkList } from 'src/components/Tabs/TanStackTabLinkList';
+import { VolumeActionOverlays } from 'src/features/Volumes/VolumeActions/VolumeActionOverlays';
 import { useFlags } from 'src/hooks/useFlags';
 import { useTabs } from 'src/hooks/useTabs';
 import { useCloudPulseServiceByServiceType } from 'src/queries/cloudpulse/services';
 
-import { BLOCK_STORAGE_METRICS_KEY } from '../constants';
-import { CircleProgress } from '../Partials/CircleProgress';
-import { ErrorState } from '../Partials/ErrorState';
-import { VolumeDrawers } from '../VolumeDrawers/VolumeDrawers';
+import { CircleProgress } from '../shared/components/CircleProgress';
+import { ErrorState } from '../shared/components/ErrorState';
+import { BLOCK_STORAGE_METRICS_KEY } from '../shared/constants';
 import { VolumeDetailsHeader } from './VolumeDetailsHeader';
 
-export const VolumeDetails = () => {
+export const VolumeDetailsPage = () => {
   const navigate = useNavigate();
 
   const { aclpServices, blockStorageContextualMetrics } = useFlags();
@@ -105,7 +105,7 @@ export const VolumeDetails = () => {
         </React.Suspense>
       </Tabs>
 
-      <VolumeDrawers
+      <VolumeActionOverlays
         onCloseHandler={navigateToVolumeSummary}
         onDeleteSuccessHandler={navigateToVolumes}
       />

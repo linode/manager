@@ -27,7 +27,7 @@ import {
   Typography,
 } from '@linode/ui';
 import { doesRegionSupportFeature } from '@linode/utilities';
-import { CreateVolumeSchema } from '@linode/validation/lib/volumes.schema';
+import { CreateVolumeSchema } from '@linode/validation';
 import { useTheme } from '@mui/material/styles';
 import { useNavigate } from '@tanstack/react-router';
 import { useFormik } from 'formik';
@@ -62,13 +62,13 @@ import {
 import { PRICES_RELOAD_ERROR_NOTICE_TEXT } from 'src/utilities/pricing/constants';
 import { reportAgreementSigningError } from 'src/utilities/reportAgreementSigningError';
 
-import { usePermissions } from '../IAM/hooks/usePermissions';
-import { SIZE_FIELD_WIDTH } from './constants';
-import { ConfigSelect } from './VolumeDrawers/VolumeDrawer/ConfigSelect';
-import { SizeField } from './VolumeDrawers/VolumeDrawer/SizeField';
+import { usePermissions } from '../../IAM/hooks/usePermissions';
+import { ConfigSelect } from '../shared/components/ConfigSelect';
+import { SizeField } from '../shared/components/SizeField';
+import { SIZE_FIELD_WIDTH } from '../shared/constants';
 
 import type { APIError, Region, VolumeEncryption } from '@linode/api-v4';
-import type { Linode } from '@linode/api-v4/lib/linodes/types';
+import type { Linode } from '@linode/api-v4';
 import type { Theme } from '@mui/material/styles';
 
 const useStyles = makeStyles()((theme: Theme) => ({

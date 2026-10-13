@@ -2,14 +2,14 @@ import { useVolumeQuery } from '@linode/queries';
 import { useParams } from '@tanstack/react-router';
 import React from 'react';
 
-import { DeleteVolumeDialog } from '../Dialogs/DeleteVolumeDialog';
-import { DetachVolumeDialog } from '../Dialogs/DetachVolumeDialog';
-import { UpgradeVolumeDialog } from '../Dialogs/UpgradeVolumeDialog';
 import { AttachVolumeDrawer } from './AttachVolumeDrawer/AttachVolumeDrawer';
 import { CloneVolumeDrawer } from './CloneVolumeDrawer/CloneVolumeDrawer';
+import { DeleteVolumeDialog } from './DeleteVolumeDialog';
+import { DetachVolumeDialog } from './DetachVolumeDialog';
 import { EditVolumeDrawer } from './EditVolumeDrawer/EditVolumeDrawer';
 import { ManageTagsDrawer } from './ManageTagsDrawer/ManageTagsDrawer';
 import { ResizeVolumeDrawer } from './ResizeVolumeDrawer';
+import { UpgradeVolumeDialog } from './UpgradeVolumeDialog';
 import { VolumeDetailsDrawer } from './VolumeDetailsDrawer';
 
 interface Props {
@@ -17,7 +17,7 @@ interface Props {
   onDeleteSuccessHandler: () => void;
 }
 
-export const VolumeDrawers = ({
+export const VolumeActionOverlays = ({
   onCloseHandler,
   onDeleteSuccessHandler,
 }: Props) => {

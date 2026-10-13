@@ -10,8 +10,8 @@ import Lock from 'src/assets/icons/lock.svg';
 import Unlock from 'src/assets/icons/unlock.svg';
 import { StatusIcon } from 'src/components/StatusIcon/StatusIcon';
 
-import { AttachedToValue } from '../../Partials/AttachedToValue';
-import { volumeStatusIconMap } from '../../utils';
+import { AttachedToValue } from '../../shared/components/AttachedToValue';
+import { volumeStatusIconMap } from '../../shared/utils/utils';
 
 import type { Volume } from '@linode/api-v4';
 

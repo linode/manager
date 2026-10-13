@@ -5,9 +5,9 @@ import * as React from 'react';
 import { volumeFactory } from 'src/factories';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
-import { VolumesActionMenu } from './VolumesActionMenu';
+import { VolumeActionMenu } from './VolumeActionMenu';
 
-import type { Props } from './VolumesActionMenu';
+import type { Props } from './VolumeActionMenu';
 
 const volume = volumeFactory.build({ linode_id: null, linode_label: null });
 
@@ -53,7 +53,7 @@ describe('Volume action menu', () => {
 
   it('should include basic Volume actions', async () => {
     const { getByLabelText, getByText } = renderWithTheme(
-      <VolumesActionMenu {...props} />
+      <VolumeActionMenu {...props} />
     );
 
     const actionMenuButton = getByLabelText(
@@ -69,7 +69,7 @@ describe('Volume action menu', () => {
 
   it('should include Attach if the Volume is not attached', async () => {
     const { getByLabelText, getByText, queryByText } = renderWithTheme(
-      <VolumesActionMenu {...props} isVolumesLanding={true} />
+      <VolumeActionMenu {...props} isVolumesLanding={true} />
     );
 
     const actionMenuButton = getByLabelText(
@@ -89,7 +89,7 @@ describe('Volume action menu', () => {
     });
 
     const { getByLabelText, getByText, queryByText } = renderWithTheme(
-      <VolumesActionMenu {...props} volume={attachedVolune} />
+      <VolumeActionMenu {...props} volume={attachedVolune} />
     );
 
     const actionMenuButton = getByLabelText(
@@ -104,7 +104,7 @@ describe('Volume action menu', () => {
 
   it('should include Delete', async () => {
     const { getByLabelText, getByText } = renderWithTheme(
-      <VolumesActionMenu {...props} />
+      <VolumeActionMenu {...props} />
     );
 
     const actionMenuButton = getByLabelText(
@@ -119,7 +119,7 @@ describe('Volume action menu', () => {
   describe('Volume details version', () => {
     it('should display basic actions outside the elipsis', () => {
       const { getByText } = renderWithTheme(
-        <VolumesActionMenu {...props} isVolumeDetails={true} />
+        <VolumeActionMenu {...props} isVolumeDetails={true} />
       );
 
       for (const action of ['Show Config', 'Resize']) {
@@ -129,7 +129,7 @@ describe('Volume action menu', () => {
 
     it('should not display basic actions inside the elipsis', () => {
       const { getByLabelText } = renderWithTheme(
-        <VolumesActionMenu {...props} isVolumeDetails={true} />
+        <VolumeActionMenu {...props} isVolumeDetails={true} />
       );
 
       const actionMenuButton = getByLabelText(
@@ -145,7 +145,7 @@ describe('Volume action menu', () => {
 
     it('should not display Manage Tags action', async () => {
       const { getByLabelText, queryByText } = renderWithTheme(
-        <VolumesActionMenu {...props} isVolumeDetails={true} />
+        <VolumeActionMenu {...props} isVolumeDetails={true} />
       );
 
       const actionMenuButton = getByLabelText(
@@ -164,7 +164,7 @@ describe('Volume action menu', () => {
       });
 
       const { getByLabelText, getByText, queryByText } = renderWithTheme(
-        <VolumesActionMenu {...props} volume={attachedVolume} />
+        <VolumeActionMenu {...props} volume={attachedVolume} />
       );
 
       const actionMenuButton = getByLabelText(
@@ -191,7 +191,7 @@ describe('Volume action menu', () => {
       });
 
       const { getByLabelText, getByTestId } = renderWithTheme(
-        <VolumesActionMenu {...props} volume={attachedVolume} />
+        <VolumeActionMenu {...props} volume={attachedVolume} />
       );
 
       const actionMenuButton = getByLabelText(
@@ -218,7 +218,7 @@ describe('Volume action menu', () => {
       });
 
       const { getByLabelText, getByTestId } = renderWithTheme(
-        <VolumesActionMenu {...props} volume={attachedVolume} />
+        <VolumeActionMenu {...props} volume={attachedVolume} />
       );
 
       const actionMenuButton = getByLabelText(

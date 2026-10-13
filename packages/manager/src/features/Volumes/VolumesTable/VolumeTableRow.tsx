@@ -12,15 +12,15 @@ import { StatusIcon } from 'src/components/StatusIcon/StatusIcon';
 import { useInProgressEvents } from 'src/queries/events/events';
 
 import { HighPerformanceVolumeIcon } from '../../Linodes/HighPerformanceVolumeIcon';
+import { AttachedToValue } from '../shared/components/AttachedToValue';
 import {
   getDerivedVolumeStatusFromStatusAndEvent,
   getEventProgress,
   volumeStatusIconMap,
-} from '../utils';
-import { AttachedToValue } from './AttachedToValue';
-import { VolumesActionMenu } from './VolumesActionMenu';
+} from '../shared/utils/utils';
+import { VolumeActionMenu } from './VolumeActionMenu';
 
-import type { ActionHandlers } from './VolumesActionMenu';
+import type { ActionHandlers } from './VolumeActionMenu';
 import type { LinodeCapabilities, Volume } from '@linode/api-v4';
 
 export const useStyles = makeStyles()({
@@ -207,7 +207,7 @@ export const VolumeTableRow = React.memo((props: Props) => {
       )}
 
       <TableCell style={{ maxWidth: 40 }}>
-        <VolumesActionMenu
+        <VolumeActionMenu
           handlers={handlers}
           isVolumesLanding={isVolumesLanding} // Passing this down to govern logic re: showing Attach or Detach in action menu.
           volume={volume}

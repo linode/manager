@@ -9,7 +9,7 @@ import { renderWithTheme, wrapWithTableBody } from 'src/utilities/testHelpers';
 
 import { VolumeTableRow } from './VolumeTableRow';
 
-import type { ActionHandlers } from './VolumesActionMenu';
+import type { ActionHandlers } from './VolumeActionMenu';
 
 const attachedVolume = volumeFactory.build({
   linode_id: 0,

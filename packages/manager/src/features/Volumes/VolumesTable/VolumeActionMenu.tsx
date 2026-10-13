@@ -37,7 +37,7 @@ export interface Props {
   volume: Volume;
 }
 
-export const VolumesActionMenu = (props: Props) => {
+export const VolumeActionMenu = (props: Props) => {
   const { handlers, isVolumesLanding, isVolumeDetails, volume } = props;
   const [isOpen, setIsOpen] = React.useState<boolean>(false);
 

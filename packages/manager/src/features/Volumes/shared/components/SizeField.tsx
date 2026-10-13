@@ -16,7 +16,7 @@ import { makeStyles } from 'tss-react/mui';
 
 import { MAX_VOLUME_SIZE } from 'src/constants';
 
-import { SIZE_FIELD_WIDTH } from '../../constants';
+import { SIZE_FIELD_WIDTH } from '../constants';
 
 import type { Theme } from '@mui/material/styles';
 interface Props {

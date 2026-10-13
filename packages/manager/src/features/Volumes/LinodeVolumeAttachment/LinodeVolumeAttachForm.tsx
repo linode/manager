@@ -11,7 +11,7 @@ import {
   handleGeneralErrors,
 } from 'src/utilities/formikErrorUtils';
 
-import { ConfigSelect } from './ConfigSelect';
+import { ConfigSelect } from '../shared/components/ConfigSelect';
 import { VolumeSelect } from './VolumeSelect';
 
 import type { Linode } from '@linode/api-v4';

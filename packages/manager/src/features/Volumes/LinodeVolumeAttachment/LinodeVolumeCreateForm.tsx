@@ -31,9 +31,9 @@ import {
 } from 'src/utilities/formikErrorUtils';
 import { PRICES_RELOAD_ERROR_NOTICE_TEXT } from 'src/utilities/pricing/constants';
 
-import { ConfigSelect } from './ConfigSelect';
-import { PricePanel } from './PricePanel';
-import { SizeField } from './SizeField';
+import { ConfigSelect } from '../shared/components/ConfigSelect';
+import { PricePanel } from '../shared/components/PricePanel';
+import { SizeField } from '../shared/components/SizeField';
 
 import type {
   APIError,

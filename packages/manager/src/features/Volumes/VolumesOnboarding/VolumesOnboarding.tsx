@@ -14,13 +14,13 @@ import {
   headers,
   linkAnalyticsEvent,
   youtubeLinkData,
-} from './VolumesLandingEmptyStateData';
+} from './VolumesOnboardingData';
 
 const StyledBucketIcon = styled(StorageIcon)(() => ({
   transform: 'scale(0.80)',
 }));
 
-export const VolumesLandingEmptyState = () => {
+export const VolumesOnboarding = () => {
   const navigate = useNavigate();
   const { data: permissions } = usePermissions('account', ['create_volume']);
 
