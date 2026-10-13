@@ -5,6 +5,8 @@ import { GridLegacy, Stack } from '@mui/material';
 import { DateTime } from 'luxon';
 import React from 'react';
 
+import { DismissibleBanner } from 'src/components/DismissibleBanner/DismissibleBanner';
+import { Link } from 'src/components/Link';
 import { useFlags } from 'src/hooks/useFlags';
 import { useCloudPulseMetricsQuery } from 'src/queries/cloudpulse/metrics';
 
@@ -59,6 +61,11 @@ import type {
 } from '@linode/api-v4';
 import type { DataPlot, DataSet } from 'src/components/chartTypes';
 import type { MetricsDisplayRow } from 'src/components/LineGraph/MetricsDisplay';
+
+const CPU_USAGE_METRIC = 'vm_cpu_usage_pct';
+const CPU_USAGE_BANNER_PREFERENCE_KEY = 'compute-cpu-usage-normalization';
+const CPU_USAGE_DOCS_URL =
+  'https://techdocs.akamai.com/cloud-computing/docs/transition-to-new-metrics-and-alerts';
 
 export interface CloudPulseWidgetProperties {
   /**
@@ -771,6 +778,20 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                 </Box>
               </Stack>
             </Stack>
+            {serviceType === 'linode' && widget.metric === CPU_USAGE_METRIC && (
+              <DismissibleBanner
+                options={{ label: 'Compute CPU usage normalization' }}
+                preferenceKey={CPU_USAGE_BANNER_PREFERENCE_KEY}
+                sx={{ marginTop: 1, marginBottom: 1 }}
+                variant="info"
+              >
+                <Typography fontSize="inherit">
+                  CPU usage is now normalized across all CPU cores (0-100%).
+                  This is a difference in how usage is reported, not in compute
+                  capacity. <Link to={CPU_USAGE_DOCS_URL}>Learn more</Link>
+                </Typography>
+              </DismissibleBanner>
+            )}
             <CloudPulseGraphPicker
               areas={areas}
               ariaLabel={ariaLabel ? ariaLabel : ''}
