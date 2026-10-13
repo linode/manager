@@ -275,6 +275,30 @@ export const SupportTicketDialog = (props: SupportTicketDialogProps) => {
     entityType === SUPPORT_TOPIC_GENERAL &&
     entityInputValue !== SUPPORT_TOPIC_GENERAL;
 
+  const rootErrorMessage = form.formState.errors.root?.message;
+  const noticeMessage = rootErrorMessage ?? LIVE_CHAT_TICKET_FALLBACK_MESSAGE;
+  const shouldShowFallbackNotice = Boolean(
+    form.formState.errors.root ||
+      (showLiveChatFallbackWarning && isAccountBillingTopic)
+  );
+  const isLiveChatFallbackVisible =
+    open &&
+    ticketType === 'general' &&
+    shouldShowFallbackNotice &&
+    noticeMessage === LIVE_CHAT_TICKET_FALLBACK_MESSAGE;
+
+  React.useEffect(() => {
+    if (
+      isLiveChatFallbackVisible &&
+      typeof window.pendo?.track === 'function'
+    ) {
+      window.pendo.track('Support Ticket - Live Chat Notification Displayed', {
+        source: 'salesforce_live_chat',
+        environment: 'akamai_cloud_manager',
+      });
+    }
+  }, [isLiveChatFallbackVisible]);
+
   const isLiveChatAvailable =
     liveChatEnabled &&
     liveChatAvailable &&
@@ -865,15 +889,11 @@ export const SupportTicketDialog = (props: SupportTicketDialogProps) => {
                   variant="info"
                 />
               )}
-              {(form.formState.errors.root ||
-                (showLiveChatFallbackWarning && isAccountBillingTopic)) && (
+              {shouldShowFallbackNotice && (
                 <Notice
                   data-qa-notice
                   spacingTop={16}
-                  text={
-                    form.formState.errors.root?.message ??
-                    LIVE_CHAT_TICKET_FALLBACK_MESSAGE
-                  }
+                  text={noticeMessage}
                   variant={
                     form.formState.errors.root &&
                     form.formState.errors.root.message !==
