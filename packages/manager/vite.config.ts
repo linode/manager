@@ -1,4 +1,4 @@
-import { mfeLibBuild } from '@akamai/compute-ui-app-loader/plugins';
+import { computeUiAppBuild } from '@akamai/compute-ui-app-loader/plugins';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
 import { URL } from 'url';
@@ -21,7 +21,7 @@ const cdsDarkTokensScope = (): Plugin => ({
   },
 });
 
-const mfe = mfeLibBuild({
+const mfe = computeUiAppBuild({
   entryJs: resolve(DIRNAME, 'src/entry.tsx'),
   outDir: resolve(DIRNAME, 'build'),
   serve: {
