@@ -307,8 +307,6 @@ export const createDestinations = (mockState: MockState) => [
               },
               content_type: (details as TrafficPeakDetailsExtended)
                 .content_type,
-              custom_headers: (details as TrafficPeakDetailsExtended)
-                .custom_headers,
             },
             created,
             updated,

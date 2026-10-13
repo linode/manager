@@ -25,7 +25,6 @@ import type {
   CustomHTTPSDetailsExtended,
   DestinationType,
   StreamsQuota,
-  TrafficPeakDetailsExtended,
 } from '@linode/api-v4';
 import type { AutocompleteRenderOptionState } from '@mui/material';
 import type {
@@ -156,13 +155,6 @@ export const getDestinationPayloadDetails = (
     return finalCustomHTTPSDetails;
   } else if ('path' in details && details.path === '') {
     return omitProps(details, ['path']);
-  } else if (type === destinationType.TrafficPeak) {
-    const trafficPeakDetails = details as TrafficPeakDetailsExtended;
-    if (!trafficPeakDetails.content_type) {
-      return omitProps(trafficPeakDetails, [
-        'content_type',
-      ]) as TrafficPeakDetailsExtended;
-    }
   }
 
   return details as DestinationDetailsPayload;

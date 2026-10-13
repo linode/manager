@@ -20,7 +20,6 @@ const testControlPaths = {
   basicAuthenticationUser:
     'details.authentication.details.basic_authentication_user',
   contentType: 'details.content_type',
-  customHeaders: 'details.custom_headers',
   dataCompression: 'details.data_compression',
   endpointUrl: 'details.endpoint_url',
 } as const;
@@ -41,7 +40,7 @@ const defaultValues: DestinationFormType = {
         basic_authentication_user: '',
       },
     },
-    content_type: null,
+    content_type: 'application/json',
     data_compression: 'gzip',
     endpoint_url: '',
   },
@@ -198,28 +197,5 @@ describe('DestinationTrafficPeakDetailsForm', () => {
         screen.queryByText(passwordRequiredMessage)
       ).not.toBeInTheDocument();
     });
-  });
-
-  it.each(['application/json', 'application/json; charset=utf-8'])(
-    'should allow selecting the %s Content Type',
-    async (value) => {
-      const user = userEvent.setup({ delay: null });
-
-      renderComponent();
-
-      const contentType = screen.getByLabelText('Content Type');
-      await user.click(contentType);
-      await user.click(await screen.findByText(value));
-
-      expect(contentType).toHaveValue(value);
-    }
-  );
-
-  it('should render the Add Custom Header button as enabled', () => {
-    renderComponent();
-
-    const addCustomHeaderButton = screen.getByText('Add Custom Header');
-    expect(addCustomHeaderButton).toBeInTheDocument();
-    expect(addCustomHeaderButton.closest('button')).toBeEnabled();
   });
 });

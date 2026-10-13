@@ -8,7 +8,7 @@ import { LabelValue } from 'src/features/Delivery/Shared/LabelValue';
 export const DestinationTrafficPeakDetailsSummary = (
   props: TrafficPeakDetails
 ) => {
-  const { endpoint_url, content_type, custom_headers } = props;
+  const { endpoint_url } = props;
 
   return (
     <>
@@ -28,19 +28,6 @@ export const DestinationTrafficPeakDetailsSummary = (
         label="Password"
         value={MASKED_VALUE}
       />
-
-      {(!!content_type || !!custom_headers) && (
-        <Typography sx={{ mt: 2 }} variant="h3">
-          HTTPS Headers
-        </Typography>
-      )}
-      {!!content_type && (
-        <LabelValue label="Content Type" value={content_type} />
-      )}
-      {!!custom_headers &&
-        custom_headers.map(({ name, value }, idx) => (
-          <LabelValue key={`custom-header-${idx}`} label={name} value={value} />
-        ))}
     </>
   );
 };

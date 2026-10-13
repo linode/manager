@@ -51,7 +51,6 @@ export const trafficPeakDestinationFactory =
       data_compression: 'None',
       endpoint_url: 'https://example.com/endpoint',
       content_type: 'application/json',
-      custom_headers: [{ name: 'X-Test', value: '1' }],
     } as TrafficPeakDetails,
     id: Factory.each(() => nextDestinationId()),
     label: Factory.each((id) => `Traffic Peak Destination ${id}`),

@@ -287,15 +287,7 @@ const trafficPeakDetailsSchema = object({
   authentication: object({
     details: basicAuthenticationDetailsSchema.required(),
   }).required(),
-  content_type: string()
-    .oneOf(['application/json', 'application/json; charset=utf-8'])
-    .nullable()
-    .optional(),
-  custom_headers: array()
-    .of(customHeaderSchema)
-    .min(1)
-    .optional()
-    .test('unique-header-names', customHeadersTestMessage, customHeadersTest),
+  content_type: string().oneOf(['application/json']).required(),
   data_compression: string().oneOf(['gzip', 'None']).required(),
   endpoint_url: string()
     .trim()
