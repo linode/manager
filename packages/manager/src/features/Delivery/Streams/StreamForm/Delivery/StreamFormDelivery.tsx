@@ -210,7 +210,7 @@ export const StreamFormDelivery = (props: StreamFormDeliveryProps) => {
         destinations: [],
       },
       destination: {
-        ...currentValues.destination,
+        type: currentValues.destination.type,
         label: destinationLabel || '',
         details: newDestinationDetails,
       },
@@ -359,7 +359,7 @@ export const StreamFormDelivery = (props: StreamFormDeliveryProps) => {
             <DestinationAkamaiObjectStorageDetailsForm
               controlPaths={akamaiObjectStorageDetailsControlPaths}
               entity="stream"
-              mode={mode}
+              mode="create"
             />
           )}
           {findDestination(selectedDestinations?.[0])?.details && (
@@ -376,7 +376,7 @@ export const StreamFormDelivery = (props: StreamFormDeliveryProps) => {
             <DestinationCustomHttpsDetailsForm
               controlPaths={customHttpsDetailsControlPaths}
               entity="stream"
-              mode={mode}
+              mode="create"
             />
           )}
           {findDestination(selectedDestinations?.[0])?.details && (
@@ -394,7 +394,7 @@ export const StreamFormDelivery = (props: StreamFormDeliveryProps) => {
               <DestinationTrafficPeakDetailsForm
                 controlPaths={trafficPeakDetailsControlPaths}
                 entity="stream"
-                mode={mode}
+                mode="create"
               />
             )}
             {findDestination(selectedDestinations?.[0])?.details && (
