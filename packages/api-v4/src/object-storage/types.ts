@@ -1,6 +1,6 @@
 import type { Params } from '../types';
 
-export type ObjectStorageEndpointTypes = 'E0' | 'E1' | 'E2' | 'E3';
+export type ObjectStorageEndpointTypes = 'E0' | 'E1' | 'E2' | 'E3' | 'IA0';
 
 export interface ObjectStorageKeyRegions {
   /**
