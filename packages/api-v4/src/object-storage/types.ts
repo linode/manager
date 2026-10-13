@@ -97,10 +97,10 @@ export interface ObjectStorageBucket {
   endpoint_type: ObjectStorageEndpointTypes;
   hostname: string;
   label: string;
-  objects: number;
+  objects: null | number;
   region: string;
   s3_endpoint: string;
-  size: number; // Size of bucket in bytes
+  size: null | number; // Size of bucket in bytes
 }
 
 export interface ObjectStorageObject {

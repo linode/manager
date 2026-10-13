@@ -158,7 +158,9 @@ export const bucketToSearchableItem = (
   data: {
     region: bucket.region,
     created: bucket.created,
-    description: readableBytes(bucket.size, { base10: true }).formatted,
+    description: bucket.size
+      ? readableBytes(bucket.size, { base10: true }).formatted
+      : 'n/a',
     icon: 'storage',
     label: bucket.label,
     path: `/object-storage/buckets/${bucket.region}/${bucket.label}`,

@@ -124,13 +124,15 @@ const BucketDetailsDrawerContent = ({
         <Divider spacingBottom={16} spacingTop={16} />
       )}
 
-      <p>{readableBytes(size).formatted}</p>
+      {size && <p>{readableBytes(size).formatted}</p>}
 
-      <Link to={`/object-storage/buckets/${regionId}/${bucketName}`}>
-        {pluralize('object', 'objects', objects)}
-      </Link>
+      {objects && (
+        <Link to={`/object-storage/buckets/${regionId}/${bucketName}`}>
+          {pluralize('object', 'objects', objects)}
+        </Link>
+      )}
 
-      <Divider spacingBottom={16} spacingTop={16} />
+      {(size || objects) && <Divider spacingBottom={16} spacingTop={16} />}
 
       <AccessControls
         endpointType={endpoint_type}
