@@ -174,7 +174,7 @@ describe('delivery utils functions', () => {
                 basic_authentication_password: 'password',
               },
             },
-            content_type: null,
+            content_type: 'application/json',
             data_compression: 'gzip',
             endpoint_url: ' \t https://example.com \n ',
           };
@@ -183,6 +183,7 @@ describe('delivery utils functions', () => {
           authentication: details.authentication,
           data_compression: 'gzip',
           endpoint_url: 'https://example.com',
+          content_type: 'application/json',
         });
         expect(details.endpoint_url).toBe(' \t https://example.com \n ');
       }
