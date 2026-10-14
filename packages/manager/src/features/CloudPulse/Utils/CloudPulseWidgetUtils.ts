@@ -3,6 +3,7 @@ import { Alias } from '@linode/design-language-system';
 import { DateTimeRangePicker } from '@linode/ui';
 
 import { DIMENSION_TRANSFORM_CONFIG } from '../shared/DimensionTransform';
+import { ALL_API_KEYS_OPTION } from './constants';
 import {
   convertValueToUnit,
   formatToolTip,
@@ -417,6 +418,11 @@ export const getEntityIds = (
 ) => {
   if (serviceType === 'objectstorage') {
     return entityIds;
+  }
+  // The pinned All API Keys option is sent as a literal and must not go
+  // through parseInt (which would yield NaN).
+  if (entityIds.includes(ALL_API_KEYS_OPTION.id)) {
+    return [ALL_API_KEYS_OPTION.id];
   }
   return resources
     ? entityIds.map((id) => parseInt(id, 10))

@@ -6,12 +6,14 @@ import { useFlags } from 'src/hooks/useFlags';
 import { useResourcesQuery } from 'src/queries/cloudpulse/resources';
 
 import {
+  ALL_API_KEYS_OPTION,
   CLUSTERS_TOOLTIP_TEXT,
   RESOURCE_FILTER_MAP,
   VIRTUALIZATION_CONFIG,
 } from '../Utils/constants';
 import { filterUsingDependentFilters } from '../Utils/FilterBuilder';
 import { deepEqual, formatObjectStorageUrl } from '../Utils/utils';
+import { normalizeAllOptionSelection } from './CloudPulseAllOptionUtils';
 import { CLOUD_PULSE_TEXT_FIELD_PROPS } from './styles';
 import { VirtualizedListbox } from './VirtualizedListBox';
 
@@ -79,6 +81,13 @@ export const CloudPulseResourcesSelect = React.memo(
     const tooltipText =
       resourceType === 'lke' ? CLUSTERS_TOOLTIP_TEXT : undefined;
 
+    const isInferenceApiKeys = resourceType === 'inference';
+
+    const allApiKeysOption = React.useMemo<CloudPulseResources>(
+      () => ({ ...ALL_API_KEYS_OPTION }),
+      []
+    );
+
     const {
       data: resources,
       isError,
@@ -106,31 +115,73 @@ export const CloudPulseResourcesSelect = React.memo(
     const getResourcesList = React.useMemo<CloudPulseResources[]>(() => {
       const filteredResources =
         filterUsingDependentFilters(resources, xFilter) ?? [];
-      if (resourceType !== 'objectstorage') {
-        return filteredResources;
+      const mappedResources =
+        resourceType !== 'objectstorage'
+          ? filteredResources
+          : filteredResources.map((resource: CloudPulseResources) => {
+              if (resource.label) {
+                return {
+                  ...resource,
+                  label: formatObjectStorageUrl(resource.label),
+                };
+              }
+              return resource;
+            });
+      if (!isInferenceApiKeys) {
+        return mappedResources;
       }
-
-      return filteredResources.map((resource: CloudPulseResources) => {
-        if (resource.label) {
-          return {
-            ...resource,
-            label: formatObjectStorageUrl(resource.label),
-          };
-        }
-        return resource;
-      });
-    }, [resourceType, resources, xFilter]);
+      if (mappedResources.some(({ id }) => id === ALL_API_KEYS_OPTION.id)) {
+        return mappedResources;
+      }
+      return [allApiKeysOption, ...mappedResources];
+    }, [
+      resourceType,
+      resources,
+      xFilter,
+      isInferenceApiKeys,
+      allApiKeysOption,
+    ]);
 
     // Maximum resource selection limit is fetched from launchdarkly
     const maxResourceSelectionLimit = React.useMemo(() => {
       const obj = flags.aclpResourceTypeMap?.find(
         (item) => item.serviceType === resourceType
       );
-      return (
-        obj?.maxResourceSelections ||
-        (resourceType !== 'inference' ? 10 : Infinity)
-      );
+      return obj?.maxResourceSelections ?? 10;
     }, [resourceType, flags.aclpResourceTypeMap]);
+
+    const isAllApiKeysSelected = React.useMemo(() => {
+      if (!isInferenceApiKeys) {
+        return false;
+      }
+      return (
+        selectedResources?.some(({ id }) => id === ALL_API_KEYS_OPTION.id) ??
+        false
+      );
+    }, [isInferenceApiKeys, selectedResources]);
+
+    const hasIndividualApiKeySelections = React.useMemo(() => {
+      if (!isInferenceApiKeys) {
+        return false;
+      }
+      return (
+        selectedResources?.some(({ id }) => id !== ALL_API_KEYS_OPTION.id) ??
+        false
+      );
+    }, [isInferenceApiKeys, selectedResources]);
+
+    const getOptionDisabled = React.useCallback(
+      (option: CloudPulseResources) => {
+        if (isAllApiKeysSelected) {
+          return option.id !== ALL_API_KEYS_OPTION.id;
+        }
+        if (hasIndividualApiKeySelections) {
+          return option.id === ALL_API_KEYS_OPTION.id;
+        }
+        return false;
+      },
+      [isAllApiKeysSelected, hasIndividualApiKeySelections]
+    );
 
     const resourcesLimitReached = React.useMemo(() => {
       return getResourcesList.length > maxResourceSelectionLimit;
@@ -153,15 +204,35 @@ export const CloudPulseResourcesSelect = React.memo(
           defaultValue && Array.isArray(defaultValue)
             ? defaultValue.map((resource) => String(resource))
             : [];
-        const resource = getResourcesList.filter((resource) =>
-          hasDefaultResources
-            ? defaultResources.includes(String(resource.id))
-            : resourceType === 'inference'
-        );
+        // A saved preference including All API Keys normalizes to All-only
+        // without iterating the full list; with no saved preference for
+        // inference, default to All-only.
+        if (
+          hasDefaultResources &&
+          defaultResources.includes(ALL_API_KEYS_OPTION.id)
+        ) {
+          const all = getResourcesList.find(
+            (resource) => resource.id === ALL_API_KEYS_OPTION.id
+          );
+          const resource = all ? [all] : [];
+          handleResourcesSelection(resource);
+          setSelectedResources(resource);
+          return;
+        }
+        const resource = getResourcesList.filter((resource) => {
+          if (hasDefaultResources) {
+            return defaultResources.includes(String(resource.id));
+          }
+          return resourceType === 'inference'
+            ? resource.id === ALL_API_KEYS_OPTION.id
+            : false;
+        });
 
         handleResourcesSelection(resource);
         setSelectedResources(resource);
       } else {
+        // Any change in the parent (model) filter or the disabled state
+        // returns the API key selection to a clean (empty) state.
         if (selectedResources) {
           setSelectedResources([]);
         }
@@ -197,12 +268,16 @@ export const CloudPulseResourcesSelect = React.memo(
         data-pendo-id={label || 'Resources'} // Adding data-pendo-id for better tracking in Pendo analytics, using the label prop to create a unique identifier for the select element.
         data-testid="resource-select"
         disabled={disabled}
-        disableSelectAll={resourcesLimitReached} // Select_All option will not be available if number of resources are higher than resource selection limit
+        disableSelectAll={resourcesLimitReached || isInferenceApiKeys} // The generic Select All option is replaced by the pinned All API Keys option for inference, and hidden when the resource count exceeds the selection limit
         errorText={isError ? `Failed to fetch ${label || 'Resources'}.` : ''}
+        getOptionDisabled={(option) => {
+          if (!isInferenceApiKeys) {
+            return false;
+          }
+          return getOptionDisabled(option);
+        }}
         helperText={
-          !isError && resourceType !== 'inference'
-            ? `Select up to ${maxResourceSelectionLimit} ${label}`
-            : ''
+          !isError ? `Select up to ${maxResourceSelectionLimit} ${label}` : ''
         }
         isOptionEqualToValue={(option, value) => option.id === value.id}
         label={label || 'Resources'}
@@ -211,10 +286,17 @@ export const CloudPulseResourcesSelect = React.memo(
         multiple
         noMarginTop
         onChange={(e, resourceSelections) => {
-          setSelectedResources(resourceSelections);
+          const normalizedSelections = isInferenceApiKeys
+            ? normalizeAllOptionSelection({
+                allOptionId: ALL_API_KEYS_OPTION.id,
+                previous: selectedResources,
+                value: resourceSelections,
+              })
+            : resourceSelections;
+          setSelectedResources(normalizedSelections);
 
           if (!isAutocompleteOpen.current) {
-            handleResourcesSelection(resourceSelections, savePreferences);
+            handleResourcesSelection(normalizedSelections, savePreferences);
           }
         }}
         onClose={() => {
@@ -244,6 +326,9 @@ export const CloudPulseResourcesSelect = React.memo(
             !isResourceSelected &&
             !isSelectAllORDeslectAllOption;
 
+          const isAllOptionDisabled =
+            isInferenceApiKeys && getOptionDisabled(option);
+
           const ListItem = isSelectAllORDeslectAllOption
             ? StyledListItem
             : 'li';
@@ -251,7 +336,7 @@ export const CloudPulseResourcesSelect = React.memo(
           return (
             <ListItem
               {...rest}
-              aria-disabled={isMaxSelectionsReached}
+              aria-disabled={isMaxSelectionsReached || isAllOptionDisabled}
               data-pendo-id={option.label} // Adding data-pendo-id for better tracking in Pendo analytics, using the option label as the identifier for the option element.
               data-qa-option
               key={key}
@@ -289,6 +374,7 @@ function compareProps(
 ): boolean {
   // these properties can be extended going forward
   const keysToCompare: (keyof CloudPulseResourcesSelectProps)[] = [
+    'disabled',
     'region',
     'resourceType',
   ];

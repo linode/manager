@@ -6,6 +6,18 @@ import type { DurationLike } from 'luxon';
 
 export const DASHBOARD_ID = 'dashboardId';
 
+export const ALL_MODELS_OPTION = {
+  id: 'all_models',
+  label: 'All Models',
+};
+
+export const ALL_API_KEYS_OPTION = {
+  id: 'all_api_keys',
+  label: 'All API Keys',
+};
+
+export const MODEL_ID = 'model_id';
+
 export const PRIMARY_NODE = 'primary';
 
 export const SECONDARY_NODE = 'secondary';

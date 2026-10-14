@@ -5790,6 +5790,28 @@ export const handlers = [
         expiry: '2026-08-04T03:10:58Z',
         last_used: '2026-08-04T03:10:44Z',
       },
+      {
+        // Manual-test-only key for ACLP Metrics model → API key filtering.
+        // Only this key (plus '*' wildcard keys) allows 'aclp-test-new-model-1'.
+        id: 5001,
+        key: '[REDACTED]',
+        key_prefix: 'sk-aka-manual01',
+        key_type: 'user',
+        label: 'Manual Test New Model Key',
+        description: 'Manual-test key: new model plus two existing models',
+        scopes: ['*'],
+        rate_limit: {
+          requests_per_minute: -1,
+          tokens_per_day: -1,
+        },
+        allowed_models: ['aclp-test-new-model-1', 'qwen3-8b', 'qwen3-4b'],
+        allowed_ips: ['0.0.0.0/0'],
+        status: 'active',
+        created: '2026-10-08T00:00:00Z',
+        updated: '2026-10-08T00:00:00Z',
+        expiry: '2027-10-08T00:00:00Z',
+        last_used: null,
+      },
     ];
 
     return HttpResponse.json(makeResourcePage(response));
@@ -5874,6 +5896,34 @@ export const handlers = [
         regions: ['us-ord', 'us-sea', 'eu-mil'],
         lifecycle_status: 'active',
         tags: ['general-purpose'],
+      },
+      {
+        // Manual-test-only model for ACLP Metrics model → API key filtering.
+        // Only 'Manual Test New Model Key' (plus '*' wildcard keys) allows it.
+        id: 'aclp-test-new-model-1',
+        label: 'ACLP Test New Model 1',
+        provider: {
+          id: 'qwen',
+          name: 'Qwen',
+        },
+        description:
+          'Manual-test-only model for verifying API key filtering by model.',
+        type: 'text-generation',
+        use_cases: ['chatbots', 'content-generation'],
+        modalities: {
+          input: ['text'],
+          output: ['text'],
+        },
+        capabilities: ['chat', 'completion'],
+        parameters: {
+          parameter_count_billions: 8,
+          context_window: 32768,
+          max_output_tokens: 4096,
+        },
+        playground_available: true,
+        regions: ['us-ord', 'us-sea'],
+        lifecycle_status: 'active',
+        tags: ['manual-test'],
       },
       {
         id: 'qwen3-embedding-4b',

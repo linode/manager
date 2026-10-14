@@ -183,6 +183,7 @@ interface CloudNatFlag extends BetaFeatureFlag {
 
 export interface CloudPulseResourceTypeMapFlag {
   dimensionKey: string;
+  maxModelSelections?: number;
   maxResourceSelections?: number;
   serviceType: CloudPulseServiceType;
 }

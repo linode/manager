@@ -1,4 +1,6 @@
 import {
+  ALL_MODELS_OPTION,
+  MODEL_ID,
   NODE_TYPE,
   REGION,
   RELATIVE_TIME_DURATION,
@@ -268,6 +270,10 @@ export const getCustomSelectProperties = (
     isImpersonatedUser,
   } = props;
   return {
+    allOption:
+      dashboard.service_type === 'inference' && filterKey === MODEL_ID
+        ? { ...ALL_MODELS_OPTION }
+        : undefined,
     apiResponseIdField: apiIdField,
     apiResponseLabelField: apiLabelField,
     apiV4QueryKey,
@@ -724,12 +730,18 @@ export const filterUsingDependentFilters = (
     return Object.entries(dependentFilters).every(([key, filterValue]) => {
       const resourceValue = resource[key as keyof CloudPulseResources];
 
-      if (
-        key === 'model_id' &&
-        Array.isArray(resourceValue) &&
-        resourceValue.includes('*')
-      ) {
-        return true;
+      if (key === MODEL_ID) {
+        // The pinned All models option means "no model filtering".
+        if (
+          filterValue === ALL_MODELS_OPTION.id ||
+          (Array.isArray(filterValue) &&
+            filterValue.map(String).includes(ALL_MODELS_OPTION.id))
+        ) {
+          return true;
+        }
+        if (Array.isArray(resourceValue) && resourceValue.includes('*')) {
+          return true;
+        }
       }
 
       if (Array.isArray(resourceValue) && Array.isArray(filterValue)) {

@@ -662,6 +662,19 @@ describe('filterUsingDependentFilters', () => {
     expect(result).toEqual([resources[0]]);
   });
 
+  it('should not filter resources when All models is selected', () => {
+    const resources = [
+      { ...mockData[0], model_id: ['specific-model'] },
+      { ...mockData[1], model_id: ['another-model'] },
+    ];
+
+    const result = filterUsingDependentFilters(resources, {
+      model_id: ['all_models'],
+    });
+
+    expect(result).toEqual(resources);
+  });
+
   it('should return empty array if no resource matches', () => {
     const filters = { region: 'us-central' };
     const result = filterUsingDependentFilters(mockData, filters);
