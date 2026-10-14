@@ -158,8 +158,8 @@ export const bucketToSearchableItem = (
   data: {
     region: bucket.region,
     created: bucket.created,
-    description: bucket.size
-      ? readableBytes(bucket.size, { base10: true }).formatted
+    description: Number.isFinite(bucket.size)
+      ? readableBytes(bucket.size!, { base10: true }).formatted
       : 'n/a',
     icon: 'storage',
     label: bucket.label,
