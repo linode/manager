@@ -1,6 +1,5 @@
 ## [2026-10-26] - v0.167.0
 
-
 ### Upcoming Features:
 
 - Remove custom headers from Traffic Peak destination type ([#825](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/825))
@@ -8,7 +7,6 @@
 - Update metrics request structure to include aggregations and metrics response structure to handle aggregations inside cloudpulse widgets ([#903](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/903))
 
 ## [2026-10-13] - v0.166.0
-
 
 ### Tech Stories:
 

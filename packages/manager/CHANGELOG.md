@@ -6,7 +6,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [2026-10-26] - v2.3.0
 
-
 ### Added:
 
 - Use `HideShowMultilineText` for the Client Private Key field in the Custom HTTPS Delivery form ([#833](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/833))
@@ -17,7 +16,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Reorganized structure of the Volumes package, organizing components by their workflows ([#670](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/670))
 - Endpoint type selector ([#853](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/853))
 - Destination Form - separate URL and IP address validation, trim values in Endpoint, Endpoint URL and TLS Hostname
-([#891](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/891))
+  ([#891](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/891))
 
 ### Fixed:
 
@@ -51,7 +50,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [2026-10-13] - v2.2.0
 
-
 ### Changed:
 
 - Rename "Akamai Inference Cloud" to "Akamai Inference" in the Model Playground empty state ([#856](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/856))
@@ -79,9 +77,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Linode volumes table ([#845](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/845))
 - Made Bucket optional when creating support ticket for Object storage ([#873](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/873))
 - Show pricing in the Model Library row view when backed by the real API ([#893](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/893))
-Feature a curated set of models on the Serverless dashboard ([#893](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/893))
+  Feature a curated set of models on the Serverless dashboard ([#893](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/893))
 - Always show the Token Limits widget on the Inference Platform Usage tab when the beta flag is enabled, displaying an empty bar with `--%` when no usage data is available ([#895](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/895))
-
 
 ### Tech Stories:
 
@@ -92,7 +89,7 @@ Feature a curated set of models on the Serverless dashboard ([#893](https://git.
 - Add preferences support for widget grouping and toggles in cloudpulse metrics ([#852](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/852))
 - Address UI demo feedback and error handling in KPI charts in cloudpulse metrics ([#864](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/864))
 - Add NAT Gateways OAuth scope to Create API Tokens drawer ([#865](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/865))
-- Add dynamic model_id values for Inference alerts with details label fix for ACLP Alerting AI Inference service  ([#867](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/867))
+- Add dynamic model_id values for Inference alerts with details label fix for ACLP Alerting AI Inference service ([#867](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/867))
 - Theme SVG provider/model icons served from URLs in the Inference Platform model library ([#872](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/872))
 
 ## [2026-09-28] - v2.1.0
@@ -185,7 +182,7 @@ Feature a curated set of models on the Serverless dashboard ([#893](https://git.
 - Inference Platform: Migrate API Key Management tab to CDS components ([#584](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/584))
 - Bucket details drawer components to CDS ones ([#599](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/599))
 - UX and copy updates to Custom HTTPS Destination/Stream forms: renamed sections, moved fields to Advanced Settings, updated labels and error messages ([#612](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/612))
-- Env var prefix changed from REACT_APP_ to COMPUTE_ ([#620](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/620))
+- Env var prefix changed from REACT*APP* to COMPUTE\_ ([#620](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/620))
 - Updated Volume Quota labels ([#663](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/663))
 - Refactored our usage of MUI components to instead use local components ([#669](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/669))
 
@@ -253,7 +250,7 @@ Feature a curated set of models on the Serverless dashboard ([#893](https://git.
 
 ### Added:
 
-- COMPUTE_CHAT_* environment variables for live chat to the Jenkins configuration
+- COMPUTE*CHAT*\* environment variables for live chat to the Jenkins configuration
 
 ## [2026-07-29] - v1.165.0
 

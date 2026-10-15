@@ -1,6 +1,5 @@
 ## [2026-10-26] - v0.92.0
 
-
 ### Changed:
 
 - Update the missing Client Private Key validation message ([#833](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/833))
@@ -14,7 +13,6 @@
 - Remove custom headers validation from destination Traffic Peak type ([#825](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/825))
 
 ## [2026-10-13] - v0.91.0
-
 
 ### Tech Stories:
 
