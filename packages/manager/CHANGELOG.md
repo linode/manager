@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - Use `HideShowMultilineText` for the Client Private Key field in the Custom HTTPS Delivery form ([#833](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/833))
 - Add Openfang & Opencode to quick deploy apps ([#880](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/880))
+- Params, filters to the metric-definitions API call queryKey for ACLP-Alerts ([#922](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/922))
 
 ### Changed:
 
@@ -30,6 +31,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - IAM: 2FA - Do not make all user 2FA optional after turning 2FA enforcement OFF ([#851](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/851))
 - Made Bucket optional when creating support ticket for Object storage ([#873](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/873))
 - Update package-versions script to include CloudPulse ([#888](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/888))
+- Filter out RDMA VPCs from VPC dropdown while creating VPC interfaces ([#914](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/914))
 
 ### Tech Stories:
 
