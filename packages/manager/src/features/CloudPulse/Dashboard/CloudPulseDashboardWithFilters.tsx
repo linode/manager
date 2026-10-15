@@ -305,6 +305,9 @@ const CloudPulseDashboardWithFiltersRenderer = React.memo(
                       disabled={!currentDashboard}
                       onClick={handleGlobalRefresh}
                       size="small"
+                      sx={{
+                        marginTop: 1,
+                      }}
                     >
                       <Reload height="24px" width="24px" />
                     </IconButton>
@@ -326,6 +329,9 @@ const CloudPulseDashboardWithFiltersRenderer = React.memo(
                         loading={isDownloadingPdf}
                         onClick={handleDownloadPDF}
                         size="small"
+                        sx={{
+                          marginTop: 1,
+                        }}
                       >
                         <DownloadIcon height="24px" width="24px" />
                       </IconButton>
@@ -345,7 +351,7 @@ const CloudPulseDashboardWithFiltersRenderer = React.memo(
               <Divider
                 sx={(theme) => ({
                   borderColor: theme.color.grey5,
-                  margin: 0,
+                  marginTop: 1,
                 })}
               />
             </GridLegacy>

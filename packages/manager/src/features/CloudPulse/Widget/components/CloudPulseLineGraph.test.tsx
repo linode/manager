@@ -87,4 +87,18 @@ describe('CloudPulseLineGraph', () => {
 
     expect(getByText('No data to display')).toBeInTheDocument();
   });
+
+  it('should show the aggregate total', () => {
+    const { getByText } = renderWithTheme(
+      <CloudPulseLineGraph
+        {...mockData}
+        aggregateValue={12}
+        widgetLabel={widgetLabel}
+        zoomResetKey={zoomResetKey}
+      />
+    );
+
+    getByText('Total');
+    getByText('12');
+  });
 });

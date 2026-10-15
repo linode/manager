@@ -120,7 +120,7 @@ export interface Widgets {
   service_type: CloudPulseServiceType;
   serviceType: CloudPulseServiceType;
   size: number;
-  summary_level_aggregate_function?: MetricAggregationType;
+  summary_level_aggregate_function?: Exclude<MetricAggregationType, 'count'>;
   time_duration: TimeDuration;
   time_granularity: TimeGranularity;
   unit: string;
@@ -199,6 +199,7 @@ export interface CloudPulseMetricsRequest {
   entity_region?: string;
   filters?: Filters[];
   group_by?: string[];
+  include_aggregations?: boolean;
   metrics: Metric[];
   relative_time_duration: TimeDuration | undefined;
   time_granularity: TimeGranularity | undefined;
@@ -213,7 +214,19 @@ export interface CloudPulseMetricsResponse {
   status: string;
 }
 
+export interface CloudPulseMetricsResponseAggregations {
+  metric: string;
+  stats: {
+    avg: number;
+    last: number;
+    max: number;
+    min: number;
+    sum: number;
+  };
+}
+
 export interface CloudPulseMetricsResponseData {
+  aggregations?: CloudPulseMetricsResponseAggregations[];
   result: CloudPulseMetricsList[];
   result_type: string;
 }

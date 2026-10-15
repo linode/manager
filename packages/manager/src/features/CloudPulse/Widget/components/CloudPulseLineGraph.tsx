@@ -1,3 +1,4 @@
+import { roundTo } from '@akamai/compute-ui-core/formatting';
 import { Button, CircleProgress, ErrorState, Typography } from '@linode/ui';
 import { Box } from '@mui/material';
 import * as React from 'react';
@@ -5,6 +6,7 @@ import * as React from 'react';
 import { AreaChart } from 'src/components/AreaChart/AreaChart';
 
 import { CloudPulseTooltip } from './CloudPulseTooltip';
+import { CloudPulseTotal } from './CloudPulseTotal';
 import { useCloudPulseChartInteractions } from './useCloudPulseChartInteractions';
 
 import type { CloudPulseGraphPickerProps } from './chartTypes';
@@ -23,6 +25,8 @@ export const CloudPulseLineGraph = React.memo(
       widgetLabel,
       onHiddenDataPlotChanges: onHiddenAreasChange,
       areas,
+      aggregateValue,
+      aggregationFunction,
       ...rest
     } = props;
 
@@ -82,6 +86,14 @@ export const CloudPulseLineGraph = React.memo(
           </Box>
         ) : (
           <Box display="flex" flexDirection="column" gap={3}>
+            <CloudPulseTotal
+              aggregationFunction={aggregationFunction}
+              value={
+                aggregateValue === undefined
+                  ? undefined
+                  : roundTo(aggregateValue)
+              }
+            />
             {isZoomed && (
               <Button
                 buttonType="primary"

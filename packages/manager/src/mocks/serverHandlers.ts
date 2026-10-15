@@ -7088,6 +7088,28 @@ Number of available entries in the firewall’s connection table recorded each m
             ],
           },
         ],
+        aggregations: [
+          {
+            metric: 'sum_inference_tokens_usage',
+            stats: {
+              avg: 6.5,
+              min: 5.8,
+              max: 7.4,
+              sum: 65,
+              last: 6.1,
+            },
+          },
+          {
+            metric: 'avg_inference_tokens_ttft_ms_p95',
+            stats: {
+              avg: 6.5,
+              min: 5.8,
+              max: 7.4,
+              sum: 65,
+              last: 6.1,
+            },
+          },
+        ],
         resultType: 'matrix',
       },
       isPartial: false,
