@@ -85,9 +85,20 @@ interface CloudPulseCustomSelectDefaultValueProps
 interface CloudPulseCustomSelectDefaultValueProps
   extends CloudPulseCustomSelectProps {
   /**
+   * Pinned "All" option that is mutually exclusive with individual options.
+   * When provided and there is no saved preference, it becomes the default.
+   */
+  allOption?: CloudPulseServiceTypeFiltersOptions;
+
+  /**
    * Indicates whether we need multiselect for the component or not
    */
   isMultiSelect: boolean;
+
+  /**
+   * The maximum number of individual selections allowed (excludes pinned All option).
+   */
+  maxSelections?: number;
 
   /**
    * The current listed options in the custom select component
@@ -135,10 +146,12 @@ export const getInitialDefaultSelections = (
   | CloudPulseServiceTypeFiltersOptions[]
   | undefined => {
   const {
+    allOption,
     defaultValue,
     filterKey,
     handleSelectionChange,
     isMultiSelect,
+    maxSelections,
     options,
     savePreferences,
     isOptional,
@@ -146,6 +159,54 @@ export const getInitialDefaultSelections = (
 
   if (!options || options.length === 0) {
     return isMultiSelect ? [] : undefined;
+  }
+
+  // When a pinned All option is configured, default to All-only when there is
+  // no saved preference, and normalize any mixed saved preference to All-only.
+  if (allOption) {
+    const defaultValues = Array.isArray(defaultValue)
+      ? defaultValue.map(String)
+      : defaultValue === undefined
+        ? []
+        : [String(defaultValue)];
+    if (
+      defaultValue === undefined ||
+      defaultValues.includes(String(allOption.id))
+    ) {
+      handleSelectionChange(
+        filterKey,
+        isMultiSelect ? [allOption.id] : allOption.id,
+        [allOption.label]
+      );
+      return isMultiSelect ? [allOption] : allOption;
+    }
+    const selectedValues = options.filter(
+      ({ id }) =>
+        String(id) !== String(allOption.id) &&
+        defaultValues.includes(String(id))
+    );
+    const truncatedValues =
+      maxSelections !== undefined && isMultiSelect
+        ? selectedValues.slice(0, maxSelections)
+        : selectedValues;
+    handleSelectionChange(
+      filterKey,
+      truncatedValues.length > 0
+        ? isMultiSelect
+          ? truncatedValues.map(({ id }) => id)
+          : truncatedValues[0].id
+        : undefined,
+      truncatedValues.length > 0
+        ? isMultiSelect
+          ? truncatedValues.map(({ label }) => label)
+          : [truncatedValues[0].label]
+        : []
+    );
+    return truncatedValues.length
+      ? isMultiSelect
+        ? truncatedValues
+        : truncatedValues[0]
+      : undefined;
   }
 
   // Handle the case when there is no default value and preferences are not saved

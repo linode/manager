@@ -9,8 +9,8 @@ import { useSnackbar } from 'notistack';
 import * as React from 'react';
 
 import { ConfirmationDialog } from 'src/components/ConfirmationDialog/ConfirmationDialog';
-import { VolumeUpgradeCopy } from 'src/features/Volumes/Dialogs/UpgradeVolumeDialog';
-import { getUpgradeableVolumeIds } from 'src/features/Volumes/utils';
+import { getUpgradeableVolumeIds } from 'src/features/Volumes/shared/utils/utils';
+import { VolumeUpgradeCopy } from 'src/features/Volumes/VolumeActions/UpgradeVolumeDialog';
 
 import type { Linode } from '@linode/api-v4';
 

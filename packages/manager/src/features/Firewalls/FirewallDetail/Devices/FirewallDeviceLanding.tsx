@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from '@tanstack/react-router';
 import * as React from 'react';
 
 import { DebouncedSearchTextField } from 'src/components/DebouncedSearchTextField';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useFirewallPermissions } from 'src/features/Firewalls/permissions/useFirewallPermissions';
 
 import { AddLinodeDrawer } from './AddLinodeDrawer';
 import { AddNodebalancerDrawer } from './AddNodebalancerDrawer';
@@ -28,7 +28,7 @@ export const FirewallDeviceLanding = React.memo(
     const navigate = useNavigate();
     const location = useLocation();
     const { data: permissions, isLoading: isPermissionsLoading } =
-      usePermissions(
+      useFirewallPermissions(
         'firewall',
         ['create_firewall_device', 'delete_firewall_device'],
         firewallId

@@ -337,6 +337,9 @@ const LinodeAlerts = () => {
                 {/* Unified Save Button */}
                 <ActionsPanel
                   primaryButtonProps={{
+                    'data-pendo-id': hasAclpAlertsUnsavedChanges
+                      ? 'contextual-alerts-save-new'
+                      : undefined,
                     'data-testid': 'unified-alerts-save',
                     disabled:
                       (!formik.dirty && !hasAclpAlertsUnsavedChanges) ||

@@ -1,3 +1,4 @@
+import type { MetricAggregationType } from '@linode/api-v4';
 import type {
   MouseHandlerDataParam,
   TooltipContentProps,
@@ -157,6 +158,8 @@ export interface TooltipPositionInfo {
 }
 
 export interface CloudPulseGraphPickerProps extends BaseChartProps {
+  aggregateValue?: number;
+  aggregationFunction?: Exclude<MetricAggregationType, 'count'>;
   data: DataSet[];
   error?: string;
   loading?: boolean;

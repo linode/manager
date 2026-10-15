@@ -124,7 +124,7 @@ export const queryFactory = createQueryKeys(key, {
   ) => ({
     queryFn: () =>
       getMetricDefinitionsByServiceType(serviceType!, params, filter),
-    queryKey: [serviceType],
+    queryKey: [serviceType, params, filter],
   }),
   notificationChannelAlerts: (channelId: number) => ({
     queryFn: () => getAllAlertsByNotificationChannelId(channelId),

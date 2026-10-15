@@ -80,14 +80,14 @@ export const BucketTableRow = (props: BucketTableRowProps) => {
       </Hidden>
       <StyledBucketSizeCell noWrap>
         <Typography data-qa-size variant="body1">
-          {readableBytes(size).formatted}
+          {Number.isFinite(size) ? readableBytes(size!).formatted : 'n/a'}
         </Typography>
       </StyledBucketSizeCell>
 
       <Hidden smDown>
         <StyledBucketObjectsCell>
           <Typography data-qa-size variant="body1">
-            {objects}
+            {Number.isFinite(objects) ? objects : 'n/a'}
           </Typography>
         </StyledBucketObjectsCell>
       </Hidden>

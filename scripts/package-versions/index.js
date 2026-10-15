@@ -3,7 +3,7 @@
  *
  * Usage:
  *
- * package-versions <manager-version> <api-version> <validation-version> <ui-version> <utilities-version> <queries-version> [-f | --force]
+ * package-versions <manager-version> <api-version> <validation-version> <ui-version> <utilities-version> <queries-version> <shared-version> <cloudpulse-version> [-f | --force]
  *
  * Positional Parameters:
  * - `<manager-version>`    (Optional) Desired Cloud Manager package version.
@@ -13,6 +13,7 @@
  * - `<utilities-version>`  (Optional) Desired Utilities package version.
  * - `<queries-version>`    (Optional) Desired Queries package version.
  * - `<shared-version>`     (Optional) Desired Shared package version.
+ * - `<cloudpulse-version>` (Optional) Desired Cloudpulse package version.
  *
  * Optional Flags:
  * - `-f | --force`         Forces the script to update package versions without
@@ -61,7 +62,8 @@ const PACKAGE_PATHS = {
   'shared': path.resolve(root, 'packages', 'shared', 'package.json'),
   'ui': path.resolve(root, 'packages', 'ui', 'package.json'),
   'utilities': path.resolve(root, 'packages', 'utilities', 'package.json'),
-  'queries': path.resolve(root, 'packages', 'queries', 'package.json')
+  'queries': path.resolve(root, 'packages', 'queries', 'package.json'),
+  'cloudpulse': path.resolve(root, 'packages', 'cloudpulse', 'package.json')
 };
 
 /**
@@ -121,6 +123,7 @@ const [
   desiredUtilitiesVersion,
   desiredQueriesVersion,
   desiredSharedVersion,
+  desiredCloudpulseVersion,
 ] = desiredVersions;
 
 // Describes packages that should be modified by this script.
@@ -132,6 +135,7 @@ const jobs = [
   { name: 'utilities', path: getPackagePath('utilities'), desiredVersion: desiredUtilitiesVersion },
   { name: 'queries', path: getPackagePath('queries'), desiredVersion: desiredQueriesVersion },
   { name: 'shared', path: getPackagePath('shared'), desiredVersion: desiredSharedVersion },
+  { name: 'cloudpulse', path: getPackagePath('cloudpulse'), desiredVersion: desiredCloudpulseVersion },
 ];
 
 // Describes the files that will be written to, and the changes that will be made.

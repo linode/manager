@@ -1,3 +1,4 @@
+import { roundTo } from '@akamai/compute-ui-core/formatting';
 import { Button, CircleProgress, ErrorState, Typography } from '@linode/ui';
 import { Box } from '@mui/material';
 import * as React from 'react';
@@ -5,6 +6,7 @@ import * as React from 'react';
 import { BarChart } from 'src/components/BarChart/BarChart';
 
 import { CloudPulseTooltip } from './CloudPulseTooltip';
+import { CloudPulseTotal } from './CloudPulseTotal';
 import { useCloudPulseChartInteractions } from './useCloudPulseChartInteractions';
 
 import type { CloudPulseGraphPickerProps } from './chartTypes';
@@ -23,6 +25,8 @@ export const CloudPulseBarChart = React.memo(
       showLegend,
       widgetLabel,
       onHiddenDataPlotChanges: onHiddenAreasChange,
+      aggregateValue,
+      aggregationFunction,
       ...rest
     } = props;
     const { axis, tooltip, zoom } = useCloudPulseChartInteractions({
@@ -74,6 +78,12 @@ export const CloudPulseBarChart = React.memo(
         }}
       >
         <Box display="flex" flexDirection="column" gap={3}>
+          <CloudPulseTotal
+            aggregationFunction={aggregationFunction}
+            value={
+              aggregateValue === undefined ? undefined : roundTo(aggregateValue)
+            }
+          />
           {isZoomed && (
             <Button
               buttonType="primary"

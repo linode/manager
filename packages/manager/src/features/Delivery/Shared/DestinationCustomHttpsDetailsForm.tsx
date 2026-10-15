@@ -11,6 +11,7 @@ import { useTheme } from '@mui/material/styles';
 import React from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 
+import { HideShowMultilineText } from 'src/components/PasswordInput/HideShowMultilineText';
 import { HideShowText } from 'src/components/PasswordInput/HideShowText';
 import {
   getAuthenticationTypeOption,
@@ -335,7 +336,7 @@ export const DestinationCustomHttpsDetailsForm = (
         control={control}
         name={controlPaths.clientPrivateKey}
         render={({ field, fieldState }) => (
-          <HideShowText
+          <HideShowMultilineText
             errorText={fieldState.error?.message}
             inputProps={{
               'data-pendo-id': `${pendoIdPrefix}Private Key`,

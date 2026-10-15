@@ -13,7 +13,7 @@ import { Controller, useFormContext } from 'react-hook-form';
 
 import { Link } from 'src/components/Link';
 import { FIREWALL_LIMITS_CONSIDERATIONS_LINK } from 'src/constants';
-import { useGetAllUserEntitiesByPermission } from 'src/features/IAM/hooks/useGetAllUserEntitiesByPermission';
+import { useFirewallPermittedEntities } from 'src/features/Firewalls/permissions/useFirewallPermittedEntities';
 import { NodeBalancerSelect } from 'src/features/NodeBalancers/NodeBalancerSelect';
 import { sendLinodeCreateFormInputEvent } from 'src/utilities/analytics/formEventAnalytics';
 
@@ -59,7 +59,7 @@ export const CustomFirewallFields = (props: CustomFirewallProps) => {
     data: availableLinodes,
     filter: availableLinodesFilter,
     isLoading: availableLinodesLoading,
-  } = useGetAllUserEntitiesByPermission<Linode>({
+  } = useFirewallPermittedEntities({
     entityType: 'linode',
     permission: 'apply_linode_firewalls',
     enabled: open,

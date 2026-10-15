@@ -3,6 +3,7 @@ import React from 'react';
 
 import { useGetCustomFiltersQuery } from 'src/queries/cloudpulse/customfilters';
 
+import { normalizeAllOptionSelection } from './CloudPulseAllOptionUtils';
 import {
   getInitialDefaultSelections,
   handleCustomSelectionChange,
@@ -22,6 +23,13 @@ import type { AclpConfig, FilterValue } from '@linode/api-v4';
  *
  */
 export interface CloudPulseCustomSelectProps {
+  /**
+   * When provided, a pinned "All" option (e.g. All models) is prepended to
+   * the dropdown, the generic Select All row is hidden, and selection of
+   * the All option is mutually exclusive with individual options.
+   */
+  allOption?: CloudPulseServiceTypeFiltersOptions;
+
   /**
    * The id field of the response returned from the API
    */
@@ -144,6 +152,7 @@ export enum CloudPulseSelectTypes {
 export const CloudPulseCustomSelect = React.memo(
   (props: CloudPulseCustomSelectProps) => {
     const {
+      allOption,
       apiResponseIdField,
       apiResponseLabelField,
       apiV4QueryKey,
@@ -184,15 +193,109 @@ export const CloudPulseCustomSelect = React.memo(
       filterFn,
     });
 
+    const baseOptions = React.useMemo(
+      () =>
+        type === CloudPulseSelectTypes.static
+          ? (options ?? [])
+          : (queriedResources ?? []),
+      [type, options, queriedResources]
+    );
+
+    const displayOptions = React.useMemo(() => {
+      if (!allOption) {
+        return baseOptions;
+      }
+      if (baseOptions.some(({ id }) => String(id) === String(allOption.id))) {
+        return baseOptions;
+      }
+      return [allOption, ...baseOptions];
+    }, [allOption, baseOptions]);
+
+    const isAllSelected = React.useMemo(() => {
+      if (!allOption || !isMultiSelect) {
+        return false;
+      }
+      return (
+        Array.isArray(selectedResource) &&
+        selectedResource.some(({ id }) => String(id) === String(allOption.id))
+      );
+    }, [allOption, isMultiSelect, selectedResource]);
+
+    const hasIndividualSelections = React.useMemo(() => {
+      if (!allOption || !isMultiSelect || !Array.isArray(selectedResource)) {
+        return false;
+      }
+      return selectedResource.some(
+        ({ id }) => String(id) !== String(allOption.id)
+      );
+    }, [allOption, isMultiSelect, selectedResource]);
+
+    const individualSelectedCount = React.useMemo(() => {
+      if (!isMultiSelect || !Array.isArray(selectedResource)) {
+        return 0;
+      }
+      return allOption
+        ? selectedResource.filter(
+            ({ id }) => String(id) !== String(allOption.id)
+          ).length
+        : selectedResource.length;
+    }, [allOption, isMultiSelect, selectedResource]);
+
+    const maxSelectionsReached = React.useMemo(() => {
+      return (
+        maxSelections !== undefined &&
+        (isMultiSelect ?? false) &&
+        individualSelectedCount >= maxSelections
+      );
+    }, [maxSelections, isMultiSelect, individualSelectedCount]);
+
+    const getOptionDisabled = React.useCallback(
+      (option: CloudPulseServiceTypeFiltersOptions) => {
+        const isOptionSelected =
+          Array.isArray(selectedResource) &&
+          selectedResource.some(({ id }) => String(id) === String(option.id));
+        if (allOption && isMultiSelect) {
+          if (isAllSelected) {
+            return String(option.id) !== String(allOption.id);
+          }
+          if (hasIndividualSelections) {
+            if (String(option.id) === String(allOption.id)) {
+              return true;
+            }
+            return maxSelectionsReached && !isOptionSelected;
+          }
+          return false;
+        }
+        if (maxSelectionsReached && !isOptionSelected) {
+          return true;
+        }
+        return false;
+      },
+      [
+        allOption,
+        isMultiSelect,
+        isAllSelected,
+        hasIndividualSelections,
+        maxSelectionsReached,
+        selectedResource,
+      ]
+    );
+
     React.useEffect(() => {
-      if (!selectedResource && !disabled && (options || queriedResources)) {
+      if (
+        !selectedResource &&
+        !disabled &&
+        (options || queriedResources || allOption)
+      ) {
         setResource(
           getInitialDefaultSelections({
+            allOption,
             defaultValue,
             filterKey,
             handleSelectionChange,
             isMultiSelect: isMultiSelect ?? false,
-            options: options || queriedResources || [],
+            maxSelections,
+            options: displayOptions,
             preferences,
             savePreferences: savePreferences ?? false,
             isOptional,
@@ -200,7 +303,14 @@ export const CloudPulseCustomSelect = React.memo(
         );
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [savePreferences, options, apiV4QueryKey, queriedResources, disabled]); // only execute this use efffect one time or if savePreferences or options or dataApiUrl changes
+    }, [
+      savePreferences,
+      options,
+      apiV4QueryKey,
+      queriedResources,
+      disabled,
+      allOption,
+    ]); // only execute this use efffect one time or if savePreferences or options or dataApiUrl changes
 
     const handleChange = (
       _: React.SyntheticEvent,
@@ -209,13 +319,21 @@ export const CloudPulseCustomSelect = React.memo(
         | CloudPulseServiceTypeFiltersOptions[]
         | null
     ) => {
+      const normalizedValue =
+        allOption && isMultiSelect && Array.isArray(value)
+          ? normalizeAllOptionSelection({
+              allOptionId: allOption.id,
+              previous: selectedResource,
+              value,
+            })
+          : value;
       const filteredValue = handleCustomSelectionChange({
         clearSelections: clearDependentSelections ?? [],
         filterKey,
         handleSelectionChange,
         maxSelections,
         savePreferences,
-        value,
+        value: normalizedValue,
         dashboardId,
       });
       setResource(
@@ -237,9 +355,10 @@ export const CloudPulseCustomSelect = React.memo(
 
     const isAutoCompleteDisabled =
       disabled ||
-      ((isLoading || isError) && type === CloudPulseSelectTypes.dynamic) ||
-      (!queriedResources && !(options && options.length)) ||
-      staticErrorText.length > 0;
+      staticErrorText.length > 0 ||
+      (!allOption &&
+        (((isLoading || isError) && type === CloudPulseSelectTypes.dynamic) ||
+          (!queriedResources && !(options && options.length))));
 
     staticErrorText =
       staticErrorText.length > 0
@@ -253,7 +372,17 @@ export const CloudPulseCustomSelect = React.memo(
         autoHighlight
         data-testid={`${filterKey}-select`}
         disabled={isAutoCompleteDisabled}
+        disableSelectAll={
+          Boolean(allOption) ||
+          (maxSelections !== undefined && displayOptions.length > maxSelections)
+        }
         errorText={staticErrorText}
+        getOptionDisabled={getOptionDisabled}
+        helperText={
+          maxSelections !== undefined && isMultiSelect
+            ? `Select up to ${maxSelections} ${label}`
+            : undefined
+        }
         isOptionEqualToValue={(option, value) => option.label === value.label}
         label={label || 'Select a Value'}
         limitTags={1}
@@ -261,11 +390,7 @@ export const CloudPulseCustomSelect = React.memo(
         multiple={isMultiSelect}
         noMarginTop
         onChange={handleChange}
-        options={
-          type === CloudPulseSelectTypes.static
-            ? (options ?? [])
-            : (queriedResources ?? [])
-        }
+        options={displayOptions}
         placeholder={
           selectedResource &&
           (!Array.isArray(selectedResource) || selectedResource.length)
@@ -296,6 +421,7 @@ function compareProps(
   const keysToCompare: (keyof CloudPulseCustomSelectProps)[] = [
     'apiV4QueryKey',
     'disabled',
+    'maxSelections',
   ];
 
   for (const key of keysToCompare) {

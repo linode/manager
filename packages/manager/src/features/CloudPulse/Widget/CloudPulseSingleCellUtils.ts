@@ -1,6 +1,8 @@
 import {
   convertValueToUnit,
+  generateCurrentUnit,
   generateUnitByBaseUnit,
+  multiplier,
 } from '../Utils/unitConversion';
 import { convertStringToCamelCasesWithSpaces } from '../Utils/utils';
 import {
@@ -15,17 +17,37 @@ import type {
 } from '@linode/api-v4';
 import type { ChartData } from 'src/components/SingleKpiChart';
 
+export interface GetMetricResponseAggregateValueOptions {
+  /**
+   * The aggregation function to apply (e.g., 'avg', 'max', 'min', 'sum', 'count').
+   */
+  aggFunction: MetricAggregationType;
+  /**
+   * The chart data to aggregate.
+   */
+  data: ChartData[];
+  /**
+   * The name of the metric for which the aggregation is being calculated.
+   */
+  metricName: string;
+  /**
+   * The metrics response object containing precomputed aggregations.
+   */
+  metricsResponse?: CloudPulseMetricsResponse;
+}
+
 /**
  * @param value The aggregated value used to select the display unit
- * @param baseUnit The base unit from dashboards api data
+ * @param baseUnit The unit of the value from dashboards API data
  */
 export const getSingleCellDisplayValue = (
   value: number,
   baseUnit: string
 ): { unit: string; value: number } => {
-  const unit = generateUnitByBaseUnit(Math.abs(value), baseUnit);
+  const baseValue = value * (multiplier[generateCurrentUnit(baseUnit)] ?? 1);
+  const unit = generateUnitByBaseUnit(Math.abs(baseValue), baseUnit);
 
-  return { unit, value: convertValueToUnit(value, unit) };
+  return { unit, value: convertValueToUnit(baseValue, unit) };
 };
 
 /**
@@ -89,6 +111,26 @@ export const calculateAggregatedValue = (
     default:
       return data.reduce((acc, curr) => acc + (curr.value ?? 0), 0);
   }
+};
+
+export const getMetricResponseAggregateValue = ({
+  aggFunction,
+  data,
+  metricName,
+  metricsResponse,
+}: GetMetricResponseAggregateValueOptions): number => {
+  if (aggFunction !== 'count' && metricsResponse !== undefined) {
+    const matchingAggregation = metricsResponse.data.aggregations?.find(
+      (aggregation) => aggregation.metric === metricName
+    );
+    const responseValue = matchingAggregation?.stats[aggFunction];
+
+    if (responseValue !== undefined) {
+      return responseValue;
+    }
+  }
+
+  return calculateAggregatedValue(data, aggFunction);
 };
 
 /**

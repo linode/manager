@@ -238,7 +238,7 @@ describe('CloudPulseResourcesSelect component tests', () => {
     expect(screen.getByRole('button')).toBeInTheDocument();
   });
 
-  it('selects all AI API keys without saved preferences', async () => {
+  it('selects All API Keys without saved preferences for inference', async () => {
     const mockApiKeys = linodeFactory.buildList(2);
     queryMocks.useResourcesQuery.mockReturnValue({
       data: mockApiKeys,
@@ -255,15 +255,287 @@ describe('CloudPulseResourcesSelect component tests', () => {
       />
     );
 
-    expect(mockResourceHandler).toHaveBeenCalledWith(mockApiKeys);
+    expect(mockResourceHandler).toHaveBeenCalledWith([
+      { id: 'all_api_keys', label: 'All API Keys' },
+    ]);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Open' }));
+    // All API Keys is selected and individual keys are disabled
+    expect(
+      screen.getByRole('option', { name: 'All API Keys' })
+    ).toHaveAttribute(ARIA_SELECTED, 'true');
+    expect(
+      screen.getByRole('option', { name: mockApiKeys[0].label })
+    ).toHaveAttribute(ARIA_SELECTED, 'false');
+    expect(
+      screen.getByRole('option', { name: mockApiKeys[0].label })
+    ).toHaveAttribute(ARIA_DISABLED, 'true');
+    expect(
+      screen.getByRole('option', { name: mockApiKeys[1].label })
+    ).toHaveAttribute(ARIA_DISABLED, 'true');
+    // The generic Select All option is replaced by All API Keys
+    expect(
+      screen.queryByRole('option', { name: SELECT_ALL })
+    ).not.toBeInTheDocument();
+  });
+
+  it('deselecting All API Keys enables individual keys and selecting one disables All API Keys', async () => {
+    const user = userEvent.setup();
+    const mockApiKeys = linodeFactory.buildList(2);
+    queryMocks.useResourcesQuery.mockReturnValue({
+      data: mockApiKeys,
+      isError: false,
+      isLoading: false,
+      status: 'success',
+    });
+
+    renderWithTheme(
+      <CloudPulseResourcesSelect
+        handleResourcesSelection={mockResourceHandler}
+        label="API Keys"
+        resourceType="inference"
+      />
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Open' }));
+
+    // Deselect All API Keys
+    await user.click(
+      await screen.findByRole('option', { name: 'All API Keys' })
+    );
+    expect(
+      screen.getByRole('option', { name: 'All API Keys' })
+    ).toHaveAttribute(ARIA_SELECTED, 'false');
+    // Individuals are now enabled
+    expect(
+      screen.getByRole('option', { name: mockApiKeys[0].label })
+    ).toHaveAttribute(ARIA_DISABLED, 'false');
+
+    // Select an individual key, All API Keys becomes disabled
+    await user.click(
+      await screen.findByRole('option', { name: mockApiKeys[0].label })
+    );
     expect(
       screen.getByRole('option', { name: mockApiKeys[0].label })
     ).toHaveAttribute(ARIA_SELECTED, 'true');
     expect(
-      screen.getByRole('option', { name: mockApiKeys[1].label })
-    ).toHaveAttribute(ARIA_SELECTED, 'true');
+      screen.getByRole('option', { name: 'All API Keys' })
+    ).toHaveAttribute(ARIA_DISABLED, 'true');
+  });
+
+  it('honors saved individual API key preferences for inference', async () => {
+    const mockApiKeys = linodeFactory.buildList(2);
+    queryMocks.useResourcesQuery.mockReturnValue({
+      data: mockApiKeys,
+      isError: false,
+      isLoading: false,
+      status: 'success',
+    });
+
+    renderWithTheme(
+      <CloudPulseResourcesSelect
+        defaultValue={[String(mockApiKeys[0].id)]}
+        handleResourcesSelection={mockResourceHandler}
+        label="API Keys"
+        resourceType="inference"
+        savePreferences
+      />
+    );
+
+    expect(mockResourceHandler).toHaveBeenCalledWith([mockApiKeys[0]]);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Open' }));
+    // All API Keys is disabled while an individual key is selected
+    expect(
+      screen.getByRole('option', { name: 'All API Keys' })
+    ).toHaveAttribute(ARIA_DISABLED, 'true');
+  });
+
+  it('returns API keys to a clean empty state when the model filter changes', async () => {
+    const user = userEvent.setup();
+    const mockApiKeys = linodeFactory.buildList(2);
+    queryMocks.useResourcesQuery.mockReturnValue({
+      data: mockApiKeys,
+      isError: false,
+      isLoading: false,
+      status: 'success',
+    });
+
+    const Harness = () => {
+      const [modelFilter, setModelFilter] = React.useState<string[]>([
+        'all_models',
+      ]);
+      return (
+        <>
+          <button
+            data-testid="change-model"
+            onClick={() => setModelFilter(['model-1'])}
+            type="button"
+          >
+            change model
+          </button>
+          <CloudPulseResourcesSelect
+            handleResourcesSelection={mockResourceHandler}
+            label="API Keys"
+            resourceType="inference"
+            xFilter={{ model_id: modelFilter }}
+          />
+        </>
+      );
+    };
+
+    renderWithTheme(<Harness />);
+
+    expect(mockResourceHandler).toHaveBeenCalledWith([
+      { id: 'all_api_keys', label: 'All API Keys' },
+    ]);
+
+    await user.click(await screen.findByTestId('change-model'));
+
+    expect(mockResourceHandler).toHaveBeenLastCalledWith([]);
+  });
+
+  it('clears selected API keys when no model is selected', async () => {
+    const user = userEvent.setup();
+    const mockApiKeys = linodeFactory.buildList(2);
+    queryMocks.useResourcesQuery.mockReturnValue({
+      data: mockApiKeys,
+      isError: false,
+      isLoading: false,
+      status: 'success',
+    });
+
+    // Mirrors the parent filter builder: clearing the model selection empties
+    // the dependent xFilter and disables the API keys component.
+    const Harness = () => {
+      const [modelFilter, setModelFilter] = React.useState<string[]>([
+        'all_models',
+      ]);
+      const isDisabled = modelFilter.length === 0;
+      return (
+        <>
+          <button
+            data-testid="clear-model"
+            onClick={() => setModelFilter([])}
+            type="button"
+          >
+            clear model
+          </button>
+          <CloudPulseResourcesSelect
+            disabled={isDisabled}
+            handleResourcesSelection={mockResourceHandler}
+            label="API Keys"
+            resourceType="inference"
+            xFilter={{ model_id: modelFilter }}
+          />
+        </>
+      );
+    };
+
+    renderWithTheme(<Harness />);
+
+    expect(mockResourceHandler).toHaveBeenCalledWith([
+      { id: 'all_api_keys', label: 'All API Keys' },
+    ]);
+
+    await user.click(await screen.findByTestId('clear-model'));
+
+    expect(mockResourceHandler).toHaveBeenLastCalledWith([]);
+    // No chip remains selected once disabled
+    expect(screen.queryByText('All API Keys')).toBeNull();
+  });
+
+  it('shows the selection limit helper and caps individual inference selections at 10', async () => {
+    const user = userEvent.setup();
+    const mockApiKeys = linodeFactory.buildList(12);
+    queryMocks.useResourcesQuery.mockReturnValue({
+      data: mockApiKeys,
+      isError: false,
+      isLoading: false,
+      status: 'success',
+    });
+
+    renderWithTheme(
+      <CloudPulseResourcesSelect
+        handleResourcesSelection={mockResourceHandler}
+        label="API Keys"
+        resourceType="inference"
+      />
+    );
+
+    expect(screen.getByText('Select up to 10 API Keys')).toBeInTheDocument();
+
+    await user.click(await screen.findByRole('button', { name: 'Open' }));
+
+    // Deselect All API Keys to select individuals
+    await user.click(
+      await screen.findByRole('option', { name: 'All API Keys' })
+    );
+
+    for (let i = 0; i < 10; i++) {
+      await user.click(
+        await screen.findByRole('option', { name: mockApiKeys[i].label })
+      );
+    }
+
+    const selectedOptions = screen
+      .getAllByRole('option')
+      .filter((option) => option.getAttribute(ARIA_SELECTED) === 'true');
+    expect(selectedOptions.length).toBe(10);
+
+    // The 11th key is disabled once the limit is reached
+    expect(
+      screen.getByRole('option', { name: mockApiKeys[10].label })
+    ).toHaveAttribute(ARIA_DISABLED, 'true');
+  });
+
+  it('drives the inference API key limit from LD maxResourceSelections', async () => {
+    const user = userEvent.setup();
+    const mockApiKeys = linodeFactory.buildList(4);
+    queryMocks.useResourcesQuery.mockReturnValue({
+      data: mockApiKeys,
+      isError: false,
+      isLoading: false,
+      status: 'success',
+    });
+
+    renderWithTheme(
+      <CloudPulseResourcesSelect
+        handleResourcesSelection={mockResourceHandler}
+        label="API Keys"
+        resourceType="inference"
+      />,
+      {
+        flags: {
+          aclpResourceTypeMap: [
+            {
+              dimensionKey: 'api_key',
+              maxModelSelections: 10,
+              maxResourceSelections: 2,
+              serviceType: 'inference',
+            },
+          ],
+        },
+      }
+    );
+
+    expect(screen.getByText('Select up to 2 API Keys')).toBeInTheDocument();
+
+    await user.click(await screen.findByRole('button', { name: 'Open' }));
+    await user.click(
+      await screen.findByRole('option', { name: 'All API Keys' })
+    );
+
+    await user.click(
+      await screen.findByRole('option', { name: mockApiKeys[0].label })
+    );
+    await user.click(
+      await screen.findByRole('option', { name: mockApiKeys[1].label })
+    );
+
+    expect(
+      screen.getByRole('option', { name: mockApiKeys[2].label })
+    ).toHaveAttribute(ARIA_DISABLED, 'true');
   });
 
   it('Should show appropriate error message on resources call failure', async () => {

@@ -21,6 +21,7 @@ import * as React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { Link } from 'src/components/Link';
+import { useFlags } from 'src/hooks/useFlags';
 import {
   useCreateBucketMutation,
   useObjectStorageEndpointsQuery,
@@ -40,6 +41,7 @@ import { useObjectStorageBuckets } from '../hooks/useObjectStorageBuckets';
 import { BucketRateLimitTable } from './BucketRateLimitTable';
 import { StyledEUAgreementCheckbox } from './CreateBucketDrawer.styles';
 import { OveragePricing } from './OveragePricing';
+import { StorageTypeSelector } from './StorageTypeSelector';
 
 import type {
   CreateObjectStorageBucketPayload,
@@ -75,6 +77,7 @@ export const CreateBucketDrawer = (props: Props) => {
   const { data: profile } = useProfile();
   const { isOpen, onClose } = props;
   const isRestrictedUser = profile?.restricted;
+  const { objectStorageBucketTypeSelector } = useFlags();
 
   const { objectStorageRegions, isLoading: isLoadingObjectStorageRegions } =
     useObjectStorageRegions();
@@ -121,6 +124,8 @@ export const CreateBucketDrawer = (props: Props) => {
     hasSignedAgreement: false,
     isEnableObjDialogOpen: false,
   });
+
+  const [storageType, setStorageType] = React.useState<string>('E');
 
   const {
     control,
@@ -315,6 +320,15 @@ export const CreateBucketDrawer = (props: Props) => {
           <Notice text={errors.root?.message} variant="error" />
         )}
 
+        {objectStorageBucketTypeSelector && (
+          <StorageTypeSelector
+            onChange={(value) => {
+              setStorageType(value);
+            }}
+            value={storageType}
+          />
+        )}
+
         <Controller
           control={control}
           name="label"
@@ -324,6 +338,7 @@ export const CreateBucketDrawer = (props: Props) => {
               data-testid="label"
               disabled={isRestrictedUser}
               errorText={errors.label?.message}
+              expand={true}
               label="Bucket Name"
               onBlur={field.onBlur}
               onChange={field.onChange}
@@ -346,6 +361,11 @@ export const CreateBucketDrawer = (props: Props) => {
               }}
               required
               selectedRegion={field.value}
+              sx={{
+                maxWidth: '100% !important',
+                width: '100% !important',
+              }}
+              textFieldProps={{ expand: true }}
             />
           )}
         />
@@ -471,7 +491,12 @@ export const CreateBucketDrawer = (props: Props) => {
   };
 
   return (
-    <Drawer onClose={handleClose} open={isOpen} title="Create Bucket">
+    <Drawer
+      onClose={handleClose}
+      open={isOpen}
+      title="Create Bucket"
+      wide={objectStorageBucketTypeSelector}
+    >
       {isDataLoading ? <CircleProgress /> : renderForm()}
     </Drawer>
   );

@@ -25,7 +25,6 @@ import type {
   CustomHTTPSDetailsExtended,
   DestinationType,
   StreamsQuota,
-  TrafficPeakDetailsExtended,
 } from '@linode/api-v4';
 import type { AutocompleteRenderOptionState } from '@mui/material';
 import type {
@@ -102,6 +101,11 @@ export const getDestinationPayloadDetails = (
   details: DestinationDetailsForm,
   type: DestinationType
 ): DestinationDetailsPayload => {
+  details =
+    'host' in details
+      ? { ...details, host: details.host.trim() }
+      : { ...details, endpoint_url: details.endpoint_url.trim() };
+
   if (type === destinationType.CustomHttps) {
     const propsToRemove: any[] = [];
     const customHTTPSDetails = details as CustomHTTPSDetailsExtended;
@@ -123,22 +127,21 @@ export const getDestinationPayloadDetails = (
         propsToRemove.push('client_certificate_details');
       } else {
         const clientCertDetailsPropsToRemove: any[] = [];
-        if (!certDetails.tls_hostname?.trim()) {
+        const tlsHostname = certDetails.tls_hostname?.trim();
+        if (!tlsHostname) {
           clientCertDetailsPropsToRemove.push('tls_hostname');
         }
         if (!certDetails.client_private_key_passphrase?.trim()) {
           clientCertDetailsPropsToRemove.push('client_private_key_passphrase');
         }
 
-        if (clientCertDetailsPropsToRemove.length > 0) {
-          finalCustomHTTPSDetails = {
-            ...customHTTPSDetails,
-            client_certificate_details: omitProps(
-              certDetails,
-              clientCertDetailsPropsToRemove
-            ),
-          };
-        }
+        finalCustomHTTPSDetails = {
+          ...customHTTPSDetails,
+          client_certificate_details: omitProps(
+            { ...certDetails, tls_hostname: tlsHostname },
+            clientCertDetailsPropsToRemove
+          ),
+        };
       }
     }
 
@@ -152,13 +155,6 @@ export const getDestinationPayloadDetails = (
     return finalCustomHTTPSDetails;
   } else if ('path' in details && details.path === '') {
     return omitProps(details, ['path']);
-  } else if (type === destinationType.TrafficPeak) {
-    const trafficPeakDetails = details as TrafficPeakDetailsExtended;
-    if (!trafficPeakDetails.content_type) {
-      return omitProps(trafficPeakDetails, [
-        'content_type',
-      ]) as TrafficPeakDetailsExtended;
-    }
   }
 
   return details as DestinationDetailsPayload;

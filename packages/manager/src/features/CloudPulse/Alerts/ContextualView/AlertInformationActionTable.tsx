@@ -460,6 +460,7 @@ export const AlertInformationActionTable = (
                     <Box>
                       <Button
                         buttonType="primary"
+                        data-pendo-id="contextual-alerts-save-new"
                         data-qa-buttons="true"
                         data-testid="save-alerts"
                         disabled={!hasUnsavedChanges || isLoading}

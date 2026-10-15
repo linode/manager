@@ -5,6 +5,8 @@ import { GridLegacy, Stack } from '@mui/material';
 import { DateTime } from 'luxon';
 import React from 'react';
 
+import { DismissibleBanner } from 'src/components/DismissibleBanner/DismissibleBanner';
+import { Link } from 'src/components/Link';
 import { useFlags } from 'src/hooks/useFlags';
 import { useCloudPulseMetricsQuery } from 'src/queries/cloudpulse/metrics';
 
@@ -30,12 +32,17 @@ import {
   constructWidgetDimensionFilters,
 } from '../Utils/FilterBuilder';
 import { FILTER_CONFIG } from '../Utils/FilterConfig';
-import { generateCurrentUnit } from '../Utils/unitConversion';
+import {
+  convertValueToUnit,
+  generateCurrentUnit,
+  multiplier,
+} from '../Utils/unitConversion';
 import { useAclpPreference } from '../Utils/UserPreference';
 import {
   convertStringToCamelCasesWithSpaces,
   getFilteredDimensions,
 } from '../Utils/utils';
+import { isCloudPulseMetricsResponse } from './CloudPulseSingleCellUtils';
 import { CloudPulseAggregateFunction } from './components/CloudPulseAggregateFunction';
 import { CloudPulseGraphPdfWrapper } from './components/CloudPulseGraphPdfWrapper';
 import { CloudPulseGraphPicker } from './components/CloudPulseGraphPicker';
@@ -59,6 +66,11 @@ import type {
 } from '@linode/api-v4';
 import type { DataPlot, DataSet } from 'src/components/chartTypes';
 import type { MetricsDisplayRow } from 'src/components/LineGraph/MetricsDisplay';
+
+const CPU_USAGE_METRIC = 'vm_cpu_usage_pct';
+const CPU_USAGE_BANNER_PREFERENCE_KEY = 'compute-cpu-usage-normalization';
+const CPU_USAGE_DOCS_URL =
+  'https://techdocs.akamai.com/cloud-computing/docs/transition-to-new-metrics-and-alerts';
 
 export interface CloudPulseWidgetProperties {
   /**
@@ -475,6 +487,8 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
         region,
         serviceType,
       }),
+      include_aggregations:
+        widget.summary_level_aggregate_function !== undefined,
       filters, // any additional dimension filters will be constructed and passed here
     },
     {
@@ -565,6 +579,24 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
 
   const isMaximizedWidget = widget.size === 12;
 
+  const aggregateFunction = widget.summary_level_aggregate_function;
+  const aggregateValue =
+    isCloudPulseMetricsResponse(metricsList) && aggregateFunction
+      ? metricsList.data.aggregations?.find(
+          (aggregation) =>
+            `${widget.aggregate_function}_${widget.metric}` ===
+            aggregation.metric
+        )?.stats[aggregateFunction]
+      : undefined;
+
+  const sourceUnitMultiplier =
+    multiplier[generateCurrentUnit(widget.unit)] ?? 1;
+
+  const scaledAggregateValue =
+    aggregateValue === undefined
+      ? undefined
+      : convertValueToUnit(aggregateValue * sourceUnitMultiplier, currentUnit);
+
   // Build comprehensive filter string for widget
   const filterString = buildWidgetFilterString({
     widget,
@@ -574,6 +606,8 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
     serviceType,
     zoomRange,
     timezone,
+    totalAggregateValue: scaledAggregateValue,
+    summaryAggregateFunction: widget.summary_level_aggregate_function,
   });
 
   // Determine if there's an error to display
@@ -748,6 +782,10 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                         groupBy={[...getGlobalGroupBy(), ...(groupBy ?? [])]}
                         isDataLoading={isLoading || isJweTokenFetching}
                         serviceType={serviceType}
+                        summaryAggregateFunction={
+                          widget.summary_level_aggregate_function
+                        }
+                        totalAggregateValue={scaledAggregateValue}
                         widget={widget}
                         zoomRange={zoomRange}
                       />
@@ -771,7 +809,23 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                 </Box>
               </Stack>
             </Stack>
+            {serviceType === 'linode' && widget.metric === CPU_USAGE_METRIC && (
+              <DismissibleBanner
+                options={{ label: 'Compute CPU usage normalization' }}
+                preferenceKey={CPU_USAGE_BANNER_PREFERENCE_KEY}
+                sx={{ marginTop: 1, marginBottom: 1 }}
+                variant="info"
+              >
+                <Typography fontSize="inherit">
+                  CPU usage is now normalized across all CPU cores (0-100%).
+                  This is a difference in how usage is reported, not in compute
+                  capacity. <Link to={CPU_USAGE_DOCS_URL}>Learn more</Link>
+                </Typography>
+              </DismissibleBanner>
+            )}
             <CloudPulseGraphPicker
+              aggregateValue={scaledAggregateValue}
+              aggregationFunction={widget.summary_level_aggregate_function}
               areas={areas}
               ariaLabel={ariaLabel ? ariaLabel : ''}
               data={data}

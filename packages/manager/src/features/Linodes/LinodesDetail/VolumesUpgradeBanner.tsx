@@ -4,7 +4,7 @@ import { useNavigate } from '@tanstack/react-router';
 import React from 'react';
 
 import { Link } from 'src/components/Link';
-import { getUpgradeableVolumeIds } from 'src/features/Volumes/utils';
+import { getUpgradeableVolumeIds } from 'src/features/Volumes/shared/utils/utils';
 
 interface Props {
   linodeId: number;

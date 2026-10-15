@@ -37,8 +37,8 @@ const volumeDetailsRoute = createRoute({
   }),
   // validateSearch: (search: VolumesSearchParams) => search,
 }).lazy(() =>
-  import('src/features/Volumes/VolumeDetails/volumeDetailsLazyRoute').then(
-    (m) => m.volumeDetailsLazyRoute
+  import('src/features/Volumes/VolumeDetails/volumeDetailsPageLazyRoute').then(
+    (m) => m.volumeDetailsPageLazyRoute
   )
 );
 

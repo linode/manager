@@ -1,5 +1,8 @@
+import { cloudPulseMetricsResponseFactory } from 'src/factories';
+
 import {
   calculateAggregatedValue,
+  getMetricResponseAggregateValue,
   getSingleCellDisplayValue,
   getWidgetPeriodLabel,
   isHumanizableUnit,
@@ -96,11 +99,81 @@ describe('calculateAggregatedValue', () => {
   });
 });
 
+describe('getMetricResponseAggregateValue', () => {
+  const data: ChartData[] = [
+    { timestamp: 100, value: 10 },
+    { timestamp: 200, value: 20 },
+  ];
+
+  it('calculates the value from chart data when response aggregations are absent', () => {
+    const metricsResponse = cloudPulseMetricsResponseFactory.build({
+      data: {
+        result: [],
+        result_type: 'matrix',
+      },
+    });
+
+    expect(
+      getMetricResponseAggregateValue({
+        aggFunction: 'sum',
+        metricName: 'sum_cpu',
+        data,
+        metricsResponse,
+      })
+    ).toBe(30);
+  });
+
+  it('uses the matching response aggregation when it is available', () => {
+    const metricsResponse = cloudPulseMetricsResponseFactory.build({
+      data: {
+        aggregations: [
+          {
+            metric: 'sum_cpu',
+            stats: { avg: 0, last: 0, max: 0, min: 0, sum: 75 },
+          },
+          {
+            metric: 'sum_memory',
+            stats: { avg: 0, last: 0, max: 0, min: 0, sum: 120 },
+          },
+        ],
+        result: [],
+        result_type: 'matrix',
+      },
+    });
+
+    expect(
+      getMetricResponseAggregateValue({
+        aggFunction: 'sum',
+        metricName: 'sum_cpu',
+        data,
+        metricsResponse,
+      })
+    ).toBe(75);
+  });
+
+  it('calculates the value from chart data when metricsResponse is undefined', () => {
+    expect(
+      getMetricResponseAggregateValue({
+        aggFunction: 'sum',
+        metricName: 'sum_cpu',
+        data,
+      })
+    ).toBe(30);
+  });
+});
+
 describe('single-cell display scaling', () => {
   it('scales the unit based on the aggregated value', () => {
     expect(getSingleCellDisplayValue(1200, 'B')).toEqual({
       unit: 'KB',
       value: 1.17,
+    });
+  });
+
+  it('normalizes values from the configured unit before selecting a display unit', () => {
+    expect(getSingleCellDisplayValue(2048, 'MB')).toEqual({
+      unit: 'GB',
+      value: 2,
     });
   });
 

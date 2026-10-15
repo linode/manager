@@ -10,7 +10,7 @@ import { TableContentWrapper } from 'src/components/TableContentWrapper/TableCon
 import { TableHead } from 'src/components/TableHead';
 import { TableRow } from 'src/components/TableRow';
 import { TableSortCell } from 'src/components/TableSortCell';
-import { useGetAllUserEntitiesByPermission } from 'src/features/IAM/hooks/useGetAllUserEntitiesByPermission';
+import { useFirewallPermittedEntities } from 'src/features/Firewalls/permissions/useFirewallPermittedEntities';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 
@@ -49,7 +49,7 @@ export const FirewallDeviceTable = React.memo(
       data: updatableLinodes = [],
       isLoading: isLinodePermissionsLoading,
       error: linodePermissionsError,
-    } = useGetAllUserEntitiesByPermission({
+    } = useFirewallPermittedEntities({
       entityType: 'linode',
       permission: 'update_linode',
       enabled: type === 'linode',
@@ -59,7 +59,7 @@ export const FirewallDeviceTable = React.memo(
       data: updatableNodebalancers = [],
       isLoading: isNodebalancerPermissionsLoading,
       error: nodebalancerPermissionsError,
-    } = useGetAllUserEntitiesByPermission({
+    } = useFirewallPermittedEntities({
       entityType: 'nodebalancer',
       permission: 'update_nodebalancer',
       enabled: type === 'nodebalancer',

@@ -1,5 +1,6 @@
 import {
   authenticationType,
+  contentType,
   dataCompressionType,
   type DestinationType,
   destinationType,
@@ -82,19 +83,29 @@ export const DestinationForm = (props: DestinationFormProps) => {
 
   const resetForm = (destType: DestinationType) => {
     const currentValues = getValues();
-    const newDestinationDetails =
-      destType === destinationType.AkamaiObjectStorage
-        ? {
-            path: '',
-          }
-        : {
-            authentication: {
-              ...(destType === destinationType.CustomHttps
-                ? { type: authenticationType.None }
-                : {}),
-            },
-            data_compression: dataCompressionType.Gzip,
-          };
+
+    let newDestinationDetails;
+    switch (destType) {
+      case destinationType.AkamaiObjectStorage:
+        newDestinationDetails = {
+          path: '',
+        };
+        break;
+      case destinationType.CustomHttps:
+        newDestinationDetails = {
+          authentication: {
+            type: authenticationType.None,
+          },
+          data_compression: dataCompressionType.Gzip,
+        };
+        break;
+      case destinationType.TrafficPeak:
+        newDestinationDetails = {
+          authentication: {},
+          data_compression: dataCompressionType.Gzip,
+          content_type: contentType.Json,
+        };
+    }
 
     reset({
       ...currentValues,

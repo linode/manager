@@ -35,16 +35,18 @@ export const FirewallDeviceActionMenu = React.memo(
     return (
       <InlineMenuAction
         actionText="Remove"
-        disabled={disabled || disabledDueToPermissions}
+        disabled={disabled || isPermissionsLoading || disabledDueToPermissions}
         key="Remove"
         loading={isPermissionsLoading}
         onClick={() => handleRemoveDevice(device)}
         tooltip={
-          disabledDueToPermissions
-            ? `You do not have permission to modify this ${type === 'nodebalancer' ? 'NodeBalancer' : 'Linode'}.`
-            : disabled
-              ? 'You do not have permission to remove the device from this firewall.'
-              : undefined
+          isPermissionsLoading
+            ? undefined
+            : disabledDueToPermissions
+              ? `You do not have permission to modify this ${type === 'nodebalancer' ? 'NodeBalancer' : 'Linode'}.`
+              : disabled
+                ? 'You do not have permission to remove the device from this firewall.'
+                : undefined
         }
       />
     );

@@ -26,7 +26,7 @@ import { SafeTabPanel } from 'src/components/Tabs/SafeTabPanel';
 import { TabPanels } from 'src/components/Tabs/TabPanels';
 import { Tabs } from 'src/components/Tabs/Tabs';
 import { TanStackTabLinkList } from 'src/components/Tabs/TanStackTabLinkList';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useFirewallPermissions } from 'src/features/Firewalls/permissions/useFirewallPermissions';
 import { useFlags } from 'src/hooks/useFlags';
 import { useSecureVMNoticesEnabled } from 'src/hooks/useSecureVMNoticesEnabled';
 import { useTabs } from 'src/hooks/useTabs';
@@ -70,11 +70,12 @@ export const FirewallDetail = () => {
     firewallSettings &&
     getFirewallDefaultEntities(firewallId, firewallSettings);
 
-  const { data: permissions } = usePermissions(
-    'firewall',
-    ['update_firewall_rules', 'update_firewall'],
-    firewallId
-  );
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useFirewallPermissions(
+      'firewall',
+      ['update_firewall_rules', 'update_firewall'],
+      firewallId
+    );
 
   const { data: allDevices } = useAllFirewallDevicesQuery(firewallId);
 
@@ -169,7 +170,9 @@ export const FirewallDetail = () => {
           },
           pathname: `/firewalls/${firewall.label}`,
         }}
-        disabledBreadcrumbEditButton={!permissions.update_firewall}
+        disabledBreadcrumbEditButton={
+          isPermissionsLoading || !permissions.update_firewall
+        }
         docsLabel="Docs"
         docsLink="https://techdocs.akamai.com/cloud-computing/docs/getting-started-with-cloud-firewalls"
         spacingBottom={4}
@@ -220,8 +223,11 @@ export const FirewallDetail = () => {
           <TabPanels>
             <SafeTabPanel index={0}>
               <FirewallRulesLanding
-                disabled={!permissions.update_firewall_rules}
+                disabled={
+                  isPermissionsLoading || !permissions.update_firewall_rules
+                }
                 firewallID={firewallId}
+                permissionsLoading={isPermissionsLoading}
                 rules={firewall.rules}
               />
             </SafeTabPanel>

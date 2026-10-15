@@ -143,7 +143,7 @@ export const BucketList = ({ isCreateBucketDrawerOpen }: Props) => {
   ]);
 
   const totalUsage = React.useMemo(
-    () => filteredBuckets.reduce((acc, b) => acc + b.size, 0),
+    () => filteredBuckets.reduce((acc, b) => acc + (b.size ?? 0), 0),
     [filteredBuckets]
   );
 

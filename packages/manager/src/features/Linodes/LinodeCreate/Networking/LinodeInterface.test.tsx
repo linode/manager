@@ -1,3 +1,4 @@
+import { regionFactory } from '@linode/utilities';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
@@ -54,6 +55,43 @@ describe('LinodeInterface (Linode Interfaces)', () => {
     await userEvent.click(getByText('VPC'));
 
     expect(getByLabelText('VPC Interface Firewall')).toBeVisible();
+  });
+
+  it('requests only regular VPCs for a VPC interface', async () => {
+    const user = userEvent.setup();
+    const region = regionFactory.build({ capabilities: ['VPCs'] });
+    let vpcFilter: Record<string, string> | undefined;
+
+    server.use(
+      http.get(`*/v4*/regions/${region.id}`, () => {
+        return HttpResponse.json(region);
+      }),
+      http.get('*/v4beta/vpcs', ({ request }) => {
+        const filter = request.headers.get('x-filter');
+        vpcFilter = filter ? JSON.parse(filter) : undefined;
+        return HttpResponse.json(makeResourcePage([]));
+      })
+    );
+
+    const { getByText } =
+      renderWithThemeAndHookFormContext<LinodeCreateFormValues>({
+        component: <LinodeInterface index={0} />,
+        useFormOptions: {
+          defaultValues: {
+            interface_generation: 'linode',
+            region: region.id,
+          },
+        },
+      });
+
+    await user.click(getByText('VPC'));
+
+    await vi.waitFor(() => {
+      expect(vpcFilter).toEqual({
+        region: region.id,
+        vpc_type: 'regular',
+      });
+    });
   });
 
   it('renders a Firewall select if "Public" is selected', async () => {

@@ -75,11 +75,12 @@ export const EnableObjectStorageModal = React.memo(
           enable Object Storage.{' '}
         </StyledTypography>
         <StyledTypography>
-          Object Storage costs a flat rate of{' '}
-          <strong>${price ?? UNKNOWN_PRICE}/month</strong>, and includes{' '}
-          {OBJ_STORAGE_STORAGE_AMT} of storage. When you enable Object Storage,{' '}
-          {OBJ_STORAGE_NETWORK_TRANSFER_AMT} of outbound data transfer will be
-          added to your global network transfer pool.
+          Object storage has a minimum rate of{' '}
+          <strong>${price ?? UNKNOWN_PRICE}/month</strong>. Once your usage
+          exceeds {OBJ_STORAGE_STORAGE_AMT}, you are charged based on your
+          monthly usage. Object storage includes{' '}
+          {OBJ_STORAGE_NETWORK_TRANSFER_AMT} of outbound transfer that is added
+          to your global network transfer pool.
         </StyledTypography>
         <StyledTypography>
           <Link to="https://www.linode.com/pricing/#object-storage">

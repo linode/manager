@@ -183,6 +183,7 @@ interface CloudNatFlag extends BetaFeatureFlag {
 
 export interface CloudPulseResourceTypeMapFlag {
   dimensionKey: string;
+  maxModelSelections?: number;
   maxResourceSelections?: number;
   serviceType: CloudPulseServiceType;
 }
@@ -342,6 +343,7 @@ export interface Flags {
   nitro: BaseFeatureFlag;
   nodebalancerIpv6: boolean;
   nodebalancerVpc: boolean;
+  objectStorageBucketTypeSelector: boolean;
   objectStorageContextualMetrics: boolean;
   objectStorageSummaryPageLinks: boolean;
   passwordlessLinodes: boolean;
