@@ -60,7 +60,7 @@ export const InferencePlatform = () => {
         breadcrumbProps={{ pathname: '/inference-platform' }}
         removeCrumbX={1}
         spacingBottom={4}
-        title="AI Inference"
+        title="Akamai Inference"
       />
       <Tabs index={tabIndex} onChange={handleTabChange}>
         <TanStackTabLinkList tabs={[...tabs]} />
