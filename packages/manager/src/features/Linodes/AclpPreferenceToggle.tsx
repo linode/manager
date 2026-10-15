@@ -27,6 +27,7 @@ interface PreferenceConfigItem {
     isAclpMode: boolean | undefined,
     isAclpBeta: boolean | undefined
   ) => JSX.Element;
+  getButtonPendoId: (isAclpMode: boolean | undefined) => string | undefined;
   getButtonText: (
     isAclpMode: boolean | undefined,
     isAclpBeta: boolean | undefined
@@ -40,6 +41,8 @@ const preferenceConfig: Record<
 > = {
   metrics: {
     preferenceKey: 'metrics-preference',
+    getButtonPendoId: (isAclpMode) =>
+      isAclpMode ? undefined : 'contextual-metrics-try-new',
     getButtonText: (isAclpMode, isAclpBeta) => {
       const aclpText = isAclpBeta
         ? 'Try the Metrics (Beta)'
@@ -66,6 +69,7 @@ const preferenceConfig: Record<
   },
   alerts: {
     preferenceKey: 'alerts-preference',
+    getButtonPendoId: () => undefined,
     getButtonText: (isAclpMode, isAclpBeta) => {
       const aclpText = isAclpBeta ? 'Try Alerts (Beta)' : 'Try Alerts (New)';
       return isAclpMode ? 'Switch to legacy Alerts' : aclpText;
@@ -139,6 +143,7 @@ export const AclpPreferenceToggle = (props: AclpPreferenceToggleType) => {
       actionButton={
         <Button
           buttonType="primary"
+          data-pendo-id={config.getButtonPendoId(isAclpMode)}
           onClick={handleToggle}
           sx={{ textTransform: 'none' }}
         >
