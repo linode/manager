@@ -60,7 +60,7 @@ export const VPC = ({ index }: Props) => {
     isLoading,
   } = useAllVPCsQuery({
     enabled: regionSupportsVPCs,
-    filter: { region: regionId },
+    filter: { region: regionId, vpc_type: 'regular' },
   });
 
   const { isDualStackEnabled } = useVPCDualStack();
