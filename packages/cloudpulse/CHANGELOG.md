@@ -1,10 +1,12 @@
 ## [2026-10-26] - v1.5.0
 
+
 ### Tech Stories:
 
 - Upgrade Vite from 8.3.3 to 8.3.4 ([#920](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/920))
 
 ## [2026-10-13] - v1.4.0
+
 
 ### Tech Stories:
 

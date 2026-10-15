@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [2026-10-26] - v2.3.0
 
+
 ### Added:
 
 - Use `HideShowMultilineText` for the Client Private Key field in the Custom HTTPS Delivery form ([#833](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/833))
@@ -50,6 +51,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [2026-10-13] - v2.2.0
 
+
 ### Changed:
 
 - Rename "Akamai Inference Cloud" to "Akamai Inference" in the Model Playground empty state ([#856](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/856))
@@ -77,8 +79,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Linode volumes table ([#845](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/845))
 - Made Bucket optional when creating support ticket for Object storage ([#873](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/873))
 - Show pricing in the Model Library row view when backed by the real API ([#893](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/893))
-  Feature a curated set of models on the Serverless dashboard ([#893](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/893))
+Feature a curated set of models on the Serverless dashboard ([#893](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/893))
 - Always show the Token Limits widget on the Inference Platform Usage tab when the beta flag is enabled, displaying an empty bar with `--%` when no usage data is available ([#895](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/895))
+
 
 ### Tech Stories:
 
@@ -89,7 +92,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Add preferences support for widget grouping and toggles in cloudpulse metrics ([#852](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/852))
 - Address UI demo feedback and error handling in KPI charts in cloudpulse metrics ([#864](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/864))
 - Add NAT Gateways OAuth scope to Create API Tokens drawer ([#865](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/865))
-- Add dynamic model_id values for Inference alerts with details label fix for ACLP Alerting AI Inference service ([#867](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/867))
+- Add dynamic model_id values for Inference alerts with details label fix for ACLP Alerting AI Inference service  ([#867](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/867))
 - Theme SVG provider/model icons served from URLs in the Inference Platform model library ([#872](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/872))
 
 ## [2026-09-28] - v2.1.0
@@ -182,7 +185,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Inference Platform: Migrate API Key Management tab to CDS components ([#584](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/584))
 - Bucket details drawer components to CDS ones ([#599](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/599))
 - UX and copy updates to Custom HTTPS Destination/Stream forms: renamed sections, moved fields to Advanced Settings, updated labels and error messages ([#612](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/612))
-- Env var prefix changed from REACT*APP* to COMPUTE\_ ([#620](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/620))
+- Env var prefix changed from REACT_APP_ to COMPUTE_ ([#620](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/620))
 - Updated Volume Quota labels ([#663](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/663))
 - Refactored our usage of MUI components to instead use local components ([#669](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/669))
 
@@ -250,7 +253,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added:
 
-- COMPUTE*CHAT*\* environment variables for live chat to the Jenkins configuration
+- COMPUTE_CHAT_* environment variables for live chat to the Jenkins configuration
 
 ## [2026-07-29] - v1.165.0
 
@@ -291,9 +294,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Tech Stories:
 
-- Bump `storybook`, `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/react-vite` from 10.4.6 to 10.5.3 ([#600](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/600))
-- Bump `shiki`, `@shikijs/langs`, and `@shikijs/themes` from 4.0.2 to 4.3.1 ([#600](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/600))
-- Bump `vite` from 8.0.16 to 8.1.5, `markdown-it` from 14.1.1 to 14.3.0, `@vitest/coverage-v8` from 3.2.4 to 4.1.10 ([#600](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/600))
+- Bump `storybook`, `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/react-vite` from 10.4.6 to 10.5.3 ([#600](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/600))
+- Bump `shiki`, `@shikijs/langs`, and `@shikijs/themes` from 4.0.2 to 4.3.1 ([#600](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/600))
+- Bump `vite` from 8.0.16 to 8.1.5, `markdown-it` from 14.1.1 to 14.3.0, `@vitest/coverage-v8` from 3.2.4 to 4.1.10 ([#600](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/600))
 
 ### Tests:
 
@@ -379,8 +382,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Replace MUI Drawer with CDS Drawer in Databases ([#351](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/351))
 - Replace ActionsPanel with CDS equivalent in Databases ([#382](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/382))
 - Bump dompurify to 3.4.9 and concurrently to 10.0.3 to fix security vulnerabilities. ([#447](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/447))
-- Bump launchdarkly-react-client-sdk from 3.9.1 to 3.9.2 and storybook from 10.3.3 to 10.4.6 ([#468](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/468))
-- Update axios@1.18.0 to resolve a vulnerability in form-data 4.0.5 ([#471](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/471))
+- Bump launchdarkly-react-client-sdk from 3.9.1 to 3.9.2 and storybook from 10.3.3 to 10.4.6 ([#468](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/468))
+- Update axios@1.18.0 to resolve a vulnerability in form-data 4.0.5 ([#471](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/471))
 
 ### Upcoming Features:
 
@@ -464,7 +467,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Tech Stories:
 
 - Remove old unique Linodes and isNodebalancerVPCEnabled code for VPCs and Subnets (#136)
-- Bump packages `@mui/x-date-pickers`, `@shikijs/langs`, `@shikijs/themes`, `axios`, `dompurify`, `ramda`, `react`, `react-dom`, `shiki`, `concurrently` and `vite-plugin-svgr`.
+- Bump packages `@mui/x-date-pickers`, `@shikijs/langs`, `@shikijs/themes`, `axios`, `dompurify`, `ramda`, `react`, `react-dom`, `shiki`, `concurrently` and `vite-plugin-svgr`.
 - Remove Cypress from Cloud Manager ([#189](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/189/overview))
 - Bump formik, launchdarkly-react-client-sdk and recharts packages ([#191](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/191/overview))
 - Bump @mui/material from ^7.1.0 to ^7.3.11 and resolve failing tests. ([#192](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/192/overview))
@@ -530,9 +533,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Tech Stories:
 
 - Add dependency resolution for `minimatch` ([#13544](https://github.com/linode/manager/pull/13544))
-- Bump storybook from `9.1.17` to `10.3.3` ([#13546](https://github.com/linode/manager/pull/13546))
+- Bump storybook from `9.1.17` to `10.3.3` ([#13546](https://github.com/linode/manager/pull/13546))
 - Upgrade Cypress to v15.13.0 ([#13555](https://github.com/linode/manager/pull/13555))
-- Bump `vite` from `7.2.2` to `7.3.2` ([#13559](https://github.com/linode/manager/pull/13559))
+- Bump `vite` from `7.2.2` to `7.3.2` ([#13559](https://github.com/linode/manager/pull/13559))
 
 ### Tests:
 
@@ -947,7 +950,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - Update icon svg files to match with Akamai design system ([#13032](https://github.com/linode/manager/pull/13032))
 - IAM: fix permission check for detaching volumes ([#13099](https://github.com/linode/manager/pull/13099))
-- Move Action column to the 2nd position in the Firewall Rules Table ([#13122](https://github.com/linode/manager/pull/13122))
+- Move Action column to the 2nd position in the Firewall Rules Table ([#13122](https://github.com/linode/manager/pull/13122))
 - Await permissions before rendering Linode Detail Header ([#13124](https://github.com/linode/manager/pull/13124))
 - Legal sign off in Logs Streams Create Checkout bar ([#13131](https://github.com/linode/manager/pull/13131))
 - Add Chip Support to Drawer Component Title ([#13135](https://github.com/linode/manager/pull/13135))
@@ -1007,7 +1010,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Implement filter for GPU plans in plans panel ([#13115](https://github.com/linode/manager/pull/13115))
 - Add integration changes with `CloudPulseWidget` for widget level dimension support in CloudPulse metrics ([#13116](https://github.com/linode/manager/pull/13116))
 - Destination Form: fixes and improvements for Sample Destination Object Name ([#13117](https://github.com/linode/manager/pull/13117))
-- Add `generateAddressesLabelV2` utility to support PrefixLists ([#13122](https://github.com/linode/manager/pull/13122))
+- Add `generateAddressesLabelV2` utility to support PrefixLists ([#13122](https://github.com/linode/manager/pull/13122))
 - Implement Listeners Table in Network LoadBalancer Detail page ([#13123](https://github.com/linode/manager/pull/13123))
 - Use new JSON-based fwRulesetsPrefixLists feature flag for Firewall RuleSets and Prefix Lists feature ([#13125](https://github.com/linode/manager/pull/13125))
 - Add support for additional status types and handle action menu accordingly in CloudPulse alerts ([#13127](https://github.com/linode/manager/pull/13127))
