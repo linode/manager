@@ -17,7 +17,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Reorganized structure of the Volumes package, organizing components by their workflows ([#670](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/670))
 - Endpoint type selector ([#853](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/853))
 - Destination Form - separate URL and IP address validation, trim values in Endpoint, Endpoint URL and TLS Hostname
-([#891](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/891))
+  ([#891](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/891))
 
 ### Fixed:
 
@@ -294,9 +294,9 @@ Feature a curated set of models on the Serverless dashboard ([#893](https://git.
 
 ### Tech Stories:
 
-- Bump `storybook`, `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/react-vite` from 10.4.6 to 10.5.3 ([#600](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/600))
-- Bump `shiki`, `@shikijs/langs`, and `@shikijs/themes` from 4.0.2 to 4.3.1 ([#600](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/600))
-- Bump `vite` from 8.0.16 to 8.1.5, `markdown-it` from 14.1.1 to 14.3.0, `@vitest/coverage-v8` from 3.2.4 to 4.1.10 ([#600](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/600))
+- Bump `storybook`, `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/react-vite` from 10.4.6 to 10.5.3 ([#600](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/600))
+- Bump `shiki`, `@shikijs/langs`, and `@shikijs/themes` from 4.0.2 to 4.3.1 ([#600](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/600))
+- Bump `vite` from 8.0.16 to 8.1.5, `markdown-it` from 14.1.1 to 14.3.0, `@vitest/coverage-v8` from 3.2.4 to 4.1.10 ([#600](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/600))
 
 ### Tests:
 
@@ -382,8 +382,8 @@ Feature a curated set of models on the Serverless dashboard ([#893](https://git.
 - Replace MUI Drawer with CDS Drawer in Databases ([#351](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/351))
 - Replace ActionsPanel with CDS equivalent in Databases ([#382](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/382))
 - Bump dompurify to 3.4.9 and concurrently to 10.0.3 to fix security vulnerabilities. ([#447](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/447))
-- Bump launchdarkly-react-client-sdk from 3.9.1 to 3.9.2 and storybook from 10.3.3 to 10.4.6 ([#468](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/468))
-- Update axios@1.18.0 to resolve a vulnerability in form-data 4.0.5 ([#471](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/471))
+- Bump launchdarkly-react-client-sdk from 3.9.1 to 3.9.2 and storybook from 10.3.3 to 10.4.6 ([#468](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/468))
+- Update axios@1.18.0 to resolve a vulnerability in form-data 4.0.5 ([#471](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/471))
 
 ### Upcoming Features:
 
@@ -467,7 +467,7 @@ Feature a curated set of models on the Serverless dashboard ([#893](https://git.
 ### Tech Stories:
 
 - Remove old unique Linodes and isNodebalancerVPCEnabled code for VPCs and Subnets (#136)
-- Bump packages `@mui/x-date-pickers`, `@shikijs/langs`, `@shikijs/themes`, `axios`, `dompurify`, `ramda`, `react`, `react-dom`, `shiki`, `concurrently` and `vite-plugin-svgr`.
+- Bump packages `@mui/x-date-pickers`, `@shikijs/langs`, `@shikijs/themes`, `axios`, `dompurify`, `ramda`, `react`, `react-dom`, `shiki`, `concurrently` and `vite-plugin-svgr`.
 - Remove Cypress from Cloud Manager ([#189](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/189/overview))
 - Bump formik, launchdarkly-react-client-sdk and recharts packages ([#191](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/191/overview))
 - Bump @mui/material from ^7.1.0 to ^7.3.11 and resolve failing tests. ([#192](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/192/overview))
@@ -533,9 +533,9 @@ Feature a curated set of models on the Serverless dashboard ([#893](https://git.
 ### Tech Stories:
 
 - Add dependency resolution for `minimatch` ([#13544](https://github.com/linode/manager/pull/13544))
-- Bump storybook from `9.1.17` to `10.3.3` ([#13546](https://github.com/linode/manager/pull/13546))
+- Bump storybook from `9.1.17` to `10.3.3` ([#13546](https://github.com/linode/manager/pull/13546))
 - Upgrade Cypress to v15.13.0 ([#13555](https://github.com/linode/manager/pull/13555))
-- Bump `vite` from `7.2.2` to `7.3.2` ([#13559](https://github.com/linode/manager/pull/13559))
+- Bump `vite` from `7.2.2` to `7.3.2` ([#13559](https://github.com/linode/manager/pull/13559))
 
 ### Tests:
 
@@ -950,7 +950,7 @@ Feature a curated set of models on the Serverless dashboard ([#893](https://git.
 
 - Update icon svg files to match with Akamai design system ([#13032](https://github.com/linode/manager/pull/13032))
 - IAM: fix permission check for detaching volumes ([#13099](https://github.com/linode/manager/pull/13099))
-- Move Action column to the 2nd position in the Firewall Rules Table ([#13122](https://github.com/linode/manager/pull/13122))
+- Move Action column to the 2nd position in the Firewall Rules Table ([#13122](https://github.com/linode/manager/pull/13122))
 - Await permissions before rendering Linode Detail Header ([#13124](https://github.com/linode/manager/pull/13124))
 - Legal sign off in Logs Streams Create Checkout bar ([#13131](https://github.com/linode/manager/pull/13131))
 - Add Chip Support to Drawer Component Title ([#13135](https://github.com/linode/manager/pull/13135))
@@ -1010,7 +1010,7 @@ Feature a curated set of models on the Serverless dashboard ([#893](https://git.
 - Implement filter for GPU plans in plans panel ([#13115](https://github.com/linode/manager/pull/13115))
 - Add integration changes with `CloudPulseWidget` for widget level dimension support in CloudPulse metrics ([#13116](https://github.com/linode/manager/pull/13116))
 - Destination Form: fixes and improvements for Sample Destination Object Name ([#13117](https://github.com/linode/manager/pull/13117))
-- Add `generateAddressesLabelV2` utility to support PrefixLists ([#13122](https://github.com/linode/manager/pull/13122))
+- Add `generateAddressesLabelV2` utility to support PrefixLists ([#13122](https://github.com/linode/manager/pull/13122))
 - Implement Listeners Table in Network LoadBalancer Detail page ([#13123](https://github.com/linode/manager/pull/13123))
 - Use new JSON-based fwRulesetsPrefixLists feature flag for Firewall RuleSets and Prefix Lists feature ([#13125](https://github.com/linode/manager/pull/13125))
 - Add support for additional status types and handle action menu accordingly in CloudPulse alerts ([#13127](https://github.com/linode/manager/pull/13127))
