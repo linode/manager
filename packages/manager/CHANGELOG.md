@@ -4,6 +4,51 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2026-10-26] - v2.3.0
+
+
+### Added:
+
+- Use `HideShowMultilineText` for the Client Private Key field in the Custom HTTPS Delivery form ([#833](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/833))
+- Add Openfang & Opencode to quick deploy apps ([#880](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/880))
+
+### Changed:
+
+- Reorganized structure of the Volumes package, organizing components by their workflows ([#670](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/670))
+- Endpoint type selector ([#853](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/853))
+- Destination Form - separate URL and IP address validation, trim values in Endpoint, Endpoint URL and TLS Hostname
+([#891](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/891))
+
+### Fixed:
+
+- UIE-12889 - VPC subnet drawer title overlap ([#818](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/818))
+- Browser crash with group-by-tag + summary view (large accounts) ([#819](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/819))
+- Access control dropdown max width ([#827](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/827))
+- Linode volumes table ([#845](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/845))
+- Incorrect payload for new destination within edit stream form ([#847](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/847))
+- Skip Cloud Manager redirects to `/iam/users` when the IAM microfrontend is enabled ([#849](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/849))
+- IAM: 2FA - Do not make all user 2FA optional after turning 2FA enforcement OFF ([#851](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/851))
+- Made Bucket optional when creating support ticket for Object storage ([#873](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/873))
+- Update package-versions script to include CloudPulse ([#888](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/888))
+
+### Tech Stories:
+
+- Upgrade Vite from 8.3.3 to 8.3.4 ([#920](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/920))
+
+### Tests:
+
+- Fix failing test in deliveryUtils.test.ts ([#906](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/906))
+
+### Upcoming Features:
+
+- Remove custom headers section from Traffic Peak destination form ([#825](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/825))
+- Add preferences support for widget grouping and toggles in cloudpulse metrics ([#830](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/830))
+- Add dynamic model_id values for Inference alerts with details label fix for ACLP Alerting AI Inference service ([#861](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/861))
+- Conditionally render Dismissable Banner with info and link for CPU Usage percent widget for Linode service in ACLP-Metrics ([#896](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/896))
+- Support for displaying aggregations inside widget in cloudpulse metrics ([#903](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/903))
+- Support All Models, All API Keys for Inference service in ACLP Metrics ([#904](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/904))
+- Add Pendo IDs to actions in ACLP-related contextual components ([#919](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/919))
+
 ## [2026-10-13] - v2.2.0
 
 
