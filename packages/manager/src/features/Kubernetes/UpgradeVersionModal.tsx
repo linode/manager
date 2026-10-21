@@ -1,5 +1,5 @@
 import { recycleClusterNodes } from '@linode/api-v4/lib/kubernetes';
-import { ActionsPanel, Typography } from '@linode/ui';
+import { ActionsPanel, Notice, Typography } from '@linode/ui';
 import { useSnackbar } from 'notistack';
 import * as React from 'react';
 
@@ -12,6 +12,8 @@ import {
   useKubernetesTieredVersionsQuery,
 } from 'src/queries/kubernetes';
 
+import { getRestrictedResourceText } from '../Account/utils';
+import { useLkePermissions } from '../IAM/hooks/useLkePermissions';
 import { LocalStorageWarningNotice } from './KubernetesClusterDetail/LocalStorageWarningNotice';
 
 import type { KubernetesTier } from '@linode/api-v4/lib/kubernetes';
@@ -53,6 +55,12 @@ export const UpgradeDialog = (props: Props) => {
   const { data: cluster } = useKubernetesClusterQuery({
     id: clusterID,
   });
+
+  const { data: permissions } = useLkePermissions(
+    'lkecluster',
+    ['update_lkecluster'],
+    cluster?.id
+  );
 
   const { mutateAsync: updateKubernetesCluster } =
     useKubernetesClusterMutation(clusterID);
@@ -139,6 +147,9 @@ export const UpgradeDialog = (props: Props) => {
         onClick: shouldShowRecycleNodesStep
           ? onSubmitRecycleDialog
           : onSubmitUpgradeDialog,
+        disabled: shouldShowRecycleNodesStep
+          ? undefined
+          : !permissions?.update_lkecluster,
       }}
       secondaryButtonProps={{
         'data-testid': 'cancel',
@@ -157,6 +168,16 @@ export const UpgradeDialog = (props: Props) => {
       open={isOpen}
       title={dialogTitle}
     >
+      {!shouldShowRecycleNodesStep && !permissions?.update_lkecluster && (
+        <Notice
+          text={getRestrictedResourceText({
+            action: 'edit',
+            resourceType: 'LKE Clusters',
+            isSingular: true,
+          })}
+          variant="warning"
+        />
+      )}
       <Typography>
         {shouldShowRecycleNodesStep ? (
           <>
