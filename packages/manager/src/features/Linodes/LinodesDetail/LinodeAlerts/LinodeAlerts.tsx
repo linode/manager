@@ -20,6 +20,7 @@ import * as React from 'react';
 
 import { ConfirmationDialog } from 'src/components/ConfirmationDialog/ConfirmationDialog';
 import { DismissibleBanner } from 'src/components/DismissibleBanner/DismissibleBanner';
+import { Link } from 'src/components/Link';
 import { AlertReusableComponent } from 'src/features/CloudPulse/Alerts/ContextualView/AlertReusableComponent';
 import {
   arraysEqual,
@@ -33,6 +34,9 @@ import { AlertsPanel } from './AlertsPanel';
 import { getLinodeAlertsInitialValues } from './utilities';
 
 import type { APIError, CloudPulseAlertsPayload, Linode } from '@linode/api-v4';
+
+const LEARN_MORE_URL =
+  'https://techdocs.akamai.com/cloud-computing/docs/transition-to-new-metrics-and-alerts';
 
 /**
  * Returns true if two ACLP alert payloads contain the same alert IDs,
@@ -245,7 +249,8 @@ const LinodeAlerts = () => {
                   <>
                     Try the <strong>Alerts (Beta)</strong>, featuring new
                     options like customizable alerts. You can keep your legacy
-                    alerts and add them to the new Beta Alerts.
+                    alerts and add them to the new Beta Alerts.{' '}
+                    <Link to={LEARN_MORE_URL}>Learn about the differences</Link>
                   </>
                 )}
 
@@ -253,7 +258,8 @@ const LinodeAlerts = () => {
                   <>
                     Try <strong>Alerts (New)</strong> with features like
                     customizable alerts. Legacy and new alerts can be used
-                    together.
+                    together.{' '}
+                    <Link to={LEARN_MORE_URL}>Learn about the differences</Link>
                   </>
                 )}
               </Typography>
