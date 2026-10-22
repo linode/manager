@@ -1,8 +1,4 @@
-import {
-  getRegionsByRegionId,
-  readableBytes,
-} from '@akamai/compute-ui-core/api';
-import { useRegionsQuery } from '@linode/queries';
+import { readableBytes } from '@akamai/compute-ui-core/api';
 import { Stack, Typography } from '@linode/ui';
 import { Hidden } from '@linode/ui';
 import * as React from 'react';
@@ -12,6 +8,7 @@ import { Link } from 'src/components/Link';
 import { MaskableText } from 'src/components/MaskableText/MaskableText';
 import { TableCell } from 'src/components/TableCell';
 import { TableRow } from 'src/components/TableRow';
+import { useRegionLabelLookup } from 'src/features/ObjectStorage/shared/hooks/useRegionLabelLookup';
 
 import { BucketActionMenu } from './BucketActionMenu';
 import {
@@ -40,9 +37,7 @@ export const BucketTableRow = (props: BucketTableRowProps) => {
     size,
   } = props;
 
-  const { data: regions } = useRegionsQuery();
-
-  const regionsLookup = regions && getRegionsByRegionId(regions);
+  const { regionLabelLookup } = useRegionLabelLookup();
 
   const isLegacy = endpoint_type === 'E0';
   const typeLabel = isLegacy ? 'Legacy' : 'Standard';
@@ -62,7 +57,7 @@ export const BucketTableRow = (props: BucketTableRowProps) => {
       <Hidden smDown>
         <StyledBucketRegionCell>
           <Typography data-qa-region variant="body1">
-            {regionsLookup?.[region]?.label}
+            {regionLabelLookup.get(region)}
           </Typography>
         </StyledBucketRegionCell>
       </Hidden>

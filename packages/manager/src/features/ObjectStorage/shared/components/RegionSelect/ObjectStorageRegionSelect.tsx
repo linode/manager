@@ -1,10 +1,11 @@
-import { useRegionsQuery } from '@linode/queries';
 import { useIsGeckoEnabled } from '@linode/shared';
 import * as React from 'react';
 
 import { RegionSelect } from 'src/components/RegionSelect/RegionSelect';
+import { useObjectStorageRegions } from 'src/features/ObjectStorage/shared/hooks/useObjectStorageRegions';
 import { useFlags } from 'src/hooks/useFlags';
 
+import type { ObjectStorageKeyClass } from '@linode/api-v4';
 import type { TextFieldProps } from '@linode/ui';
 import type { SxProps, Theme } from '@mui/material';
 
@@ -15,14 +16,24 @@ interface Props {
   onChange: (value: string) => void;
   required?: boolean;
   selectedRegion: string | undefined;
+  supportedKeyClass?: ObjectStorageKeyClass;
   sx?: SxProps<Theme>;
   textFieldProps?: Partial<TextFieldProps>;
 }
 
 export const ObjectStorageRegionSelect = (props: Props) => {
-  const { disabled, error, onBlur, onChange, required, selectedRegion } = props;
+  const {
+    disabled,
+    error,
+    onBlur,
+    onChange,
+    required,
+    selectedRegion,
+    supportedKeyClass,
+  } = props;
 
-  const { error: regionsErrors, data: regions } = useRegionsQuery();
+  const { errors: regionsErrors, objectStorageRegions } =
+    useObjectStorageRegions({ supportedKeyClass });
 
   const flags = useFlags();
   const { isGeckoLAEnabled } = useIsGeckoEnabled(
@@ -44,7 +55,7 @@ export const ObjectStorageRegionSelect = (props: Props) => {
       onBlur={onBlur}
       onChange={(e, region) => onChange(region.id)}
       placeholder="Select a Region"
-      regions={regions ?? []}
+      regions={objectStorageRegions ?? []}
       required={required}
       sx={props.sx}
       textFieldProps={props?.textFieldProps}

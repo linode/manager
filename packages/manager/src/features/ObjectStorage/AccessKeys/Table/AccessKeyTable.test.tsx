@@ -1,12 +1,26 @@
 import * as React from 'react';
 
+import { useRegionLabelLookup } from 'src/features/ObjectStorage/shared/hooks/useRegionLabelLookup';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import { AccessKeyTable } from './AccessKeyTable';
 
 import type { AccessKeyTableProps } from './AccessKeyTable';
 
+vi.mock('src/features/ObjectStorage/shared/hooks/useRegionLabelLookup', () => ({
+  useRegionLabelLookup: vi.fn(),
+}));
+
 describe('ObjectStorageKeyTable', () => {
+  const regionLabelLookupResult: ReturnType<typeof useRegionLabelLookup> = {
+    errors: null,
+    isError: false,
+    isLoading: false,
+    regionLabelLookup: {
+      get: (regionId) => regionId,
+    },
+  };
+
   const props: AccessKeyTableProps = {
     data: [],
     error: undefined,
@@ -14,6 +28,10 @@ describe('ObjectStorageKeyTable', () => {
     isRestrictedUser: false,
     openRevokeDialog: vi.fn(),
   };
+
+  beforeEach(() => {
+    vi.mocked(useRegionLabelLookup).mockReturnValue(regionLabelLookupResult);
+  });
 
   it('it includes a header with "Label" and "Access Key" cells', () => {
     const { getByText } = renderWithTheme(<AccessKeyTable {...props} />);
@@ -25,6 +43,17 @@ describe('ObjectStorageKeyTable', () => {
     const { getByTestId } = renderWithTheme(
       <AccessKeyTable {...props} isLoading={true} />
     );
+    getByTestId('table-row-loading');
+  });
+
+  it('returns a loading state when region labels are loading', () => {
+    vi.mocked(useRegionLabelLookup).mockReturnValue({
+      ...regionLabelLookupResult,
+      isLoading: true,
+    });
+
+    const { getByTestId } = renderWithTheme(<AccessKeyTable {...props} />);
+
     getByTestId('table-row-loading');
   });
 

@@ -6,9 +6,9 @@ import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import { ObjectStorageRegionSelect } from './ObjectStorageRegionSelect';
 
-// Mock the useRegionsQuery function
+// Mock the useObjectStorageRegions function
 const mockRegions = {
-  data: [
+  objectStorageRegions: [
     regionFactory.build({
       capabilities: ['Linodes'],
       country: 'us',
@@ -23,12 +23,12 @@ const mockRegions = {
     }),
   ],
   // Mock data as needed
-  error: null,
+  errors: null,
 };
 
-vi.mock('@linode/queries', async (importOriginal) => ({
+vi.mock('../../hooks/useObjectStorageRegions', async (importOriginal) => ({
   ...(await importOriginal()),
-  useRegionsQuery: vi.fn(() => mockRegions),
+  useObjectStorageRegions: vi.fn(() => mockRegions),
 }));
 
 describe('BucketRegions', () => {

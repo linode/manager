@@ -345,6 +345,8 @@ export interface Flags {
   nodebalancerVpc: boolean;
   objectStorageBucketTypeSelector: boolean;
   objectStorageContextualMetrics: boolean;
+  objectStorageInfrequentAccess: boolean;
+  objectStorageRegionsApiEndpoint: boolean;
   objectStorageSummaryPageLinks: boolean;
   passwordlessLinodes: boolean;
   placementGroupPolicyUpdate: boolean;

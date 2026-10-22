@@ -144,6 +144,7 @@ import { accountLoginFactory } from 'src/factories/accountLogin';
 import { accountUserFactory } from 'src/factories/accountUsers';
 import { LinodeKernelFactory } from 'src/factories/linodeKernel';
 import { objEndpointQuotaFactory } from 'src/factories/quotas';
+import { getObjectStorageRegions } from 'src/mocks/presets/crud/handlers/objectStorage';
 
 import type { PathParams } from 'msw';
 
@@ -1019,6 +1020,7 @@ export const handlers = [
       return HttpResponse.json(body);
     }
   ),
+  ...getObjectStorageRegions(),
   http.get('*/regions', async () => {
     return HttpResponse.json(makeResourcePage(regions));
   }),

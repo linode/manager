@@ -40,8 +40,7 @@ vi.mock('@akamai/compute-ui-core/datetime', async () => {
 // Hoist query mocks
 const queryMocks = vi.hoisted(() => ({
   useProfile: vi.fn().mockReturnValue({}),
-  useRegionQuery: vi.fn().mockReturnValue({}),
-  useRegionsQuery: vi.fn().mockReturnValue({}),
+  useObjectStorageRegions: vi.fn().mockReturnValue({}),
   useObjectStorageBucket: vi.fn().mockReturnValue({}),
 }));
 
@@ -50,12 +49,23 @@ vi.mock('@linode/queries', async () => {
   const actual = await vi.importActual('@linode/queries');
   return {
     ...actual,
-    useRegionQuery: queryMocks.useRegionQuery,
-    useRegionsQuery: queryMocks.useRegionsQuery,
     useProfile: queryMocks.useProfile,
     useObjectStorageBucket: queryMocks.useObjectStorageBucket,
   };
 });
+
+vi.mock(
+  'src/features/ObjectStorage/shared/hooks/useObjectStorageRegions',
+  async () => {
+    const actual = await vi.importActual(
+      'src/features/ObjectStorage/shared/hooks/useObjectStorageRegions'
+    );
+    return {
+      ...actual,
+      useObjectStorageRegions: queryMocks.useObjectStorageRegions,
+    };
+  }
+);
 
 vi.mock('../hooks/useObjectStorageBucket', async () => {
   const actual = await vi.importActual('../hooks/useObjectStorageBucket');
@@ -80,8 +90,8 @@ describe('BucketDetailsDrawer: Gen1 endpoint', () => {
       data: profileFactory.build({ timezone: 'UTC' }),
       isLoading: false,
     });
-    queryMocks.useRegionQuery.mockReturnValue({
-      data: region,
+    queryMocks.useObjectStorageRegions.mockReturnValue({
+      objectStorageRegions: [region],
       isLoading: false,
     });
     queryMocks.useObjectStorageBucket.mockReturnValue({
@@ -127,7 +137,9 @@ describe('BucketDetailsDrawer: Gen1 endpoint', () => {
   });
 
   it('handles undefined selectedBucket gracefully', () => {
-    queryMocks.useRegionQuery.mockReturnValue({ data: undefined });
+    queryMocks.useObjectStorageRegions.mockReturnValue({
+      objectStorageRegions: undefined,
+    });
     queryMocks.useObjectStorageBucket.mockReturnValue({ bucket: undefined });
 
     renderWithThemeAndHookFormContext({
@@ -150,7 +162,9 @@ describe('BucketDetailsDrawer: Gen1 endpoint', () => {
     const gen2Bucket = objectStorageBucketFactoryGen2.build({
       region: region.id,
     });
-    queryMocks.useRegionQuery.mockReturnValue({ data: region });
+    queryMocks.useObjectStorageRegions.mockReturnValue({
+      objectStorageRegions: [region],
+    });
     queryMocks.useObjectStorageBucket.mockReturnValue({ bucket: gen2Bucket });
 
     const { getByText } = renderWithThemeAndHookFormContext({

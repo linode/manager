@@ -7,7 +7,7 @@ import { useFlags } from 'src/hooks/useFlags';
 import { useObjectStorageRegions } from '../../hooks/useObjectStorageRegions';
 import { RegionMultiSelect } from './RegionMultiSelect';
 
-import type { Region } from '@linode/api-v4';
+import type { ObjectStorageKeyClass, Region } from '@linode/api-v4';
 
 interface Props {
   disabled?: boolean;
@@ -16,6 +16,7 @@ interface Props {
   onChange: (value: string[]) => void;
   required?: boolean;
   selectedRegion: string[];
+  supportedKeyClass?: ObjectStorageKeyClass;
 }
 
 const sortRegionOptions = (a: Region, b: Region) => {
@@ -23,7 +24,14 @@ const sortRegionOptions = (a: Region, b: Region) => {
 };
 
 export const ObjectStorageRegionMultiSelect = (props: Props) => {
-  const { disabled, error, onChange, required, selectedRegion } = props;
+  const {
+    disabled,
+    error,
+    onChange,
+    required,
+    selectedRegion,
+    supportedKeyClass,
+  } = props;
 
   const flags = useFlags();
   const { isGeckoLAEnabled } = useIsGeckoEnabled(
@@ -31,7 +39,7 @@ export const ObjectStorageRegionMultiSelect = (props: Props) => {
     flags.gecko2?.la
   );
   const { errors: regionListFetchErrors, objectStorageRegions } =
-    useObjectStorageRegions();
+    useObjectStorageRegions({ supportedKeyClass });
 
   // Error could be: 1. General Regions error, 2. Field error, 3. Nothing
   const errorText = error || regionListFetchErrors?.[0]?.reason;

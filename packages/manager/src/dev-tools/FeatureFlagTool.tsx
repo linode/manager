@@ -122,6 +122,14 @@ const options: { flag: keyof Flags; label: string }[] = [
     flag: 'objectStorageContextualMetrics',
     label: 'Object Storage Contextual Metrics',
   },
+  {
+    flag: 'objectStorageInfrequentAccess',
+    label: 'Object Storage Infrequent Access',
+  },
+  {
+    flag: 'objectStorageRegionsApiEndpoint',
+    label: 'Object Storage Regions API Endpoint',
+  },
   { flag: 'objectStorageSummaryPageLinks', label: 'OBJ Summary Page Links' },
   {
     flag: 'objectStorageBucketTypeSelector',

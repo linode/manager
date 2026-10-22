@@ -5,6 +5,7 @@ import type {
   ObjectStorageEndpoint,
   ObjectStorageKey,
   ObjectStorageObject,
+  ObjectStorageRegion,
 } from '@linode/api-v4/lib/object-storage/types';
 
 type ObjectStorageBucketFactoryOptions = Pick<
@@ -83,21 +84,8 @@ export const objectStorageKeyFactory =
     id: Factory.each((id) => id),
     label: Factory.each((id) => `access-key-${id}`),
     limited: false,
-    regions: [{ id: 'us-east', s3_endpoint: 'us-east.com' }],
-    secret_key: Factory.each((id) => `FAkeSECretkEY${id}`),
-  });
-
-// TODO: OBJ Gen2 - Once we eliminate legacy and Gen1 support, we can rename this to `objectStorageKeyFactory` and set it as the default.
-// Generate fake access_key and secret_key on the fly.
-export const objectStorageKeyFactoryGen2 =
-  Factory.Sync.makeFactory<ObjectStorageKey>({
-    access_key: Factory.each((id) => `FAKeACCeSsKEy${id}`),
-    bucket_access: null,
-    id: Factory.each((id) => id),
-    label: Factory.each((id) => `access-key-${id}`),
-    limited: false,
     regions: [
-      { endpoint_type: 'E1', id: 'us-east', s3_endpoint: 'us-east.com' },
+      { id: 'us-east', endpoint_type: 'E1', s3_endpoint: 'us-east.com' },
     ],
     secret_key: Factory.each((id) => `FAkeSECretkEY${id}`),
   });
@@ -118,4 +106,13 @@ export const objectStorageEndpointsFactory =
     endpoint_type: 'E2',
     region: 'us-east',
     s3_endpoint: 'us-east-1.linodeobjects.com',
+  });
+
+export const objectStorageRegionFactory =
+  Factory.Sync.makeFactory<ObjectStorageRegion>({
+    country: 'us',
+    id: 'us-sea',
+    label: 'Seattle, WA',
+    supported_endpoint_types: ['E1'],
+    supported_key_classes: ['E'],
   });

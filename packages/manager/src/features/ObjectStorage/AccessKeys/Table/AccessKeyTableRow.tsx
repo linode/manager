@@ -11,15 +11,16 @@ import { TableRow } from 'src/components/TableRow';
 import { EndpointHostnameTableCell } from '../EndpointHostnames/EndpointHostnameTableCell';
 import { AccessKeyActionMenu } from './AccessKeyActionMenu';
 
-import type { ObjectStorageKey } from '@linode/api-v4';
+import type { ObjectStorageKey, ObjectStorageKeyRegions } from '@linode/api-v4';
 
 interface Props {
+  formatEndpoint: (region: ObjectStorageKeyRegions) => string;
   openRevokeDialog: (storageKeyData: ObjectStorageKey) => void;
   storageKeyData: ObjectStorageKey;
 }
 
 export const AccessKeyTableRow = (props: Props) => {
-  const { openRevokeDialog, storageKeyData } = props;
+  const { openRevokeDialog, storageKeyData, formatEndpoint } = props;
 
   return (
     <TableRow data-qa-table-row={storageKeyData.label} key={storageKeyData.id}>
@@ -33,7 +34,10 @@ export const AccessKeyTableRow = (props: Props) => {
         </Stack>
       </TableCell>
       <Hidden smDown>
-        <EndpointHostnameTableCell storageKeyData={storageKeyData} />
+        <EndpointHostnameTableCell
+          formatEndpoint={formatEndpoint}
+          storageKeyData={storageKeyData}
+        />
       </Hidden>
       <TableCell actionCell>
         <AccessKeyActionMenu

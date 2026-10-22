@@ -62,8 +62,8 @@ describe('hasLabelOrRegionsChanged', () => {
     label: updatedValues.label,
     limited: false,
     regions: [
-      { id: 'region3', s3_endpoint: '' },
-      { id: 'region4', s3_endpoint: '' },
+      { id: 'region3', endpoint_type: 'E1', s3_endpoint: '' },
+      { id: 'region4', endpoint_type: 'E1', s3_endpoint: '' },
     ],
 
     secret_key: '',

@@ -1,23 +1,16 @@
-import { getRegionsByRegionId } from '@akamai/compute-ui-core/api';
-import { useRegionsQuery } from '@linode/queries';
 import { Box, List, omittedProps } from '@linode/ui';
 import { styled } from '@mui/material/styles';
 import React, { useRef } from 'react';
 
 import { CopyableTextField } from 'src/components/CopyableTextField/CopyableTextField';
 
-import type { ObjectStorageKey } from '@linode/api-v4';
-
 const maxHeight = 200;
 
 interface Props {
-  objectStorageKey: ObjectStorageKey;
+  values: string[];
 }
 
-export const EndpointHostnameList = ({ objectStorageKey }: Props) => {
-  const { data: regionsData } = useRegionsQuery();
-  const regionsLookup = regionsData && getRegionsByRegionId(regionsData);
-
+export const CopyableList = ({ values }: Props) => {
   const listRef = useRef<HTMLUListElement>(null);
   const currentListHeight = listRef?.current?.clientHeight || 0;
 
@@ -36,19 +29,17 @@ export const EndpointHostnameList = ({ objectStorageKey }: Props) => {
         })}
       >
         <StyledScrollBox maxHeight={`${maxHeight}px`}>
-          <StyledHostNamesList ref={listRef}>
-            {objectStorageKey?.regions.map((region, index) => (
+          <StyledCopyableList ref={listRef}>
+            {values?.map((value, index) => (
               <CopyableTextField
                 hideLabel
                 key={index}
-                label="Create a Filesystem"
+                label="copyable-list-row"
                 sx={{ border: 'none', maxWidth: '100%' }}
-                value={`${regionsLookup?.[region.id]?.label}: ${
-                  region.s3_endpoint
-                }`}
+                value={value}
               />
             ))}
-          </StyledHostNamesList>
+          </StyledCopyableList>
         </StyledScrollBox>
       </StyledBoxShadowWrapper>
     </Box>
@@ -56,14 +47,14 @@ export const EndpointHostnameList = ({ objectStorageKey }: Props) => {
 };
 
 export const StyledScrollBox = styled(Box, {
-  label: 'StyledScrollBox',
+  label: 'scroll-box',
 })<{ maxHeight: string }>(({ maxHeight }) => ({
   maxHeight: `${maxHeight}px`,
   overflow: 'auto',
 }));
 
 export const StyledBoxShadowWrapper = styled(Box, {
-  label: 'StyledBoxShadowWrapper',
+  label: 'box-shadow-wrapper',
   shouldForwardProp: omittedProps(['displayShadow']),
 })<{ displayShadow: boolean }>(({ displayShadow, theme }) => ({
   '&:after': {
@@ -79,8 +70,8 @@ export const StyledBoxShadowWrapper = styled(Box, {
   position: 'relative',
 }));
 
-export const StyledHostNamesList = styled(List, {
-  label: 'RegionsList',
+export const StyledCopyableList = styled(List, {
+  label: 'copyable-list',
 })(({ theme }) => ({
   background: theme.name === 'light' ? theme.bg.main : theme.bg.app,
 }));

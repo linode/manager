@@ -20,7 +20,7 @@ import React, { useEffect, useState } from 'react';
 
 import { Link } from 'src/components/Link';
 import { useObjectStorageBuckets } from 'src/features/ObjectStorage/Buckets/hooks/useObjectStorageBuckets';
-import { useObjectStorageRegions } from 'src/features/ObjectStorage/shared/hooks/useObjectStorageRegions';
+import { useRegionLabelLookup } from 'src/features/ObjectStorage/shared/hooks/useRegionLabelLookup';
 import {
   useCreateAccessKeyMutation,
   useObjectStorageAccessKey,
@@ -45,11 +45,11 @@ import type {
   ObjectStorageKey,
   ObjectStorageKeyBucketAccess,
   ObjectStorageKeyBucketAccessPermissions,
-  Region,
   UpdateObjectStorageKeyPayload,
 } from '@linode/api-v4';
 import type { OpenClose } from '@linode/utilities';
 import type { FormikHelpers } from 'formik';
+import type { RegionLabelLookup } from 'src/features/ObjectStorage/shared/hooks/useRegionLabelLookup';
 
 export interface AccessKeyDrawerProps {
   accessKeyId?: number;
@@ -78,22 +78,22 @@ export interface FormState {
  */
 
 export const sortByRegion =
-  (regionLookup: { [key: string]: Region }) =>
+  (regionLabelLookup: RegionLabelLookup) =>
   (a: DisplayedAccessKeyScope, b: DisplayedAccessKeyScope) => {
     if (!a.region || !b.region) {
       return 0;
     }
 
     return sortByString(
-      regionLookup[a.region].label,
-      regionLookup[b.region].label,
+      regionLabelLookup.get(a.region),
+      regionLabelLookup.get(b.region),
       'asc'
     );
   };
 
 export const getDefaultScopes = (
   buckets: ObjectStorageBucket[],
-  regionLookup: { [key: string]: Region } = {}
+  regionLabelLookup: RegionLabelLookup
 ): DisplayedAccessKeyScope[] =>
   buckets
     .map(
@@ -104,7 +104,7 @@ export const getDefaultScopes = (
         permissions: null,
       })
     )
-    .sort(sortByRegion(regionLookup));
+    .sort(sortByRegion(regionLabelLookup));
 
 export const AccessKeyFormDrawer = (props: AccessKeyDrawerProps) => {
   const { mode, onClose, isOpen, accessKeyId } = props;
@@ -198,7 +198,11 @@ const AccessKeyDrawerContent = (props: AccessKeyDrawerContentProps) => {
   const { data: profile, error: profileError } = useProfile();
   const isRestrictedUser = profile?.restricted ?? false;
 
-  const { regionsByIdMap, errors: regionsError } = useObjectStorageRegions();
+  const {
+    regionLabelLookup,
+    isLoading: isRegionLabelLookupLoading,
+    errors: regionLabelLookupError,
+  } = useRegionLabelLookup();
 
   const { data: accountSettings } = useAccountSettings();
   const { mutateAsync: createAccessKey } = useCreateAccessKeyMutation();
@@ -373,7 +377,7 @@ const AccessKeyDrawerContent = (props: AccessKeyDrawerContentProps) => {
 
     formik.setFieldValue(
       'bucket_access',
-      getDefaultScopes(bucketsInRegions, regionsByIdMap)
+      getDefaultScopes(bucketsInRegions, regionLabelLookup)
     );
   };
 
@@ -382,16 +386,26 @@ const AccessKeyDrawerContent = (props: AccessKeyDrawerContentProps) => {
     formik.resetForm({ values: initialValues });
   }, [isOpen]);
 
-  if (areBucketsLoading || isObjectStorageKeyLoading) {
-    return <CircleProgress />;
-  }
-
-  if (objectStorageKeyError || bucketsError || regionsError || profileError) {
-    const error = objectStorageKeyError ?? regionsError ?? profileError;
+  if (
+    objectStorageKeyError ||
+    bucketsError ||
+    regionLabelLookupError ||
+    profileError
+  ) {
+    const error =
+      objectStorageKeyError ?? regionLabelLookupError ?? profileError;
 
     return (
       <ErrorState errorText={(error && error[0])?.reason ?? bucketsError!} />
     );
+  }
+
+  if (
+    areBucketsLoading ||
+    isObjectStorageKeyLoading ||
+    isRegionLabelLookupLoading
+  ) {
+    return <CircleProgress />;
   }
 
   return (
@@ -459,7 +473,7 @@ const AccessKeyDrawerContent = (props: AccessKeyDrawerContentProps) => {
           );
           formik.setFieldValue(
             'bucket_access',
-            getDefaultScopes(bucketsInRegions, regionsByIdMap)
+            getDefaultScopes(bucketsInRegions, regionLabelLookup)
           );
           formik.setFieldValue('regions', values);
         }}
