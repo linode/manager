@@ -93,7 +93,7 @@ export const KubernetesClusterDetail = () => {
       <DocumentTitleSegment
         segment={`${cluster?.label} | Kubernetes Cluster`}
       />
-      {!permissions?.update_lkecluster && (
+      {permissions?.update_lkecluster && (
         <UpgradeKubernetesVersionBanner
           clusterID={cluster?.id}
           clusterTier={cluster?.tier ?? 'standard'} // TODO LKE: remove fallback once LKE-E is in GA and tier is required
