@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Endpoint type selector ([#853](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/853))
 - Destination Form - separate URL and IP address validation, trim values in Endpoint, Endpoint URL and TLS Hostname
   ([#891](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/891))
+- Update the existing banners implemented for Cloud Pulse Metrics and Alerts in the Linodes contextual views ([#940](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/940))
 
 ### Fixed:
 
