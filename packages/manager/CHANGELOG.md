@@ -33,6 +33,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Made Bucket optional when creating support ticket for Object storage ([#873](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/873))
 - Update package-versions script to include CloudPulse ([#888](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/888))
 - Filter out RDMA VPCs from VPC dropdown while creating VPC interfaces ([#914](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/914))
+- HELIX-1135: Show Inference Platform model pricing with 3 decimal places instead of 2 ([#930](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/930/overview))
 
 ### Tech Stories:
 
