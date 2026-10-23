@@ -1,6 +1,7 @@
-import { useAccount, useAccountBetaQuery, useGrants } from '@linode/queries';
+import { useAccount, useAccountBetaQuery } from '@linode/queries';
 import { getBetaStatus, isFeatureEnabledV2 } from '@linode/utilities';
 
+import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { useFlags } from 'src/hooks/useFlags';
 
 import type { Account } from '@linode/api-v4/lib/account';
@@ -258,11 +259,13 @@ export const getLatestVersion = (
 export const useIsLkeEnterpriseEnabled = () => {
   const flags = useFlags();
   const { data: account } = useAccount();
-  const { data: grants } = useGrants();
+  const { data: accountPermissions } = usePermissions('account', [
+    'view_account',
+    'is_account_admin',
+  ]);
 
   const hasAccountEndpointAccess =
-    grants?.global.account_access === 'read_only' ||
-    grants?.global.account_access === 'read_write';
+    accountPermissions.view_account || accountPermissions.is_account_admin;
 
   const isLkeEnterpriseLAFlagEnabled = Boolean(
     flags?.lkeEnterprise2?.enabled && flags.lkeEnterprise2.la
