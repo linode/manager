@@ -5,6 +5,7 @@ import * as React from 'react';
 import KeyboardCaretDownIcon from 'src/assets/icons/caret_down.svg';
 import InfoIcon from 'src/assets/icons/info.svg';
 import NullComponent from 'src/components/NullComponent';
+import { useFlags } from 'src/hooks/useFlags';
 import { storage } from 'src/utilities/storage';
 
 import RenderComponent from '../shared/CloudPulseComponentRenderer';
@@ -14,6 +15,7 @@ import {
   FIREWALL,
   INTERFACE_ID,
   LOADING_DELAYS,
+  MODEL_ID,
   NODE_TYPE,
   NODEBALANCER_ID,
   PARENT_ENTITY_REGION,
@@ -135,6 +137,8 @@ export const CloudPulseDashboardFilterBuilder = React.memo(
     const [showFilter, setShowFilter] = React.useState<boolean>(true);
 
     const theme = useTheme();
+
+    const flags = useFlags();
 
     const dependentFilterReference: React.MutableRefObject<CloudPulseMetricsFilter> =
       React.useRef({});
@@ -466,7 +470,7 @@ export const CloudPulseDashboardFilterBuilder = React.memo(
             handleFirewallNodebalancersChange
           );
         } else {
-          return getCustomSelectProperties(
+          const baseProps = getCustomSelectProperties(
             {
               config,
               dashboard,
@@ -478,10 +482,24 @@ export const CloudPulseDashboardFilterBuilder = React.memo(
             },
             handleCustomSelectChange
           );
+
+          // Model names limit is driven by LD (maxModelSelections) for inference.
+          if (
+            dashboard.service_type === 'inference' &&
+            config.configuration.filterKey === MODEL_ID
+          ) {
+            baseProps.maxSelections =
+              flags.aclpResourceTypeMap?.find(
+                (item) => item.serviceType === 'inference'
+              )?.maxModelSelections ?? 10;
+          }
+
+          return baseProps;
         }
       },
       [
         dashboard,
+        flags.aclpResourceTypeMap,
         handleNodeTypeChange,
         handleTagsChange,
         handleRegionChange,

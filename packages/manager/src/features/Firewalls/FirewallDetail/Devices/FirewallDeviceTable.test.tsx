@@ -42,6 +42,18 @@ vi.mock('@linode/queries', async () => {
   };
 });
 
+vi.mock(
+  'src/features/Firewalls/permissions/useFirewallPermittedEntities',
+  () => ({
+    useFirewallPermittedEntities: vi.fn(() => ({
+      data: [],
+      error: null,
+      filter: {},
+      isLoading: false,
+    })),
+  })
+);
+
 devices.forEach((device: FirewallDeviceEntityType) => {
   describe(`Firewall ${device} table`, () => {
     it('should render', () => {

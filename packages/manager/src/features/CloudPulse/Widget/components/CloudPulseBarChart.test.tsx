@@ -81,4 +81,34 @@ describe('CloudPulseBarChart', () => {
 
     getByText('No data to display');
   });
+
+  it('should show the aggregate avg', () => {
+    const { getByText } = renderWithTheme(
+      <CloudPulseBarChart
+        {...mockData}
+        aggregateValue={12}
+        aggregationFunction="avg"
+        widgetLabel={widgetLabel}
+        zoomResetKey={zoomResetKey}
+      />
+    );
+
+    getByText('Avg');
+    getByText('12');
+  });
+
+  it('should show the aggregate max', () => {
+    const { getByText } = renderWithTheme(
+      <CloudPulseBarChart
+        {...mockData}
+        aggregateValue={12}
+        aggregationFunction="max"
+        widgetLabel={widgetLabel}
+        zoomResetKey={zoomResetKey}
+      />
+    );
+
+    getByText('Max');
+    getByText('12');
+  });
 });

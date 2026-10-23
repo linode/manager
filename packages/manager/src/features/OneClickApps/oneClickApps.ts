@@ -2384,4 +2384,47 @@ export const oneClickApps: Record<number, OCA> = {
     summary: 'Multi-Agent Orchestration Framework',
     website: 'https://learn.microsoft.com/en-us/agent-framework/',
   },
+  2212567: {
+    alt_description: 'AI Coding Agent',
+    alt_name:
+      'Model-agnostic, open-source AI coding agent for writing and editing code with natural language.',
+    categories: ['AI Agent', 'AI Coding Agent', 'AI'],
+    colors: {
+      end: '43E97B',
+      start: '38F9D7',
+    },
+    description:
+      'OpenCode is a model-agnostic, open-source AI coding agent that uses natural language to write and edit code. It supports over 75 LLM providers, including local models, and allows for private on-server work or remote connections via SSH.',
+    isNew: true,
+    logo_url: 'opencode.svg',
+    related_guides: [
+      {
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/opencode',
+        title: 'Deploy OpenCode',
+      },
+    ],
+    summary: 'Model-Agnostic AI Coding Agent',
+    website: 'https://www.opencode.org/',
+  },
+  2165610: {
+    alt_description: 'Open-Source Agent Operating System',
+    alt_name: 'Open-source Agent Operating System built entirely in Rust.',
+    categories: ['AI Framework', 'AI Agent', 'AI'],
+    colors: {
+      end: 'FF4500',
+      start: '1E90FF',
+    },
+    description:
+      'OpenFang runs autonomous agents with support for dozens of LLM providers and channel adapters, exposing an OpenAI-compatible REST/WebSocket API.',
+    isNew: true,
+    logo_url: 'openfang.svg',
+    related_guides: [
+      {
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/openfang',
+        title: 'Deploy OpenFang',
+      },
+    ],
+    summary: 'Open-Source App Framework',
+    website: 'https://www.openfang.org/',
+  },
 };

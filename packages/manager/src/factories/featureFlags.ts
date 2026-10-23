@@ -68,5 +68,11 @@ export const flagsFactory = Factory.Sync.makeFactory<Partial<Flags>>({
       maxResourceSelections: 10,
       serviceType: 'firewall',
     },
+    {
+      dimensionKey: 'api_key',
+      maxModelSelections: 10,
+      maxResourceSelections: 10,
+      serviceType: 'inference',
+    },
   ],
 });

@@ -4,6 +4,7 @@ import type { JSX } from 'react';
 import React from 'react';
 
 import { DismissibleBanner } from 'src/components/DismissibleBanner/DismissibleBanner';
+import { Link } from 'src/components/Link';
 import { Skeleton } from 'src/components/Skeleton';
 import { useFlags } from 'src/hooks/useFlags';
 
@@ -22,11 +23,15 @@ export interface AclpPreferenceToggleType {
   type: 'alerts' | 'metrics';
 }
 
+const LEARN_MORE_URL =
+  'https://techdocs.akamai.com/cloud-computing/docs/transition-to-new-metrics-and-alerts';
+
 interface PreferenceConfigItem {
   getBannerText: (
     isAclpMode: boolean | undefined,
     isAclpBeta: boolean | undefined
   ) => JSX.Element;
+  getButtonPendoId: (isAclpMode: boolean | undefined) => string | undefined;
   getButtonText: (
     isAclpMode: boolean | undefined,
     isAclpBeta: boolean | undefined
@@ -40,6 +45,8 @@ const preferenceConfig: Record<
 > = {
   metrics: {
     preferenceKey: 'metrics-preference',
+    getButtonPendoId: (isAclpMode) =>
+      isAclpMode ? undefined : 'contextual-metrics-try-new',
     getButtonText: (isAclpMode, isAclpBeta) => {
       const aclpText = isAclpBeta
         ? 'Try the Metrics (Beta)'
@@ -53,19 +60,22 @@ const preferenceConfig: Record<
       return isAclpMode ? (
         <span>
           Welcome to <strong>{labelInAclp}</strong> with more options and
-          greater flexibility for better data analysis.
+          greater flexibility for better data analysis.{' '}
+          <Link to={LEARN_MORE_URL}>Learn about the differences</Link>
         </span>
       ) : (
         <span>
           Try the new <strong>{labelOutsideAclp}</strong> with more options and
           greater flexibility for better data analysis. You can switch back to
-          the current view at any time.
+          the current view at any time.{' '}
+          <Link to={LEARN_MORE_URL}>Learn about the differences</Link>
         </span>
       );
     },
   },
   alerts: {
     preferenceKey: 'alerts-preference',
+    getButtonPendoId: () => undefined,
     getButtonText: (isAclpMode, isAclpBeta) => {
       const aclpText = isAclpBeta ? 'Try Alerts (Beta)' : 'Try Alerts (New)';
       return isAclpMode ? 'Switch to legacy Alerts' : aclpText;
@@ -139,6 +149,7 @@ export const AclpPreferenceToggle = (props: AclpPreferenceToggleType) => {
       actionButton={
         <Button
           buttonType="primary"
+          data-pendo-id={config.getButtonPendoId(isAclpMode)}
           onClick={handleToggle}
           sx={{ textTransform: 'none' }}
         >

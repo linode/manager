@@ -190,3 +190,99 @@ it('honors saved model-name preferences when saving is disabled', () => {
     ['Model 1']
   );
 });
+
+describe('getInitialDefaultSelections with a pinned All option', () => {
+  const allOption: CloudPulseServiceTypeFiltersOptions = {
+    id: 'all_models',
+    label: 'All Models',
+  };
+  const options: CloudPulseServiceTypeFiltersOptions[] = [
+    allOption,
+    { id: 'model-1', label: 'Model 1' },
+    { id: 'model-2', label: 'Model 2' },
+  ];
+
+  it('defaults to All-only without a saved preference', () => {
+    const handleSelectionChange = vi.fn();
+
+    const result = getInitialDefaultSelections({
+      allOption,
+      filterKey: 'model_id',
+      handleSelectionChange,
+      isMultiSelect: true,
+      options,
+      savePreferences: true,
+    });
+
+    expect(result).toEqual([allOption]);
+    expect(handleSelectionChange).toHaveBeenCalledWith(
+      'model_id',
+      ['all_models'],
+      ['All Models']
+    );
+  });
+
+  it('honors saved individual preferences', () => {
+    const handleSelectionChange = vi.fn();
+
+    const result = getInitialDefaultSelections({
+      allOption,
+      defaultValue: ['model-2'],
+      filterKey: 'model_id',
+      handleSelectionChange,
+      isMultiSelect: true,
+      options,
+      savePreferences: true,
+    });
+
+    expect(result).toEqual([options[2]]);
+    expect(handleSelectionChange).toHaveBeenCalledWith(
+      'model_id',
+      ['model-2'],
+      ['Model 2']
+    );
+  });
+
+  it('normalizes a mixed saved preference to All-only', () => {
+    const handleSelectionChange = vi.fn();
+
+    const result = getInitialDefaultSelections({
+      allOption,
+      defaultValue: ['all_models', 'model-1'],
+      filterKey: 'model_id',
+      handleSelectionChange,
+      isMultiSelect: true,
+      options,
+      savePreferences: true,
+    });
+
+    expect(result).toEqual([allOption]);
+    expect(handleSelectionChange).toHaveBeenCalledWith(
+      'model_id',
+      ['all_models'],
+      ['All Models']
+    );
+  });
+
+  it('truncates saved individual preferences to maxSelections', () => {
+    const handleSelectionChange = vi.fn();
+
+    const result = getInitialDefaultSelections({
+      allOption,
+      defaultValue: ['model-1', 'model-2'],
+      filterKey: 'model_id',
+      handleSelectionChange,
+      isMultiSelect: true,
+      maxSelections: 1,
+      options,
+      savePreferences: true,
+    });
+
+    expect(result).toEqual([{ id: 'model-1', label: 'Model 1' }]);
+    expect(handleSelectionChange).toHaveBeenCalledWith(
+      'model_id',
+      ['model-1'],
+      ['Model 1']
+    );
+  });
+});

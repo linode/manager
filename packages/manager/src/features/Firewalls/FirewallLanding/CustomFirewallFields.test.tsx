@@ -6,6 +6,18 @@ import { CustomFirewallFields } from './CustomFirewallFields';
 
 import type { LinodeCreateFormEventOptions } from '@akamai/compute-ui-core/analytics';
 
+vi.mock(
+  'src/features/Firewalls/permissions/useFirewallPermittedEntities',
+  () => ({
+    useFirewallPermittedEntities: vi.fn(() => ({
+      data: [],
+      error: null,
+      filter: {},
+      isLoading: false,
+    })),
+  })
+);
+
 const props = {
   createFlow: undefined,
   firewallFormEventOptions: {

@@ -95,8 +95,7 @@ export interface TrafficPeakDetails {
   authentication: {
     type: 'basic';
   };
-  content_type?: ContentType;
-  custom_headers?: CustomHeader[];
+  content_type: 'application/json';
   data_compression: DataCompressionType;
   endpoint_url: string;
 }

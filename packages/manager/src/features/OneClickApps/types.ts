@@ -30,6 +30,7 @@ export interface Colors {
 export type AppCategory =
   | 'AI'
   | 'AI Agent'
+  | 'AI Coding Agent'
   | 'AI Framework'
   | 'App Creators'
   | 'Chat'

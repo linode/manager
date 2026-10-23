@@ -208,10 +208,7 @@ describe('DestinationForm', () => {
         await waitFor(() => expect(verifyDestinationSpy).toHaveBeenCalled());
       });
 
-      it.each([
-        ['IPv4', 'https://192.168.1.10'],
-        ['IPv6', 'https://[2001:db8::1]'],
-      ])('should not allow an %s address', async (_, endpointUrl) => {
+      it('should not verify a destination with an invalid endpoint', async () => {
         const verifyDestinationSpy = vi.fn();
 
         server.use(
@@ -224,16 +221,15 @@ describe('DestinationForm', () => {
 
         await renderCustomHttpsForm();
         await user.type(screen.getByLabelText(destinationNameLabel), 'Test');
-        const endpointUrlInput = screen.getByLabelText(endpointUrlLabel);
-        await user.click(endpointUrlInput);
-        await user.paste(endpointUrl);
+        await user.type(
+          screen.getByLabelText(endpointUrlLabel),
+          'https://192.168.1.10'
+        );
         await user.click(
           screen.getByRole('button', { name: testConnectionButtonText })
         );
 
-        await screen.findByText(
-          "Endpoint URL must be a valid URL with a hostname. IP addresses aren't allowed."
-        );
+        await screen.findByText("IP addresses aren't allowed.");
         expect(verifyDestinationSpy).not.toHaveBeenCalled();
       });
     });

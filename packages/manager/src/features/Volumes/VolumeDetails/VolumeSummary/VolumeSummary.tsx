@@ -4,7 +4,7 @@ import * as React from 'react';
 
 import { EntityDetail } from 'src/components/EntityDetail/EntityDetail';
 
-import { useVolumeActionHandlers } from '../../hooks/useVolumeActionHandlers';
+import { useVolumeActionHandlers } from '../../shared/hooks/useVolumeActionHandlers';
 import { VolumeEntityDetailBody } from './VolumeEntityDetailBody';
 import { VolumeEntityDetailFooter } from './VolumeEntityDetailFooter';
 import { VolumeEntityDetailHeader } from './VolumeEntityDetailHeader';

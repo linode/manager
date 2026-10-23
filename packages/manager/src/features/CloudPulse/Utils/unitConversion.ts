@@ -41,7 +41,7 @@ const timeUnits = ['d', 'h', 'm', 'min', 'ms', 's', 'w', 'y'];
  * Multipliers to convert the value of particular unit type to its minimum possible unit.
  * Ex: For time unit, minimum unit is ms (millisecond) & if value is in minutes then will multiply by 60000 to convert into ms or vice-versa
  */
-const multiplier: { [label: string]: number } = {
+export const multiplier: { [label: string]: number } = {
   B: 1,
   Bps: 1,
   GB: Math.pow(2, 30),

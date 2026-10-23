@@ -152,6 +152,62 @@ describe('Cloud pulse widgets', () => {
     ).toBeInTheDocument();
   });
 
+  it('should render a dismissible normalization banner for the Compute CPU usage metric', async () => {
+    const cpuUsageProps: CloudPulseWidgetProperties = {
+      ...props,
+      widget: widgetFactory.build({
+        label: 'CPU Usage by Instance',
+        metric: 'vm_cpu_usage_pct',
+      }),
+    };
+    const { getByLabelText, getByRole, getByText, queryByText } =
+      renderWithTheme(<CloudPulseWidget {...cpuUsageProps} />);
+
+    expect(
+      getByText(/CPU usage is now normalized across all CPU cores/)
+    ).toBeVisible();
+    expect(
+      getByRole('link', { name: 'Learn more - link opens in a new tab' })
+    ).toHaveAttribute(
+      'href',
+      'https://techdocs.akamai.com/cloud-computing/docs/transition-to-new-metrics-and-alerts'
+    );
+
+    await userEvent.click(
+      getByLabelText('Dismiss compute-cpu-usage-normalization banner')
+    );
+
+    expect(
+      queryByText(/CPU usage is now normalized across all CPU cores/)
+    ).not.toBeInTheDocument();
+  });
+
+  it('should not render the normalization banner for other metrics', () => {
+    const { queryByText } = renderWithTheme(<CloudPulseWidget {...props} />);
+
+    expect(
+      queryByText(/CPU usage is now normalized across all CPU cores/)
+    ).not.toBeInTheDocument();
+  });
+
+  it('should not render the normalization banner for non-Linode services', () => {
+    const nonLinodeCpuUsageProps: CloudPulseWidgetProperties = {
+      ...props,
+      serviceType: 'dbaas',
+      widget: widgetFactory.build({
+        label: 'CPU Usage',
+        metric: 'vm_cpu_usage_pct',
+      }),
+    };
+    const { queryByText } = renderWithTheme(
+      <CloudPulseWidget {...nonLinodeCpuUsageProps} />
+    );
+
+    expect(
+      queryByText(/CPU usage is now normalized across all CPU cores/)
+    ).not.toBeInTheDocument();
+  });
+
   it('should show error state when metrics fetch fails', () => {
     queryMocks.useCloudPulseMetricsQuery.mockReturnValue({
       data: undefined,

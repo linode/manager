@@ -14,6 +14,7 @@ import type {
   CloudPulseServiceType,
   DateTimeWithPreset,
   Dimension,
+  MetricAggregationType,
   Widgets,
 } from '@linode/api-v4';
 import type { DataSet } from 'src/components/AreaChart/AreaChart';
@@ -60,9 +61,19 @@ export interface CSVDataProps {
    */
   serviceType: CloudPulseServiceType;
   /**
+   * The aggregation function used to calculate the summary value for the widget data.
+   */
+  summaryAggregateFunction?: Exclude<MetricAggregationType, 'count'>;
+  /**
+   * The total aggregate value of the widget data, used to include the overall summary in the CSV.
+   */
+  totalAggregateValue?: number;
+
+  /**
    * The widget for which the CSV is being generated, used to extract information such as the metric label, unit, aggregation function, and scrape interval to include in the CSV
    */
   widget: Widgets;
+
   /**
    * The zoom range boundaries (left and right timestamps) if the chart is zoomed, used to filter the data to only include the zoomed range in the CSV
    */
@@ -90,13 +101,24 @@ export interface WidgetFilterStringParams {
    */
   serviceType: CloudPulseServiceType;
   /**
+   * The aggregation function used to calculate the summary value for the widget data.
+   */
+  summaryAggregateFunction?: Exclude<MetricAggregationType, 'count'>;
+
+  /**
    * The time zone to be applied when formatting any date
    */
   timezone: string;
   /**
+   * The total aggregate value of the widget data.
+   */
+  totalAggregateValue?: number;
+
+  /**
    * The widget for which the filter string is being generated
    */
   widget: Widgets;
+
   /**
    * The zoom range boundaries (left and right timestamps) if the chart is zoomed
    */
@@ -246,11 +268,23 @@ export const buildWidgetFilterString = ({
   serviceType,
   zoomRange,
   timezone,
+  totalAggregateValue,
+  summaryAggregateFunction,
 }: WidgetFilterStringParams): string => {
   let filterString = '';
 
+  if (
+    totalAggregateValue !== undefined &&
+    summaryAggregateFunction !== undefined
+  ) {
+    filterString += `${summaryAggregateFunction === 'sum' ? 'Total' : convertStringToCamelCasesWithSpaces(summaryAggregateFunction)} ${totalAggregateValue} `;
+  }
+
   // Add interval
   if (widget.time_granularity) {
+    if (filterString.length > 0) {
+      filterString += '  |  ';
+    }
     filterString += `Interval: ${widget.time_granularity.value !== -1 ? widget.time_granularity.value : ''} ${widget.time_granularity.unit} `;
   }
 
@@ -317,6 +351,8 @@ export const generateCSVData = ({
   dimensionOptions,
   serviceType,
   zoomRange,
+  totalAggregateValue,
+  summaryAggregateFunction,
 }: CSVDataProps): CSVData => {
   const csvData: CSVData = [];
   // Filter data based on zoom range if zoom is active
@@ -393,6 +429,18 @@ export const generateCSVData = ({
     csvData.push([
       'Zoom End Time',
       formatTimestamp(zoomRange.right, duration.timeZone),
+    ]);
+  }
+
+  if (
+    totalAggregateValue !== undefined &&
+    summaryAggregateFunction !== undefined
+  ) {
+    csvData.push([
+      summaryAggregateFunction === 'sum'
+        ? 'Total'
+        : convertStringToCamelCasesWithSpaces(summaryAggregateFunction),
+      totalAggregateValue,
     ]);
   }
   csvData.push([]);

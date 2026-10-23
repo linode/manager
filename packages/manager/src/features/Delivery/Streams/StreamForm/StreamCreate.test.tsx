@@ -84,60 +84,81 @@ describe('StreamCreate', () => {
         const createDestinationSpy = vi.fn();
         const verifyDestinationSpy = vi.fn();
 
-        it("should enable Create Stream button and perform proper calls when it's clicked", async () => {
-          server.use(
-            http.get('*/monitor/streams/destinations', () => {
-              return HttpResponse.json(makeResourcePage(mockDestinations));
-            }),
-            http.post('*/monitor/streams/destinations/verify', () => {
-              verifyDestinationSpy();
-              return HttpResponse.json({});
-            }),
-            http.post('*/monitor/streams/destinations', () => {
-              createDestinationSpy();
-              return HttpResponse.json(mockDestinations[0]);
-            }),
-            http.post('*/monitor/streams', () => {
-              createStreamSpy();
-              return HttpResponse.json({});
-            })
-          );
+        it.each(['test.com', ' test.com  '])(
+          'should verify and create a destination with endpoint %j when creating a stream',
+          async (endpoint) => {
+            server.use(
+              http.get('*/monitor/streams/destinations', () => {
+                return HttpResponse.json(makeResourcePage(mockDestinations));
+              }),
+              http.post(
+                '*/monitor/streams/destinations/verify',
+                async ({ request }) => {
+                  verifyDestinationSpy(await request.json());
+                  return HttpResponse.json({});
+                }
+              ),
+              http.post(
+                '*/monitor/streams/destinations',
+                async ({ request }) => {
+                  createDestinationSpy(await request.json());
+                  return HttpResponse.json(mockDestinations[0]);
+                }
+              ),
+              http.post('*/monitor/streams', () => {
+                createStreamSpy();
+                return HttpResponse.json({});
+              })
+            );
 
-          renderStreamCreate();
-          await fillOutFormWithNewDestination();
+            renderStreamCreate();
+            await fillOutFormWithNewDestination();
+            const endpointInput = screen.getByLabelText('Endpoint');
+            await user.clear(endpointInput);
+            await user.type(endpointInput, endpoint);
 
-          const testConnectionButton = screen.getByRole('button', {
-            name: testConnectionButtonText,
-          });
-          const createStreamButton = screen.getByRole('button', {
-            name: createStreamButtonText,
-          });
-          expect(createStreamButton).toBeDisabled();
+            const testConnectionButton = screen.getByRole('button', {
+              name: testConnectionButtonText,
+            });
+            const createStreamButton = screen.getByRole('button', {
+              name: createStreamButtonText,
+            });
+            expect(createStreamButton).toBeDisabled();
 
-          // Test connection
-          await user.click(testConnectionButton);
+            // Test connection
+            await user.click(testConnectionButton);
 
-          // Wait for async verification to complete
-          await waitFor(() => {
-            expect(verifyDestinationSpy).toHaveBeenCalled();
-          });
+            // Wait for async verification to complete
+            await waitFor(() => {
+              expect(verifyDestinationSpy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                  details: expect.objectContaining({ host: 'test.com' }),
+                })
+              );
+            });
+            expect(endpointInput).toHaveValue(endpoint);
 
-          await waitFor(() => {
-            expect(createStreamButton).toBeEnabled();
-          });
+            await waitFor(() => {
+              expect(createStreamButton).toBeEnabled();
+            });
 
-          // Create stream
-          await user.click(createStreamButton);
+            // Create stream
+            await user.click(createStreamButton);
 
-          // Wait for destination creation to complete
-          await waitFor(() => {
-            expect(createDestinationSpy).toHaveBeenCalled();
-          });
+            // Wait for destination creation to complete
+            await waitFor(() => {
+              expect(createDestinationSpy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                  details: expect.objectContaining({ host: 'test.com' }),
+                })
+              );
+            });
 
-          await waitFor(() => {
-            expect(createStreamSpy).toHaveBeenCalled();
-          });
-        });
+            await waitFor(() => {
+              expect(createStreamSpy).toHaveBeenCalled();
+            });
+          }
+        );
       });
 
       describe('and selected existing destination', () => {

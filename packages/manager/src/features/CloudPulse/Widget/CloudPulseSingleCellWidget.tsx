@@ -8,7 +8,7 @@ import { getCloudPulseMetricRequest } from '../Utils/CloudPulseWidgetUtils';
 import { constructAdditionalRequestFilters } from '../Utils/FilterBuilder';
 import { humanizeLargeData } from '../Utils/utils';
 import {
-  calculateAggregatedValue,
+  getMetricResponseAggregateValue,
   getSingleCellDisplayValue,
   getWidgetPeriodLabel,
   isCloudPulseMetricsResponse,
@@ -54,6 +54,8 @@ export const CloudPulseSingleCellWidget = React.memo(
           region,
           serviceType,
         }),
+        include_aggregations:
+          widget.summary_level_aggregate_function !== undefined,
         filters: filters.length
           ? [...filters, ...(widget.filters ?? [])]
           : undefined,
@@ -82,16 +84,24 @@ export const CloudPulseSingleCellWidget = React.memo(
       );
     }, [metricsList]);
 
-    const aggregatedValue = React.useMemo(() => {
-      if (!singleMetricChartData || singleMetricChartData.length === 0) {
-        return 0;
-      }
-
-      return calculateAggregatedValue(
-        singleMetricChartData,
-        widget.summary_level_aggregate_function
-      );
-    }, [singleMetricChartData, widget.summary_level_aggregate_function]);
+    const metricResponseAggregateValue = React.useMemo(() => {
+      const aggregateFunction =
+        widget.summary_level_aggregate_function ?? 'sum';
+      return getMetricResponseAggregateValue({
+        aggFunction: aggregateFunction,
+        data: singleMetricChartData,
+        metricName: `${widget.aggregate_function}_${widget.metric}`,
+        metricsResponse: isCloudPulseMetricsResponse(metricsList)
+          ? metricsList
+          : undefined,
+      });
+    }, [
+      metricsList,
+      singleMetricChartData,
+      widget.aggregate_function,
+      widget.metric,
+      widget.summary_level_aggregate_function,
+    ]);
 
     const periodLabel = React.useMemo(
       () => getWidgetPeriodLabel(duration, singleMetricChartData),
@@ -99,17 +109,16 @@ export const CloudPulseSingleCellWidget = React.memo(
     );
 
     const { unit: maxUnit, value: convertedValue } = getSingleCellDisplayValue(
-      aggregatedValue,
+      metricResponseAggregateValue,
       widget.unit
     );
     const shouldHumanizeValue = isHumanizableUnit(
       flags.aclp?.humanizableUnits ?? [],
       widget.unit
     );
-
     return (
       <SingleKpiChart
-        chartData={singleMetricChartData ?? []}
+        chartData={singleMetricChartData}
         error={
           error && error.length > 0
             ? error[0].reason

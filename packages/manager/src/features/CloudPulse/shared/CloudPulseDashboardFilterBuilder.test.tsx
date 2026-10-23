@@ -191,4 +191,32 @@ describe('CloudPulseDashboardFilterBuilder component tests', () => {
     expect(getByPlaceholderText('Select a NodeBalancer Region')).toBeVisible();
     expect(getByPlaceholderText('Select NodeBalancers')).toBeVisible();
   });
+
+  it('drives the inference model limit from LD maxModelSelections', async () => {
+    const { getByText } = renderWithTheme(
+      <CloudPulseDashboardFilterBuilder
+        dashboard={dashboardFactory.build({
+          service_type: 'inference',
+          id: 12,
+        })}
+        emitFilterChange={vi.fn()}
+        handleToggleAppliedFilter={vi.fn()}
+        isServiceAnalyticsIntegration={false}
+      />,
+      {
+        flags: {
+          aclpResourceTypeMap: [
+            {
+              dimensionKey: 'api_key',
+              maxModelSelections: 2,
+              maxResourceSelections: 10,
+              serviceType: 'inference',
+            },
+          ],
+        },
+      }
+    );
+
+    expect(getByText('Select up to 2 Model Names')).toBeVisible();
+  });
 });

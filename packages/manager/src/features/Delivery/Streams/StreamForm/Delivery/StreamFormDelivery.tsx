@@ -1,5 +1,6 @@
 import {
   authenticationType,
+  contentType,
   dataCompressionType,
   destinationType,
 } from '@linode/api-v4';
@@ -100,7 +101,6 @@ const trafficPeakDetailsControlPaths = {
   basicAuthenticationUser:
     'destination.details.authentication.details.basic_authentication_user',
   contentType: 'destination.details.content_type',
-  customHeaders: 'destination.details.custom_headers',
   dataCompression: 'destination.details.data_compression',
   endpointUrl: 'destination.details.endpoint_url',
 } as const;
@@ -198,6 +198,7 @@ export const StreamFormDelivery = (props: StreamFormDeliveryProps) => {
         newDestinationDetails = {
           authentication: {},
           data_compression: dataCompressionType.Gzip,
+          content_type: contentType.Json,
         };
         break;
       default:
@@ -210,7 +211,7 @@ export const StreamFormDelivery = (props: StreamFormDeliveryProps) => {
         destinations: [],
       },
       destination: {
-        ...currentValues.destination,
+        type: currentValues.destination.type,
         label: destinationLabel || '',
         details: newDestinationDetails,
       },
@@ -359,7 +360,7 @@ export const StreamFormDelivery = (props: StreamFormDeliveryProps) => {
             <DestinationAkamaiObjectStorageDetailsForm
               controlPaths={akamaiObjectStorageDetailsControlPaths}
               entity="stream"
-              mode={mode}
+              mode="create"
             />
           )}
           {findDestination(selectedDestinations?.[0])?.details && (
@@ -376,7 +377,7 @@ export const StreamFormDelivery = (props: StreamFormDeliveryProps) => {
             <DestinationCustomHttpsDetailsForm
               controlPaths={customHttpsDetailsControlPaths}
               entity="stream"
-              mode={mode}
+              mode="create"
             />
           )}
           {findDestination(selectedDestinations?.[0])?.details && (
@@ -394,7 +395,7 @@ export const StreamFormDelivery = (props: StreamFormDeliveryProps) => {
               <DestinationTrafficPeakDetailsForm
                 controlPaths={trafficPeakDetailsControlPaths}
                 entity="stream"
-                mode={mode}
+                mode="create"
               />
             )}
             {findDestination(selectedDestinations?.[0])?.details && (

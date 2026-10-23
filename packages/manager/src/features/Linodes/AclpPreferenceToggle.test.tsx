@@ -136,10 +136,14 @@ describe('AclpPreferenceToggle', () => {
       expectedAclpPreferences.metrics.legacyModeBetaPhaseBannerText
     );
 
-    const expectedLegacyModeButtonText = screen.getByText(
+    const expectedLegacyModeButtonWithText = screen.getByText(
       expectedAclpPreferences.metrics.legacyModeBetaPhaseButtonText
     );
-    expect(expectedLegacyModeButtonText).toBeInTheDocument();
+    expect(expectedLegacyModeButtonWithText).toBeInTheDocument();
+    expect(expectedLegacyModeButtonWithText).toHaveAttribute(
+      'data-pendo-id',
+      'contextual-metrics-try-new'
+    );
   });
 
   it('should display the correct legacy mode banner and button text IN NEW phase for Metrics when isAclpMetricsMode preference is disabled', () => {

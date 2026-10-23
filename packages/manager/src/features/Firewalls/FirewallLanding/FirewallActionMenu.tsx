@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useState } from 'react';
 
 import { ActionMenu } from 'src/components/ActionMenu/ActionMenu';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useFirewallPermissions } from 'src/features/Firewalls/permissions/useFirewallPermissions';
 
 import {
   DEFAULT_FIREWALL_TOOLTIP_TEXT,
@@ -39,7 +39,7 @@ export const FirewallActionMenu = React.memo((props: Props) => {
     triggerEnableFirewall,
   } = props;
 
-  const { data: permissions, isLoading } = usePermissions(
+  const { data: permissions, isLoading } = useFirewallPermissions(
     'firewall',
     ['update_firewall', 'delete_firewall'],
     firewallID,

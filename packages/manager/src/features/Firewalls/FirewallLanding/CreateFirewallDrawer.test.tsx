@@ -24,8 +24,8 @@ vi.mock('@linode/queries', async () => {
   };
 });
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.usePermissions,
+vi.mock('src/features/Firewalls/permissions/useFirewallPermissions', () => ({
+  useFirewallPermissions: queryMocks.usePermissions,
 }));
 
 const props = {

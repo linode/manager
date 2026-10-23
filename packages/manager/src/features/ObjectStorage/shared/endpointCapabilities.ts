@@ -28,6 +28,13 @@ const GEN_2_ENDPOINT_CAPABILITIES: EndpointCapabilities = {
   metrics: true,
 };
 
+const IA0_ENDPOINT_CAPABILITIES: EndpointCapabilities = {
+  objectAcl: false,
+  cors: true,
+  customTlsCertificate: false,
+  metrics: false,
+};
+
 const ENDPOINT_CAPABILITIES_MAP: Record<
   ObjectStorageEndpointTypes,
   EndpointCapabilities
@@ -36,6 +43,7 @@ const ENDPOINT_CAPABILITIES_MAP: Record<
   E1: GEN_1_ENDPOINT_CAPABILITIES,
   E2: GEN_2_ENDPOINT_CAPABILITIES,
   E3: GEN_2_ENDPOINT_CAPABILITIES,
+  IA0: IA0_ENDPOINT_CAPABILITIES,
 };
 
 /**

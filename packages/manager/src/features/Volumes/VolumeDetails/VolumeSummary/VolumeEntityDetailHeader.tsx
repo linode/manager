@@ -4,9 +4,9 @@ import React from 'react';
 
 import { EntityHeader } from 'src/components/EntityHeader/EntityHeader';
 
-import { VolumesActionMenu } from '../../Partials/VolumesActionMenu';
+import { VolumeActionMenu } from '../../VolumesTable/VolumeActionMenu';
 
-import type { ActionHandlers } from '../../Partials/VolumesActionMenu';
+import type { ActionHandlers } from '../../VolumesTable/VolumeActionMenu';
 import type { Volume } from '@linode/api-v4';
 
 interface Props {
@@ -30,7 +30,7 @@ export const VolumeEntityDetailHeader = ({ volume, handlers }: Props) => {
       </Box>
 
       <div style={{ paddingRight: 'var(--token-global-spacing-s16)' }}>
-        <VolumesActionMenu
+        <VolumeActionMenu
           handlers={handlers}
           isVolumeDetails={true}
           isVolumesLanding={true} // We need Attach action here

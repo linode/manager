@@ -18,7 +18,7 @@ export const VPCDetails = ({ regionId }: Props) => {
     error,
     isLoading,
   } = useAllVPCsQuery({
-    filter: { region: regionId },
+    filter: { region: regionId, vpc_type: 'regular' },
   });
 
   const [vpcId] = useWatch({ control, name: ['vpc.vpc_id'] });

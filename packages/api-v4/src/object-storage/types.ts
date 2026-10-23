@@ -1,6 +1,6 @@
 import type { Params } from '../types';
 
-export type ObjectStorageEndpointTypes = 'E0' | 'E1' | 'E2' | 'E3';
+export type ObjectStorageEndpointTypes = 'E0' | 'E1' | 'E2' | 'E3' | 'IA0';
 
 export interface ObjectStorageKeyRegions {
   /**
@@ -97,10 +97,10 @@ export interface ObjectStorageBucket {
   endpoint_type: ObjectStorageEndpointTypes;
   hostname: string;
   label: string;
-  objects: number;
+  objects: null | number;
   region: string;
   s3_endpoint: string;
-  size: number; // Size of bucket in bytes
+  size: null | number; // Size of bucket in bytes
 }
 
 export interface ObjectStorageObject {

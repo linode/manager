@@ -204,6 +204,10 @@ describe('Alert Listing Reusable Table for contextual view', () => {
 
     const saveButton = screen.getByTestId('save-alerts');
     expect(saveButton).toBeDisabled();
+    expect(saveButton).toHaveAttribute(
+      'data-pendo-id',
+      'contextual-alerts-save-new'
+    );
   });
 
   it('Should send correct payload to the API when save button is clicked in edit mode', async () => {

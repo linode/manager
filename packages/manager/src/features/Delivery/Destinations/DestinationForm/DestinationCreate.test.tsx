@@ -75,56 +75,95 @@ describe('DestinationCreate', () => {
     );
   });
 
-  it('should create an Akamai Object Storage destination', async () => {
-    const createDestinationSpy = vi.fn();
-    const verifyDestinationSpy = vi.fn();
-    server.use(
-      http.post('*/monitor/streams/destinations/verify', () => {
-        verifyDestinationSpy();
-        return HttpResponse.json({});
-      }),
-      http.post('*/monitor/streams/destinations', () => {
-        createDestinationSpy();
-        return HttpResponse.json({});
-      })
-    );
-    renderDestinationCreate();
+  it.each(['test.com', ' test.com  '])(
+    'should create an Akamai Object Storage destination using endpoint %j',
+    async (endpoint) => {
+      const createDestinationSpy = vi.fn();
+      const verifyDestinationSpy = vi.fn();
+      server.use(
+        http.post(
+          '*/monitor/streams/destinations/verify',
+          async ({ request }) => {
+            verifyDestinationSpy(await request.json());
+            return HttpResponse.json({});
+          }
+        ),
+        http.post('*/monitor/streams/destinations', async ({ request }) => {
+          createDestinationSpy(await request.json());
+          return HttpResponse.json({});
+        })
+      );
+      renderDestinationCreate();
 
-    await user.type(screen.getByLabelText('Destination Name'), 'Test');
-    await fillOutAkamaiObjectStorageDestinationFields(user);
-    await verifyAndCreateDestination();
+      await user.type(screen.getByLabelText('Destination Name'), 'Test');
+      await fillOutAkamaiObjectStorageDestinationFields(user);
+      const endpointInput = screen.getByLabelText('Endpoint');
+      await user.clear(endpointInput);
+      await user.type(endpointInput, endpoint);
+      await verifyAndCreateDestination();
 
-    expect(verifyDestinationSpy).toHaveBeenCalled();
-    expect(createDestinationSpy).toHaveBeenCalled();
-  });
+      const expectedPayload = expect.objectContaining({
+        details: expect.objectContaining({ host: 'test.com' }),
+      });
+      expect(verifyDestinationSpy).toHaveBeenCalledWith(expectedPayload);
+      await waitFor(() =>
+        expect(createDestinationSpy).toHaveBeenCalledWith(expectedPayload)
+      );
+      expect(endpointInput).toHaveValue(endpoint);
+    }
+  );
 
-  it('should create a Custom HTTPS destination', async () => {
-    const createDestinationSpy = vi.fn();
-    const verifyDestinationSpy = vi.fn();
-    server.use(
-      http.post('*/monitor/streams/destinations/verify', () => {
-        verifyDestinationSpy();
-        return HttpResponse.json({});
-      }),
-      http.post('*/monitor/streams/destinations', () => {
-        createDestinationSpy();
-        return HttpResponse.json({});
-      })
-    );
-    renderDestinationCreate();
+  it.each(['https://test-endpoint.com', ' https://test-endpoint.com  '])(
+    'should create a Custom HTTPS destination using endpoint URL %j',
+    async (endpointUrl) => {
+      const createDestinationSpy = vi.fn();
+      const verifyDestinationSpy = vi.fn();
+      server.use(
+        http.post(
+          '*/monitor/streams/destinations/verify',
+          async ({ request }) => {
+            verifyDestinationSpy(await request.json());
+            return HttpResponse.json({});
+          }
+        ),
+        http.post('*/monitor/streams/destinations', async ({ request }) => {
+          createDestinationSpy(await request.json());
+          return HttpResponse.json({});
+        })
+      );
+      renderDestinationCreate();
 
-    const destinationTypeAutocomplete =
-      screen.getByLabelText('Destination Type');
-    await user.click(destinationTypeAutocomplete);
-    await user.click(await screen.findByText('Custom HTTPS'));
-    await user.type(screen.getByLabelText('Destination Name'), 'Test');
-    await user.type(
-      screen.getByLabelText('Endpoint URL'),
-      'https://test-endpoint.com'
-    );
-    await verifyAndCreateDestination();
+      const destinationTypeAutocomplete =
+        screen.getByLabelText('Destination Type');
+      await user.click(destinationTypeAutocomplete);
+      await user.click(await screen.findByText('Custom HTTPS'));
+      await user.type(screen.getByLabelText('Destination Name'), 'Test');
+      const endpointInput = screen.getByLabelText('Endpoint URL');
+      await user.type(endpointInput, endpointUrl);
+      const tlsHostnameInput = screen.getByLabelText('TLS Hostname');
+      await user.type(tlsHostnameInput, ' tls.example.com  ');
+      await user.type(screen.getByLabelText('CA Certificate'), 'ca-cert');
+      await user.type(screen.getByLabelText('Client Certificate'), 'cert');
+      await user.type(screen.getByLabelText('Client Private Key'), 'key');
+      await verifyAndCreateDestination();
 
-    expect(verifyDestinationSpy).toHaveBeenCalled();
-    expect(createDestinationSpy).toHaveBeenCalled();
-  });
+      const expectedPayload = expect.objectContaining({
+        details: expect.objectContaining({
+          endpoint_url: 'https://test-endpoint.com',
+          client_certificate_details: {
+            client_ca_certificate: 'ca-cert',
+            client_certificate: 'cert',
+            client_private_key: 'key',
+            tls_hostname: 'tls.example.com',
+          },
+        }),
+      });
+      expect(verifyDestinationSpy).toHaveBeenCalledWith(expectedPayload);
+      await waitFor(() =>
+        expect(createDestinationSpy).toHaveBeenCalledWith(expectedPayload)
+      );
+      expect(endpointInput).toHaveValue(endpointUrl);
+      expect(tlsHostnameInput).toHaveValue(' tls.example.com  ');
+    }
+  );
 });

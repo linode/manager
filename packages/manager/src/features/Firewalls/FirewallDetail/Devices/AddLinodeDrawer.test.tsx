@@ -21,10 +21,12 @@ const queryMocks = vi.hoisted(() => ({
   useGetAllUserEntitiesByPermission: vi.fn().mockReturnValue({}),
 }));
 
-vi.mock('src/features/IAM/hooks/useGetAllUserEntitiesByPermission', () => ({
-  useGetAllUserEntitiesByPermission:
-    queryMocks.useGetAllUserEntitiesByPermission,
-}));
+vi.mock(
+  'src/features/Firewalls/permissions/useFirewallPermittedEntities',
+  () => ({
+    useFirewallPermittedEntities: queryMocks.useGetAllUserEntitiesByPermission,
+  })
+);
 
 vi.mock('@tanstack/react-router', async () => {
   const actual = await vi.importActual('@tanstack/react-router');

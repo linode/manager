@@ -22,7 +22,7 @@ import { TableHead } from 'src/components/TableHead';
 import { TableRow } from 'src/components/TableRow';
 import { TableSortCell } from 'src/components/TableSortCell/TableSortCell';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useFirewallPermissions } from 'src/features/Firewalls/permissions/useFirewallPermissions';
 import { useFlags } from 'src/hooks/useFlags';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
@@ -91,7 +91,9 @@ const FirewallLanding = () => {
     (firewall) => firewall.id === selectedFirewallId
   );
 
-  const { data: permissions } = usePermissions('account', ['create_firewall']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useFirewallPermissions('account', ['create_firewall']);
+  const createDenied = !isPermissionsLoading && !permissions.create_firewall;
 
   const openModal = (mode: Mode, id: number) => {
     setSelectedFirewallId(id);
@@ -161,14 +163,20 @@ const FirewallLanding = () => {
       />
       <LandingHeader
         breadcrumbProps={{ pathname: '/firewalls' }}
-        buttonDataAttrs={{
-          tooltipText: getRestrictedResourceText({
-            action: 'create',
-            isSingular: false,
-            resourceType: 'Firewalls',
-          }),
-        }}
-        disabledCreateButton={!permissions.create_firewall}
+        buttonDataAttrs={
+          createDenied
+            ? {
+                tooltipText: getRestrictedResourceText({
+                  action: 'create',
+                  isSingular: false,
+                  resourceType: 'Firewalls',
+                }),
+              }
+            : undefined
+        }
+        disabledCreateButton={
+          isPermissionsLoading || !permissions.create_firewall
+        }
         docsLink="https://techdocs.akamai.com/cloud-computing/docs/getting-started-with-cloud-firewalls"
         entity="Firewall"
         extraActions={
@@ -181,6 +189,7 @@ const FirewallLanding = () => {
             </Button>
           ) : undefined
         }
+        loading={isPermissionsLoading}
         onButtonClick={onOpenCreateDrawer}
         title="Firewalls"
       />

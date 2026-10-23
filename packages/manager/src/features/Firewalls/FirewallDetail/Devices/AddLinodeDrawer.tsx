@@ -21,7 +21,7 @@ import * as React from 'react';
 import { Link } from 'src/components/Link';
 import { SupportLink } from 'src/components/SupportLink';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { useGetAllUserEntitiesByPermission } from 'src/features/IAM/hooks/useGetAllUserEntitiesByPermission';
+import { useFirewallPermittedEntities } from 'src/features/Firewalls/permissions/useFirewallPermittedEntities';
 import { getLinodeInterfaceType } from 'src/features/Linodes/LinodesDetail/LinodeNetworking/LinodeInterfaces/utilities';
 import { sanitizeHTML } from 'src/utilities/sanitizeHTML';
 
@@ -60,7 +60,7 @@ export const AddLinodeDrawer = (props: Props) => {
     filter: availableLinodesFilter,
     isLoading: availableLinodesLoading,
     error: availableLinodesError,
-  } = useGetAllUserEntitiesByPermission<Linode>({
+  } = useFirewallPermittedEntities({
     entityType: 'linode',
     permission: 'update_linode',
     enabled: open,

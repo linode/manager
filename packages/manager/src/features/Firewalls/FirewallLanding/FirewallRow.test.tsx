@@ -36,8 +36,8 @@ vi.mock('@linode/queries', async () => {
   };
 });
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: vi.fn(() => ({
+vi.mock('src/features/Firewalls/permissions/useFirewallPermissions', () => ({
+  useFirewallPermissions: vi.fn(() => ({
     data: { delete_firewall: true, update_firewall: true },
   })),
 }));

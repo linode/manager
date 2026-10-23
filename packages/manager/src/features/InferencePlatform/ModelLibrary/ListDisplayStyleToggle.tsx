@@ -4,8 +4,8 @@ import {
 } from '@akamai/cds-components/react/SegmentedButton';
 import React from 'react';
 
-import GridViewIcon from 'src/assets/icons/grid-view.svg';
-import CardView from 'src/features/InferencePlatform/assets/icons/cardview.svg';
+import RowViewIcon from 'src/assets/icons/grid-view.svg';
+import GridViewIcon from 'src/features/InferencePlatform/assets/icons/cardview.svg';
 
 import { Box } from '../components/Box/Box';
 import styles from './ListDisplayStyleToggle.module.css';
@@ -35,14 +35,14 @@ export const ListDisplayStyleToggle = ({
       className={styles.button}
       value="grid"
     >
-      <Box className={styles.icon} component={CardView} />
+      <Box className={styles.gridViewIcon} component={GridViewIcon} />
     </SegmentedButton>
     <SegmentedButton
       aria-label="List view"
       className={styles.button}
       value="list"
     >
-      <Box className={styles.icon} component={GridViewIcon} />
+      <Box className={styles.rowViewIcon} component={RowViewIcon} />
     </SegmentedButton>
   </SegmentedButtonGroup>
 );

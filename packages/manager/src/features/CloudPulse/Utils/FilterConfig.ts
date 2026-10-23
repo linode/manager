@@ -729,7 +729,7 @@ export const AI_INFERENCE_CONFIG: Readonly<CloudPulseServiceTypeFilterMap> = {
       name: 'API Keys',
     },
   ],
-  serviceType: 'ai',
+  serviceType: 'inference',
 };
 export const FILTER_CONFIG: Readonly<
   Map<number, CloudPulseServiceTypeFilterMap>

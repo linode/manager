@@ -124,13 +124,17 @@ const BucketDetailsDrawerContent = ({
         <Divider spacingBottom={16} spacingTop={16} />
       )}
 
-      <p>{readableBytes(size).formatted}</p>
+      {Number.isFinite(size) && <p>{readableBytes(size!).formatted}</p>}
 
-      <Link to={`/object-storage/buckets/${regionId}/${bucketName}`}>
-        {pluralize('object', 'objects', objects)}
-      </Link>
+      {Number.isFinite(objects) && (
+        <Link to={`/object-storage/buckets/${regionId}/${bucketName}`}>
+          {pluralize('object', 'objects', objects!)}
+        </Link>
+      )}
 
-      <Divider spacingBottom={16} spacingTop={16} />
+      {(Number.isFinite(size) || Number.isFinite(objects)) && (
+        <Divider spacingBottom={16} spacingTop={16} />
+      )}
 
       <AccessControls
         endpointType={endpoint_type}

@@ -166,6 +166,9 @@ describe('LinodeAlerts — unified mode (aclpServices.linode.alerts.enabled + re
     });
 
     expect(getByTestId('unified-alerts-save')).toBeVisible();
+    expect(getByTestId('unified-alerts-save')).not.toHaveAttribute(
+      'data-pendo-id'
+    );
     expect(queryByTestId('alerts-save')).not.toBeInTheDocument();
   });
 
@@ -193,6 +196,7 @@ describe('LinodeAlerts — unified mode (aclpServices.linode.alerts.enabled + re
       await userEvent.type(inputCPU, '20');
       expect(saveBtn).not.toHaveAttribute('aria-disabled', 'true');
     });
+    expect(saveBtn).not.toHaveAttribute('data-pendo-id');
   });
 
   it('enables the unified Save button when there are unsaved ACLP alert changes', async () => {
@@ -206,6 +210,10 @@ describe('LinodeAlerts — unified mode (aclpServices.linode.alerts.enabled + re
 
     await waitFor(() => {
       expect(saveBtn).not.toHaveAttribute('aria-disabled', 'true');
+      expect(saveBtn).toHaveAttribute(
+        'data-pendo-id',
+        'contextual-alerts-save-new'
+      );
     });
   });
 
