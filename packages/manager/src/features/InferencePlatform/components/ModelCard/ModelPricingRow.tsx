@@ -24,7 +24,7 @@ export const ModelPricingRow = ({
           <Stack className={styles.priceBlock} direction="row">
             <Box className={styles.amountLabel}>Cached</Box>
             <Box className={styles.amount}>
-              ${priceInputCachedPerMillion.toFixed(2)}
+              ${priceInputCachedPerMillion.toFixed(3)}
             </Box>
           </Stack>
         )}{' '}
@@ -32,7 +32,7 @@ export const ModelPricingRow = ({
           <Stack className={styles.priceBlock} direction="row">
             <Box className={styles.amountLabel}>Input</Box>
             <Box className={styles.amount}>
-              ${priceInputPerMillion.toFixed(2)}
+              ${priceInputPerMillion.toFixed(3)}
             </Box>
           </Stack>
         )}
@@ -40,7 +40,7 @@ export const ModelPricingRow = ({
           <Stack className={styles.priceBlock} direction="row">
             <Box className={styles.amountLabel}>Output</Box>
             <Box className={styles.amount}>
-              ${priceOutputPerMillion.toFixed(2)}
+              ${priceOutputPerMillion.toFixed(3)}
             </Box>
           </Stack>
         )}{' '}

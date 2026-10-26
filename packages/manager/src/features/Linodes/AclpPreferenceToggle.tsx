@@ -4,6 +4,7 @@ import type { JSX } from 'react';
 import React from 'react';
 
 import { DismissibleBanner } from 'src/components/DismissibleBanner/DismissibleBanner';
+import { Link } from 'src/components/Link';
 import { Skeleton } from 'src/components/Skeleton';
 import { useFlags } from 'src/hooks/useFlags';
 
@@ -21,6 +22,9 @@ export interface AclpPreferenceToggleType {
    */
   type: 'alerts' | 'metrics';
 }
+
+const LEARN_MORE_URL =
+  'https://techdocs.akamai.com/cloud-computing/docs/transition-to-new-metrics-and-alerts';
 
 interface PreferenceConfigItem {
   getBannerText: (
@@ -56,13 +60,15 @@ const preferenceConfig: Record<
       return isAclpMode ? (
         <span>
           Welcome to <strong>{labelInAclp}</strong> with more options and
-          greater flexibility for better data analysis.
+          greater flexibility for better data analysis.{' '}
+          <Link to={LEARN_MORE_URL}>Learn about the differences</Link>
         </span>
       ) : (
         <span>
           Try the new <strong>{labelOutsideAclp}</strong> with more options and
           greater flexibility for better data analysis. You can switch back to
-          the current view at any time.
+          the current view at any time.{' '}
+          <Link to={LEARN_MORE_URL}>Learn about the differences</Link>
         </span>
       );
     },

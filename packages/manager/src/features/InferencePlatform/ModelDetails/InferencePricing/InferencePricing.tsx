@@ -11,7 +11,7 @@ interface InferencePricingProps {
 }
 
 const formatPrice = (price?: number): string =>
-  price === undefined ? '—' : `$${price.toFixed(2)}`;
+  price === undefined ? '—' : `$${price.toFixed(3)}`;
 
 /**
  * 3 — InferencePricing
