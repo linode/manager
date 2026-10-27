@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2026-10-27] - v2.3.1
+
+
+### Fixed:
+
+- Pass ipv4 field in request payload of PUT /vpc/{id} in edit VPC drawer conditionally ([#957](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/957))
+- Pass vpc_type filter in GET /vpcs API conditionally based on account capability check ([#958](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/958))
+
 ## [2026-10-26] - v2.3.0
 
 
