@@ -1,3 +1,5 @@
+import { waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 
 import { vpcFactory } from 'src/factories/vpcs';
@@ -7,6 +9,7 @@ import * as VPCUtils from '../utils';
 import { VPCEditDrawer } from './VPCEditDrawer';
 
 const queryMocks = vi.hoisted(() => ({
+  updateVPC: vi.fn().mockResolvedValue({}),
   useVPCsQuery: vi.fn().mockReturnValue({}),
   userPermissions: vi.fn(() => ({
     data: {
@@ -17,6 +20,17 @@ const queryMocks = vi.hoisted(() => ({
 vi.mock('src/features/IAM/hooks/usePermissions', () => ({
   usePermissions: queryMocks.userPermissions,
 }));
+vi.mock('@linode/queries', async () => {
+  const actual = await vi.importActual('@linode/queries');
+  return {
+    ...actual,
+    useUpdateVPCMutation: () => ({
+      isPending: false,
+      mutateAsync: queryMocks.updateVPC,
+      reset: vi.fn(),
+    }),
+  };
+});
 describe('Edit VPC Drawer', () => {
   const props = {
     isFetching: false,
@@ -139,5 +153,46 @@ describe('Edit VPC Drawer', () => {
     );
     getByDisplayValue('10.0.0.0/24');
     getByDisplayValue('10.1.0.0/24');
+  });
+
+  it('Should not include ipv4 in the payload when the IPv4 Ranges section is hidden', async () => {
+    vi.spyOn(VPCUtils, 'useIsCustomVPCIPv4RangesEnabled').mockReturnValue({
+      isCustomVPCIPv4RangesEnabled: false,
+    });
+    queryMocks.userPermissions.mockReturnValue({ data: { update_vpc: true } });
+    queryMocks.updateVPC.mockClear();
+
+    const user = userEvent.setup();
+    const { getByLabelText, getByRole } = renderWithTheme(
+      <VPCEditDrawer {...props} />
+    );
+
+    await user.type(getByLabelText('Label'), '-updated');
+    await user.click(getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(queryMocks.updateVPC).toHaveBeenCalledTimes(1));
+    expect(queryMocks.updateVPC.mock.calls[0][0]).not.toHaveProperty('ipv4');
+  });
+
+  it('Should include ipv4 in the payload when the IPv4 Ranges section is shown', async () => {
+    vi.spyOn(VPCUtils, 'useIsCustomVPCIPv4RangesEnabled').mockReturnValue({
+      isCustomVPCIPv4RangesEnabled: true,
+    });
+    queryMocks.userPermissions.mockReturnValue({ data: { update_vpc: true } });
+    queryMocks.updateVPC.mockClear();
+
+    const vpcWithIPv4 = vpcFactory.build({ ipv4: [{ range: '10.0.0.0/24' }] });
+    const user = userEvent.setup();
+    const { getByLabelText, getByRole } = renderWithTheme(
+      <VPCEditDrawer {...props} vpc={vpcWithIPv4} />
+    );
+
+    await user.type(getByLabelText('Label'), '-updated');
+    await user.click(getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(queryMocks.updateVPC).toHaveBeenCalledTimes(1));
+    expect(queryMocks.updateVPC.mock.calls[0][0]).toHaveProperty('ipv4', [
+      { range: '10.0.0.0/24' },
+    ]);
   });
 });
