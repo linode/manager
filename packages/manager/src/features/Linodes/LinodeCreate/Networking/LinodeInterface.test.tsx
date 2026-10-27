@@ -17,6 +17,14 @@ vi.mock('src/features/IAM/hooks/usePermissions', () => ({
   })),
 }));
 
+const queryMocks = vi.hoisted(() => ({
+  useIsGpuRdmaPlanEnabled: vi.fn(() => ({ isGpuRdmaPlanEnabled: false })),
+}));
+
+vi.mock('src/hooks/useIsGpuRdmaPlanEnabled', () => ({
+  useIsGpuRdmaPlanEnabled: queryMocks.useIsGpuRdmaPlanEnabled,
+}));
+
 vi.mock('src/features/ReservedIps/utils', () => ({
   getReservedIPHourlyPrice: vi.fn(() => 0.007),
   useIsReserveIpEnabled: vi.fn(() => ({ isReserveIpEnabled: true })),
@@ -57,42 +65,52 @@ describe('LinodeInterface (Linode Interfaces)', () => {
     expect(getByLabelText('VPC Interface Firewall')).toBeVisible();
   });
 
-  it('requests only regular VPCs for a VPC interface', async () => {
-    const user = userEvent.setup();
-    const region = regionFactory.build({ capabilities: ['VPCs'] });
-    let vpcFilter: Record<string, string> | undefined;
+  it.each([
+    [true, { vpc_type: 'regular' }],
+    [false, {}],
+  ])(
+    'sends the expected VPC filter when the GPU RDMA plan enabled flag is %s',
+    async (
+      isGpuRdmaPlanEnabled: boolean,
+      expectedFilter: Record<string, string>
+    ) => {
+      queryMocks.useIsGpuRdmaPlanEnabled.mockReturnValue({
+        isGpuRdmaPlanEnabled,
+      });
 
-    server.use(
-      http.get(`*/v4*/regions/${region.id}`, () => {
-        return HttpResponse.json(region);
-      }),
-      http.get('*/v4beta/vpcs', ({ request }) => {
-        const filter = request.headers.get('x-filter');
-        vpcFilter = filter ? JSON.parse(filter) : undefined;
-        return HttpResponse.json(makeResourcePage([]));
-      })
-    );
+      const user = userEvent.setup();
+      const region = regionFactory.build({ capabilities: ['VPCs'] });
+      let vpcFilter: Record<string, string> | undefined;
 
-    const { getByText } =
-      renderWithThemeAndHookFormContext<LinodeCreateFormValues>({
-        component: <LinodeInterface index={0} />,
-        useFormOptions: {
-          defaultValues: {
-            interface_generation: 'linode',
-            region: region.id,
+      server.use(
+        http.get(`*/v4*/regions/${region.id}`, () => {
+          return HttpResponse.json(region);
+        }),
+        http.get('*/v4beta/vpcs', ({ request }) => {
+          const filter = request.headers.get('x-filter');
+          vpcFilter = filter ? JSON.parse(filter) : undefined;
+          return HttpResponse.json(makeResourcePage([]));
+        })
+      );
+
+      const { getByText } =
+        renderWithThemeAndHookFormContext<LinodeCreateFormValues>({
+          component: <LinodeInterface index={0} />,
+          useFormOptions: {
+            defaultValues: {
+              interface_generation: 'linode',
+              region: region.id,
+            },
           },
-        },
-      });
+        });
 
-    await user.click(getByText('VPC'));
+      await user.click(getByText('VPC'));
 
-    await vi.waitFor(() => {
-      expect(vpcFilter).toEqual({
-        region: region.id,
-        vpc_type: 'regular',
+      await vi.waitFor(() => {
+        expect(vpcFilter).toEqual({ region: region.id, ...expectedFilter });
       });
-    });
-  });
+    }
+  );
 
   it('renders a Firewall select if "Public" is selected', async () => {
     const { getByText, getByLabelText } =
