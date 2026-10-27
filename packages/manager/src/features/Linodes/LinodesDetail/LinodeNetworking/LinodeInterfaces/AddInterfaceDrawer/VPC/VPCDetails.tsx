@@ -3,6 +3,8 @@ import { Autocomplete } from '@linode/ui';
 import React from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 
+import { useIsGpuRdmaPlanEnabled } from 'src/hooks/useIsGpuRdmaPlanEnabled';
+
 import type { CreateInterfaceFormValues } from '../utilities';
 
 interface Props {
@@ -12,13 +14,17 @@ interface Props {
 export const VPCDetails = ({ regionId }: Props) => {
   const { control, resetField, setValue } =
     useFormContext<CreateInterfaceFormValues>();
+  const { isGpuRdmaPlanEnabled } = useIsGpuRdmaPlanEnabled();
 
   const {
     data: vpcs,
     error,
     isLoading,
   } = useAllVPCsQuery({
-    filter: { region: regionId, vpc_type: 'regular' },
+    filter: {
+      region: regionId,
+      ...(isGpuRdmaPlanEnabled && { vpc_type: 'regular' }),
+    },
   });
 
   const [vpcId] = useWatch({ control, name: ['vpc.vpc_id'] });
