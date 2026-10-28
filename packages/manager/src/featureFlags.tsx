@@ -370,6 +370,7 @@ export interface Flags {
   tpaProviders: Provider[];
   udp: boolean;
   vmHostMaintenance: VMHostMaintenanceFlag;
+  vpcCustomRouting: boolean;
   vpcIpv6: boolean;
 }
 

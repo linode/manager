@@ -296,3 +296,23 @@ export const useIsCustomVPCIPv4RangesEnabled = () => {
 
   return { isCustomVPCIPv4RangesEnabled };
 };
+
+/**
+ * @returns an object that contains a boolean property to check whether the
+ * Custom Route Tables feature is enabled. It is gated by the `vpcCustomRouting`
+ * feature flag and the account capability.
+ */
+export const useIsVPCCustomRoutingEnabled = () => {
+  const flags = useFlags();
+
+  const { data: account, isLoading } = useAccount();
+
+  // @TODO VPC Custom Routing: replace 'VPCs' with the dedicated capability once the API defines it
+  const isVPCCustomRoutingEnabled = isFeatureEnabledV2(
+    'VPCs',
+    Boolean(flags.vpcCustomRouting),
+    account?.capabilities ?? []
+  );
+
+  return { isLoading, isVPCCustomRoutingEnabled };
+};

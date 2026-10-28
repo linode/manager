@@ -136,6 +136,7 @@ const options: { flag: keyof Flags; label: string }[] = [
     label: 'OBJ Bucket Type Selector',
   },
   { flag: 'vpcIpv6', label: 'VPC IPv6' },
+  { flag: 'vpcCustomRouting', label: 'VPC Custom Routing' },
   { flag: 'reserveIp', label: 'Reserve IP' },
   { flag: 'reserveIpNewBadge', label: 'Reserve IP New Badge' },
   { flag: 'marketplaceV2GlobalBanner', label: 'Marketplace V2 Global Banner' },

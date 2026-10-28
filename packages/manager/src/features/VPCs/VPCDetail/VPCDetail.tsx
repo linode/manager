@@ -5,10 +5,12 @@ import {
   CircleProgress,
   ErrorState,
   LinkButton,
+  NewFeatureChip,
+  NotFound,
   Typography,
 } from '@linode/ui';
 import { useTheme } from '@mui/material/styles';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useMatchRoute, useNavigate, useParams } from '@tanstack/react-router';
 import * as React from 'react';
 
 import { DismissibleBanner } from 'src/components/DismissibleBanner/DismissibleBanner';
@@ -16,14 +18,25 @@ import { DocumentTitleSegment } from 'src/components/DocumentTitle';
 import { EntityHeader } from 'src/components/EntityHeader/EntityHeader';
 import { LandingHeader } from 'src/components/LandingHeader';
 import { ShowMore } from 'src/components/ShowMore/ShowMore';
+import { SafeTabPanel } from 'src/components/Tabs/SafeTabPanel';
+import { TabPanels } from 'src/components/Tabs/TabPanels';
+import { Tabs } from 'src/components/Tabs/Tabs';
+import { TanStackTabLinkList } from 'src/components/Tabs/TanStackTabLinkList';
 import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { LKE_ENTERPRISE_AUTOGEN_VPC_WARNING } from 'src/features/Kubernetes/constants';
-import { VPC_DOCS_LINK, VPC_LABEL } from 'src/features/VPCs/constants';
+import {
+  VPC_DETAILS_ROUTE,
+  VPC_DOCS_LINK,
+  VPC_LABEL,
+  VPC_ROUTING_TABLE_ROUTE,
+} from 'src/features/VPCs/constants';
 import { useFlags } from 'src/hooks/useFlags';
+import { useTabs } from 'src/hooks/useTabs';
 
 import {
   getIsVPCLKEEnterpriseCluster,
   getUniqueResourcesFromSubnets,
+  useIsVPCCustomRoutingEnabled,
 } from '../utils';
 import { VPCDeleteDialog } from '../VPCLanding/VPCDeleteDialog';
 import { VPCEditDrawer } from '../VPCLanding/VPCEditDrawer';
@@ -34,6 +47,7 @@ import {
   StyledSummaryBox,
   StyledSummaryTextTypography,
 } from './VPCDetail.styles';
+import { VPCRoutingTable } from './VPCRoutingTable';
 import { VPCSubnetsTable } from './VPCSubnetsTable';
 
 import type { VPC, VPCIPv4Range } from '@linode/api-v4';
@@ -70,6 +84,7 @@ const VPCDetail = () => {
   const params = useParams({ strict: false });
   const { vpcId } = params;
   const navigate = useNavigate();
+  const matchRoute = useMatchRoute();
   const theme = useTheme();
 
   const {
@@ -88,6 +103,31 @@ const VPCDetail = () => {
   );
 
   const flags = useFlags();
+
+  const { isLoading: isVPCCustomRoutingLoading, isVPCCustomRoutingEnabled } =
+    useIsVPCCustomRoutingEnabled();
+
+  const { getTabIndex, handleTabChange, tabs } = useTabs([
+    {
+      title: `Subnets (${vpc?.subnets.length ?? 0})`,
+      to: VPC_DETAILS_ROUTE,
+    },
+    {
+      chip: <NewFeatureChip />,
+      hide: !isVPCCustomRoutingEnabled,
+      title: 'VPC Route Table',
+      to: VPC_ROUTING_TABLE_ROUTE,
+    },
+  ]);
+
+  const isRoutingTableRoute = Boolean(
+    matchRoute({ fuzzy: true, to: VPC_ROUTING_TABLE_ROUTE })
+  );
+
+  // useTabs' fuzzy matching treats '/vpcs/$vpcId' as a parent of every sub-route
+  const tabIndex = isRoutingTableRoute
+    ? (getTabIndex(VPC_ROUTING_TABLE_ROUTE) ?? 0)
+    : 0;
 
   const handleEditVPC = (vpc: VPC) => {
     navigate({
@@ -112,8 +152,12 @@ const VPCDetail = () => {
 
   const [showFullDescription, setShowFullDescription] = React.useState(false);
 
-  if (isLoading) {
+  if (isLoading || (isRoutingTableRoute && isVPCCustomRoutingLoading)) {
     return <CircleProgress />;
+  }
+
+  if (isRoutingTableRoute && !isVPCCustomRoutingEnabled) {
+    return <NotFound />;
   }
 
   if (!vpc || error) {
@@ -186,6 +230,31 @@ const VPCDetail = () => {
       },
     ],
   ];
+
+  const subnetsSection = (
+    <>
+      {!isVPCCustomRoutingEnabled && (
+        <Box
+          padding={`${theme.spacingFunction(16)} ${theme.spacingFunction(8)}`}
+          sx={(theme) => ({
+            [theme.breakpoints.up('lg')]: {
+              paddingLeft: 0,
+            },
+          })}
+        >
+          <Typography sx={{ fontSize: '1rem' }} variant="h2">
+            Subnets ({vpc.subnets.length})
+          </Typography>
+        </Box>
+      )}
+      <VPCSubnetsTable
+        isVPCLKEEnterpriseCluster={isVPCLKEEnterpriseCluster}
+        vpcId={vpc.id}
+        vpcRegion={vpc.region}
+        vpcType={vpc.vpc_type}
+      />
+    </>
+  );
 
   return (
     <>
@@ -307,24 +376,23 @@ const VPCDetail = () => {
           <Typography>{LKE_ENTERPRISE_AUTOGEN_VPC_WARNING}</Typography>
         </DismissibleBanner>
       )}
-      <Box
-        padding={`${theme.spacingFunction(16)} ${theme.spacingFunction(8)}`}
-        sx={(theme) => ({
-          [theme.breakpoints.up('lg')]: {
-            paddingLeft: 0,
-          },
-        })}
-      >
-        <Typography sx={{ fontSize: '1rem' }} variant="h2">
-          Subnets ({vpc.subnets.length})
-        </Typography>
-      </Box>
-      <VPCSubnetsTable
-        isVPCLKEEnterpriseCluster={isVPCLKEEnterpriseCluster}
-        vpcId={vpc.id}
-        vpcRegion={vpc.region}
-        vpcType={vpc.vpc_type}
-      />
+      {isVPCCustomRoutingEnabled ? (
+        <Tabs
+          index={tabIndex}
+          onChange={handleTabChange}
+          style={{ marginTop: 20 }}
+        >
+          <TanStackTabLinkList tabs={tabs} />
+          <TabPanels>
+            <SafeTabPanel index={0}>{subnetsSection}</SafeTabPanel>
+            <SafeTabPanel index={1}>
+              <VPCRoutingTable vpcId={vpc.id} />
+            </SafeTabPanel>
+          </TabPanels>
+        </Tabs>
+      ) : (
+        subnetsSection
+      )}
     </>
   );
 };

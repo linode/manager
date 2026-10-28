@@ -10,11 +10,20 @@ import VPCDetail from './VPCDetail';
 
 const queryMocks = vi.hoisted(() => ({
   useLocation: vi.fn().mockReturnValue({}),
+  useMatchRoute: vi.fn(
+    () =>
+      (_opts: unknown): boolean =>
+        false
+  ),
   useNavigate: vi.fn(() => vi.fn()),
   useParams: vi.fn().mockReturnValue({}),
   useSearch: vi.fn().mockReturnValue({}),
   useIsCustomVPCIPv4RangesEnabled: vi.fn().mockReturnValue({
     isCustomVPCIPv4RangesEnabled: false,
+  }),
+  useIsVPCCustomRoutingEnabled: vi.fn().mockReturnValue({
+    isLoading: false,
+    isVPCCustomRoutingEnabled: false,
   }),
   useIsGpuRdmaPlanEnabled: vi.fn().mockReturnValue({
     isGpuRdmaPlanEnabled: false,
@@ -45,6 +54,7 @@ vi.mock('@tanstack/react-router', async () => {
   return {
     ...actual,
     useLocation: queryMocks.useLocation,
+    useMatchRoute: queryMocks.useMatchRoute,
     useNavigate: queryMocks.useNavigate,
     useParams: queryMocks.useParams,
     useSearch: queryMocks.useSearch,
@@ -67,6 +77,7 @@ vi.mock('src/features/VPCs/utils', async () => {
   return {
     ...actual,
     useIsCustomVPCIPv4RangesEnabled: queryMocks.useIsCustomVPCIPv4RangesEnabled,
+    useIsVPCCustomRoutingEnabled: queryMocks.useIsVPCCustomRoutingEnabled,
   };
 });
 
@@ -254,5 +265,66 @@ describe('VPC Detail Summary section', () => {
 
     expect(getByText('Edit')).toBeEnabled();
     expect(getByText('Delete')).toBeEnabled();
+  });
+});
+
+describe('VPC Detail Routing Table tab', () => {
+  beforeEach(() => {
+    queryMocks.useParams.mockReturnValue({ vpcId: 1 });
+    queryMocks.useMatchRoute.mockReturnValue(() => false);
+    queryMocks.useVPCQuery.mockReturnValue({
+      data: vpcFactory.build({ id: 1, subnets: subnetFactory.buildList(2) }),
+    });
+    queryMocks.useIsVPCCustomRoutingEnabled.mockReturnValue({
+      isLoading: false,
+      isVPCCustomRoutingEnabled: false,
+    });
+  });
+
+  it('hides the Routing Table tab when the feature is disabled', () => {
+    const { queryByText } = renderWithTheme(<VPCDetail />);
+
+    expect(queryByText('VPC Route Table')).not.toBeInTheDocument();
+  });
+
+  it('shows the Subnets and Routing Table tabs when the feature is enabled', () => {
+    queryMocks.useIsVPCCustomRoutingEnabled.mockReturnValue({
+      isLoading: false,
+      isVPCCustomRoutingEnabled: true,
+    });
+
+    const { getByRole, getByTestId, queryByRole } = renderWithTheme(
+      <VPCDetail />
+    );
+
+    expect(getByRole('tab', { name: 'Subnets (2)' })).toBeVisible();
+    const routeTableTab = getByRole('tab', { name: /VPC Route Table/ });
+    expect(routeTableTab).toBeVisible();
+    expect(routeTableTab).toContainElement(getByTestId('newFeatureChip'));
+    expect(
+      queryByRole('heading', { name: 'Subnets (2)' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders Not Found when /routing-table is deep-linked while disabled', () => {
+    queryMocks.useMatchRoute.mockReturnValue(() => true);
+
+    const { getByText, queryByText } = renderWithTheme(<VPCDetail />);
+
+    expect(getByText('Not Found')).toBeVisible();
+    expect(queryByText('Summary')).not.toBeInTheDocument();
+  });
+
+  it('renders the Routing Table panel when /routing-table is deep-linked while enabled', () => {
+    queryMocks.useMatchRoute.mockReturnValue(() => true);
+    queryMocks.useIsVPCCustomRoutingEnabled.mockReturnValue({
+      isLoading: false,
+      isVPCCustomRoutingEnabled: true,
+    });
+
+    const { getByTestId, queryByText } = renderWithTheme(<VPCDetail />);
+
+    expect(getByTestId('vpc-routing-table-1')).toBeVisible();
+    expect(queryByText('Not Found')).not.toBeInTheDocument();
   });
 });
