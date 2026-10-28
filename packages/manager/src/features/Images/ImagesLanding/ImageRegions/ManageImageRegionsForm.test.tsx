@@ -17,8 +17,8 @@ const queryMocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
+vi.mock('src/features/Images/permissions/useImagePermissions', () => ({
+  useImagePermissions: queryMocks.userPermissions,
 }));
 
 describe('ManageImageRegionsDrawer', () => {

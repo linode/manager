@@ -4,7 +4,7 @@ import * as React from 'react';
 
 import ComputeIcon from 'src/assets/icons/entityIcons/compute.svg';
 import { ResourcesSection } from 'src/components/EmptyLandingPageResources/ResourcesSection';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useImagePermissions } from 'src/features/Images/permissions/useImagePermissions';
 
 import {
   gettingStartedGuides,
@@ -15,7 +15,8 @@ import {
 
 export const ImagesLandingEmptyState = () => {
   const navigate = useNavigate();
-  const { data: permissions } = usePermissions('account', ['create_image']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useImagePermissions('account', ['create_image']);
   const canCreateImage = permissions?.create_image;
 
   return (
@@ -23,7 +24,7 @@ export const ImagesLandingEmptyState = () => {
       buttonProps={[
         {
           children: 'Create Image',
-          disabled: !canCreateImage,
+          disabled: isPermissionsLoading || !canCreateImage,
           onClick: () => {
             sendEvent({
               action: 'Click:button',
@@ -34,9 +35,10 @@ export const ImagesLandingEmptyState = () => {
               to: '/images/create',
             });
           },
-          tooltipText: canCreateImage
-            ? undefined
-            : "You don't have permissions to create Images. Please contact your account administrator to request the necessary permissions.",
+          tooltipText:
+            canCreateImage || isPermissionsLoading
+              ? undefined
+              : "You don't have permissions to create Images. Please contact your account administrator to request the necessary permissions.",
         },
       ]}
       gettingStartedGuidesData={gettingStartedGuides}

@@ -40,9 +40,8 @@ vi.mock('@linode/queries', async () => {
   };
 });
 
-vi.mock('src/features/IAM/hooks/useGetAllUserEntitiesByPermission', () => ({
-  useGetAllUserEntitiesByPermission:
-    queryMocks.useGetAllUserEntitiesByPermission,
+vi.mock('src/features/Images/permissions/useImagePermittedEntities', () => ({
+  useImagePermittedEntities: queryMocks.useGetAllUserEntitiesByPermission,
 }));
 
 describe('RebuildImageDrawer', () => {

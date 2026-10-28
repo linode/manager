@@ -31,7 +31,7 @@ import { RegionSelect } from 'src/components/RegionSelect/RegionSelect';
 import { TagsInput } from 'src/components/TagsInput/TagsInput';
 import { ImageUploader } from 'src/components/Uploaders/ImageUploader/ImageUploader';
 import { MAX_FILE_SIZE_IN_BYTES } from 'src/components/Uploaders/ImageUploader/ImageUploader';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useImagePermissions } from 'src/features/Images/permissions/useImagePermissions';
 import { useFlags } from 'src/hooks/useFlags';
 import { usePendingUpload } from 'src/hooks/usePendingUpload';
 import { setPendingUpload } from 'src/store/pendingUpload';
@@ -159,7 +159,8 @@ export const ImageUpload = () => {
     selectedRegionId,
   });
 
-  const { data: permissions } = usePermissions('account', ['upload_image']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useImagePermissions('account', ['upload_image']);
   const canUploadImage = permissions?.upload_image;
 
   const { proceed, reset, status } = useBlocker({
@@ -197,7 +198,7 @@ export const ImageUpload = () => {
     <FormProvider {...form}>
       <form onSubmit={onSubmit}>
         <Stack spacing={2}>
-          {!canUploadImage && (
+          {!canUploadImage && !isPermissionsLoading && (
             <Notice
               text={getRestrictedResourceText({
                 action: 'create',

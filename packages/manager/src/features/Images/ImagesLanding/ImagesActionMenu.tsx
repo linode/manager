@@ -2,7 +2,8 @@ import * as React from 'react';
 
 import { ActionMenu } from 'src/components/ActionMenu/ActionMenu';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useImagePermissions } from 'src/features/Images/permissions/useImagePermissions';
+import { useImagePermittedEntities } from 'src/features/Images/permissions/useImagePermittedEntities';
 
 import {
   OWNED_BY_ME_IMAGES_TAB_PENDO_IDS,
@@ -12,6 +13,8 @@ import { JOINED_GROUP_DETAILS_PENDO_IDS } from './v2/constants';
 
 import type { Event, Image } from '@linode/api-v4';
 import type { Action } from 'src/components/ActionMenu/ActionMenu';
+
+const IMAGE_UNAVAILABLE_TOOLTIP = 'Image is not yet available for use.';
 
 export interface Handlers {
   onCancelFailed?: (imageID: string) => void;
@@ -55,15 +58,21 @@ export const ImagesActionMenu = (props: Props) => {
   } = handlers;
 
   const { data: imagePermissions, isLoading: isImagePermissionsLoading } =
-    usePermissions(
+    useImagePermissions(
       'image',
       ['update_image', 'delete_image', 'replicate_image'],
       id,
       isOpen
     );
-  const { data: linodeAccountPermissions } = usePermissions('account', [
+  const { data: linodeAccountPermissions } = useImagePermissions('account', [
     'create_linode',
   ]);
+  const { data: rebuildableLinodes } = useImagePermittedEntities({
+    enabled: isOpen,
+    entityType: 'linode',
+    permission: 'rebuild_linode',
+  });
+  const canRebuildLinode = (rebuildableLinodes?.length ?? 0) > 0;
 
   const actions: Action[] = React.useMemo(() => {
     const isDisabled = status && status !== 'available';
@@ -81,16 +90,24 @@ export const ImagesActionMenu = (props: Props) => {
             resourceType: 'Linodes',
           })
         : isDisabled
-          ? 'Image is not yet available for use.'
+          ? IMAGE_UNAVAILABLE_TOOLTIP
           : undefined,
     };
 
     const rebuildAction = {
-      disabled: isDisabled,
+      disabled: !canRebuildLinode || isDisabled,
       onClick: () => onRebuild?.(image),
       pendoId: pendoIDs?.actionMenu.rebuildLinode,
       title: 'Rebuild an Existing Linode',
-      tooltip: isDisabled ? 'Image is not yet available for use.' : undefined,
+      tooltip: !canRebuildLinode
+        ? getRestrictedResourceText({
+            action: 'edit',
+            isSingular: false,
+            resourceType: 'Linodes',
+          })
+        : isDisabled
+          ? IMAGE_UNAVAILABLE_TOOLTIP
+          : undefined,
     };
 
     if (isSharedImageRow) {
@@ -125,7 +142,7 @@ export const ImagesActionMenu = (props: Props) => {
               resourceType: 'Images',
             })
           : isDisabled
-            ? 'Image is not yet available for use.'
+            ? IMAGE_UNAVAILABLE_TOOLTIP
             : undefined,
       },
       ...(isSharedImage
@@ -194,6 +211,7 @@ export const ImagesActionMenu = (props: Props) => {
     onDelete,
     imagePermissions,
     linodeAccountPermissions,
+    canRebuildLinode,
     pendoIDs,
     isSharedImageRow,
     isSharedImage,
