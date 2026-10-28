@@ -3,9 +3,7 @@ import { Autocomplete, Notice } from '@linode/ui';
 import { useDebouncedValue } from '@linode/utilities';
 import * as React from 'react';
 
-import { useGetAllUserEntitiesByPermission } from 'src/features/IAM/hooks/useGetAllUserEntitiesByPermission';
-
-import type { Volume } from '@linode/api-v4';
+import { useVolumePermittedEntities } from 'src/features/Volumes/permissions/useVolumePermittedEntities';
 
 interface Props {
   disabled?: boolean;
@@ -29,7 +27,7 @@ export const VolumeSelect = (props: Props) => {
     data: availableVolumes,
     isLoading: isAvailableVolumesLoading,
     error: availableVolumesError,
-  } = useGetAllUserEntitiesByPermission<Volume>({
+  } = useVolumePermittedEntities({
     entityType: 'volume',
     filter: regionFilter,
     permission: 'attach_volume',

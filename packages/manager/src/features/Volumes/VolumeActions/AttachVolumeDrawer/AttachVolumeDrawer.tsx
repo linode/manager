@@ -16,14 +16,14 @@ import { number, object } from 'yup';
 
 import { BLOCK_STORAGE_ENCRYPTION_SETTING_IMMUTABLE_COPY } from 'src/components/Encryption/constants';
 import { useIsBlockStorageEncryptionFeatureEnabled } from 'src/components/Encryption/utils';
-import { useGetAllUserEntitiesByPermission } from 'src/features/IAM/hooks/useGetAllUserEntitiesByPermission';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVolumePermissions } from 'src/features/Volumes/permissions/useVolumePermissions';
+import { useVolumePermittedEntities } from 'src/features/Volumes/permissions/useVolumePermittedEntities';
 import { useEventsPollingActions } from 'src/queries/events/events';
 import { getAPIErrorFor } from 'src/utilities/getAPIErrorFor';
 
 import { ConfigSelect } from '../../shared/components/ConfigSelect';
 
-import type { Linode, Volume } from '@linode/api-v4';
+import type { Volume } from '@linode/api-v4';
 
 interface Props {
   isFetching?: boolean;
@@ -48,11 +48,13 @@ export const AttachVolumeDrawer = React.memo((props: Props) => {
 
   const { checkForNewEvents } = useEventsPollingActions();
 
-  const { data: permissions } = usePermissions(
-    'volume',
-    ['attach_volume'],
-    volume?.id
-  );
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVolumePermissions(
+      'volume',
+      ['attach_volume'],
+      volume?.id,
+      volume?.id !== undefined
+    );
 
   const regionFilter = {
     region: volume?.region,
@@ -62,14 +64,15 @@ export const AttachVolumeDrawer = React.memo((props: Props) => {
     data: availableLinodes,
     filter: availableLinodesFilter,
     isLoading: availableLinodesLoading,
-  } = useGetAllUserEntitiesByPermission<Linode>({
+  } = useVolumePermittedEntities({
     entityType: 'linode',
     permission: 'update_linode',
     enabled: open,
     filter: regionFilter,
   });
 
-  const canAttachVolume = permissions?.attach_volume;
+  const canAttachVolume = permissions.attach_volume;
+  const showAttachDenied = !isPermissionsLoading && !canAttachVolume;
 
   const { error, mutateAsync: attachVolume } = useAttachVolumeMutation();
 
@@ -125,7 +128,7 @@ export const AttachVolumeDrawer = React.memo((props: Props) => {
       title={`Attach Volume ${volume?.label}`}
     >
       <form onSubmit={formik.handleSubmit}>
-        {!canAttachVolume && (
+        {showAttachDenied && (
           <Notice
             text="You don't have permission to attach this volume."
             variant="error"

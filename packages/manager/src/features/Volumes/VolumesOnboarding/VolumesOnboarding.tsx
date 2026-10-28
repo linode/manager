@@ -7,7 +7,7 @@ import StorageIcon from 'src/assets/icons/entityIcons/storage.svg';
 import { DocumentTitleSegment } from 'src/components/DocumentTitle';
 import { ResourcesSection } from 'src/components/EmptyLandingPageResources/ResourcesSection';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVolumePermissions } from 'src/features/Volumes/permissions/useVolumePermissions';
 
 import {
   gettingStartedGuides,
@@ -22,7 +22,9 @@ const StyledBucketIcon = styled(StorageIcon)(() => ({
 
 export const VolumesOnboarding = () => {
   const navigate = useNavigate();
-  const { data: permissions } = usePermissions('account', ['create_volume']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVolumePermissions('account', ['create_volume']);
+  const showCreateDenied = !isPermissionsLoading && !permissions.create_volume;
 
   return (
     <>
@@ -31,7 +33,7 @@ export const VolumesOnboarding = () => {
         buttonProps={[
           {
             children: 'Create Volume',
-            disabled: !permissions?.create_volume,
+            disabled: isPermissionsLoading || !permissions.create_volume,
             onClick: () => {
               sendEvent({
                 action: 'Click:button',
@@ -40,11 +42,13 @@ export const VolumesOnboarding = () => {
               });
               navigate({ to: '/volumes/create' });
             },
-            tooltipText: getRestrictedResourceText({
-              action: 'create',
-              isSingular: false,
-              resourceType: 'Volumes',
-            }),
+            tooltipText: showCreateDenied
+              ? getRestrictedResourceText({
+                  action: 'create',
+                  isSingular: false,
+                  resourceType: 'Volumes',
+                })
+              : undefined,
           },
         ]}
         gettingStartedGuidesData={gettingStartedGuides}

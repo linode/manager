@@ -38,23 +38,25 @@ const queryMocks = vi.hoisted(() => ({
   usePermissions: vi.fn(),
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', async () => {
-  const actual = await vi.importActual('src/features/IAM/hooks/usePermissions');
-  return {
-    ...actual,
-    usePermissions: queryMocks.usePermissions,
-  };
-});
+vi.mock('src/features/Volumes/permissions/useVolumePermissions', () => ({
+  useVolumePermissions: queryMocks.usePermissions,
+}));
 
 describe('Volume table row', () => {
   beforeEach(() => {
     queryMocks.usePermissions.mockReturnValue({
-      update_volume: true,
-      attach_volume: true,
-      create_volume: true,
-      delete_volume: true,
-      resize_volume: true,
-      clone_volume: true,
+      data: {
+        update_volume: true,
+        attach_volume: true,
+        create_volume: true,
+        delete_volume: true,
+        resize_volume: true,
+        clone_volume: true,
+        detach_volume: true,
+        is_account_admin: true,
+        update_linode: true,
+      },
+      isLoading: false,
     });
   });
 

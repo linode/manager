@@ -31,23 +31,24 @@ const queryMocks = vi.hoisted(() => ({
   usePermissions: vi.fn(),
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', async () => {
-  const actual = await vi.importActual('src/features/IAM/hooks/usePermissions');
-  return {
-    ...actual,
-    usePermissions: queryMocks.usePermissions,
-  };
-});
+vi.mock('src/features/Volumes/permissions/useVolumePermissions', () => ({
+  useVolumePermissions: queryMocks.usePermissions,
+}));
 
 describe('Volume action menu', () => {
   beforeEach(() => {
     queryMocks.usePermissions.mockReturnValue({
-      update_volume: true,
-      attach_volume: true,
-      delete_volume: true,
-      resize_volume: true,
-      clone_volume: true,
-      detach_volume: true,
+      data: {
+        is_account_admin: true,
+        update_linode: true,
+        update_volume: true,
+        attach_volume: true,
+        delete_volume: true,
+        resize_volume: true,
+        clone_volume: true,
+        detach_volume: true,
+      },
+      isLoading: false,
     });
   });
 
@@ -186,8 +187,9 @@ describe('Volume action menu', () => {
       queryMocks.usePermissions.mockReturnValue({
         data: {
           detach_volume: true,
-          delete_linode: false,
+          update_linode: false,
         },
+        isLoading: false,
       });
 
       const { getByLabelText, getByTestId } = renderWithTheme(
@@ -213,8 +215,9 @@ describe('Volume action menu', () => {
       queryMocks.usePermissions.mockReturnValue({
         data: {
           detach_volume: false,
-          delete_linode: true,
+          update_linode: true,
         },
+        isLoading: false,
       });
 
       const { getByLabelText, getByTestId } = renderWithTheme(

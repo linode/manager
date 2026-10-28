@@ -8,7 +8,7 @@ import './shared/layout.css';
 import { DocumentTitleSegment } from 'src/components/DocumentTitle';
 import { LandingHeader } from 'src/components/LandingHeader';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVolumePermissions } from 'src/features/Volumes/permissions/useVolumePermissions';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 import {
@@ -31,7 +31,8 @@ export const VolumesLanding = () => {
     from: '/volumes/',
     shouldThrow: false,
   });
-  const { data: permissions } = usePermissions('account', ['create_volume']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVolumePermissions('account', ['create_volume']);
 
   const canCreateVolume = permissions?.create_volume;
 
@@ -44,6 +45,7 @@ export const VolumesLanding = () => {
     }),
   });
 
+  const showCreateDenied = !isPermissionsLoading && !canCreateVolume;
   const { handleOrderChange, order, orderBy } = useOrderV2({
     initialRoute: {
       defaultOrder: {
@@ -118,16 +120,21 @@ export const VolumesLanding = () => {
           pathname: 'Volumes',
           removeCrumbX: 1,
         }}
-        buttonDataAttrs={{
-          tooltipText: getRestrictedResourceText({
-            action: 'create',
-            isSingular: false,
-            resourceType: 'Volumes',
-          }),
-        }}
-        disabledCreateButton={!canCreateVolume}
+        buttonDataAttrs={
+          showCreateDenied
+            ? {
+                tooltipText: getRestrictedResourceText({
+                  action: 'create',
+                  isSingular: false,
+                  resourceType: 'Volumes',
+                }),
+              }
+            : undefined
+        }
+        disabledCreateButton={isPermissionsLoading || !canCreateVolume}
         docsLink="https://techdocs.akamai.com/cloud-computing/docs/block-storage"
         entity="Volume"
+        loading={isPermissionsLoading}
         onButtonClick={() => navigate({ to: '/volumes/create' })}
         spacingBottom={0}
         title="Volumes"
