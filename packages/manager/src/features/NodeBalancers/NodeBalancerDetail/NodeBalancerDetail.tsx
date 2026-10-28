@@ -14,7 +14,7 @@ import { SafeTabPanel } from 'src/components/Tabs/SafeTabPanel';
 import { TabPanels } from 'src/components/Tabs/TabPanels';
 import { Tabs } from 'src/components/Tabs/Tabs';
 import { TanStackTabLinkList } from 'src/components/Tabs/TanStackTabLinkList';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useNodeBalancerPermissions } from 'src/features/NodeBalancers/permissions/useNodeBalancerPermissions';
 import { useFlags } from 'src/hooks/useFlags';
 import { useTabs } from 'src/hooks/useTabs';
 
@@ -43,11 +43,12 @@ export const NodeBalancerDetail = () => {
     isLoading,
   } = useNodeBalancerQuery(Number(id), Boolean(id));
 
-  const { data: permissions } = usePermissions(
-    'nodebalancer',
-    ['update_nodebalancer'],
-    nodebalancer?.id
-  );
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useNodeBalancerPermissions(
+      'nodebalancer',
+      ['update_nodebalancer'],
+      nodebalancer?.id
+    );
 
   const { getTabIndex, handleTabChange, tabIndex, tabs } = useTabs([
     {
@@ -108,7 +109,9 @@ export const NodeBalancerDetail = () => {
           },
           pathname: `/nodebalancers/${nodebalancer.label}`,
         }}
-        disabledBreadcrumbEditButton={!permissions.update_nodebalancer}
+        disabledBreadcrumbEditButton={
+          isPermissionsLoading || !permissions.update_nodebalancer
+        }
         docsLabel="Docs"
         docsLink="https://techdocs.akamai.com/cloud-computing/docs/getting-started-with-nodebalancers"
         docsPendoId="NodeBalancers Details-Docs"

@@ -16,9 +16,12 @@ const queryMocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
-}));
+vi.mock(
+  'src/features/NodeBalancers/permissions/useNodeBalancerPermissions',
+  () => ({
+    useNodeBalancerPermissions: queryMocks.userPermissions,
+  })
+);
 
 vi.mock('@tanstack/react-router', async () => {
   const actual = await vi.importActual('@tanstack/react-router');

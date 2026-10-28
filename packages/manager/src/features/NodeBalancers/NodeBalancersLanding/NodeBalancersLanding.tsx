@@ -18,7 +18,7 @@ import { TableRow } from 'src/components/TableRow';
 import { TableSortCell } from 'src/components/TableSortCell/TableSortCell';
 import { TransferDisplay } from 'src/components/TransferDisplay/TransferDisplay';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useNodeBalancerPermissions } from 'src/features/NodeBalancers/permissions/useNodeBalancerPermissions';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 
@@ -39,9 +39,10 @@ export const NodeBalancersLanding = () => {
     preferenceKey,
   });
 
-  const { data: permissions } = usePermissions('account', [
-    'create_nodebalancer',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useNodeBalancerPermissions('account', ['create_nodebalancer']);
+  const createDenied =
+    !isPermissionsLoading && !permissions.create_nodebalancer;
 
   const { handleOrderChange, order, orderBy } = useOrderV2({
     initialRoute: {
@@ -99,15 +100,19 @@ export const NodeBalancersLanding = () => {
           pathname: '/nodebalancers',
         }}
         buttonDataAttrs={{
-          tooltipText: getRestrictedResourceText({
-            action: 'create',
-            isSingular: false,
-            resourceType: 'NodeBalancers',
+          ...(createDenied && {
+            tooltipText: getRestrictedResourceText({
+              action: 'create',
+              isSingular: false,
+              resourceType: 'NodeBalancers',
+            }),
           }),
           'data-pendo-id':
             'NodeBalancers Landing-Create NodeBalancer Start Flow',
         }}
-        disabledCreateButton={!permissions.create_nodebalancer}
+        disabledCreateButton={
+          isPermissionsLoading || !permissions.create_nodebalancer
+        }
         docsLink="https://techdocs.akamai.com/cloud-computing/docs/getting-started-with-nodebalancers"
         docsPendoId="NodeBalancers Landing-Docs"
         entity="NodeBalancer"

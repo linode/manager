@@ -14,7 +14,7 @@ import { useMatch, useNavigate, useParams } from '@tanstack/react-router';
 import * as React from 'react';
 
 import { DocumentTitleSegment } from 'src/components/DocumentTitle';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useNodeBalancerPermissions } from 'src/features/NodeBalancers/permissions/useNodeBalancerPermissions';
 
 import { NO_PERMISSIONS_TOOLTIP_TEXT } from '../constants';
 import { NodeBalancerDeleteDialog } from '../NodeBalancerDeleteDialog';
@@ -27,11 +27,12 @@ export const NodeBalancerSettings = () => {
   const { id } = useParams({ strict: false });
   const { data: nodebalancer } = useNodeBalancerQuery(Number(id), Boolean(id));
 
-  const { data: permissions } = usePermissions(
-    'nodebalancer',
-    ['update_nodebalancer', 'delete_nodebalancer'],
-    nodebalancer?.id
-  );
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useNodeBalancerPermissions(
+      'nodebalancer',
+      ['update_nodebalancer', 'delete_nodebalancer'],
+      nodebalancer?.id
+    );
 
   const {
     error: labelError,
@@ -81,7 +82,7 @@ export const NodeBalancerSettings = () => {
       <Accordion defaultExpanded heading="NodeBalancer Label">
         <TextField
           data-qa-label-panel
-          disabled={!permissions.update_nodebalancer}
+          disabled={isPermissionsLoading || !permissions.update_nodebalancer}
           errorText={labelError?.[0].reason}
           label="Label"
           onChange={(e) => setLabel(e.target.value)}
@@ -92,13 +93,15 @@ export const NodeBalancerSettings = () => {
           buttonType="primary"
           data-qa-label-save
           disabled={
-            !permissions.update_nodebalancer || label === nodebalancer.label
+            isPermissionsLoading ||
+            !permissions.update_nodebalancer ||
+            label === nodebalancer.label
           }
           loading={isUpdatingLabel}
           onClick={() => updateNodeBalancerLabel({ label })}
           sx={sxButton}
           tooltipText={
-            !permissions.update_nodebalancer
+            !isPermissionsLoading && !permissions.update_nodebalancer
               ? NO_PERMISSIONS_TOOLTIP_TEXT
               : undefined
           }
@@ -112,7 +115,7 @@ export const NodeBalancerSettings = () => {
       <Accordion defaultExpanded heading="Client Connection Throttle">
         <TextField
           data-qa-connection-throttle
-          disabled={!permissions.update_nodebalancer}
+          disabled={isPermissionsLoading || !permissions.update_nodebalancer}
           errorText={throttleError?.[0].reason}
           InputProps={{
             endAdornment: (
@@ -148,7 +151,7 @@ export const NodeBalancerSettings = () => {
         <Button
           buttonType="primary"
           data-testid="delete-nodebalancer"
-          disabled={!permissions.delete_nodebalancer}
+          disabled={isPermissionsLoading || !permissions.delete_nodebalancer}
           onClick={() =>
             navigate({
               params: { id: String(id) },
@@ -156,7 +159,7 @@ export const NodeBalancerSettings = () => {
             })
           }
           tooltipText={
-            !permissions.delete_nodebalancer
+            !isPermissionsLoading && !permissions.delete_nodebalancer
               ? NO_PERMISSIONS_TOOLTIP_TEXT
               : undefined
           }

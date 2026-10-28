@@ -88,9 +88,12 @@ vi.mock('src/hooks/useFlags', () => {
   };
 });
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
-}));
+vi.mock(
+  'src/features/NodeBalancers/permissions/useNodeBalancerPermissions',
+  () => ({
+    useNodeBalancerPermissions: queryMocks.userPermissions,
+  })
+);
 
 vi.mock('src/features/ReservedIps/utils', () => ({
   useIsReserveIpEnabled: queryMocks.useIsReserveIpEnabled,

@@ -15,8 +15,8 @@ import * as React from 'react';
 
 import { Link } from 'src/components/Link';
 import { TagCell } from 'src/components/TagCell/TagCell';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { IPAddress } from 'src/features/Linodes/LinodesLanding/IPAddress';
+import { useNodeBalancerPermissions } from 'src/features/NodeBalancers/permissions/useNodeBalancerPermissions';
 import { useKubernetesClusterQuery } from 'src/queries/kubernetes';
 
 import { useIsNodebalancerVPCEnabled } from '../../utils';
@@ -39,11 +39,12 @@ export const SummaryPanel = () => {
   );
   const displayFirewallLink = !!attachedFirewallData?.data?.length;
 
-  const { data: permissions } = usePermissions(
-    'nodebalancer',
-    ['update_nodebalancer'],
-    Number(id)
-  );
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useNodeBalancerPermissions(
+      'nodebalancer',
+      ['update_nodebalancer'],
+      Number(id)
+    );
 
   const flags = useIsNodebalancerVPCEnabled();
 
@@ -299,7 +300,7 @@ export const SummaryPanel = () => {
           Tags
         </StyledTitle>
         <TagCell
-          disabled={!permissions.update_nodebalancer}
+          disabled={isPermissionsLoading || !permissions.update_nodebalancer}
           entity="NodeBalancer"
           tags={nodebalancer?.tags}
           updateTags={(tags) => updateNodeBalancer({ tags })}

@@ -59,10 +59,10 @@ import {
 import { reportAgreementSigningError } from 'src/utilities/reportAgreementSigningError';
 
 import { EUAgreementCheckbox } from '../Account/Agreements/EUAgreementCheckbox';
-import { usePermissions } from '../IAM/hooks/usePermissions';
 import { NodeBalancerConfigPanel } from './NodeBalancerConfigPanel';
 import { NodeBalancerConnectivityPanel } from './NodeBalancerConnectivityPanel';
 import { NodeBalancerTierPanel } from './NodeBalancerTierPanel';
+import { useNodeBalancerPermissions } from './permissions/useNodeBalancerPermissions';
 import {
   createNewNodeBalancerConfig,
   createNewNodeBalancerConfigNode,
@@ -177,10 +177,11 @@ const NodeBalancerCreate = () => {
   const theme = useTheme<Theme>();
   const matchesSmDown = useMediaQuery(theme.breakpoints.down('md'));
 
-  const { data: permissions } = usePermissions('account', [
-    'create_firewall',
-    'create_nodebalancer',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useNodeBalancerPermissions('account', [
+      'create_firewall',
+      'create_nodebalancer',
+    ]);
 
   const [vpcSelected, setVPCSelected] = React.useState<null | VPC>(null);
   const [vpcErrors, setVPCErrors] = React.useState<APIError[]>([]);
@@ -200,7 +201,7 @@ const NodeBalancerCreate = () => {
     React.useState<string>();
 
   const addNodeBalancer = () => {
-    if (!permissions.create_nodebalancer) {
+    if (isPermissionsLoading || !permissions.create_nodebalancer) {
       return;
     }
     setNodeBalancerFields((prev) => ({
@@ -724,7 +725,7 @@ const NodeBalancerCreate = () => {
           />
         </Notice>
       )}
-      {!permissions.create_nodebalancer && (
+      {!isPermissionsLoading && !permissions.create_nodebalancer && (
         <Notice
           spacingTop={16}
           text={getRestrictedResourceText({
@@ -737,7 +738,7 @@ const NodeBalancerCreate = () => {
       <Stack spacing={2}>
         <Paper>
           <TextField
-            disabled={!permissions.create_nodebalancer}
+            disabled={isPermissionsLoading || !permissions.create_nodebalancer}
             errorText={hasErrorFor('label')}
             label={'NodeBalancer Label'}
             noMarginTop
@@ -745,7 +746,7 @@ const NodeBalancerCreate = () => {
             value={nodeBalancerFields.label || ''}
           />
           <TagsInput
-            disabled={!permissions.create_nodebalancer}
+            disabled={isPermissionsLoading || !permissions.create_nodebalancer}
             onChange={tagsChange}
             tagError={hasErrorFor('tags')}
             value={
@@ -760,7 +761,7 @@ const NodeBalancerCreate = () => {
         </Paper>
         {isPremiumNodebalancerEnabled && (
           <NodeBalancerTierPanel
-            disabled={!permissions.create_nodebalancer}
+            disabled={isPermissionsLoading || !permissions.create_nodebalancer}
             error={hasErrorFor('type')}
             tierChange={(type) => {
               setNodeBalancerFields((prev) => ({
@@ -786,7 +787,9 @@ const NodeBalancerCreate = () => {
             <RegionSelect
               currentCapability="NodeBalancers"
               disableClearable
-              disabled={!permissions.create_nodebalancer}
+              disabled={
+                isPermissionsLoading || !permissions.create_nodebalancer
+              }
               errorText={hasErrorFor('region')}
               isGeckoLAEnabled={isGeckoLAEnabled}
               noMarginTop
@@ -838,7 +841,7 @@ const NodeBalancerCreate = () => {
         {(isPremiumNodebalancerEnabled || isReserveIpEnabled) && (
           <NodeBalancerConnectivityPanel
             backendConnectivityError={backendConnectivityError}
-            disabled={!permissions.create_nodebalancer}
+            disabled={isPermissionsLoading || !permissions.create_nodebalancer}
             frontendIPMode={ipMode}
             isPremiumNodebalancerEnabled={isPremiumNodebalancerEnabled}
             nodeBalancerFields={nodeBalancerFields}
@@ -876,7 +879,9 @@ const NodeBalancerCreate = () => {
         {isNodebalancerVPCEnabled &&
           nodeBalancerFields.backend_connectivity === 'vpc' && (
             <VPCPanel
-              disabled={!permissions.create_nodebalancer}
+              disabled={
+                isPermissionsLoading || !permissions.create_nodebalancer
+              }
               errors={vpcErrors}
               ipv4Change={ipv4Change}
               regionSelected={nodeBalancerFields.region ?? ''}
@@ -985,7 +990,7 @@ const NodeBalancerCreate = () => {
       </Box>
       <Button
         buttonType="outlined"
-        disabled={!permissions.create_nodebalancer}
+        disabled={isPermissionsLoading || !permissions.create_nodebalancer}
         onClick={addNodeBalancer}
         sx={matchesSmDown ? { marginLeft: theme.spacing(2) } : null}
       >
@@ -1016,6 +1021,7 @@ const NodeBalancerCreate = () => {
           data-qa-deploy-nodebalancer
           disabled={
             (showGDPRCheckbox && !hasSignedAgreement) ||
+            isPermissionsLoading ||
             !permissions.create_nodebalancer ||
             isInvalidPrice
           }

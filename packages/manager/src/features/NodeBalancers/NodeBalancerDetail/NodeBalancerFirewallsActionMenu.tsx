@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import { InlineMenuAction } from 'src/components/InlineMenuAction/InlineMenuAction';
 import { NO_PERMISSIONS_TOOLTIP_TEXT } from 'src/features/Firewalls/FirewallLanding/constants';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useNodeBalancerPermissions } from 'src/features/NodeBalancers/permissions/useNodeBalancerPermissions';
 
 import type { Action } from 'src/components/ActionMenu/ActionMenu';
 
@@ -15,27 +15,38 @@ interface Props {
 export const NodeBalancerFirewallsActionMenu = (props: Props) => {
   const { firewallID, onUnassign, nodeBalancerId } = props;
 
-  const { data: firewallPermissions } = usePermissions(
-    'firewall',
-    ['delete_firewall_device'],
-    firewallID
-  );
+  const { data: firewallPermissions, isLoading: isFirewallPermissionsLoading } =
+    useNodeBalancerPermissions(
+      'firewall',
+      ['delete_firewall_device'],
+      firewallID
+    );
 
-  const { data: nodeBalancerPermissions } = usePermissions(
+  const {
+    data: nodeBalancerPermissions,
+    isLoading: isNodeBalancerPermissionsLoading,
+  } = useNodeBalancerPermissions(
     'nodebalancer',
     ['update_nodebalancer'],
     nodeBalancerId
   );
 
-  const disabledProps = !(
-    firewallPermissions.delete_firewall_device &&
-    nodeBalancerPermissions.update_nodebalancer
-  )
-    ? {
-        disabled: true,
-        tooltip: NO_PERMISSIONS_TOOLTIP_TEXT,
-      }
-    : {};
+  const isPermissionsLoading =
+    isFirewallPermissionsLoading || isNodeBalancerPermissionsLoading;
+
+  const disabledProps =
+    isPermissionsLoading ||
+    !(
+      firewallPermissions.delete_firewall_device &&
+      nodeBalancerPermissions.update_nodebalancer
+    )
+      ? {
+          disabled: true,
+          tooltip: isPermissionsLoading
+            ? undefined
+            : NO_PERMISSIONS_TOOLTIP_TEXT,
+        }
+      : {};
 
   const action: Action = {
     onClick: () => {
