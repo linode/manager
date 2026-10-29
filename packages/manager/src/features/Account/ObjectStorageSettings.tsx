@@ -57,7 +57,7 @@ export const ObjectStorageSettings = () => {
 
   return (
     <>
-      <Paper data-testid="object-storage">
+      <Paper data-testid="object-storage" id="object-storage">
         <Typography variant="h2">Object Storage</Typography>
         {accountSettings?.object_storage === 'active' ? (
           <Stack mt={1} spacing={2}>

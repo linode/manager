@@ -53,7 +53,7 @@ const AutoBackups = (props: Props) => {
     'update_account_settings',
   ]);
   return (
-    <Paper>
+    <Paper id="auto-backups">
       <Typography variant="h2">Backup Auto Enrollment</Typography>
       {isManagedCustomer && (
         <Notice spacingBottom={16} spacingTop={16} variant="info">
