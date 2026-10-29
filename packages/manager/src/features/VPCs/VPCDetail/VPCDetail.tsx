@@ -22,7 +22,6 @@ import { SafeTabPanel } from 'src/components/Tabs/SafeTabPanel';
 import { TabPanels } from 'src/components/Tabs/TabPanels';
 import { Tabs } from 'src/components/Tabs/Tabs';
 import { TanStackTabLinkList } from 'src/components/Tabs/TanStackTabLinkList';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { LKE_ENTERPRISE_AUTOGEN_VPC_WARNING } from 'src/features/Kubernetes/constants';
 import {
   VPC_DETAILS_ROUTE,
@@ -30,6 +29,7 @@ import {
   VPC_LABEL,
   VPC_ROUTING_TABLE_ROUTE,
 } from 'src/features/VPCs/constants';
+import { useVPCPermissions } from 'src/features/VPCs/permissions/useVPCPermissions';
 import { useFlags } from 'src/hooks/useFlags';
 import { useTabs } from 'src/hooks/useTabs';
 
@@ -96,11 +96,15 @@ const VPCDetail = () => {
 
   const { data: regions } = useRegionsQuery();
 
-  const { data: permissions } = usePermissions(
-    'vpc',
-    ['update_vpc', 'delete_vpc'],
-    vpcId
-  );
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVPCPermissions(
+      'vpc',
+      ['update_vpc', 'delete_vpc'],
+      vpcId,
+      vpcId !== undefined
+    );
+  const canUpdateVPC = permissions.update_vpc;
+  const canDeleteVPC = permissions.delete_vpc;
 
   const flags = useFlags();
 
@@ -288,10 +292,10 @@ const VPCDetail = () => {
         </Box>
         <Box display="flex" justifyContent="end">
           <StyledActionButton
-            disabled={!permissions.update_vpc}
+            disabled={isPermissionsLoading || !canUpdateVPC}
             onClick={() => handleEditVPC(vpc)}
             tooltipText={
-              !permissions.update_vpc
+              !isPermissionsLoading && !canUpdateVPC
                 ? 'You do not have permission to edit this VPC.'
                 : undefined
             }
@@ -299,10 +303,10 @@ const VPCDetail = () => {
             Edit
           </StyledActionButton>
           <StyledActionButton
-            disabled={!permissions.delete_vpc}
+            disabled={isPermissionsLoading || !canDeleteVPC}
             onClick={() => handleDeleteVPC(vpc)}
             tooltipText={
-              !permissions.delete_vpc
+              !isPermissionsLoading && !canDeleteVPC
                 ? 'You do not have permission to delete this VPC.'
                 : undefined
             }

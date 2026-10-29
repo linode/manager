@@ -22,8 +22,8 @@ import {
 import { Code } from 'src/components/Code/Code';
 import { Link } from 'src/components/Link';
 import { RegionSelect } from 'src/components/RegionSelect/RegionSelect';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { useGetLinodeCreateType } from 'src/features/Linodes/LinodeCreate/Tabs/utils/useGetLinodeCreateType';
+import { useVPCPermissions } from 'src/features/VPCs/permissions/useVPCPermissions';
 import { useFlags } from 'src/hooks/useFlags';
 import { useIsGpuRdmaPlanEnabled } from 'src/hooks/useIsGpuRdmaPlanEnabled';
 import { useVPCDualStack } from 'src/hooks/useVPCDualStack';
@@ -124,7 +124,9 @@ export const VPCTopSectionContent = (props: Props) => {
     name: ['subnets', 'ipv6', 'region', 'vpc_type'],
   });
 
-  const { data: permissions } = usePermissions('account', ['create_vpc']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVPCPermissions('account', ['create_vpc']);
+  const canCreateVPC = !isPermissionsLoading && permissions.create_vpc;
 
   const { isDualStackEnabled, isDualStackSelected } = useVPCDualStack(vpcIPv6);
   const isRDMAVPCTypeSelected = vpcType === 'rdma';
@@ -351,7 +353,7 @@ export const VPCTopSectionContent = (props: Props) => {
               >
                 <RadioButtonContainer
                   checked={!isDualStackSelected}
-                  disabled={!permissions?.create_vpc}
+                  disabled={!canCreateVPC}
                   label="IPv4"
                   testId="ip-stack-ipv4-radio"
                   toolTipText={
@@ -376,7 +378,7 @@ export const VPCTopSectionContent = (props: Props) => {
                   availableRegionIPv6PrefixLengths.length > 0 && (
                     <RadioButtonContainer
                       checked={isDualStackSelected}
-                      disabled={!permissions?.create_vpc}
+                      disabled={!canCreateVPC}
                       label="IPv4 + IPv6 (Dual Stack)"
                       testId="ip-stack-dual-stack-radio"
                       toolTipText={
@@ -447,7 +449,7 @@ export const VPCTopSectionContent = (props: Props) => {
                   {availableRegionIPv6PrefixLengths.map((prefixLength) => (
                     <RadioButtonContainer
                       checked={field.value?.[0]?.range === `/${prefixLength}`}
-                      disabled={!permissions?.create_vpc}
+                      disabled={!canCreateVPC}
                       key={prefixLength}
                       label={`/${prefixLength}`}
                       testId={`vpc-ipv6-prefix-length-${prefixLength}-radio`}

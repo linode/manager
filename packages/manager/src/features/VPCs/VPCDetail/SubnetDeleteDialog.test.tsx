@@ -5,6 +5,13 @@ import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import { SubnetDeleteDialog } from './SubnetDeleteDialog';
 
+vi.mock('src/features/VPCs/permissions/useVPCPermissions', () => ({
+  useVPCPermissions: () => ({
+    data: { update_vpc: true },
+    isLoading: false,
+  }),
+}));
+
 import type { ManagerPreferences } from '@linode/utilities';
 
 const props = {

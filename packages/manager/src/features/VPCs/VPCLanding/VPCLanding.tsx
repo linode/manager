@@ -14,13 +14,13 @@ import { TableHead } from 'src/components/TableHead';
 import { TableRow } from 'src/components/TableRow';
 import { TableSortCell } from 'src/components/TableSortCell';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import {
   VPC_CREATE_ROUTE,
   VPC_LANDING_ROUTE,
   VPC_LANDING_TABLE_PREFERENCE_KEY,
 } from 'src/features/VPCs/constants';
 import { VPC_DOCS_LINK, VPC_LABEL } from 'src/features/VPCs/constants';
+import { useVPCPermissions } from 'src/features/VPCs/permissions/useVPCPermissions';
 import { useIsGpuRdmaPlanEnabled } from 'src/hooks/useIsGpuRdmaPlanEnabled';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
@@ -92,7 +92,10 @@ const VPCLanding = () => {
     navigate({ to: VPC_CREATE_ROUTE });
   };
 
-  const { data: permissions } = usePermissions('account', ['create_vpc']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVPCPermissions('account', ['create_vpc']);
+  const canCreateVPC = permissions.create_vpc;
+  const showCreateDenied = !isPermissionsLoading && !canCreateVPC;
   const {
     data: selectedVPC,
     isFetching: isFetchingVPC,
@@ -121,16 +124,21 @@ const VPCLanding = () => {
     <>
       <LandingHeader
         breadcrumbProps={{ pathname: '/vpcs' }}
-        buttonDataAttrs={{
-          tooltipText: getRestrictedResourceText({
-            action: 'create',
-            isSingular: false,
-            resourceType: 'VPCs',
-          }),
-        }}
+        buttonDataAttrs={
+          showCreateDenied
+            ? {
+                tooltipText: getRestrictedResourceText({
+                  action: 'create',
+                  isSingular: false,
+                  resourceType: 'VPCs',
+                }),
+              }
+            : undefined
+        }
         createButtonText="Create VPC"
-        disabledCreateButton={!permissions.create_vpc}
+        disabledCreateButton={isPermissionsLoading || !canCreateVPC}
         docsLink={VPC_DOCS_LINK}
+        loading={isPermissionsLoading}
         onButtonClick={createVPC}
         title={VPC_LABEL}
       />

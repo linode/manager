@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { ActionMenu } from 'src/components/ActionMenu/ActionMenu';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVPCPermissions } from 'src/features/VPCs/permissions/useVPCPermissions';
 
 import type { Linode, Subnet } from '@linode/api-v4';
 import type { Action as ActionMenuAction } from 'src/components/ActionMenu/ActionMenu';
@@ -36,11 +36,12 @@ export const SubnetLinodeActionMenu = (props: Props) => {
   } = props;
 
   // TODO: change 'delete_linode' to 'delete_linode_config_profile_interface' once it's available
-  const { data: linodePermissions } = usePermissions(
-    'linode',
-    ['reboot_linode', 'boot_linode', 'shutdown_linode', 'delete_linode'],
-    linode.id
-  );
+  const { data: linodePermissions, isLoading: isLinodePermissionsLoading } =
+    useVPCPermissions(
+      'linode',
+      ['reboot_linode', 'boot_linode', 'shutdown_linode', 'delete_linode'],
+      linode.id
+    );
 
   const actions: ActionMenuAction[] = [];
   if (isRebootNeeded) {
@@ -49,10 +50,11 @@ export const SubnetLinodeActionMenu = (props: Props) => {
         handlePowerActionsLinode(linode, 'Reboot', subnet);
       },
       title: 'Reboot',
-      disabled: !linodePermissions?.reboot_linode,
-      tooltip: !linodePermissions?.reboot_linode
-        ? 'You do not have permission to reboot this Linode.'
-        : undefined,
+      disabled: isLinodePermissionsLoading || !linodePermissions.reboot_linode,
+      tooltip:
+        !isLinodePermissionsLoading && !linodePermissions.reboot_linode
+          ? 'You do not have permission to reboot this Linode.'
+          : undefined,
     });
   }
 
@@ -65,14 +67,18 @@ export const SubnetLinodeActionMenu = (props: Props) => {
           subnet
         );
       },
-      disabled: isOffline
-        ? !linodePermissions?.boot_linode
-        : !linodePermissions?.shutdown_linode,
-      tooltip: !linodePermissions?.boot_linode
-        ? 'You do not have permission to power on this Linode.'
-        : !linodePermissions?.shutdown_linode
-          ? 'You do not have permission to power off this Linode.'
-          : undefined,
+      disabled:
+        isLinodePermissionsLoading ||
+        (isOffline
+          ? !linodePermissions.boot_linode
+          : !linodePermissions.shutdown_linode),
+      tooltip: isLinodePermissionsLoading
+        ? undefined
+        : !linodePermissions.boot_linode
+          ? 'You do not have permission to power on this Linode.'
+          : !linodePermissions.shutdown_linode
+            ? 'You do not have permission to power off this Linode.'
+            : undefined,
       title: isOffline ? 'Power On' : 'Power Off',
     });
   }
@@ -82,16 +88,18 @@ export const SubnetLinodeActionMenu = (props: Props) => {
       handleUnassignLinode(linode, subnet);
     },
     title: 'Unassign Linode',
-    disabled: !linodePermissions?.delete_linode,
-    tooltip: !linodePermissions?.delete_linode
-      ? 'You do not have permission to unassign this Linode.'
-      : undefined,
+    disabled: isLinodePermissionsLoading || !linodePermissions.delete_linode,
+    tooltip:
+      !isLinodePermissionsLoading && !linodePermissions.delete_linode
+        ? 'You do not have permission to unassign this Linode.'
+        : undefined,
   });
 
   return (
     <ActionMenu
       actionsList={actions}
       ariaLabel={`Action menu for Linodes in Subnet ${subnet.label}`}
+      loading={isLinodePermissionsLoading}
     />
   );
 };

@@ -4,7 +4,7 @@ import { useSnackbar } from 'notistack';
 import * as React from 'react';
 
 import { TypeToConfirmDialog } from 'src/components/TypeToConfirmDialog/TypeToConfirmDialog';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVPCPermissions } from 'src/features/VPCs/permissions/useVPCPermissions';
 
 import type { APIError, Subnet } from '@linode/api-v4';
 
@@ -28,7 +28,11 @@ export const SubnetDeleteDialog = (props: Props) => {
   } = useDeleteSubnetMutation(vpcId, subnet?.id ?? -1);
 
   // TODO: change 'update_vpc' to 'delete_vpc_subnet' once it's available
-  const { data: permissions } = usePermissions('vpc', ['update_vpc'], vpcId);
+  // TODO: change 'update_vpc' to 'delete_vpc_subnet' once it's available
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVPCPermissions('vpc', ['update_vpc'], vpcId, open);
+  const canUpdateVPC = permissions.update_vpc;
+  const showUpdateDenied = !isPermissionsLoading && !canUpdateVPC;
 
   React.useEffect(() => {
     if (open) {
@@ -46,7 +50,7 @@ export const SubnetDeleteDialog = (props: Props) => {
 
   return (
     <TypeToConfirmDialog
-      disableTypeToConfirmInput={!permissions.update_vpc}
+      disableTypeToConfirmInput={isPermissionsLoading || !canUpdateVPC}
       entity={{
         action: 'deletion',
         name: subnet?.label,
@@ -58,13 +62,13 @@ export const SubnetDeleteDialog = (props: Props) => {
       expand
       isFetching={isFetching}
       label="Subnet Label"
-      loading={isPending}
+      loading={isPending || isPermissionsLoading}
       onClick={onDeleteSubnet}
       onClose={onClose}
       open={open}
       title={`Delete Subnet ${subnet?.label}`}
     >
-      {!permissions.update_vpc && (
+      {showUpdateDenied && (
         <Notice
           text={`You don't have permissions to delete ${subnet?.label}. Please contact an account administrator for details.`}
           variant="error"

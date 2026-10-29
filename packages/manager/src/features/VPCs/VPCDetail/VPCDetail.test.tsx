@@ -61,8 +61,8 @@ vi.mock('@tanstack/react-router', async () => {
   };
 });
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
+vi.mock('src/features/VPCs/permissions/useVPCPermissions', () => ({
+  useVPCPermissions: queryMocks.userPermissions,
 }));
 
 vi.mock('src/hooks/useIsGpuRdmaPlanEnabled', () => ({
