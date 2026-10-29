@@ -1,5 +1,7 @@
 import { type AssignedNATGatewayDetail } from '../natgateways/types';
 
+import type { RouteTableEntityEnvelope } from '../routetables/types';
+
 export interface VPCIPv6 {
   range?: string;
 }
@@ -22,6 +24,10 @@ export interface VPC {
   ipv6?: VPCIPv6[];
   label: string;
   region: string;
+  /**
+   * Only returned for accounts with VPC custom routing enabled.
+   */
+  route_tables?: RouteTableEntityEnvelope[];
   subnets: Subnet[];
   updated: string;
   vpc_type: VPCType;

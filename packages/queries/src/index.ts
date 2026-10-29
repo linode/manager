@@ -22,6 +22,7 @@ export * from './placementGroups';
 export * from './profile';
 export * from './quotas';
 export * from './regions';
+export * from './routetables';
 export * from './servicetransfers';
 export * from './stackscripts';
 export * from './statusPage';

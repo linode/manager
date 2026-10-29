@@ -1,0 +1,121 @@
+import ipaddr from 'ipaddr.js';
+import { boolean, mixed, number, object, string } from 'yup';
+
+const LABEL_MESSAGE = 'Label must be between 1 and 64 characters.';
+const LABEL_REQUIRED = 'Label is required.';
+const LABEL_REQUIREMENTS =
+  'Label must include only ASCII letters, numbers, and dashes.';
+const LABEL_DOUBLE_DASH = 'Label must not contain two dashes in a row.';
+
+const DESCRIPTION_MESSAGE = 'Description must be 255 characters or less.';
+
+const DESTINATION_REQUIRED = 'Destination is required.';
+const DESTINATION_INVALID =
+  'Destination must be a valid IPv4 or IPv6 CIDR (e.g., 10.0.0.0/8).';
+const DESTINATION_NOT_CANONICAL =
+  'Destination must be a network address with no host bits set (e.g., 10.0.0.0/8).';
+
+const NEXTHOP_TYPE_REQUIRED = 'Nexthop type is required.';
+const NEXTHOP_TYPE_INVALID =
+  'Nexthop type must be one of interface_id, vpn_gateway_id, or blackhole.';
+const NEXTHOP_REQUIRED = 'Nexthop is required for this nexthop type.';
+const NEXTHOP_MUST_BE_EMPTY = 'Nexthop must be empty for blackhole routes.';
+const PROTECTED_BLACKHOLE = 'Blackhole routes cannot be protected.';
+
+const CREATABLE_NEXTHOP_TYPES = [
+  'blackhole',
+  'interface_id',
+  'vpn_gateway_id',
+] as const;
+
+const NEXTHOP_TYPES = [...CREATABLE_NEXTHOP_TYPES, 'local'] as const;
+
+const NEXTHOP_TYPES_REQUIRING_NEXTHOP = ['interface_id', 'vpn_gateway_id'];
+
+const parseCIDR = (value: string) => {
+  try {
+    return ipaddr.parseCIDR(value.trim());
+  } catch {
+    return undefined;
+  }
+};
+
+const isCanonicalCIDR = (value: string) => {
+  const parsed = parseCIDR(value);
+  if (!parsed) {
+    return false;
+  }
+  const [address] = parsed;
+  const network =
+    address.kind() === 'ipv4'
+      ? ipaddr.IPv4.networkAddressFromCIDR(value.trim())
+      : ipaddr.IPv6.networkAddressFromCIDR(value.trim());
+  return network.toString() === address.toString();
+};
+
+const routeLabelValidation = string()
+  .min(1, LABEL_MESSAGE)
+  .max(64, LABEL_MESSAGE)
+  .matches(/^[a-zA-Z0-9-]*$/, LABEL_REQUIREMENTS)
+  .test('no-double-dash', LABEL_DOUBLE_DASH, (value) => !value?.includes('--'));
+
+// Optional fields are only validated when provided, so the same rules work for POST and PUT.
+const destinationValidation = string()
+  .test('valid-cidr', DESTINATION_INVALID, (value) =>
+    value === undefined ? true : Boolean(parseCIDR(value)),
+  )
+  .test('canonical-cidr', DESTINATION_NOT_CANONICAL, (value) =>
+    value === undefined || !parseCIDR(value) ? true : isCanonicalCIDR(value),
+  );
+
+const nexthopValidation = number()
+  .integer()
+  .nullable()
+  .when('nexthop_type', {
+    is: (type: string | undefined) =>
+      NEXTHOP_TYPES_REQUIRING_NEXTHOP.includes(type ?? ''),
+    then: (schema) => schema.required(NEXTHOP_REQUIRED),
+  })
+  .when('nexthop_type', {
+    is: 'blackhole',
+    then: (schema) =>
+      schema.test(
+        'nexthop-empty',
+        NEXTHOP_MUST_BE_EMPTY,
+        (value) => value === null || value === undefined,
+      ),
+  });
+
+const protectedValidation = boolean().when('nexthop_type', {
+  is: 'blackhole',
+  then: (schema) =>
+    schema.test(
+      'not-protected',
+      PROTECTED_BLACKHOLE,
+      (value) => value !== true,
+    ),
+});
+
+export const createRouteSchema = object({
+  description: string().max(255, DESCRIPTION_MESSAGE),
+  destination: destinationValidation.required(DESTINATION_REQUIRED),
+  label: routeLabelValidation.required(LABEL_REQUIRED),
+  nexthop: nexthopValidation,
+  nexthop_type: mixed<(typeof CREATABLE_NEXTHOP_TYPES)[number]>()
+    .oneOf([...CREATABLE_NEXTHOP_TYPES], NEXTHOP_TYPE_INVALID)
+    .required(NEXTHOP_TYPE_REQUIRED),
+  protected: protectedValidation,
+});
+
+export const updateRouteSchema = object({
+  description: string().max(255, DESCRIPTION_MESSAGE),
+  destination: destinationValidation,
+  label: routeLabelValidation,
+  nexthop: nexthopValidation,
+  // `local` is accepted only so unchanged values of platform-managed routes can be echoed back.
+  nexthop_type: mixed<(typeof NEXTHOP_TYPES)[number]>().oneOf(
+    [...NEXTHOP_TYPES],
+    NEXTHOP_TYPE_INVALID,
+  ),
+  protected: protectedValidation,
+});

@@ -61,6 +61,8 @@ export {
   setToken,
 } from './request';
 
+export * from './routetables';
+
 export * from './service-transfers';
 
 export * from './stackscripts';
