@@ -82,6 +82,7 @@ export const objectStorageKeyFactory =
     access_key: Factory.each((id) => `FAKeACCeSsKEy${id}`),
     bucket_access: null,
     id: Factory.each((id) => id),
+    key_class: 'E',
     label: Factory.each((id) => `access-key-${id}`),
     limited: false,
     regions: [

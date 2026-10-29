@@ -34,6 +34,10 @@ export interface ObjectStorageKey {
    */
   id: number;
   /**
+   * The key class is used to differentiate between the infrequent access and the standard storage types.
+   */
+  key_class: ObjectStorageKeyClass;
+  /**
    * The label given to this key. For display purposes only.
    */
   label: string;
@@ -65,6 +69,7 @@ export interface ObjectStorageKeyBucketAccess {
 
 export interface CreateObjectStorageKeyPayload {
   bucket_access: null | ObjectStorageKeyBucketAccess[];
+  key_class: ObjectStorageKeyClass;
   label: string;
   regions?: string[];
 }

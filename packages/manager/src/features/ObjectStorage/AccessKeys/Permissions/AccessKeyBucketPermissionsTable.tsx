@@ -165,8 +165,8 @@ export const AccessKeyBucketPermissionsTable = React.memo((props: Props) => {
             colSpan={9}
             message={
               !selectedRegions?.length
-                ? 'Select at least one Region to see buckets'
-                : 'There are no buckets in the selected regions'
+                ? 'Select at least one Region to see buckets.'
+                : 'There are no buckets in the selected regions.'
             }
           />
         ) : (

@@ -29,6 +29,7 @@ import {
 
 import { EnableObjectStorageModal } from '../../shared/components/Modal/EnableObjectStorageModal';
 import { ObjectStorageRegionMultiSelect } from '../../shared/components/RegionSelect/ObjectStorageRegionMultiSelect';
+import { useIsInfrequentAccessStorageSupported } from '../../shared/hooks/useIsInfrequentAccessStorageSupported';
 import { confirmObjectStorage } from '../../shared/utils/utilities';
 import {
   generateUpdatePayload,
@@ -36,6 +37,7 @@ import {
   hasLabelOrRegionsChanged,
 } from '../utils/utils';
 import { AccessKeyBucketAccessControls } from './AccessKeyBucketAccessControls';
+import { AccessKeyClassSelect } from './AccessKeyClassSelect';
 import { AccessKeySecretTokenDialog } from './AccessKeySecretTokenDialog';
 
 import type { MODE } from '../../shared/types';
@@ -45,6 +47,7 @@ import type {
   ObjectStorageKey,
   ObjectStorageKeyBucketAccess,
   ObjectStorageKeyBucketAccessPermissions,
+  ObjectStorageKeyClass,
   UpdateObjectStorageKeyPayload,
 } from '@linode/api-v4';
 import type { OpenClose } from '@linode/utilities';
@@ -66,6 +69,7 @@ export interface DisplayedAccessKeyScope
 
 export interface FormState {
   bucket_access: null | ObjectStorageKeyBucketAccess[];
+  key_class: ObjectStorageKeyClass;
   label: string;
   regions: string[];
 }
@@ -126,12 +130,7 @@ export const AccessKeyFormDrawer = (props: AccessKeyDrawerProps) => {
 
   return (
     <>
-      <Drawer
-        onClose={onClose}
-        open={isOpen}
-        title={title}
-        wide={createMode && hasBuckets}
-      >
+      <Drawer onClose={onClose} open={isOpen} title={title} wide={createMode}>
         <AccessKeyDrawerContent
           accessKeyId={accessKeyId}
           areBucketsLoading={areBucketsLoading}
@@ -207,11 +206,18 @@ const AccessKeyDrawerContent = (props: AccessKeyDrawerContentProps) => {
   const { data: accountSettings } = useAccountSettings();
   const { mutateAsync: createAccessKey } = useCreateAccessKeyMutation();
   const { mutateAsync: updateAccessKey } = useUpdateAccessKeyMutation();
+  const {
+    isInfrequentAccessStorageSupported,
+    isLoading: isIASupportedLoading,
+  } = useIsInfrequentAccessStorageSupported();
 
   const [dialogOpen, setDialogOpen] = useState<boolean>(false);
   // This is for local display management only, not part of the payload
   // and so not included in Formik's types
   const [limitedAccessChecked, setLimitedAccessChecked] = useState(false);
+
+  const initialKeyClassValue =
+    !createMode && objectStorageKey ? objectStorageKey.key_class : 'E';
 
   const initialLabelValue =
     !createMode && objectStorageKey ? objectStorageKey.label : '';
@@ -223,6 +229,7 @@ const AccessKeyDrawerContent = (props: AccessKeyDrawerContentProps) => {
 
   const initialValues: FormState = {
     bucket_access: [],
+    key_class: initialKeyClassValue,
     label: initialLabelValue,
     regions: initialRegions,
   };
@@ -387,6 +394,15 @@ const AccessKeyDrawerContent = (props: AccessKeyDrawerContentProps) => {
   }, [isOpen]);
 
   if (
+    areBucketsLoading ||
+    isObjectStorageKeyLoading ||
+    isRegionLabelLookupLoading ||
+    isIASupportedLoading
+  ) {
+    return <CircleProgress />;
+  }
+
+  if (
     objectStorageKeyError ||
     bucketsError ||
     regionLabelLookupError ||
@@ -398,14 +414,6 @@ const AccessKeyDrawerContent = (props: AccessKeyDrawerContentProps) => {
     return (
       <ErrorState errorText={(error && error[0])?.reason ?? bucketsError!} />
     );
-  }
-
-  if (
-    areBucketsLoading ||
-    isObjectStorageKeyLoading ||
-    isRegionLabelLookupLoading
-  ) {
-    return <CircleProgress />;
   }
 
   return (
@@ -441,12 +449,23 @@ const AccessKeyDrawerContent = (props: AccessKeyDrawerContentProps) => {
       )}
 
       {!hasBuckets ? (
-        <Typography sx={{ paddingTop: '10px' }}>
+        <Typography sx={{ padding: '10px 0' }}>
           This key will have unlimited access to all buckets on your account.
           The option to create a limited access key is only available after
           creating one or more buckets.
         </Typography>
       ) : null}
+
+      {createMode && isInfrequentAccessStorageSupported && (
+        <AccessKeyClassSelect
+          onChange={(keyClass) => {
+            formik.setFieldValue('key_class', keyClass);
+            formik.setFieldValue('regions', initialValues.regions);
+            formik.setFieldValue('bucket_access', initialValues.bucket_access);
+          }}
+          value={formik.values.key_class}
+        />
+      )}
 
       <TextField
         data-qa-add-label
@@ -455,9 +474,9 @@ const AccessKeyDrawerContent = (props: AccessKeyDrawerContentProps) => {
         errorText={formik.touched.label ? formik.errors.label : undefined}
         label="Label"
         name="label"
+        noMarginTop={true}
         onBlur={formik.handleBlur}
         onChange={formik.handleChange}
-        required
         value={formik.values.label}
       />
 
@@ -477,8 +496,8 @@ const AccessKeyDrawerContent = (props: AccessKeyDrawerContentProps) => {
           );
           formik.setFieldValue('regions', values);
         }}
-        required
         selectedRegion={formik.values.regions}
+        supportedKeyClass={formik.values.key_class}
       />
 
       {createMode && (
@@ -487,8 +506,9 @@ const AccessKeyDrawerContent = (props: AccessKeyDrawerContentProps) => {
             marginTop: theme.spacing(2),
           })}
         >
-          Unlimited S3 access key can be used to create buckets in the selected
-          region using S3 Endpoint returned on successful creation of the key.
+          An unlimited S3 access key lets you create buckets in the selected
+          Regions, by using the S3 endpoint that's returned after the access key
+          is successfully created.
         </Typography>
       )}
 
