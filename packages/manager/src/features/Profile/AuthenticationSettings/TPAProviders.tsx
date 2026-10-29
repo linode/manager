@@ -64,7 +64,7 @@ export const TPAProviders = (props: Props) => {
           <Link to="https://techdocs.akamai.com/cloud-computing/docs/enable-third-party-authentication">
             How to Enable Third Party Authentication on Your User Account
           </Link>
-          . We strongly recommend setting up Two-Factor Authentication (2FA).
+          . We strongly recommend setting up Multi-Factor Authentication (MFA).
         </Typography>
         <Grid container pt={2} spacing={2}>
           {providersIncludingLinode.map((thisProvider) => {
@@ -117,8 +117,8 @@ export const TPAProviders = (props: Props) => {
               {currentProvider.displayName}.
             </Notice>
             <Typography variant="body1">
-              If you need to reset your password or set up Two-Factor
-              Authentication (2FA), please visit the{' '}
+              If you need to reset your password or set up Multi-Factor
+              Authentication (MFA), please visit the{' '}
               <Link external to={currentProvider.href}>
                 {`${currentProvider.displayName}` + ` website`}
               </Link>

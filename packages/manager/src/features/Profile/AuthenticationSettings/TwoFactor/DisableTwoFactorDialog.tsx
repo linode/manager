@@ -36,7 +36,7 @@ export const DisableTwoFactorDialog = (props: Props) => {
     <ActionsPanel
       primaryButtonProps={{
         'data-testid': 'submit',
-        label: 'Disable Two-factor Authentication',
+        label: 'Disable Multi-Factor Authentication',
         loading: isPending,
         onClick: handleDisableTFA,
       }}
@@ -54,10 +54,10 @@ export const DisableTwoFactorDialog = (props: Props) => {
       error={error?.[0].reason}
       onClose={onClose}
       open={open}
-      title="Disable Two-Factor Authentication"
+      title="Disable Multi-Factor Authentication"
     >
       <Typography>
-        Are you sure you want to disable two-factor authentication?
+        Are you sure you want to disable multi-factor authentication?
       </Typography>
     </ConfirmationDialog>
   );

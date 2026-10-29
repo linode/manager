@@ -28,8 +28,8 @@ export const ScratchCodeDialog = (props: Props) => {
       title="Scratch Code"
     >
       <Typography>
-        {`This scratch code can be used in place of two-factor authentication in the event
-          you cannot access your two-factor authentication device. It is limited to a one-time
+        {`This scratch code can be used in place of multi-factor authentication in the event
+          you cannot access your multi-factor authentication device. It is limited to a one-time
           use. Be sure to make a note of it and keep it secure, as this is the only time it
           will appear:`}
       </Typography>

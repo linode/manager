@@ -61,7 +61,7 @@ export const UserDetailsPanel = ({ user }: Props) => {
       ),
     },
     {
-      label: '2FA',
+      label: 'MFA',
       value: (
         <Typography>{user.tfa_enabled ? 'Enabled' : 'Disabled'}</Typography>
       ),

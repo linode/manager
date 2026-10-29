@@ -6,7 +6,7 @@ import { renderWithTheme } from 'src/utilities/testHelpers';
 import { TwoFactor } from './TwoFactor';
 
 const COMPANY_POLICY_ENFORCES_2FA_TEXT =
-  'Your company policy enforces two-factor authentication.';
+  'Your company policy enforces multi-factor authentication.';
 
 const queryMocks = vi.hoisted(() => ({
   useSecurityQuestions: vi.fn(),
@@ -55,7 +55,7 @@ describe('TwoFactor', () => {
     expect(toggle).toBeChecked();
     expect(toggle).toBeDisabled();
     expect(screen.getByText(COMPANY_POLICY_ENFORCES_2FA_TEXT)).toBeVisible();
-    expect(screen.getByText('Reset two-factor authentication')).toBeVisible();
+    expect(screen.getByText('Reset multi-factor authentication')).toBeVisible();
   });
 
   it('allows enabling 2FA when 2FA is enforced but currently disabled', () => {

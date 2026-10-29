@@ -15,7 +15,7 @@ export const QRCodeForm = (props: Props) => {
   return (
     <React.Fragment>
       <StyledInstructions data-qa-copy variant="h3">
-        Scan this QR code to add your Cloud Manager account to your 2FA app:
+        Scan this QR code to add your Cloud Manager account to your MFA app:
       </StyledInstructions>
       <StyledQRCodeContainer>
         <QRCodeCanvas
@@ -26,7 +26,7 @@ export const QRCodeForm = (props: Props) => {
         />
       </StyledQRCodeContainer>
       <StyledInstructions data-qa-copy variant="h3">
-        If your 2FA app does not have a scanner, you can use this secret key:
+        If your MFA app does not have a scanner, you can use this secret key:
       </StyledInstructions>
       <CopyableTextField hideLabel label="Secret Key" value={secret} />
     </React.Fragment>
