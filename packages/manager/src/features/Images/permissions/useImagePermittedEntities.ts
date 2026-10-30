@@ -20,6 +20,7 @@ interface Props {
 
 interface PermittedEntitiesResult {
   data: Linode[] | undefined;
+  entityCount: number | undefined;
   error: APIError[] | null;
   filter: Filter;
   isLoading: boolean;
@@ -82,6 +83,7 @@ export const useImagePermittedEntities = ({
 
   return {
     data,
+    entityCount: linodeQuery.data?.length,
     error: linodeQuery.error ?? toAPIErrors(idsQuery.error),
     filter,
     isLoading:
