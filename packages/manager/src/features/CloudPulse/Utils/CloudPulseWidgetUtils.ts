@@ -551,7 +551,7 @@ export const getDimensionName = (props: DimensionNameProperties): string => {
       return;
     }
 
-    if (key === 'model_id') {
+    if (serviceType === 'inference' && key === 'model_id') {
       const model = inferenceModels.find((m) => m.id === value);
       const modelLabel = model?.label ?? value;
       const index = groupBy.indexOf('model_id');
