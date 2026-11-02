@@ -62,6 +62,10 @@ export const inferenceQueries = createQueryKeys('inference', {
     queryFn: () => getAllApiKeys(params, filter),
     queryKey: ['all', params, filter],
   }),
+  allModels: (params: Params = {}, filter: Filter = {}) => ({
+    queryFn: () => getAllInferenceModels(params, filter),
+    queryKey: ['all', params, filter],
+  }),
   apiKeys: (params: Params = {}, filter: Filter = {}) => ({
     queryFn: () => getApiKeys(params, filter),
     queryKey: [params, filter],
@@ -95,6 +99,21 @@ export const useAllInferenceApiKeysQuery = (
 ) =>
   useQuery<ApiKey[], APIError[]>({
     ...inferenceQueries.allApiKeys(params, filter),
+    enabled,
+    placeholderData: keepPreviousData,
+  });
+
+/**
+ * Hook to fetch all API keys for the Inference Platform.
+ * Uses pagination to fetch all pages and returns all keys.
+ */
+export const useAllInferenceModelsQuery = (
+  params: Params = {},
+  filter: Filter = {},
+  enabled = true,
+) =>
+  useQuery<InferenceModel[], APIError[]>({
+    ...inferenceQueries.allModels(params, filter),
     enabled,
     placeholderData: keepPreviousData,
   });
