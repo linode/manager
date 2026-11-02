@@ -18,6 +18,7 @@ import { CreateBucketDrawer } from './CreateBucketDrawer';
 const props = {
   isOpen: true,
   onClose: vi.fn(),
+  onCreate: vi.fn(),
 };
 
 const queryMocks = vi.hoisted(() => ({

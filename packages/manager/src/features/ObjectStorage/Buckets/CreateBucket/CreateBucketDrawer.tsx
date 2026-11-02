@@ -59,11 +59,12 @@ type CreateBucketFormValues = Omit<
 interface Props {
   isOpen: boolean;
   onClose: () => void;
+  onCreate: () => void;
 }
 
 export const CreateBucketDrawer = (props: Props) => {
   const { data: profile } = useProfile();
-  const { isOpen, onClose } = props;
+  const { isOpen, onClose, onCreate } = props;
   const isRestrictedUser = profile?.restricted;
 
   const {
@@ -178,7 +179,7 @@ export const CreateBucketDrawer = (props: Props) => {
         }
       }
 
-      handleClose();
+      handleClose('create');
     } catch (errors) {
       for (const error of errors) {
         setError(error?.field ?? 'root', { message: error.reason });
@@ -186,9 +187,13 @@ export const CreateBucketDrawer = (props: Props) => {
     }
   };
 
-  const handleClose = () => {
+  const handleClose = (action: 'close' | 'create') => {
     reset();
-    onClose();
+    if (action === 'close') {
+      onClose();
+    } else {
+      onCreate();
+    }
   };
 
   const handleBucketFormSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
@@ -408,7 +413,10 @@ export const CreateBucketDrawer = (props: Props) => {
                 : '',
             type: 'submit',
           }}
-          secondaryButtonProps={{ label: 'Cancel', onClick: handleClose }}
+          secondaryButtonProps={{
+            label: 'Cancel',
+            onClick: () => handleClose('close'),
+          }}
         />
 
         <EnableObjectStorageModal
@@ -428,7 +436,7 @@ export const CreateBucketDrawer = (props: Props) => {
 
   return (
     <Drawer
-      onClose={handleClose}
+      onClose={() => handleClose('close')}
       open={isOpen}
       title="Create bucket"
       wide={true}
