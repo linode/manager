@@ -111,8 +111,8 @@ import {
   notificationChannelAlertsFactory,
   notificationChannelFactory,
   notificationFactory,
+  objectStorageBucketAccessFactory,
   objectStorageBucketFactoryGen2,
-  objectStorageEndpointsFactory,
   objectStorageKeyFactory,
   objectStorageMetricCriteria,
   objectStorageMetricRules,
@@ -144,7 +144,10 @@ import { accountLoginFactory } from 'src/factories/accountLogin';
 import { accountUserFactory } from 'src/factories/accountUsers';
 import { LinodeKernelFactory } from 'src/factories/linodeKernel';
 import { objEndpointQuotaFactory } from 'src/factories/quotas';
-import { getObjectStorageRegions } from 'src/mocks/presets/crud/handlers/objectStorage';
+import {
+  getObjectStorageEndpoints,
+  getObjectStorageRegions,
+} from 'src/mocks/presets/crud/handlers/objectStorage';
 
 import type { PathParams } from 'msw';
 
@@ -1020,7 +1023,6 @@ export const handlers = [
       return HttpResponse.json(body);
     }
   ),
-  ...getObjectStorageRegions(),
   http.get('*/regions', async () => {
     return HttpResponse.json(makeResourcePage(regions));
   }),
@@ -1992,56 +1994,8 @@ export const handlers = [
     ];
     return HttpResponse.json(makeResourcePage(objectStorageTypes));
   }),
-  http.get('*/v4/object-storage/endpoints', ({}) => {
-    const endpoints = [
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E0',
-        region: 'us-sea',
-        s3_endpoint: null,
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E1',
-        region: 'us-sea',
-        s3_endpoint: 'us-sea-1.linodeobjects.com',
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E1',
-        region: 'us-sea',
-        s3_endpoint: null,
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E2',
-        region: 'us-sea',
-        s3_endpoint: null,
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E3',
-        region: 'us-sea',
-        s3_endpoint: null,
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E3',
-        region: 'us-east',
-        s3_endpoint: null,
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E3',
-        region: 'us-mia',
-        s3_endpoint: 'us-mia-1.linodeobjects.com',
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E3',
-        region: 'ap-west',
-        s3_endpoint: 'ap-west-1.linodeobjects.com',
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E3',
-        region: 'us-iad',
-        s3_endpoint: 'us-iad-1.linodeobjects.com',
-      }),
-    ];
-    return HttpResponse.json(makeResourcePage(endpoints));
-  }),
+  ...getObjectStorageRegions(),
+  ...getObjectStorageEndpoints(),
   http.get('*/v4*/object-storage/quotas', () => {
     const quotas = [
       objEndpointQuotaFactory.build({
@@ -2097,14 +2051,7 @@ export const handlers = [
   }),
   http.get('*object-storage/buckets/*/*/access', async () => {
     await sleep(2000);
-    return HttpResponse.json({
-      acl: 'private',
-      acl_xml:
-        '<AccessControlPolicy xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Owner><ID>2a2ce653-20dd-43f1-b803-e8a924ee6374</ID><DisplayName>2a2ce653-20dd-43f1-b803-e8a924ee6374</DisplayName></Owner><AccessControlList><Grant><Grantee xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="CanonicalUser"><ID>2a2ce653-20dd-43f1-b803-e8a924ee6374</ID><DisplayName>2a2ce653-20dd-43f1-b803-e8a924ee6374</DisplayName></Grantee><Permission>FULL_CONTROL</Permission></Grant></AccessControlList></AccessControlPolicy>',
-      cors_enabled: true,
-      cors_xml:
-        '<CORSConfiguration><CORSRule><AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod><AllowedMethod>DELETE</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedMethod>POST</AllowedMethod><AllowedOrigin>*</AllowedOrigin><AllowedHeader>*</AllowedHeader></CORSRule></CORSConfiguration>',
-    });
+    return HttpResponse.json(objectStorageBucketAccessFactory.build());
   }),
 
   http.put('*object-storage/buckets/*/*/access', async () => {

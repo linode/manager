@@ -16,7 +16,7 @@ interface Props {
   onChange: (value: string) => void;
   required?: boolean;
   selectedRegion: string | undefined;
-  supportedKeyClass?: ObjectStorageKeyClass;
+  supportedKeyClass?: null | ObjectStorageKeyClass;
   sx?: SxProps<Theme>;
   textFieldProps?: Partial<TextFieldProps>;
 }
@@ -54,7 +54,7 @@ export const ObjectStorageRegionSelect = (props: Props) => {
       label="Region"
       onBlur={onBlur}
       onChange={(e, region) => onChange(region.id)}
-      placeholder="Select a Region"
+      placeholder="Select a region"
       regions={objectStorageRegions ?? []}
       required={required}
       sx={props.sx}

@@ -43,7 +43,7 @@ describe('BucketRegions', () => {
 
     // Add assertions based on your component's expected behavior
     expect(screen.getByLabelText('Region')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Select a Region')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Select a region')).toBeInTheDocument();
   });
 
   it('displays an error message', () => {

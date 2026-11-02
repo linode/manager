@@ -1,9 +1,23 @@
 import { http } from 'msw';
 
-import { objectStorageRegionFactory } from 'src/factories/objectStorage';
-import { makePaginatedResponse } from 'src/mocks/utilities/response';
+import {
+  objectStorageBucketAccessFactory,
+  objectStorageBucketFactory,
+  objectStorageEndpointsFactory,
+  objectStorageRegionFactory,
+} from 'src/factories/objectStorage';
+import {
+  makeNotFoundResponse,
+  makePaginatedResponse,
+  makeResponse,
+} from 'src/mocks/utilities/response';
 
-import type { ObjectStorageRegion } from '@linode/api-v4';
+import type {
+  ObjectStorageBucket,
+  ObjectStorageBucketAccess,
+  ObjectStorageEndpoint,
+  ObjectStorageRegion,
+} from '@linode/api-v4';
 import type { StrictResponse } from 'msw';
 import type {
   APIErrorResponse,
@@ -36,7 +50,7 @@ const mockObjectStorageRegions = [
   objectStorageRegionFactory.build({
     id: 'us-lax',
     label: 'Los Angeles, CA',
-    supported_endpoint_types: ['E3'],
+    supported_endpoint_types: ['E3', 'E1'],
     supported_key_classes: ['E'],
   }),
   objectStorageRegionFactory.build({
@@ -93,14 +107,117 @@ const mockObjectStorageRegions = [
     supported_endpoint_types: ['E3'],
     supported_key_classes: ['E'],
   }),
-  // TODO: change to IA0 when it's added to ObjectStorageEndpointTypes.
   objectStorageRegionFactory.build({
     country: 'nl',
     id: 'nl-ams-obj',
     label: 'Amsterdam, NL',
-    supported_endpoint_types: ['E3'],
+    supported_endpoint_types: ['IA0'],
     supported_key_classes: ['IA'],
   }),
+];
+
+export const mockObjectStorageEndpoints = mockObjectStorageRegions.flatMap(
+  (region) =>
+    region.supported_endpoint_types.flatMap((endpointType) => {
+      const endpointHostnames =
+        region.id === 'us-sea'
+          ? ['us-sea-1.linodeobjects.com', 'us-sea-2.linodeobjects.com']
+          : [
+              region.id === 'us-lax' && endpointType === 'E3'
+                ? 'us-lax-4.linodeobjects.com'
+                : `${region.id}-1.linodeobjects.com`,
+            ];
+
+      return endpointHostnames.map((s3_endpoint) =>
+        objectStorageEndpointsFactory.build({
+          country: region.country,
+          endpoint_type: endpointType,
+          region: region.id,
+          region_label: region.label,
+          s3_endpoint,
+          supported_key_classes: region.supported_key_classes,
+        })
+      );
+    })
+);
+
+const mockObjectStorageBuckets = mockObjectStorageEndpoints.flatMap(
+  ({ endpoint_type, region, s3_endpoint }) => {
+    if (!s3_endpoint) {
+      return [];
+    }
+
+    return objectStorageBucketFactory
+      .buildList(4, {
+        cluster:
+          endpoint_type === 'E3' ||
+          endpoint_type === 'E2' ||
+          endpoint_type === 'IA0'
+            ? ''
+            : s3_endpoint.replace('.linodeobjects.com', ''),
+        endpoint_type,
+        objects:
+          endpoint_type === 'IA0' ? null : Math.floor(Math.random() * 1000000),
+        region,
+        s3_endpoint,
+        size:
+          endpoint_type === 'IA0' ? null : Math.floor(Math.random() * 1000000),
+      })
+      .map((bucket) => ({
+        ...bucket,
+        hostname: `${bucket.label}.${s3_endpoint}`,
+      }));
+  }
+);
+
+export const getObjectStorageBuckets = () => [
+  http.get(
+    /\/v4(?:beta)?\/object-storage\/buckets\/(?<region>[^/]+)$/,
+    ({
+      params,
+      request,
+    }): StrictResponse<
+      APIErrorResponse | APIPaginatedResponse<ObjectStorageBucket>
+    > => {
+      if (!mockObjectStorageRegions.some(({ id }) => id === params.region)) {
+        return makeNotFoundResponse();
+      }
+
+      return makePaginatedResponse({
+        data: mockObjectStorageBuckets.filter(
+          ({ region }) => region === params.region
+        ),
+        request,
+      });
+    }
+  ),
+];
+
+export const getObjectStorageBucketAccess = () => [
+  http.get(
+    /\/v4(?:beta)?\/object-storage\/buckets\/(?<region>[^/]+)\/(?<bucketName>[^/]+)\/access$/,
+    ({
+      params,
+    }): StrictResponse<APIErrorResponse | ObjectStorageBucketAccess> => {
+      const bucket = mockObjectStorageBuckets.find(
+        ({ label, region }) =>
+          label === params.bucketName && region === params.region
+      );
+
+      if (!bucket) {
+        return makeNotFoundResponse();
+      }
+
+      const supportsCors =
+        bucket.endpoint_type !== 'E2' && bucket.endpoint_type !== 'E3';
+
+      return makeResponse(
+        objectStorageBucketAccessFactory.build(
+          supportsCors ? {} : { cors_enabled: null, cors_xml: null }
+        )
+      );
+    }
+  ),
 ];
 
 export const getObjectStorageRegions = () => [
@@ -113,6 +230,21 @@ export const getObjectStorageRegions = () => [
     > =>
       makePaginatedResponse({
         data: mockObjectStorageRegions,
+        request,
+      })
+  ),
+];
+
+export const getObjectStorageEndpoints = () => [
+  http.get(
+    /\/v4(?:beta)?\/object-storage\/endpoints$/,
+    ({
+      request,
+    }): StrictResponse<
+      APIErrorResponse | APIPaginatedResponse<ObjectStorageEndpoint>
+    > =>
+      makePaginatedResponse({
+        data: mockObjectStorageEndpoints,
         request,
       })
   ),
