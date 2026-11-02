@@ -91,7 +91,7 @@ importers:
     dependencies:
       '@akamai/compute-ui-core':
         specifier: ^1.2.0
-        version: 1.2.0(luxon@3.4.4)(peggy@4.2.0)
+        version: 1.2.0(luxon@3.4.4)
       '@linode/validation':
         specifier: workspace:*
         version: link:../validation
@@ -134,7 +134,7 @@ importers:
         version: 1.0.0
       '@akamai/compute-ui-core':
         specifier: ^1.2.0
-        version: 1.2.0(luxon@3.4.4)(peggy@4.2.0)
+        version: 1.2.0(luxon@3.4.4)
       '@braintree/sanitize-url':
         specifier: ^7.1.0
         version: 7.1.0
@@ -311,8 +311,8 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0
       '@akamai/compute-ui-core':
-        specifier: ^1.2.0
-        version: 1.2.0(luxon@3.4.4)(peggy@4.2.0)
+        specifier: ^1.2.3-20261026192116-254d43923e31dbb5b49daf79c927d2e3724ead9b
+        version: 1.2.3-20261027200823-254d43923e31dbb5b49daf79c927d2e3724ead9b(luxon@3.4.4)(peggy@4.2.0)
       '@braintree/sanitize-url':
         specifier: ^7.1.0
         version: 7.1.0
@@ -691,7 +691,7 @@ importers:
     dependencies:
       '@akamai/compute-ui-core':
         specifier: ^1.2.0
-        version: 1.2.0(luxon@3.4.4)(peggy@4.2.0)
+        version: 1.2.0(luxon@3.4.4)
       '@linode/api-v4':
         specifier: workspace:*
         version: link:../api-v4
@@ -804,7 +804,7 @@ importers:
     dependencies:
       '@akamai/compute-ui-core':
         specifier: ^1.2.0
-        version: 1.2.0(luxon@3.4.4)(peggy@4.2.0)
+        version: 1.2.0(luxon@3.4.4)
       '@emotion/react':
         specifier: ^11.11.1
         version: 11.13.5(@types/react@19.2.18)(react@19.2.8)
@@ -877,7 +877,7 @@ importers:
     dependencies:
       '@akamai/compute-ui-core':
         specifier: ^1.2.0
-        version: 1.2.0(luxon@3.4.4)(peggy@4.2.0)
+        version: 1.2.0(luxon@3.4.4)
       '@linode/api-v4':
         specifier: workspace:*
         version: link:../api-v4
@@ -920,7 +920,7 @@ importers:
     dependencies:
       '@akamai/compute-ui-core':
         specifier: ^1.2.0
-        version: 1.2.0(luxon@3.4.4)(peggy@4.2.0)
+        version: 1.2.0(luxon@3.4.4)
       ipaddr.js:
         specifier: ^2.0.0
         version: 2.2.0
@@ -1063,6 +1063,20 @@ packages:
 
   '@akamai/compute-ui-core@1.2.1':
     resolution: {integrity: sha512-+KTPFzBbBAdCE66nxSWXroaEgWozGCi+M8vHE2oZJMCfx61qf3WFS1qVC+8b3qjxkHgNGEZWK60p4wYKSc65FQ==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-core/-/@akamai/compute-ui-core-1.2.1.tgz}
+    peerDependencies:
+      '@launchdarkly/js-client-sdk': ^4
+      luxon: ^3
+      peggy: ^5
+    peerDependenciesMeta:
+      '@launchdarkly/js-client-sdk':
+        optional: true
+      luxon:
+        optional: true
+      peggy:
+        optional: true
+
+  '@akamai/compute-ui-core@1.2.3-20261027200823-254d43923e31dbb5b49daf79c927d2e3724ead9b':
+    resolution: {integrity: sha512-zAi8LbP231pYTtR9Po2t+HON1as0hboOpULQ7hrouC8OclBFiYyqkrhVjEC6vo38xsu6rHThf2flRZCAhH4LmQ==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-core/-/@akamai/compute-ui-core-1.2.3-20261027200823-254d43923e31dbb5b49daf79c927d2e3724ead9b.tgz}
     peerDependencies:
       '@launchdarkly/js-client-sdk': ^4
       luxon: ^3
@@ -7003,16 +7017,24 @@ snapshots:
       - luxon
       - peggy
 
-  '@akamai/compute-ui-core@1.2.0(luxon@3.4.4)(peggy@4.2.0)':
+  '@akamai/compute-ui-core@1.2.0(luxon@3.4.4)':
     dependencies:
       ipaddr.js: 2.4.0
       ky: 2.0.2
       zod: 4.4.3
     optionalDependencies:
       luxon: 3.4.4
-      peggy: 4.2.0
 
   '@akamai/compute-ui-core@1.2.1(luxon@3.4.4)(peggy@4.2.0)':
+    dependencies:
+      ipaddr.js: 2.5.0
+      ky: 2.2.0
+      zod: 4.6.7
+    optionalDependencies:
+      luxon: 3.4.4
+      peggy: 4.2.0
+
+  '@akamai/compute-ui-core@1.2.3-20261027200823-254d43923e31dbb5b49daf79c927d2e3724ead9b(luxon@3.4.4)(peggy@4.2.0)':
     dependencies:
       ipaddr.js: 2.5.0
       ky: 2.2.0
