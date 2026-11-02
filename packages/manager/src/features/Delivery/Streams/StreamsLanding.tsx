@@ -126,8 +126,16 @@ export const StreamsLanding = () => {
   };
 
   if (error) {
+    const isAccessError = error.some(({ reason }) => reason === 'Unauthorized');
+
     return (
-      <ErrorState errorText="There was an error retrieving your streams. Please reload and try again." />
+      <ErrorState
+        errorText={
+          isAccessError
+            ? "You don't have permission to view streams. Contact your account administrator to request access."
+            : 'There was an error retrieving your streams. Please reload and try again.'
+        }
+      />
     );
   }
 
