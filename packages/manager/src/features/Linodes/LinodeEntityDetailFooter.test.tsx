@@ -41,13 +41,13 @@ describe('LinodeEntityDetailFooter', () => {
     });
   });
 
-  it('should enable the "Add a tag" button if the user is an account admin (IAM)', async () => {
+  it('should enable the "Add a tag" button if the user has update_linode permission', async () => {
     server.use(
       http.get('*/v4*/profile', () =>
         HttpResponse.json(profileFactory.build({ restricted: true }))
       ),
-      http.get('*/v4*/iam/users/:username/permissions/account', () =>
-        HttpResponse.json(['is_account_admin'])
+      http.get('*/v4*/iam/users/:username/permissions/linode/:id', () =>
+        HttpResponse.json(['update_linode'])
       )
     );
 
