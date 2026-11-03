@@ -5976,6 +5976,8 @@ export const handlers = [
           summary_level_aggregate_function: 'sum',
           widget_grouping: 'Usage & Traffic',
           widget_order: 1,
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_requests_status_success_rps',
@@ -5989,6 +5991,8 @@ export const handlers = [
           summary_level_aggregate_function: 'avg',
           widget_grouping: 'Usage & Traffic',
           widget_order: 2,
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_tokens_usage',
@@ -6029,6 +6033,8 @@ export const handlers = [
           widget_grouping: 'Usage & Traffic',
           widget_order: 5,
           legacy_legend: false,
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_requests_status_success_rps',
@@ -6043,6 +6049,8 @@ export const handlers = [
           widget_grouping: 'Usage & Traffic',
           widget_order: 6,
           legacy_legend: false,
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_tokens_usage',
@@ -6065,6 +6073,8 @@ export const handlers = [
               value: 'input',
             },
           ],
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_tokens_usage',
@@ -6088,6 +6098,8 @@ export const handlers = [
               value: 'output',
             },
           ],
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_tokens_usage',
@@ -6102,6 +6114,7 @@ export const handlers = [
           widget_grouping: 'Usage & Traffic',
           widget_order: 9,
           legacy_legend: false,
+          topN: 5,
         },
         {
           metric: 'inference_requests_status_error_total',
@@ -6221,6 +6234,7 @@ export const handlers = [
           summary_level_aggregate_function: 'avg',
           widget_grouping: 'Performance',
           widget_order: 20,
+          topN: 5,
         },
         {
           metric: 'inference_tokens_tpot_ms_p50',
@@ -6234,6 +6248,8 @@ export const handlers = [
           summary_level_aggregate_function: 'avg',
           widget_grouping: 'Performance',
           widget_order: 21,
+          topN: 5,
+          include_others: false,
         },
         {
           metric: 'inference_tokens_tpot_ms_p95',
@@ -6247,6 +6263,8 @@ export const handlers = [
           summary_level_aggregate_function: 'avg',
           widget_grouping: 'Performance',
           widget_order: 22,
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_tokens_tpot_ms_p99',
@@ -6260,6 +6278,8 @@ export const handlers = [
           summary_level_aggregate_function: 'avg',
           widget_grouping: 'Performance',
           widget_order: 23,
+          topN: 5,
+          include_others: true,
         },
       ];
     } else if (id === '1') {
@@ -7044,6 +7064,29 @@ Number of available entries in the firewall’s connection table recorded each m
               // [1788278460, '6.2510446264479045'],
               // [1788278520, '6.479625918489283'],
               // [1788278580, '6.1903965199710775'],
+            ],
+          },
+          {
+            metric: {
+              metric_name: 'Others',
+            },
+            values: [
+              [1788274980, '5400.880387571014323'],
+              [1788275040, '7400.5329881409856885'],
+              [1788275100, '6300.234330603374218'],
+              [1788275160, '6300.004348553231641'],
+              [1788275220, '6300.470489884656909'],
+              [1788275280, '6300.066176470600393'],
+              [1788275340, '7300.029288702933871'],
+              [1788275400, '6300.506104699756948'],
+              [1788275460, '6300.287625418047718'],
+              [1788275520, '6300.831056314581446'],
+              [1788275580, '6300.231155778880032'],
+              [1788275640, '7300.052139037428503'],
+              [1788275700, '5300.951186894027878'],
+              [1788275760, '6300.275100401643805'],
+              [1788275820, '6300.8170426064981235'],
+              [1788275880, '5300.855780491900569'],
             ],
           },
         ],

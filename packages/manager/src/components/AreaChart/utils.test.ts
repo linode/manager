@@ -2,6 +2,7 @@ import {
   generate12HourTicks,
   getAccessibleTimestamp,
   humanizeLargeData,
+  legendItemSorter,
   tooltipLabelFormatter,
   tooltipValueFormatter,
 } from './utils';
@@ -63,5 +64,19 @@ describe('generate x-axis ticks', () => {
   it('should return 7 x-axis tick', () => {
     const ticks = generate12HourTicks(data, 'GMT', 7);
     expect(ticks.length).toBe(7);
+  });
+});
+
+describe('legendItemSorter', () => {
+  it('should return one if the value is others', () => {
+    expect(legendItemSorter('others')).toBe(1);
+  });
+
+  it('should return zero if the value is not others', () => {
+    expect(legendItemSorter('something')).toBe(0);
+  });
+
+  it('should return zero if the value is undefined', () => {
+    expect(legendItemSorter(undefined)).toBe(0);
   });
 });

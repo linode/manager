@@ -1,5 +1,5 @@
+import { Chart } from '@akamai/cds-tokens';
 import { getMetrics } from '@akamai/compute-ui-core/api';
-import { Alias } from '@linode/design-language-system';
 import { DateTimeRangePicker } from '@linode/ui';
 
 import { DIMENSION_TRANSFORM_CONFIG } from '../shared/DimensionTransform';
@@ -228,7 +228,7 @@ export const generateGraphData = (props: GraphDataOptionsProps): GraphData => {
   const dimension: { [timestamp: number]: { [label: string]: null | number } } =
     {};
   const areas: DataPlot[] = [];
-  const colors = Object.values(Alias.Chart.Categorical);
+  const colors = Object.values(Chart.Categorical);
   const isHumanizableUnit = humanizedUnits?.some(
     (unitElement) => unitElement.toLowerCase() === unit.toLowerCase()
   );
@@ -269,7 +269,8 @@ export const generateGraphData = (props: GraphDataOptionsProps): GraphData => {
         };
         const labelName = getLabelName(labelOptions);
         const data = seriesDataFormatter(transformedData.values, start, end);
-        const color = colors[index % 22].Primary;
+        const color =
+          labelName === 'Others' ? Chart.Neutral : colors[index % 22].Primary;
         areas.push({
           color,
           dataKey: labelName,
@@ -332,7 +333,9 @@ export const generateGraphData = (props: GraphDataOptionsProps): GraphData => {
   return {
     areas,
     dimensions,
-    legendRowsData,
+    legendRowsData: legendRowsData.sort(
+      (a, _b) => (a.legendTitle?.toLowerCase() === 'others' ? 1 : -1) // legend row with title 'others' should be placed last
+    ),
     unit: maxUnit,
   };
 };

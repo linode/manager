@@ -41,6 +41,7 @@ import { useAclpPreference } from '../Utils/UserPreference';
 import {
   convertStringToCamelCasesWithSpaces,
   getFilteredDimensions,
+  getOrderedAreas,
 } from '../Utils/utils';
 import { isCloudPulseMetricsResponse } from './CloudPulseSingleCellUtils';
 import { CloudPulseAggregateFunction } from './components/CloudPulseAggregateFunction';
@@ -490,6 +491,16 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
       include_aggregations:
         widget.summary_level_aggregate_function !== undefined,
       filters, // any additional dimension filters will be constructed and passed here
+      ...(widget.topN
+        ? {
+            topN: widget.topN,
+          }
+        : {}),
+      ...(widget.include_others
+        ? {
+            include_others: widget.include_others,
+          }
+        : {}),
     },
     {
       isFiltersLoading: isLoadingFilters,
@@ -525,7 +536,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
     legendRows = generatedData.legendRowsData;
     scaledWidgetUnit.current = generatedData.unit; // here state doesn't matter, as this is always the latest re-render
     currentUnit = generatedData.unit;
-    areas = generatedData.areas;
+    areas = getOrderedAreas(widget.chart_type, generatedData.areas);
   }
 
   const metricsApiCallError = error?.[0]?.reason;

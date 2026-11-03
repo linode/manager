@@ -112,6 +112,7 @@ export interface Widgets {
   entity_ids: string[];
   filters: Filters[];
   group_by?: string[];
+  include_others?: boolean;
   label: string;
   legacy_legend?: boolean;
   metric: string;
@@ -123,6 +124,7 @@ export interface Widgets {
   summary_level_aggregate_function?: Exclude<MetricAggregationType, 'count'>;
   time_duration: TimeDuration;
   time_granularity: TimeGranularity;
+  topN?: number;
   unit: string;
   widget_grouping?: string;
   widget_order: number;
@@ -200,9 +202,11 @@ export interface CloudPulseMetricsRequest {
   filters?: Filters[];
   group_by?: string[];
   include_aggregations?: boolean;
+  include_others?: boolean;
   metrics: Metric[];
   relative_time_duration: TimeDuration | undefined;
   time_granularity: TimeGranularity | undefined;
+  topN?: number;
 }
 
 export interface CloudPulseMetricsResponse {

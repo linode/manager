@@ -1,3 +1,4 @@
+import { Global } from '@akamai/cds-tokens';
 import { useTheme } from '@mui/material/styles';
 import React from 'react';
 import {
@@ -24,7 +25,11 @@ import {
   getHideAxis,
 } from '../chartUtils';
 import { CustomChartTooltip } from '../CustomChartTooltip';
-import { generate12HourTicks, humanizeLargeData } from './utils';
+import {
+  generate12HourTicks,
+  humanizeLargeData,
+  legendItemSorter,
+} from './utils';
 
 import type { BaseChartProps } from '../chartTypes';
 import type { MouseHandlerDataParam } from 'recharts';
@@ -233,6 +238,10 @@ export const AreaChart = (props: BaseChartProps) => {
                 </span>
               )}
               iconType="square"
+              inactiveColor={Global.Color.Neutrals[40]}
+              itemSorter={
+                ({ value }) => legendItemSorter(value) // legend item with title 'others' should be placed last
+              }
               onClick={({ dataKey }) => {
                 if (dataKey) {
                   handleLegendClick(dataKey as string);

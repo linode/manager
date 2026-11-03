@@ -1,3 +1,4 @@
+import { Global } from '@akamai/cds-tokens';
 import { useTheme } from '@mui/material/styles';
 import React from 'react';
 import {
@@ -13,6 +14,7 @@ import {
   YAxis,
 } from 'recharts';
 
+import { legendItemSorter } from '../AreaChart/utils';
 import { generate12HourTicks, humanizeLargeData } from '../AreaChart/utils';
 import { useTooltipWrapper } from '../chartHooks';
 import {
@@ -239,6 +241,10 @@ export const BarChart = (props: BaseChartProps) => {
               </span>
             )}
             iconType="square"
+            inactiveColor={Global.Color.Neutrals[40]}
+            itemSorter={
+              ({ value }) => legendItemSorter(value) // legend item with title 'others' should be placed last
+            }
             onClick={({ dataKey }) => {
               if (dataKey) {
                 handleLegendClick(dataKey as string);
