@@ -97,31 +97,32 @@ export const routeTree = rootRoute.addChildren([
   vpcsRouteTree,
 ]);
 
-export const router = createRouter({
-  context: {
-    accountSettings: undefined,
-    flags: {},
-    globalErrors: {},
-    isACLPEnabled: false,
-    isDatabasesEnabled: false,
-    isIAMEnabled: false,
-    isPlacementGroupsEnabled: false,
-    isPrivateImageSharingEnabled: false,
-    profile: undefined,
-    queryClient: new QueryClient(),
-  },
-  defaultNotFoundComponent: () => <NotFound />,
-  defaultErrorComponent: ({ error, reset }) => (
-    <ErrorComponent error={error} eventId={error.name} resetError={reset} />
-  ),
-  defaultPreload: 'intent',
-  routeTree,
-});
+export const createManagerRouter = () =>
+  createRouter({
+    context: {
+      accountSettings: undefined,
+      flags: {},
+      globalErrors: {},
+      isACLPEnabled: false,
+      isDatabasesEnabled: false,
+      isIAMEnabled: false,
+      isPlacementGroupsEnabled: false,
+      isPrivateImageSharingEnabled: false,
+      profile: undefined,
+      queryClient: new QueryClient(),
+    },
+    defaultNotFoundComponent: () => <NotFound />,
+    defaultErrorComponent: ({ error, reset }) => (
+      <ErrorComponent error={error} eventId={error.name} resetError={reset} />
+    ),
+    defaultPreload: 'intent',
+    routeTree,
+  });
 
 declare module '@tanstack/react-router' {
   interface Register {
     // This infers the type of our router and registers it across the entire project
-    router: typeof router;
+    router: ReturnType<typeof createManagerRouter>;
   }
   interface HistoryState {
     surveyLink?: string;
