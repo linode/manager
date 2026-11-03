@@ -45,7 +45,7 @@ export interface TicketRequest {
   volume_id?: number;
 }
 
-export type TicketSeverity = 1 | 2 | 3;
+export type TicketSeverity = 1 | 2 | 3 | 4;
 
 export interface LiveChatAvailabilityRequest {
   live_chat_available: boolean;
