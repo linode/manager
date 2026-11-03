@@ -7,7 +7,7 @@ import {
 } from 'src/factories/quotas';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
-import { EndpointSummaryRow } from './EndpointSummaryRow';
+import { StandardEndpointSummaryRow } from './StandardEndpointSummaryRow';
 
 const objectStorageEndpointMock = objectStorageEndpointsFactory.build({
   s3_endpoint: 'us-southeast-1.linodeobjects.com',
@@ -92,7 +92,7 @@ const objectsUsageMock = quotaUsageFactory.build({
 
 const errorMock = [{ reason: 'An error occurred.' }];
 
-describe('EndpointSummaryRow', () => {
+describe('StandardEndpointSummaryRow', () => {
   it('should display usage per endpoint', async () => {
     queryMocks.useQueries.mockReturnValue([
       {
@@ -115,7 +115,7 @@ describe('EndpointSummaryRow', () => {
     });
 
     const { findByText } = renderWithTheme(
-      <EndpointSummaryRow endpoint={objectStorageEndpointMock} />
+      <StandardEndpointSummaryRow endpoint={objectStorageEndpointMock} />
     );
 
     expect(await findByText(s3Endpoint)).toBeVisible();
@@ -147,7 +147,7 @@ describe('EndpointSummaryRow', () => {
     });
 
     const { findByText } = renderWithTheme(
-      <EndpointSummaryRow endpoint={objectStorageEndpointMock} />
+      <StandardEndpointSummaryRow endpoint={objectStorageEndpointMock} />
     );
 
     expect(
@@ -180,7 +180,7 @@ describe('EndpointSummaryRow', () => {
     });
 
     const { findAllByText } = renderWithTheme(
-      <EndpointSummaryRow endpoint={objectStorageEndpointMock} />
+      <StandardEndpointSummaryRow endpoint={objectStorageEndpointMock} />
     );
 
     const notAvailable = await findAllByText('Data not available');

@@ -6,8 +6,8 @@ import { useQuotasWithUsageQuery } from 'src/features/Account/Quotas/hooks/useQu
 import { objectStorageQuotaService } from 'src/features/Account/Quotas/quotaServices';
 import { useFlags } from 'src/hooks/useFlags';
 
-import { ErrorState } from '../shared/components/ErrorState/ErrorState';
-import { Link } from '../shared/components/Link/Link';
+import { ErrorState } from '../../../shared/components/ErrorState/ErrorState';
+import { Link } from '../../../shared/components/Link/Link';
 
 import type {
   ObjectStorageEndpoint,
@@ -19,7 +19,7 @@ interface Props {
   endpoint: ObjectStorageEndpoint;
 }
 
-export const EndpointSummaryRow = ({ endpoint }: Props) => {
+export const StandardEndpointSummaryRow = ({ endpoint }: Props) => {
   const service = objectStorageQuotaService();
   const { objectStorageSummaryPageLinks } = useFlags();
 

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 
 import { PaginationFooter } from 'src/components/PaginationFooter/PaginationFooter';
 
-import { EndpointSummaryRow } from './EndpointSummaryRow';
+import { StandardEndpointSummaryRow } from './StandardEndpointSummaryRow/StandardEndpointSummaryRow';
 
 import type { ObjectStorageEndpoint } from '@linode/api-v4';
 
@@ -12,7 +12,7 @@ interface Props {
 
 const PAGE_SIZE = 5;
 
-export const EndpointSummaryTable = ({ endpoints }: Props) => {
+export const StandardEndpointSummaryTable = ({ endpoints }: Props) => {
   const [page, setPage] = useState(1);
   const [paginatedEndpoints, setPaginatedEndpoints] = useState<
     ObjectStorageEndpoint[]
@@ -30,21 +30,26 @@ export const EndpointSummaryTable = ({ endpoints }: Props) => {
   return (
     <>
       <div
-        data-testid="table-endpoint-summary"
+        data-testid="table-standard-endpoint-summary"
         style={{
           display: 'flex',
           flexDirection: 'column',
           gap: 'var(--token-global-spacing-s24)',
         }}
       >
-        {paginatedEndpoints.map((endpoint, index) => {
-          return <EndpointSummaryRow endpoint={endpoint} key={index} />;
+        {paginatedEndpoints.map((endpoint) => {
+          return (
+            <StandardEndpointSummaryRow
+              endpoint={endpoint}
+              key={endpoint.s3_endpoint}
+            />
+          );
         })}
       </div>
 
       <PaginationFooter
         count={endpoints.length}
-        eventCategory="Endpoints Table"
+        eventCategory="Standard Endpoints Table"
         fixedSize={true}
         handlePageChange={setPage}
         handleSizeChange={() => {}}

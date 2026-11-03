@@ -4,7 +4,12 @@ import * as React from 'react';
 import { useIsQuotasIamEnabled } from 'src/features/IAM/hooks/useIsQuotasIamEnabled';
 import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 
-import type { APIError, Filter, QuotaUsage } from '@linode/api-v4';
+import type {
+  APIError,
+  Filter,
+  ObjectStorageQuotaType,
+  QuotaUsage,
+} from '@linode/api-v4';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type {
   QuotaScope,
@@ -16,6 +21,7 @@ import type { QuotaWithUsage } from 'src/features/Account/Quotas/utils';
 
 interface QuotasWithUsageQueryProps {
   enabled: boolean;
+  quotaTypes?: ObjectStorageQuotaType[];
   scope: QuotaScope;
   scopeValue: ScopeValueType;
   service: QuotaService;
@@ -33,6 +39,7 @@ export const useQuotasWithUsageQuery = ({
   scope,
   scopeValue,
   enabled = true,
+  quotaTypes,
 }: QuotasWithUsageQueryProps): QuotasWithUsageQueryResult => {
   const { isQuotasIamEnabled } = useIsQuotasIamEnabled();
   const usagePermission = service.quotaUsagePermission;
@@ -68,10 +75,18 @@ export const useQuotasWithUsageQuery = ({
   );
 
   // For each quota providing usage, fetch the usage in parallel
-  const quotaIdsHavingUsage = React.useMemo(
+  const quotaIdsOfInterest = React.useMemo(
     () =>
       quotas
         ?.filter((quota) => ('has_usage' in quota ? quota.has_usage : true))
+        .filter((quota) => {
+          if (quotaTypes) {
+            return quotaTypes.some((quotaType) =>
+              quota.quota_id.startsWith(quotaType)
+            );
+          }
+          return true;
+        })
         .map((quota) => quota.quota_id) ?? [],
     [quotas]
   );
@@ -79,20 +94,20 @@ export const useQuotasWithUsageQuery = ({
   const quotaUsageQueries = useQuotaUsageQueries(
     service.type,
     scopeDefinition.quotaCollection,
-    quotaIdsHavingUsage,
+    quotaIdsOfInterest,
     enabled && canViewUsage
   );
 
   const usageQueryByQuotaId = React.useMemo(() => {
     const map = new Map<string, UseQueryResult<QuotaUsage, APIError[]>>();
-    quotaIdsHavingUsage.forEach((quotaId, i) => {
+    quotaIdsOfInterest.forEach((quotaId, i) => {
       const usageQuery = quotaUsageQueries[i];
       if (usageQuery) {
         map.set(quotaId, usageQuery);
       }
     });
     return map;
-  }, [quotaIdsHavingUsage, quotaUsageQueries]);
+  }, [quotaIdsOfInterest, quotaUsageQueries]);
 
   // calculate the fingerprint of the usage queries to use as a dependency for the quotasWithUsage memo.
   const usageQueriesFingerprint = quotaUsageQueries
