@@ -5323,6 +5323,16 @@ export const handlers = [
               },
             ],
           },
+          {
+            label: 'Network Transfer (Percent of Quota)',
+            metric: 'vm_network_transfer_usage_pct',
+            unit: 'percent',
+            metric_type: 'gauge',
+            scrape_interval: '300s',
+            is_alertable: true,
+            available_aggregate_functions: ['avg'],
+            dimensions: [],
+          },
         ],
       };
 

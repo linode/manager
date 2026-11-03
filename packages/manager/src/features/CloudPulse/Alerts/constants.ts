@@ -369,3 +369,8 @@ export const CLONE_ALERT_NAME_SUFFIX = '_Clone 1';
 
 export const CLONE_ALERT_SUCCESS_MESSAGE =
   'Alert definition was successfully cloned.';
+
+export const NETWORK_QUOTA_USAGE_METRIC = 'vm_network_transfer_usage_pct';
+
+export const NETWORK_QUOTA_USAGE_BANNER_TEXT =
+  "Evaluation Period doesn't apply to Network Quota Usage, which instead uses fixed system calculation intervals. These settings still apply to any other metrics included in this alert.";

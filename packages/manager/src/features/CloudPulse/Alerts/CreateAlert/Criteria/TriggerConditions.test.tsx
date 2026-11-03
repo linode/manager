@@ -4,17 +4,21 @@ import * as React from 'react';
 
 import { renderWithThemeAndHookFormContext } from 'src/utilities/testHelpers';
 
+import {
+  NETWORK_QUOTA_USAGE_BANNER_TEXT,
+  NETWORK_QUOTA_USAGE_METRIC,
+} from '../../constants';
+import { convertSecondsToOptions } from '../../Utils/utils';
 import { TriggerConditions } from './TriggerConditions';
 
-import type { CreateAlertDefinitionForm } from '../types';
+import type { CreateAlertDefinitionForm, MetricCriteriaForm } from '../types';
+import type { CloudPulseServiceType, ServiceAlert } from '@linode/api-v4';
+
+const NetworkQuotaBannerTestId = 'network-quota-usage-banner';
 
 const EvaluationPeriodTestId = 'evaluation-period';
 
 const PollingIntervalTestId = 'polling-interval';
-
-import { convertSecondsToOptions } from '../../Utils/utils';
-
-import type { ServiceAlert } from '@linode/api-v4';
 
 const mockServiceAlertMetadata: ServiceAlert = {
   evaluation_period_seconds: [60, 120, 300],
@@ -229,5 +233,83 @@ describe('Trigger Conditions', () => {
     expect(
       screen.queryByText(pollingIntervalOptions[0].label)
     ).not.toBeInTheDocument();
+  });
+
+  describe('Network quota usage banner', () => {
+    const buildRule = (metric: MetricCriteriaForm['metric']) => ({
+      aggregate_function: 'avg' as const,
+      dimension_filters: [],
+      metric,
+      operator: 'gt' as const,
+      threshold: 80,
+    });
+
+    const renderTriggerConditionsWithRules = (
+      serviceType: CloudPulseServiceType | null,
+      rules: MetricCriteriaForm[]
+    ) =>
+      renderWithThemeAndHookFormContext<CreateAlertDefinitionForm>({
+        component: (
+          <TriggerConditions
+            maxScrapingInterval={0}
+            name="trigger_conditions"
+            serviceMetadata={mockServiceAlertMetadata}
+            serviceMetadataError={null}
+            serviceMetadataLoading={false}
+          />
+        ),
+        useFormOptions: {
+          defaultValues: {
+            rule_criteria: { rules },
+            serviceType,
+          },
+        },
+      });
+
+    it('should show the banner when the network quota metric is selected for linode', () => {
+      renderTriggerConditionsWithRules('linode', [
+        buildRule(NETWORK_QUOTA_USAGE_METRIC),
+      ]);
+
+      expect(screen.getByTestId(NetworkQuotaBannerTestId)).toBeVisible();
+      expect(screen.getByText(NETWORK_QUOTA_USAGE_BANNER_TEXT)).toBeVisible();
+    });
+
+    it('should show the banner when the network quota metric is combined with other metrics', () => {
+      renderTriggerConditionsWithRules('linode', [
+        buildRule(NETWORK_QUOTA_USAGE_METRIC),
+        buildRule('system_cpu_utilization_percent'),
+      ]);
+
+      expect(screen.getByTestId(NetworkQuotaBannerTestId)).toBeVisible();
+    });
+
+    it('should not show the banner when only other metrics are selected', () => {
+      renderTriggerConditionsWithRules('linode', [
+        buildRule('system_cpu_utilization_percent'),
+      ]);
+
+      expect(
+        screen.queryByTestId(NetworkQuotaBannerTestId)
+      ).not.toBeInTheDocument();
+    });
+
+    it('should not show the banner when no metric is selected', () => {
+      renderTriggerConditionsWithRules('linode', [buildRule(null)]);
+
+      expect(
+        screen.queryByTestId(NetworkQuotaBannerTestId)
+      ).not.toBeInTheDocument();
+    });
+
+    it('should not show the banner for a non-linode service even with the quota metric', () => {
+      renderTriggerConditionsWithRules('nodebalancer', [
+        buildRule(NETWORK_QUOTA_USAGE_METRIC),
+      ]);
+
+      expect(
+        screen.queryByTestId(NetworkQuotaBannerTestId)
+      ).not.toBeInTheDocument();
+    });
   });
 });
