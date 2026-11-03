@@ -6,6 +6,10 @@ import {
 } from 'src/utilities/emptyStateLandingUtils';
 
 import type {
+  LandingPagePlanCardsData,
+  LandingPageResourceSectionData,
+} from 'src/components/EmptyLandingPageResources/EmptyLandingPageResourceTypes';
+import type {
   ResourcesHeaders,
   ResourcesLinks,
   ResourcesLinkSection,
@@ -78,3 +82,100 @@ export const linkAnalyticsEvent: ResourcesLinks['linkAnalyticsEvent'] = {
   action: 'Click:link',
   category: 'Linodes landing page empty',
 };
+
+export const planCards: LandingPagePlanCardsData = {
+  plans: [
+    {
+      description:
+        'Ideal for web servers, databases, backend APIs, and microservices needing general-purpose compute.',
+      external: true,
+      text: 'CPU',
+      to: 'https://techdocs.akamai.com/cloud-computing/docs/compute-instance',
+    },
+    {
+      description:
+        'Designed for parallel processing tasks like AI inference, LLMs, graphics, and massive vector data processing.',
+      external: true,
+      text: 'GPU',
+      to: 'https://techdocs.akamai.com/cloud-computing/docs/gpu-compute-instances',
+    },
+    {
+      description:
+        'Optimized for high-volume live video streaming and VOD transcoding with up to 80% lower cost per stream than general GPUs.',
+      external: true,
+      text: 'Accelerated',
+      to: 'https://techdocs.akamai.com/cloud-computing/docs/accelerated-compute-instances',
+    },
+  ],
+  pricingTo: 'https://www.akamai.com/cloud/pricing',
+  title: 'Linode plans',
+};
+
+export const resourceSections: LandingPageResourceSectionData[] = [
+  {
+    links: [
+      {
+        description:
+          'Begin setting up the foundational infrastructure for your cloud computing applications and workloads.',
+        external: true,
+        text: 'Provision your first Linode',
+        to: 'https://techdocs.akamai.com/cloud-computing/docs/create-a-compute-instance',
+      },
+      {
+        description:
+          'Find core cloud services and hardware configurations deployed across our data centers.',
+        external: true,
+        text: 'Locate Regional Availability',
+        to: 'https://techdocs.akamai.com/cloud-computing/docs/how-to-choose-a-data-center#product-availability',
+      },
+      {
+        description:
+          'Review billing cycles, calculate revenue usage, examine pricing models, caps, and data transfer rates.',
+        external: true,
+        text: 'Learn about Billing',
+        to: 'https://techdocs.akamai.com/cloud-computing/docs/understanding-how-billing-works',
+      },
+      {
+        description:
+          'Add a cloud-based firewall service to secure your compute instances.',
+        external: true,
+        text: 'Configure a Firewall',
+        to: 'https://techdocs.akamai.com/cloud-computing/docs/create-a-cloud-firewall',
+      },
+    ],
+    moreLink: {
+      external: true,
+      text: 'View all',
+      to: 'https://techdocs.akamai.com/cloud-computing/docs/compute-instance',
+    },
+    title: 'Getting started docs',
+  },
+  {
+    links: [
+      {
+        description:
+          'Deploy AI Open Source apps such as CrewAI, Hermes, and more.',
+        text: 'Deploy a Quick Deploy app',
+        to: '/linodes/create/marketplace',
+      },
+      {
+        description: 'Isolate network traffic using a virtual private cloud.',
+        text: 'Create a VPC',
+        to: '/vpcs/create',
+      },
+      {
+        description:
+          'Create a persistent storage device to store any type of data.',
+        text: 'Add a Volume',
+        to: '/volumes',
+      },
+      {
+        description: 'Find the best region for your location.',
+        external: true,
+        text: 'Run a region speedtest',
+        to: 'https://www.akamai.com/cloud/speed-test',
+      },
+    ],
+    title: 'Scale your cloud',
+  },
+];

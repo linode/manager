@@ -1,0 +1,5 @@
+.emptyLandingRoot {
+  display: grid;
+  gap: var(--token-global-spacing-s24, 24px);
+  grid-template-columns: minmax(0, 1fr);
+}

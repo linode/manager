@@ -1,88 +1,77 @@
+import { Compute } from '@akamai/cds-icons/react';
 import { sendEvent } from '@akamai/compute-ui-core/analytics';
-import { useNavigate } from '@tanstack/react-router';
 import * as React from 'react';
 
-import ComputeIcon from 'src/assets/icons/entityIcons/compute.svg';
-import MarketplaceIcon from 'src/assets/icons/marketplace.svg';
-import PointerIcon from 'src/assets/icons/pointer.svg';
 import { DocumentTitleSegment } from 'src/components/DocumentTitle';
-import { ResourcesLinksSubSection } from 'src/components/EmptyLandingPageResources/ResourcesLinksSubSection';
-import { ResourcesMoreLink } from 'src/components/EmptyLandingPageResources/ResourcesMoreLink';
-import { ResourcesSection } from 'src/components/EmptyLandingPageResources/ResourcesSection';
+import { EmptyLandingPageHero } from 'src/components/EmptyLandingPageResources/EmptyLandingPageHero';
+import { EmptyLandingPagePlanCards } from 'src/components/EmptyLandingPageResources/EmptyLandingPagePlanCards';
+import { EmptyLandingPageResourceSections } from 'src/components/EmptyLandingPageResources/EmptyLandingPageResourceSections';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
 import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { getLinkOnClick } from 'src/utilities/emptyStateLandingUtils';
 
-import { AppsSection } from './AppsSection';
+import styles from './LinodesLandingEmptyState.module.css';
 import {
-  gettingStartedGuides,
-  headers,
   linkAnalyticsEvent,
-  youtubeLinkData,
+  planCards,
+  resourceSections,
 } from './LinodesLandingEmptyStateData';
 
-const APPS_MORE_LINKS_TEXT = 'See all Quick Deploy Apps';
+const sendButtonClickEvent = (label: string) => {
+  sendEvent({
+    action: 'Click:button',
+    category: linkAnalyticsEvent.category,
+    label,
+  });
+};
 
 export const LinodesLandingEmptyState = () => {
-  const navigate = useNavigate();
-
   const { data: permissions } = usePermissions('account', ['create_linode']);
+  const primaryButtonTooltip = permissions.create_linode
+    ? null
+    : getRestrictedResourceText({
+        action: 'create',
+        isSingular: false,
+        resourceType: 'Linodes',
+      });
 
   return (
     <React.Fragment>
       <DocumentTitleSegment segment="Linodes" />
-      <ResourcesSection
-        buttonProps={[
-          {
-            children: 'Create Linode',
-            disabled: !permissions.create_linode,
-            onClick: () => {
-              navigate({ to: '/linodes/create' });
-              sendEvent({
-                action: 'Click:button',
-                category: linkAnalyticsEvent.category,
-                label: 'Create Linode',
-              });
-            },
-            tooltipText: getRestrictedResourceText({
-              action: 'create',
-              isSingular: false,
-              resourceType: 'Linodes',
-            }),
-          },
-        ]}
-        CustomResource={() => (
-          <ResourcesLinksSubSection
-            icon={<MarketplaceIcon />}
-            MoreLink={(props) => (
-              <ResourcesMoreLink
-                onClick={getLinkOnClick(
-                  linkAnalyticsEvent,
-                  APPS_MORE_LINKS_TEXT
-                )}
-                to="/linodes/create/marketplace"
-                {...props}
-              >
-                {APPS_MORE_LINKS_TEXT}
-                <span style={{ left: 2, position: 'relative', top: 4 }}>
-                  <PointerIcon />
-                </span>
-              </ResourcesMoreLink>
-            )}
-            title="Deploy an App"
-          >
-            <AppsSection />
-          </ResourcesLinksSubSection>
-        )}
-        descriptionMaxWidth={500}
-        gettingStartedGuidesData={gettingStartedGuides}
-        headers={headers}
-        icon={ComputeIcon}
-        linkAnalyticsEvent={linkAnalyticsEvent}
-        showTransferDisplay={true}
-        wide={true}
-        youtubeLinkData={youtubeLinkData}
-      />
+      <main className={styles.emptyLandingRoot}>
+        <EmptyLandingPageHero
+          icon={Compute}
+          onPrimaryButtonActivate={() => {
+            sendButtonClickEvent('Create Linode');
+          }}
+          onSecondaryButtonClick={() => {
+            window.open(
+              'https://techdocs.akamai.com/linode-api/reference/api',
+              '_blank',
+              'noopener,noreferrer'
+            );
+            sendButtonClickEvent('View API docs');
+          }}
+          primaryButtonDisabled={!permissions.create_linode}
+          primaryButtonText="Create Linode"
+          primaryButtonTo="/linodes/create"
+          primaryButtonTooltip={primaryButtonTooltip}
+          secondaryButtonIsExternal
+          secondaryButtonText="View API docs"
+          subtitle="Cloud-based virtual machines."
+          title="Linodes"
+        />
+        <EmptyLandingPagePlanCards
+          getLinkOnClick={getLinkOnClick}
+          linkAnalyticsEvent={linkAnalyticsEvent}
+          planCards={planCards}
+        />
+        <EmptyLandingPageResourceSections
+          getLinkOnClick={getLinkOnClick}
+          linkAnalyticsEvent={linkAnalyticsEvent}
+          sections={resourceSections}
+        />
+      </main>
     </React.Fragment>
   );
 };
