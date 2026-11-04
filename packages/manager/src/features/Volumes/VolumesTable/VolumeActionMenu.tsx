@@ -43,8 +43,6 @@ export const VolumeActionMenu = (props: Props) => {
 
   const isAttached = volume.linode_id !== null;
 
-  const { data: accountPermissions, isLoading: isAccountPermissionsLoading } =
-    useVolumePermissions('account', ['is_account_admin']);
   const { data: volumePermissions, isLoading: isVolumePermissionsLoading } =
     useVolumePermissions(
       'volume',
@@ -96,13 +94,12 @@ export const VolumeActionMenu = (props: Props) => {
       ),
     },
     MANAGE_TAGS: {
-      disabled: !accountPermissions.is_account_admin,
+      disabled: !volumePermissions.update_volume,
       onClick: handlers.handleManageTags,
       title: 'Manage Tags',
-      tooltip:
-        !isAccountPermissionsLoading && !accountPermissions.is_account_admin
-          ? "You don't have permissions to manage tags. Please contact an account administrator for details."
-          : undefined,
+      tooltip: !volumePermissions.update_volume
+        ? "You don't have permissions to manage tags. Please contact an account administrator for details."
+        : undefined,
     },
     RESIZE: {
       disabled: !volumePermissions.resize_volume,
@@ -220,11 +217,11 @@ export const VolumeActionMenu = (props: Props) => {
         onClick={() => setIsOpen(!isOpen)}
         position="bottom-right"
       >
-        {actions.map((action, index) => (
+        {actions.map((action) => (
           <MenuItem
             data-testid={action.title}
             disabled={action.disabled}
-            key={index}
+            key={`action-${action.title}`}
             onSelected={action.onClick}
             style={{
               minWidth: '210px',

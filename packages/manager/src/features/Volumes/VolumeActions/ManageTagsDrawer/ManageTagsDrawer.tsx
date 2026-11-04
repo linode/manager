@@ -19,9 +19,6 @@ interface Props {
 export const ManageTagsDrawer = (props: Props) => {
   const { isFetching, onClose: _onClose, open, volume, volumeError } = props;
 
-  const { data: accountPermissions, isLoading: isAccountPermissionsLoading } =
-    useVolumePermissions('account', ['is_account_admin']);
-
   const { data: permissions, isLoading: isVolumePermissionsLoading } =
     useVolumePermissions(
       'volume',
@@ -95,10 +92,7 @@ export const ManageTagsDrawer = (props: Props) => {
           name="tags"
           render={({ field, fieldState }) => (
             <TagsInput
-              disabled={
-                isAccountPermissionsLoading ||
-                !accountPermissions.is_account_admin
-              }
+              disabled={isVolumePermissionsLoading || !canUpdateVolume}
               label="Tags"
               name="tags"
               onChange={(selected) =>

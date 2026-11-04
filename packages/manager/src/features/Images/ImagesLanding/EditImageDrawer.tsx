@@ -33,9 +33,6 @@ export const EditImageDrawer = (props: Props) => {
     useImagePermissions('image', ['update_image'], image?.id, open);
   const canUpdateImage = permissions?.update_image;
 
-  const { data: accountPermissions, isLoading: isAccountPermissionsLoading } =
-    useImagePermissions('account', ['is_account_admin']);
-
   const defaultValues = {
     description: image?.description ?? undefined,
     label: image?.label,
@@ -167,7 +164,7 @@ export const EditImageDrawer = (props: Props) => {
           >
             <Box sx={{ flex: 1 }}>
               <TagsInput
-                disabled={!accountPermissions?.is_account_admin}
+                disabled={!permissions?.update_image}
                 label="Tags"
                 onChange={(tags) =>
                   field.onChange(tags.map((tag) => tag.value))
@@ -178,17 +175,16 @@ export const EditImageDrawer = (props: Props) => {
                 }
               />
             </Box>
-            {!accountPermissions?.is_account_admin &&
-              !isAccountPermissionsLoading && (
-                <TooltipIcon
-                  status="info"
-                  sxTooltipIcon={{
-                    padding: 0,
-                    top: 20,
-                  }}
-                  text="You don't have permissions to edit tags. Please contact an account administrator for details."
-                />
-              )}
+            {!permissions?.update_image && !isPermissionsLoading && (
+              <TooltipIcon
+                status="info"
+                sxTooltipIcon={{
+                  padding: 0,
+                  top: 20,
+                }}
+                text="You don't have permissions to edit tags. Please contact an account administrator for details."
+              />
+            )}
           </Stack>
         )}
       />
