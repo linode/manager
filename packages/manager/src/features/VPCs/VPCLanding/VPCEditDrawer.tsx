@@ -49,7 +49,7 @@ export const VPCEditDrawer = (props: Props) => {
     values: {
       description: vpc?.description ?? '',
       label: vpc?.label ?? '',
-      ipv4: vpc?.ipv4 ?? [],
+      ...(isCustomVPCIPv4RangesEnabled && { ipv4: vpc?.ipv4 ?? [] }),
     },
   });
 

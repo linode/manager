@@ -21,6 +21,7 @@ import {
 } from 'src/features/VPCs/components/VPCRangesDescription';
 import { REGION_CAVEAT_HELPER_TEXT } from 'src/features/VPCs/constants';
 import { VPCCreateDrawer } from 'src/features/VPCs/VPCCreateDrawer/VPCCreateDrawer';
+import { useIsGpuRdmaPlanEnabled } from 'src/hooks/useIsGpuRdmaPlanEnabled';
 import { useVPCDualStack } from 'src/hooks/useVPCDualStack';
 
 import { VPCAvailabilityNotice } from './VPCAvailabilityNotice';
@@ -54,13 +55,18 @@ export const VPC = ({ index }: Props) => {
   const regionSupportsVPCs =
     selectedRegion?.capabilities.includes('VPCs') ?? false;
 
+  const { isGpuRdmaPlanEnabled } = useIsGpuRdmaPlanEnabled();
+
   const {
     data: vpcs,
     error,
     isLoading,
   } = useAllVPCsQuery({
     enabled: regionSupportsVPCs,
-    filter: { region: regionId, vpc_type: 'regular' },
+    filter: {
+      region: regionId,
+      ...(isGpuRdmaPlanEnabled && { vpc_type: 'regular' }),
+    },
   });
 
   const { isDualStackEnabled } = useVPCDualStack();
