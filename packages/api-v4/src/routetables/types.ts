@@ -3,11 +3,13 @@
  * - `interface_id`: forwarded to the Linode VPC interface identified by `nexthop`.
  * - `vpn_gateway_id`: forwarded to the VPN gateway identified by `nexthop`.
  * - `blackhole`: silently dropped.
+ * - `internet_gateway`: forwarded to the internet gateway.
  * - `local`: delivered within the VPC via platform-managed host routes. Not customer-creatable.
  */
 export type NexthopType =
   | 'blackhole'
   | 'interface_id'
+  | 'internet_gateway'
   | 'local'
   | 'vpn_gateway_id';
 

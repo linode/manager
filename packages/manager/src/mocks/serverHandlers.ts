@@ -121,8 +121,11 @@ import {
   paymentFactory,
   paymentMethodFactory,
   placementGroupFactory,
+  platformRouteFactory,
   postgresConfigResponse,
   promoFactory,
+  routeFactory,
+  routeTableEntityEnvelopeFactory,
   serviceAlertFactory,
   serviceTypesFactory,
   stackScriptFactory,
@@ -722,6 +725,13 @@ const vpc = [
       vpcFactory.build({
         description: `VPC for webserver and database. VPC for webserver and database. VPC for webserver and database. VPC for webserver and database. VPC for webserver VPC for webserver VPC for webserver VPC for webserver VPC for webserver.VPC for webserver and database!!! VPC`,
         subnets: subnetFactory.buildList(Math.floor(Math.random() * 10) + 1),
+        route_tables: [
+          routeTableEntityEnvelopeFactory.build({
+            id: 100,
+            label: 'main',
+            url: '/networking/routetables/100',
+          }),
+        ],
       })
     );
   }),
@@ -759,6 +769,47 @@ const vpc = [
     const body = await request.json();
     const subnet = subnetFactory.build({ ...(body as any) });
     return HttpResponse.json(subnet);
+  }),
+  http.get('*/v4beta/networking/routetables/:tableId/routes', () => {
+    const routes = [
+      platformRouteFactory.build({
+        id: 1000,
+        label: 'vpc-top-level',
+      }),
+      routeFactory.build({
+        description: 'Route to a Linode VPC interface',
+        destination: '172.16.0.0/24',
+        label: 'to-interface',
+        nexthop: 123,
+        nexthop_type: 'interface_id',
+        protected: true,
+      }),
+      routeFactory.build({
+        description: 'Route to a VPN gateway',
+        destination: '192.168.0.0/16',
+        label: 'to-vpn-gateway',
+        metric: 1,
+        nexthop: 456,
+        nexthop_type: 'vpn_gateway_id',
+      }),
+      routeFactory.build({
+        description: 'Drop traffic to this range',
+        destination: '203.0.113.0/24',
+        label: 'blackhole',
+        metric: 2,
+        nexthop: null,
+        nexthop_type: 'blackhole',
+      }),
+      routeFactory.build({
+        description: 'Default route to the internet gateway',
+        destination: '0.0.0.0/0',
+        label: 'default-internet',
+        metric: 3,
+        nexthop: null,
+        nexthop_type: 'internet_gateway',
+      }),
+    ];
+    return HttpResponse.json(makeResourcePage(routes));
   }),
   http.get('*/v4beta/regions/vpc-availability', () => {
     return HttpResponse.json({

@@ -30,7 +30,7 @@ import {
 } from '../utils';
 import { VPCDeleteDialog } from '../VPCLanding/VPCDeleteDialog';
 import { VPCEditDrawer } from '../VPCLanding/VPCEditDrawer';
-import { VPCRoutingTable } from './VPCRoutingTable';
+import { VPCRoutingTable } from './CustomRouteTables/VPCRoutingTable';
 import { VPCSubnetsTable } from './VPCSubnetsTable';
 import { VPCSummary } from './VPCSummary';
 
