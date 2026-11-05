@@ -80,9 +80,14 @@ export const getAdaptiveDecimalPlacesCount = (value: number): number => {
  * formatPrice(0.00369)  // '0.00369'
  * formatPrice(null)     // UNKNOWN_PRICE
  */
-export const formatPrice = (value: null | number | undefined): string => {
+export const formatPrice = (
+  value: null | number | undefined,
+  minimumFractionDigits = 0
+): string => {
   if (value === null || value === undefined) {
     return UNKNOWN_PRICE;
   }
-  return value.toFixed(getAdaptiveDecimalPlacesCount(value));
+  return value.toFixed(
+    Math.max(minimumFractionDigits, getAdaptiveDecimalPlacesCount(value))
+  );
 };

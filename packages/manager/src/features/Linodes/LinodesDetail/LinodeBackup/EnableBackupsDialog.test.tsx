@@ -9,9 +9,6 @@ import { renderWithTheme } from 'src/utilities/testHelpers';
 import { EnableBackupsDialog } from './EnableBackupsDialog';
 
 const queryMocks = vi.hoisted(() => ({
-  useIsDiskEncryptionFeatureEnabled: vi.fn().mockReturnValue({
-    isDiskEncryptionFeatureEnabled: undefined,
-  }),
   useLinodeQuery: vi.fn().mockReturnValue({
     data: undefined,
   }),
@@ -22,17 +19,6 @@ const queryMocks = vi.hoisted(() => ({
     data: undefined,
   }),
 }));
-
-vi.mock('src/components/Encryption/utils.ts', async () => {
-  const actual = await vi.importActual<any>(
-    'src/components/Encryption/utils.ts'
-  );
-  return {
-    ...actual,
-    useIsDiskEncryptionFeatureEnabled:
-      queryMocks.useIsDiskEncryptionFeatureEnabled,
-  };
-});
 
 vi.mock('@linode/queries', async () => {
   const actual = await vi.importActual('@linode/queries');
@@ -46,10 +32,6 @@ vi.mock('@linode/queries', async () => {
 
 describe('EnableBackupsDialog component', () => {
   beforeEach(() => {
-    queryMocks.useIsDiskEncryptionFeatureEnabled.mockReturnValue({
-      isDiskEncryptionFeatureEnabled: false,
-    });
-
     queryMocks.useTypeQuery.mockReturnValue({
       data: typeFactory.build({
         addons: {
@@ -89,11 +71,9 @@ describe('EnableBackupsDialog component', () => {
 
     // Confirm that the user is warned that they will be billed, and that the correct
     // price is displayed.
-    expect(
-      await findByText(
-        /Are you sure you want to enable backups on this Linode\?.*/
-      )
-    ).toHaveTextContent(/This will add .* to your monthly bill/);
+    expect(await findByText(/Backups are not encrypted\./)).toHaveTextContent(
+      /Enabling Backups on your Linode will add .* to your monthly bill/
+    );
     expect(await findByText('$2.50')).toBeVisible();
   });
 
@@ -113,11 +93,9 @@ describe('EnableBackupsDialog component', () => {
 
     // Confirm that the user is warned that they will be billed, and that $0.00
     // is shown.
-    expect(
-      await findByText(
-        /Are you sure you want to enable backups on this Linode\?.*/
-      )
-    ).toHaveTextContent(/This will add .* to your monthly bill/);
+    expect(await findByText(/Backups are not encrypted\./)).toHaveTextContent(
+      /Enabling Backups on your Linode will add .* to your monthly bill/
+    );
     expect(await findByText('$0.00')).toBeVisible();
 
     // Confirm that error message is not present.
@@ -152,35 +130,27 @@ describe('EnableBackupsDialog component', () => {
     expect(getByTestId('confirm-enable-backups')).toBeDisabled();
   });
 
-  it('does not display a notice regarding Backups not being encrypted if the Disk Encryption feature is disabled', () => {
-    queryMocks.useIsDiskEncryptionFeatureEnabled.mockReturnValue({
-      isDiskEncryptionFeatureEnabled: false,
-    });
+  it.each([false, true])(
+    'keeps the encryption disclosure without a warning when the disk encryption flag is %s',
+    (linodeDiskEncryption) => {
+      queryMocks.useLinodeQuery.mockReturnValue({
+        data: linodeFactory.build({
+          id: 1,
+          region: 'us-east',
+          type: 'mock-linode-type',
+        }),
+      });
 
-    const { queryByText } = renderWithTheme(
-      <EnableBackupsDialog linodeId={1} onClose={vi.fn()} open={true} />
-    );
+      const { getByText, queryByTestId, queryByText } = renderWithTheme(
+        <EnableBackupsDialog linodeId={1} onClose={vi.fn()} open={true} />,
+        { flags: { linodeDiskEncryption } }
+      );
 
-    const encryptionBackupsCaveatNotice = queryByText(
-      DISK_ENCRYPTION_BACKUPS_CAVEAT_COPY
-    );
-
-    expect(encryptionBackupsCaveatNotice).not.toBeInTheDocument();
-  });
-
-  it('displays a notice regarding Backups not being encrypted if the Disk Encryption feature is enabled', () => {
-    queryMocks.useIsDiskEncryptionFeatureEnabled.mockReturnValue({
-      isDiskEncryptionFeatureEnabled: true,
-    });
-
-    const { queryByText } = renderWithTheme(
-      <EnableBackupsDialog linodeId={1} onClose={vi.fn()} open={true} />
-    );
-
-    const encryptionBackupsCaveatNotice = queryByText(
-      DISK_ENCRYPTION_BACKUPS_CAVEAT_COPY
-    );
-
-    expect(encryptionBackupsCaveatNotice).toBeInTheDocument();
-  });
+      expect(getByText(/Backups are not encrypted\./)).toBeVisible();
+      expect(
+        queryByText(DISK_ENCRYPTION_BACKUPS_CAVEAT_COPY)
+      ).not.toBeInTheDocument();
+      expect(queryByTestId('notice-warning')).not.toBeInTheDocument();
+    }
+  );
 });

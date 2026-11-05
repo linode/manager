@@ -1,0 +1,20 @@
+.backupsHeader {
+  flex-wrap: wrap;
+  gap: var(--token-global-spacing-s8, 8px);
+}
+
+.backupsLabel {
+  font-size: var(--token-global-font-font-size-xs, 0.875rem);
+  font-weight: var(--token-global-font-font-weight-semibold, 700);
+}
+
+.backupsChip {
+  background-color: var(--component-badge-informative-accent-background, #3451B2);
+  border-radius: var(--token-global-spacing-s4, 4px);
+  font-size: var(--token-global-font-font-size-xxxs, 12px);
+}
+
+.backupsWarning {
+  font-size: var(--token-global-font-font-size-xs, 0.875rem);
+  font-weight: var(--token-global-font-font-weight-semibold, 600 );
+}

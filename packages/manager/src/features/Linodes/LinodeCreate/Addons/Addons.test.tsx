@@ -33,12 +33,10 @@ describe('Linode Create Addons', () => {
       useFormOptions: { defaultValues: { region: region.id } },
     });
 
-    await findByText(
-      'Backups and Private IP are not available for distributed regions.'
-    );
+    await findByText('Private IP is not available for distributed regions.');
   });
 
-  it('should hide the Private IP addon if interface generation is "linode"', () => {
+  it('should hide the Add-ons paper if interface generation is "linode"', () => {
     const { queryByText } = renderWithThemeAndHookFormContext({
       component: <Addons />,
       useFormOptions: {
@@ -51,6 +49,7 @@ describe('Linode Create Addons', () => {
     const privateIPLabel = queryByText('Private IP');
 
     expect(privateIPLabel).not.toBeInTheDocument();
+    expect(queryByText('Add-ons')).not.toBeInTheDocument();
   });
 
   it('should show the Private IP addon if interface generation is not "linode"', () => {

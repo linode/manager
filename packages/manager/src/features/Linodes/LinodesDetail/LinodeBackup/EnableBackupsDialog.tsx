@@ -10,8 +10,6 @@ import * as React from 'react';
 
 import { ConfirmationDialog } from 'src/components/ConfirmationDialog/ConfirmationDialog';
 import { Currency } from 'src/components/Currency';
-import { DISK_ENCRYPTION_BACKUPS_CAVEAT_COPY } from 'src/components/Encryption/constants';
-import { useIsDiskEncryptionFeatureEnabled } from 'src/components/Encryption/utils';
 import { useEventsPollingActions } from 'src/queries/events/events';
 import { PRICES_RELOAD_ERROR_NOTICE_TEXT } from 'src/utilities/pricing/constants';
 
@@ -42,9 +40,6 @@ export const EnableBackupsDialog = (props: Props) => {
     linode?.type ?? '',
     Boolean(linode?.type)
   );
-
-  const { isDiskEncryptionFeatureEnabled } =
-    useIsDiskEncryptionFeatureEnabled();
 
   const backupsMonthlyPrice: PriceObject['monthly'] | undefined =
     getMonthlyBackupsPrice({
@@ -100,19 +95,10 @@ export const EnableBackupsDialog = (props: Props) => {
       open={open}
       title="Enable backups?"
     >
-      {isDiskEncryptionFeatureEnabled && ( // @TODO LDE: once LDE is GA in all DCs, remove this condition
-        <Notice
-          spacingTop={8}
-          text={DISK_ENCRYPTION_BACKUPS_CAVEAT_COPY}
-          variant="warning"
-        />
-      )}
       {!hasBackupsMonthlyPriceError ? (
         <Typography>
-          Are you sure you want to enable backups on this Linode?{` `}
-          This will add <Currency quantity={backupsMonthlyPrice} />
-          {` `}
-          to your monthly bill.
+          Backups are not encrypted. Enabling Backups on your Linode will add{' '}
+          <Currency quantity={backupsMonthlyPrice} /> to your monthly bill.
         </Typography>
       ) : (
         <Notice

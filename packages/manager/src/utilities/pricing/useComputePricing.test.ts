@@ -240,6 +240,35 @@ describe('useComputePricing', () => {
   describe('getPriceSubheading', () => {
     const price: PriceObject = { hourly: 0.09, monthly: 60 };
 
+    it.each(['monthly', 'hourly'] as const)(
+      'supports minimum decimal places with %s billing',
+      (billing) => {
+        const { result } = renderHook(() => useComputePricing(), {
+          wrapper: (ui) => wrapWithTheme(ui, mockFlagOptions(billing)),
+        });
+        const options = { format: 'short', minimumFractionDigits: 2 } as const;
+
+        expect(
+          result.current.getPriceSubheading(
+            { monthly: 2, hourly: 0.018 },
+            options
+          )
+        ).toBe(billing === 'monthly' ? '$2.00/mo ($0.018/hr)' : '$0.018/hr');
+        expect(
+          result.current.getPriceSubheading({ monthly: 0, hourly: 0 }, options)
+        ).toBe(billing === 'monthly' ? '$0.00/mo ($0.00/hr)' : '$0.00/hr');
+        expect(result.current.getPriceSubheading(undefined, options)).toBe(
+          billing === 'monthly' ? '$--.--/mo ($--.--/hr)' : '$--.--/hr'
+        );
+        expect(
+          result.current.getPriceSubheading(undefined, {
+            ...options,
+            missingPriceFallback: 'zero',
+          })
+        ).toBe(billing === 'monthly' ? '$0.00/mo ($0.00/hr)' : '$0.00/hr');
+      }
+    );
+
     describe("when billing is 'monthly'", () => {
       const options = mockFlagOptions('monthly');
 

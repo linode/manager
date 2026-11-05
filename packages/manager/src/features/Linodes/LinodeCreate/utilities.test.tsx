@@ -1,13 +1,23 @@
 import {
+  accountQueries,
+  firewallQueries,
+  linodeQueries,
+} from '@linode/queries';
+import {
   createLinodeRequestFactory,
   getIsLegacyInterfaceArray,
   linodeConfigInterfaceFactory,
+  linodeFactory,
   linodeInterfaceFactoryPublic,
   linodeInterfaceFactoryVlan,
   linodeInterfaceFactoryVPC,
 } from '@linode/utilities';
+import { QueryClient } from '@tanstack/react-query';
+
+import { accountSettingsFactory } from 'src/factories';
 
 import {
+  defaultValues,
   getDefaultInterfaceGenerationFromAccountSetting,
   getDoesEmployeeNeedToAssignFirewall,
   getInterfacesPayload,
@@ -35,6 +45,63 @@ packages:
  */
 const base64UserData =
   'I2Nsb3VkLWNvbmZpZwpwYWNrYWdlX3VwZGF0ZTogdHJ1ZQpwYWNrYWdlX3VwZ3JhZGU6IHRydWUKcGFja2FnZXM6Ci0gbmdpbngKLSBteXNxbC1zZXJ2ZXIK';
+
+describe('defaultValues', () => {
+  let queryClient: QueryClient;
+
+  beforeEach(() => {
+    queryClient = new QueryClient();
+    queryClient.setQueryData(
+      accountQueries.settings.queryKey,
+      accountSettingsFactory.build({ backups_enabled: false })
+    );
+    queryClient.setQueryData(firewallQueries.settings.queryKey, {
+      default_firewall_ids: { linode: null },
+    });
+  });
+
+  it('enables backups in the initial form values and create payload', async () => {
+    const values = await defaultValues('OS', {}, queryClient, {
+      isVMHostMaintenanceEnabled: false,
+    });
+
+    expect(values.backups_enabled).toBe(true);
+    expect(
+      getLinodeCreatePayload(values, { isShowingNewNetworkingUI: true })
+        .backups_enabled
+    ).toBe(true);
+    expect(
+      getLinodeCreatePayload(
+        { ...values, backups_enabled: false },
+        { isShowingNewNetworkingUI: true }
+      ).backups_enabled
+    ).toBe(false);
+  });
+
+  it.each([true, false])(
+    'preserves a source Linode backup selection of %s',
+    async (enabled) => {
+      const linode = linodeFactory.build({ backups: { enabled } });
+      queryClient.setQueryData(
+        linodeQueries.linode(linode.id).queryKey,
+        linode
+      );
+
+      const values = await defaultValues(
+        'Clone Linode',
+        { linodeID: linode.id },
+        queryClient,
+        { isVMHostMaintenanceEnabled: false }
+      );
+
+      expect(values.backups_enabled).toBe(enabled);
+      expect(
+        getLinodeCreatePayload(values, { isShowingNewNetworkingUI: true })
+          .backups_enabled
+      ).toBe(enabled);
+    }
+  );
+});
 
 describe('getLinodeCreatePayload', () => {
   it('should return a basic payload', () => {
