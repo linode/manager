@@ -9,6 +9,7 @@ import {
   getEntityIds,
   getLabelName,
   getTimeDurationFromPreset,
+  isInferenceModelArray,
   mapResourceIdToName,
 } from './CloudPulseWidgetUtils';
 import * as utilities from './utils';
@@ -19,6 +20,64 @@ import type {
 } from './CloudPulseWidgetUtils';
 import type { CloudPulseMetricsResponse } from '@linode/api-v4';
 import type { MetricsDisplayRow } from 'src/components/LineGraph/MetricsDisplay';
+
+describe('isInferenceModelArray', () => {
+  it('returns true for an array of models with string ids and labels', () => {
+    expect(
+      isInferenceModelArray([
+        { id: 'model-1', label: 'Model One' },
+        { id: 'model-2', label: 'Model Two' },
+      ])
+    ).toBe(true);
+  });
+
+  it('returns true for an empty array', () => {
+    expect(isInferenceModelArray([])).toBe(true);
+  });
+
+  it('accepts empty string fields and additional properties', () => {
+    expect(
+      isInferenceModelArray([{ id: '', label: '', description: 'A model' }])
+    ).toBe(true);
+  });
+
+  it.each([
+    { name: 'undefined' },
+    { name: 'null', value: null },
+    { name: 'a string', value: 'model' },
+    { name: 'a number', value: 1 },
+    { name: 'a boolean', value: true },
+    { name: 'a model object', value: { id: 'model-1', label: 'Model One' } },
+  ])('returns false for $name instead of an array', ({ value }) => {
+    expect(isInferenceModelArray(value)).toBe(false);
+  });
+
+  it.each([
+    { name: 'null', value: null },
+    { name: 'undefined' },
+    { name: 'a string', value: 'model' },
+    { name: 'a number', value: 1 },
+    { name: 'a boolean', value: true },
+    { name: 'an empty object', value: {} },
+    { name: 'a missing id', value: { label: 'Model One' } },
+    { name: 'a missing label', value: { id: 'model-1' } },
+    { name: 'a numeric id', value: { id: 1, label: 'Model One' } },
+    { name: 'a null id', value: { id: null, label: 'Model One' } },
+    { name: 'a numeric label', value: { id: 'model-1', label: 1 } },
+    { name: 'a null label', value: { id: 'model-1', label: null } },
+  ])('returns false for an array containing $name', ({ value }) => {
+    expect(isInferenceModelArray([value])).toBe(false);
+  });
+
+  it('returns false when a valid model is followed by an invalid entry', () => {
+    expect(
+      isInferenceModelArray([
+        { id: 'model-1', label: 'Model One' },
+        { id: 'model-2' },
+      ])
+    ).toBe(false);
+  });
+});
 
 describe('generateMaxUnit method', () => {
   it('returns the appropriate unit for mixed data values', () => {
