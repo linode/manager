@@ -75,6 +75,7 @@ describe('getLabelName method', () => {
     serviceType: 'linode',
     unit: '%',
     groupBy: ['entity_id'],
+    models: [],
   };
 
   it('returns resource label when all data is valid', () => {
@@ -132,6 +133,7 @@ describe('generateGraphData method', () => {
       serviceType: 'linode',
       groupBy: ['entity_id'],
       humanizableUnits: [],
+      models: [],
     });
 
     expect(result.areas[0].dataKey).toBe('linode-1');
@@ -186,6 +188,7 @@ describe('generateGraphData method', () => {
       serviceType: 'linode',
       groupBy: ['entity_id'],
       humanizableUnits: ['Count'],
+      models: [],
     });
 
     expect(result.legendRowsData[0].format).toBeDefined();
