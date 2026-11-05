@@ -1,3 +1,4 @@
+import { Alias } from '@akamai/cds-tokens';
 import { Typography } from '@linode/ui';
 import * as React from 'react';
 
@@ -21,6 +22,7 @@ interface Props {
    * Array of rows to hide. Each row should contain the legend title.
    */
   hiddenRows?: string[];
+  isNewlegendDisableNeeded?: boolean;
   /**
    * Array of rows to display. Each row should contain the data to display, the format function to use, the legend color, and the legend title.
    */
@@ -52,9 +54,11 @@ const HeaderRow = () => {
 
 const MetricRow = ({
   hidden,
+  isNewlegendDisableNeeded,
   row,
 }: {
   hidden?: boolean;
+  isNewlegendDisableNeeded?: boolean;
   row: MetricsDisplayRow;
 }) => {
   const { data, format, handleLegendClick, legendColor, legendTitle } = row;
@@ -65,11 +69,19 @@ const MetricRow = ({
         <StyledLegend
           data-testid="legend-title"
           disableTouchRipple
-          hidden={hidden}
+          hidden={!isNewlegendDisableNeeded && hidden}
           legendColor={legendColor}
           onClick={handleLegendClick}
         >
-          <Typography component="span" data-qa-graph-row-title={legendTitle}>
+          <Typography
+            color={
+              isNewlegendDisableNeeded && hidden
+                ? Alias.Content.Text.Primary.Disabled
+                : undefined
+            }
+            component="span"
+            data-qa-graph-row-title={legendTitle}
+          >
             {legendTitle}
           </Typography>
         </StyledLegend>
@@ -88,13 +100,18 @@ const MetricRow = ({
   );
 };
 
-export const MetricsDisplay = ({ hiddenRows = [], rows }: Props) => (
+export const MetricsDisplay = ({
+  hiddenRows = [],
+  isNewlegendDisableNeeded = false,
+  rows,
+}: Props) => (
   <Table aria-label="Stats and metrics" noOverflow stickyHeader>
     <HeaderRow />
     <TableBody>
       {rows.map((row) => (
         <MetricRow
           hidden={hiddenRows.includes(row.legendTitle)}
+          isNewlegendDisableNeeded={isNewlegendDisableNeeded}
           key={row.legendTitle}
           row={row}
         />

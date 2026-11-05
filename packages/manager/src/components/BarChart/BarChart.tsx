@@ -1,10 +1,11 @@
-import { Global } from '@akamai/cds-tokens';
+import { Alias } from '@akamai/cds-tokens';
 import { useTheme } from '@mui/material/styles';
 import React from 'react';
 import {
   BarChart as _BarChart,
   Bar,
   CartesianGrid,
+  DefaultLegendContent,
   Legend,
   Rectangle,
   ReferenceArea,
@@ -80,6 +81,7 @@ export const BarChart = (props: BaseChartProps) => {
     ariaLabel,
     data,
     height = '100%',
+    isNewlegendDisableNeeded = false,
     legendHeight,
     legendRows,
     margin = { bottom: 0, left: -20, right: 30, top: 0 },
@@ -230,18 +232,38 @@ export const BarChart = (props: BaseChartProps) => {
         />
         {showLegend && !legendRows && (
           <Legend
-            formatter={(value) => (
-              <span
-                style={{
-                  color: theme.color.label,
-                  ...CHART_LEGEND_ROW_STYLES,
-                }}
-              >
-                {value}
-              </span>
-            )}
+            content={
+              isNewlegendDisableNeeded
+                ? (contentProps) => (
+                    <DefaultLegendContent
+                      {...contentProps}
+                      payload={contentProps.payload?.map((entry) => ({
+                        ...entry,
+                        inactive: false,
+                      }))}
+                    />
+                  )
+                : undefined
+            }
+            formatter={(value) => {
+              const isDisabled =
+                isNewlegendDisableNeeded &&
+                value &&
+                activeSeries.includes(value);
+              return (
+                <span
+                  style={{
+                    color: isDisabled
+                      ? Alias.Content.Text.Primary.Disabled
+                      : theme.color.label,
+                    ...CHART_LEGEND_ROW_STYLES,
+                  }}
+                >
+                  {value}
+                </span>
+              );
+            }}
             iconType="square"
-            inactiveColor={Global.Color.Neutrals[40]}
             itemSorter={
               ({ value }) => legendItemSorter(value) // legend item with title 'others' should be placed last
             }
@@ -263,6 +285,7 @@ export const BarChart = (props: BaseChartProps) => {
               <BarChartLegend
                 activeSeries={activeSeries}
                 handleLegendClick={handleLegendClick}
+                isNewlegendDisableNeeded={isNewlegendDisableNeeded}
                 legendHeight={legendHeight}
                 legendRows={legendRows}
               />

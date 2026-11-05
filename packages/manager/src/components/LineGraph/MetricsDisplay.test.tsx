@@ -1,5 +1,7 @@
 import { formatPercentage } from '@akamai/compute-ui-core/api';
+import { createTheme } from '@mui/material/styles';
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 
 import { MetricsDisplay } from 'src/components/LineGraph/MetricsDisplay';
@@ -128,6 +130,37 @@ describe('metrics by section', () => {
       },
     ],
   };
+
+  it.each([true, false, undefined])(
+    'dims hidden legend text only when opted in (flag: %s)',
+    async (isNewlegendDisableNeeded) => {
+      const user = userEvent.setup();
+      const legendTitle = defaultProps.rows[0].legendTitle;
+      const handleLegendClick = vi.fn();
+      renderWithTheme(
+        <MetricsDisplay
+          hiddenRows={[legendTitle]}
+          isNewlegendDisableNeeded={isNewlegendDisableNeeded}
+          rows={[{ ...defaultProps.rows[0], handleLegendClick }]}
+        />
+      );
+
+      const title = screen.getByText(legendTitle);
+      const disabledStyle = { color: createTheme().palette.text.disabled };
+
+      if (isNewlegendDisableNeeded) {
+        expect(title).toHaveStyle(disabledStyle);
+      } else {
+        expect(title).not.toHaveStyle(disabledStyle);
+      }
+
+      const button = screen.getByRole('button', { name: legendTitle });
+      expect(button).toBeEnabled();
+      expect(button).not.toHaveAttribute('isNewlegendDisableNeeded');
+      await user.click(button);
+      expect(handleLegendClick).toHaveBeenCalledOnce();
+    }
+  );
 
   it('renders metric data in correct order and format', () => {
     renderWithTheme(<MetricsDisplay {...defaultProps} />);
