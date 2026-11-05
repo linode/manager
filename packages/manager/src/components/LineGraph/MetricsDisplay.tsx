@@ -22,6 +22,9 @@ interface Props {
    * Array of rows to hide. Each row should contain the legend title.
    */
   hiddenRows?: string[];
+  /**
+   * Whether the new legend disable behavior is needed.
+   */
   isNewlegendDisableNeeded?: boolean;
   /**
    * Array of rows to display. Each row should contain the data to display, the format function to use, the legend color, and the legend title.
