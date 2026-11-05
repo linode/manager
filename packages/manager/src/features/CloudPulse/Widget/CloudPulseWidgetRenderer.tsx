@@ -180,10 +180,8 @@ export const RenderWidgets = React.memo(
         : (dashboard.widgets ?? []);
 
     const singleKpiWidgets = widgetsToRender.filter(
-      (widget, index) =>  widget.chart_type === 'kpi'
+      (widget) => widget.chart_type === 'kpi'
     );
-
-    const doubleKpi = [...singleKpiWidgets, ...singleKpiWidgets];
     return (
       <>
         <Box
@@ -192,14 +190,13 @@ export const RenderWidgets = React.memo(
             // 100% width single column on mobile (xs); 300px fixed columns on tablet/desktop (sm+)
             gridTemplateColumns: {
               xs: '1fr',
-              sm: 'repeat(auto-fit, minmax(243px, 1fr))',
+              sm: 'repeat(auto-fill, 249.5px)',
             },
-            gap: 2,
-            maxWidth: `calc((5 * 243px) + (4 * 16px))`,
+            gap: 1,
             marginTop: 3,
           }}
         >
-          {doubleKpi.map((widget, index) => {
+          {singleKpiWidgets.map((widget, index) => {
             if (widget) {
               const availMetrics = metricDefinitions?.data.find(
                 (availMetrics: MetricDefinition) =>
