@@ -24,6 +24,7 @@ import { TableRow } from 'src/components/TableRow';
 import { ISO_DATETIME_NO_TZ_FORMAT } from 'src/constants';
 import { useIsInferencePlatformEnabled } from 'src/features/InferencePlatform/utils';
 import { VPC_READ_ONLY_TOOLTIP } from 'src/features/VPCs/constants';
+import { useIsAkamaiAccount } from 'src/hooks/useIsAkamaiAccount';
 import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 import { useRestrictedGlobalGrantCheck } from 'src/hooks/useRestrictedGlobalGrantCheck';
 
@@ -48,7 +49,27 @@ import type { Permission } from './utils';
 
 type Expiry = [string, string];
 
-export const genExpiryTups = (): Expiry[] => {
+export const genExpiryTups = (isAkamaiAccount = false): Expiry[] => {
+  if (isAkamaiAccount) {
+    // Internal accounts: max and default expiry is 3 months, no "Never".
+    return [
+      [
+        'In 3 months',
+        DateTime.local()
+          .plus({ months: 3 })
+          .startOf('day')
+          .toFormat(ISO_DATETIME_NO_TZ_FORMAT),
+      ],
+      [
+        'In 1 month',
+        DateTime.local()
+          .plus({ months: 1 })
+          .startOf('day')
+          .toFormat(ISO_DATETIME_NO_TZ_FORMAT),
+      ],
+    ];
+  }
+
   return [
     [
       'In 6 months',
@@ -98,7 +119,8 @@ interface Props {
 }
 
 export const CreateAPITokenDrawer = (props: Props) => {
-  const expiryTups = genExpiryTups();
+  const { isAkamaiAccount } = useIsAkamaiAccount();
+  const expiryTups = genExpiryTups(isAkamaiAccount);
   const { onClose, open, showSecret } = props;
 
   const initialValues = {
@@ -267,6 +289,12 @@ export const CreateAPITokenDrawer = (props: Props) => {
 
   return (
     <Drawer onClose={onClose} open={open} title="Add Personal Access Token">
+      {isAkamaiAccount && (
+        <Notice
+          text="Personal access token's maximum validity is 3 months. Default expiry is 3 months."
+          variant="warning"
+        />
+      )}
       {errorMap.none && <Notice text={errorMap.none} variant="error" />}
       <TextField
         errorText={errorMap.label}

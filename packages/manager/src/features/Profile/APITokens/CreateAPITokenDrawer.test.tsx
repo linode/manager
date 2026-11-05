@@ -13,7 +13,12 @@ import { CreateAPITokenDrawer } from './CreateAPITokenDrawer';
 const queryMocks = vi.hoisted(() => ({
   useAccount: vi.fn().mockReturnValue({}),
   useGrants: vi.fn().mockReturnValue({}),
+  useIsAkamaiAccount: vi.fn().mockReturnValue({ isAkamaiAccount: false }),
   useProfile: vi.fn().mockReturnValue({}),
+}));
+
+vi.mock('src/hooks/useIsAkamaiAccount', () => ({
+  useIsAkamaiAccount: queryMocks.useIsAkamaiAccount,
 }));
 
 vi.mock('@linode/queries', async () => {
@@ -29,7 +34,11 @@ vi.mock('@linode/queries', async () => {
 // is required (along with the feature flag) for the Inference scope to render.
 beforeEach(() => {
   queryMocks.useAccount.mockReturnValue({ data: accountFactory.build() });
+  queryMocks.useIsAkamaiAccount.mockReturnValue({ isAkamaiAccount: false });
 });
+
+const MAX_VALIDITY_WARNING =
+  "Personal access token's maximum validity is 3 months. Default expiry is 3 months.";
 
 const props = {
   onClose: vi.fn(),
@@ -121,6 +130,57 @@ describe('Create API Token Drawer', () => {
       <CreateAPITokenDrawer {...props} />
     );
     expect(getAllByRole('combobox')[0]).toHaveDisplayValue('In 6 months');
+  });
+
+  describe('Expiry for non-Akamai accounts', () => {
+    it('should offer 6 months, 3 months, 1 month and Never, and no warning', async () => {
+      const { getAllByRole, queryByText } = renderWithTheme(
+        <CreateAPITokenDrawer {...props} />
+      );
+
+      await userEvent.click(getAllByRole('combobox')[0]);
+
+      expect(getAllByRole('option').map((o) => o.textContent)).toEqual([
+        'In 6 months',
+        'In 3 months',
+        'In 1 month',
+        'Never',
+      ]);
+      expect(queryByText(MAX_VALIDITY_WARNING)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Expiry for Akamai internal accounts', () => {
+    beforeEach(() => {
+      queryMocks.useIsAkamaiAccount.mockReturnValue({ isAkamaiAccount: true });
+    });
+
+    it('should show the max validity warning', () => {
+      const { getByText } = renderWithTheme(
+        <CreateAPITokenDrawer {...props} />
+      );
+      expect(getByText(MAX_VALIDITY_WARNING)).toBeVisible();
+    });
+
+    it('should default to 3 months', () => {
+      const { getAllByRole } = renderWithTheme(
+        <CreateAPITokenDrawer {...props} />
+      );
+      expect(getAllByRole('combobox')[0]).toHaveDisplayValue('In 3 months');
+    });
+
+    it('should not offer the 6 months and Never options', async () => {
+      const { getAllByRole } = renderWithTheme(
+        <CreateAPITokenDrawer {...props} />
+      );
+
+      await userEvent.click(getAllByRole('combobox')[0]);
+
+      expect(getAllByRole('option').map((o) => o.textContent)).toEqual([
+        'In 3 months',
+        'In 1 month',
+      ]);
+    });
   });
 
   it('Should show the Child Account Access scope for a parent user account with the parent/child feature flag on', () => {
