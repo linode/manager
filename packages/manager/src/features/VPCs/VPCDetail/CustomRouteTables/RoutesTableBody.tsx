@@ -3,8 +3,10 @@ import React from 'react';
 
 import { useHasTableStripingEnabled } from 'src/features/IAM/hooks/useHasTableStripingEnabled';
 import { CircleProgress } from 'src/features/IAM/Shared/CircleProgress/CircleProgress';
+import globalStyles from 'src/features/IAM/Shared/global.module.css';
 
 import { NexthopCell } from './NexthopCell';
+import { RouteActionMenu } from './RouteActionMenu';
 import { getFormattedNextHopType, getNexthopBadgeColor } from './utilities';
 
 import type { APIError, Route } from '@linode/api-v4';
@@ -18,6 +20,14 @@ interface Props {
 export const RoutesTableBody = ({ error, loading, routes }: Props) => {
   // TODO: Add this hook to VPC from IAM
   const hasTableStripingEnabled = useHasTableStripingEnabled();
+
+  const handleEditRoute = (_route: Route) => {
+    // Handle edit route
+  };
+
+  const handleDeleteRoute = (_route: Route) => {
+    // Handle delete route
+  };
 
   if (loading) {
     return (
@@ -62,7 +72,13 @@ export const RoutesTableBody = ({ error, loading, routes }: Props) => {
           <TableCell>
             <NexthopCell route={route} />
           </TableCell>
-          <TableCell>{/* UIE-13318 Placeholder for menu */}</TableCell>
+          <TableCell className={globalStyles.actionsCell}>
+            <RouteActionMenu
+              handleDeleteRoute={handleDeleteRoute}
+              handleEditRoute={handleEditRoute}
+              route={route}
+            />
+          </TableCell>
         </TableRow>
       ))}
     </>
