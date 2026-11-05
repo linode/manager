@@ -1,5 +1,5 @@
+import { Alias } from '@akamai/cds-tokens';
 import { formatPercentage } from '@akamai/compute-ui-core/api';
-import { createTheme } from '@mui/material/styles';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as React from 'react';
@@ -146,7 +146,7 @@ describe('metrics by section', () => {
       );
 
       const title = screen.getByText(legendTitle);
-      const disabledStyle = { color: createTheme().palette.text.disabled };
+      const disabledStyle = { color: Alias.Content.Text.Primary.Disabled };
 
       if (isNewlegendDisableNeeded) {
         expect(title).toHaveStyle(disabledStyle);
