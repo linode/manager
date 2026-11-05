@@ -1,6 +1,7 @@
 export interface LandingPageLink {
   description?: string;
   external?: boolean;
+  pendoId: string;
   text: string;
   to: string;
 }
@@ -8,6 +9,7 @@ export interface LandingPageLink {
 export type LandingPagePlan = LandingPageLink & { description: string };
 
 export interface LandingPagePlanCardsData {
+  pendoId: string;
   plans: LandingPagePlan[];
   pricingTo: string;
   title: string;

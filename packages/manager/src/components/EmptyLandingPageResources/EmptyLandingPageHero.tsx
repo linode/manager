@@ -30,8 +30,10 @@ interface EmptyLandingPageHeroProps {
   primaryButtonText: string;
   primaryButtonTo: string;
   primaryButtonTooltip?: null | string;
+  primaryPendoId?: string;
   secondaryButtonIsExternal?: boolean;
   secondaryButtonText?: string;
+  secondaryPendoId?: string;
   subtitle: string;
   title: string;
 }
@@ -47,6 +49,8 @@ export const EmptyLandingPageHero = (props: EmptyLandingPageHeroProps) => {
     onSecondaryButtonClick,
     secondaryButtonIsExternal,
     secondaryButtonText,
+    primaryPendoId,
+    secondaryPendoId,
     subtitle,
     title,
   } = props;
@@ -65,6 +69,7 @@ export const EmptyLandingPageHero = (props: EmptyLandingPageHeroProps) => {
         <div className={styles.actions}>
           <PrimaryButtonLink
             className={styles.primaryButton}
+            data-pendo-id={primaryPendoId}
             disabled={primaryButtonDisabled}
             onClick={onPrimaryButtonActivate}
             preload={primaryButtonDisabled ? false : 'intent'}
@@ -79,6 +84,7 @@ export const EmptyLandingPageHero = (props: EmptyLandingPageHeroProps) => {
           {secondaryButtonText && onSecondaryButtonClick && (
             <Button
               className={styles.secondaryButton}
+              data-pendo-id={secondaryPendoId}
               onClick={onSecondaryButtonClick}
               rounded
               type="button"

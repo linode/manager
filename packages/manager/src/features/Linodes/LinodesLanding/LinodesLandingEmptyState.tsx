@@ -56,8 +56,10 @@ export const LinodesLandingEmptyState = () => {
           primaryButtonText="Create Linode"
           primaryButtonTo="/linodes/create"
           primaryButtonTooltip={primaryButtonTooltip}
+          primaryPendoId="linodes-landing-create-linode"
           secondaryButtonIsExternal
           secondaryButtonText="View API docs"
+          secondaryPendoId="linodes-landing-view-api-docs"
           subtitle="Cloud-based virtual machines."
           title="Linodes"
         />

@@ -29,7 +29,7 @@ export const EmptyLandingPagePlanCards = (
     linkAnalyticsEvent,
     planCards,
   } = props;
-  const { plans, pricingTo, title } = planCards;
+  const { plans, pricingTo, title, pendoId } = planCards;
 
   return (
     <section>
@@ -40,6 +40,7 @@ export const EmptyLandingPagePlanCards = (
           external
           hideIcon
           onClick={getLinkClickHandler?.(linkAnalyticsEvent, 'See Pricing')}
+          pendoId={pendoId}
           to={pricingTo}
         >
           See Pricing
@@ -56,6 +57,7 @@ export const EmptyLandingPagePlanCards = (
                 external={plan.external}
                 hideIcon
                 onClick={getLinkClickHandler?.(linkAnalyticsEvent, plan.text)}
+                pendoId={plan.pendoId}
                 to={plan.to}
               >
                 Learn more

@@ -49,6 +49,7 @@ export const EmptyLandingPageResourceSections = (
                   linkAnalyticsEvent,
                   section.moreLink.text
                 )}
+                pendoId={section.moreLink.pendoId}
                 to={section.moreLink.to}
               >
                 {section.moreLink.text}
@@ -61,6 +62,7 @@ export const EmptyLandingPageResourceSections = (
               <Card
                 border={false}
                 className={styles.resourceCard}
+                data-pendo-id={resource.pendoId}
                 key={resource.text}
                 showDivider={false}
               >
