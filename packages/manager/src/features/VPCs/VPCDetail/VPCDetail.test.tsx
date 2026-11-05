@@ -30,6 +30,7 @@ const queryMocks = vi.hoisted(() => ({
     isGpuRdmaPlanEnabled: false,
   }),
   useVPCQuery: vi.fn().mockReturnValue({}),
+  useGetRoutesQuery: vi.fn().mockReturnValue({}),
   useFirewallSettingsQuery: vi.fn().mockReturnValue({}),
   useRegionsQuery: vi.fn().mockReturnValue({}),
   userPermissions: vi.fn(() => ({
@@ -46,6 +47,7 @@ vi.mock('@linode/queries', async () => {
   return {
     ...actual,
     useFirewallSettingsQuery: queryMocks.useFirewallSettingsQuery,
+    useGetRoutesQuery: queryMocks.useGetRoutesQuery,
     useRegionsQuery: queryMocks.useRegionsQuery,
     useVPCQuery: queryMocks.useVPCQuery,
   };
@@ -552,6 +554,20 @@ describe('VPC Detail Routing Table tab', () => {
     queryMocks.useIsVPCCustomRoutingEnabled.mockReturnValue({
       isLoading: false,
       isVPCCustomRoutingEnabled: true,
+    });
+    queryMocks.useVPCQuery.mockReturnValue({
+      data: vpcFactory.build({
+        id: 1,
+        route_tables: [
+          {
+            id: 7,
+            label: 'route-table-7',
+            type: 'routetable',
+            url: '/v4beta/networking/routetables/7',
+          },
+        ],
+        subnets: subnetFactory.buildList(2),
+      }),
     });
 
     const { getByTestId, queryByText } = renderWithTheme(<VPCDetail />);

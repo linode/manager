@@ -45,6 +45,7 @@ export const routeFactory = Factory.Sync.makeFactory<Route>({
   metric: 0,
   nexthop: Factory.each((i) => i),
   nexthop_is_managed: false,
+  nexthop_label: Factory.each((i) => `linode-${i}`),
   nexthop_type: 'interface_id',
   protected: false,
   updated: '2026-04-14T12:00:00',
@@ -60,5 +61,6 @@ export const platformRouteFactory = routeFactory.extend({
   label: 'platform',
   nexthop: null,
   nexthop_is_managed: true,
+  nexthop_label: null,
   nexthop_type: 'local',
 });

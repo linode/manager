@@ -1,5 +1,4 @@
 import { Spacing } from '@akamai/cds-tokens';
-import { useLinodeQuery } from '@linode/queries';
 import React from 'react';
 
 import { Link } from 'src/components/Link';
@@ -13,19 +12,11 @@ interface Props {
 }
 
 export const NexthopCell = ({ route }: Props) => {
-  const isLinodeInterface =
-    route.nexthop_type === 'interface_id' && route.nexthop !== null;
-
-  const { data: linode } = useLinodeQuery(
-    route.nexthop ?? -1,
-    isLinodeInterface
-  );
-
-  // TODO: Replace 'VPN Gateway Label' with the actual label once available from the API
+  // TODO: verify nexthop_label prop once API will be available
   const nexthopField = getNexthopField(
     route.nexthop_type,
     route.nexthop,
-    isLinodeInterface ? (linode?.label ?? '') : 'VPN Gateway Label'
+    route.nexthop_label ?? 'Unknown'
   );
 
   if (nexthopField.url) {

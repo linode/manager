@@ -60,6 +60,10 @@ export interface Route {
    * Whether the nexthop is managed by the platform and not modifiable by the customer.
    */
   nexthop_is_managed: boolean;
+  /**
+   * Label of the target Linode or VPN gateway, or `null` when `nexthop` is `null`.
+   */
+  nexthop_label: null | string;
   nexthop_type: NexthopType;
   /**
    * Whether a fallback blackhole route takes over if the nexthop goes away.

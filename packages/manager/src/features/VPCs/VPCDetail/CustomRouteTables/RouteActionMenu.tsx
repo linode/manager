@@ -65,7 +65,13 @@ export const RouteActionMenu = ({
 
   if (isSMUp) {
     return (
-      <Box direction="row" spacing={2}>
+      // TODO: Add to VPC Box component aria-label and data-testid for better accessibility and testing
+      <Box
+        aria-label={`Action menu for route ${route.label}`}
+        data-testid="route-action-menu"
+        direction="row"
+        spacing={2}
+      >
         {actions.map((action) => (
           <Button
             aria-label={action.title}

@@ -180,6 +180,7 @@ import type {
   NotificationChannel,
   NotificationType,
   ObjectStorageEndpointTypes,
+  Route,
   SecurityQuestionsPayload,
   ServiceTypesList,
   TokenRequest,
@@ -770,7 +771,8 @@ const vpc = [
     const subnet = subnetFactory.build({ ...(body as any) });
     return HttpResponse.json(subnet);
   }),
-  http.get('*/v4beta/networking/routetables/:tableId/routes', () => {
+  http.get('*/v4beta/networking/routetables/:tableId/routes', ({ request }) => {
+    const filter = JSON.parse(request.headers.get('x-filter') || '{}');
     const routes = [
       platformRouteFactory.build({
         id: 1000,
@@ -781,6 +783,7 @@ const vpc = [
         destination: '172.16.0.0/24',
         label: 'to-interface',
         nexthop: 123,
+        nexthop_label: 'my-linode',
         nexthop_type: 'interface_id',
         protected: true,
       }),
@@ -790,6 +793,8 @@ const vpc = [
         label: 'to-vpn-gateway',
         metric: 1,
         nexthop: 456,
+        nexthop_label: 'my-vpn-gateway',
+        nexthop_is_managed: false,
         nexthop_type: 'vpn_gateway_id',
       }),
       routeFactory.build({
@@ -798,6 +803,8 @@ const vpc = [
         label: 'blackhole',
         metric: 2,
         nexthop: null,
+        nexthop_label: null,
+        nexthop_is_managed: true,
         nexthop_type: 'blackhole',
       }),
       routeFactory.build({
@@ -806,10 +813,43 @@ const vpc = [
         label: 'default-internet',
         metric: 3,
         nexthop: null,
+        nexthop_is_managed: true,
+        nexthop_label: null,
         nexthop_type: 'internet_gateway',
       }),
     ];
-    return HttpResponse.json(makeResourcePage(routes));
+    const matchesSearch = (route: Route) =>
+      !filter['+or'] ||
+      filter['+or'].some(
+        (condition: Record<string, unknown>) =>
+          (condition.nexthop_type !== undefined &&
+            route.nexthop_type === condition.nexthop_type) ||
+          (['label', 'destination'] as const).some((field) => {
+            const contains = (
+              condition[field] as undefined | { '+contains': string }
+            )?.['+contains'];
+            return (
+              contains !== undefined &&
+              route[field].toLowerCase().includes(contains.toLowerCase())
+            );
+          })
+      );
+    const filteredRoutes = routes.filter(
+      (route) =>
+        (filter.nexthop_is_managed === undefined ||
+          route.nexthop_is_managed === filter.nexthop_is_managed) &&
+        (filter.nexthop_type === undefined ||
+          route.nexthop_type === filter.nexthop_type) &&
+        matchesSearch(route)
+    );
+    if (filter['+order_by'] === 'label') {
+      filteredRoutes.sort((a, b) =>
+        filter['+order'] === 'desc'
+          ? b.label.localeCompare(a.label)
+          : a.label.localeCompare(b.label)
+      );
+    }
+    return HttpResponse.json(makeResourcePage(filteredRoutes));
   }),
   http.get('*/v4beta/regions/vpc-availability', () => {
     return HttpResponse.json({
