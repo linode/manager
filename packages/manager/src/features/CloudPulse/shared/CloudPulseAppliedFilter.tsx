@@ -48,10 +48,10 @@ export const CloudPulseAppliedFilter = (
                   label={value}
                   sx={(theme) => ({
                     backgroundColor:
-                      theme.tokens.alias.Background.Neutralsubtle,
-                    color: theme.tokens.color.Neutrals.Black,
-                    flexShrink: 0,
+                      theme.tokens.component.Badge.Neutral.Subtle.Background,
+                    color: theme.tokens.component.Badge.Neutral.Subtle.Text,
                     fontSize: '14px',
+                    flexShrink: 0,
                     mr: chipMarginRight,
                     px: 1,
                     py: 0.5,

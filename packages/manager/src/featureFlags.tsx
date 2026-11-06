@@ -141,6 +141,11 @@ interface AclpFlag {
    * This property indicates whether to show widget dimension filters or not
    */
   showWidgetDimensionFilters?: boolean;
+
+  /**
+   * Enables CDS Select components in CloudPulse widget headers.
+   */
+  useCdsSelect?: boolean;
 }
 
 interface AclpFlagPerServiceType extends Pick<AclpFlag, 'beta' | 'enabled'> {

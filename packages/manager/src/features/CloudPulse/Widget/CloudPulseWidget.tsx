@@ -239,6 +239,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
     duration.timeZone ?? profile?.timezone ?? DateTime.local().zoneName;
 
   const flags = useFlags();
+  const useCdsSelect = flags.aclp?.useCdsSelect === true;
   const scaledWidgetUnit = React.useRef(generateCurrentUnit(unit));
   const filterConfig = FILTER_CONFIG.get(dashboardId);
 
@@ -664,7 +665,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                   flex: isMaximizedWidget ? '0 0 auto' : 1,
                   gap: 1,
                   minWidth: {
-                    sm: isMaximizedWidget ? 0 : 200,
+                    sm: isMaximizedWidget ? 0 : useCdsSelect ? 278 : 200,
                     xs: 0,
                   },
                 }}
@@ -713,36 +714,54 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
               </Box>
               <Stack
                 direction={{ sm: 'row' }}
-                sx={(theme) => ({
+                sx={() => ({
                   flex: { sm: 3, xs: 0 },
                   justifyContent: 'end',
                   alignItems: 'center',
                   gap: 1,
-                  maxHeight: `calc(${theme.spacing(10)} + 5px)`,
-                  overflow: 'auto',
                   width: { sm: 'inherit', xs: '100%' },
                 })}
               >
-                {availableMetrics?.scrape_interval && (
-                  <CloudPulseIntervalSelect
-                    defaultInterval={widgetProp?.time_granularity}
-                    duration={duration}
-                    onIntervalChange={handleIntervalChange}
-                    scrapeInterval={availableMetrics.scrape_interval}
-                  />
-                )}
-                {Boolean(
-                  availableMetrics?.available_aggregate_functions?.length
-                ) && (
-                  <CloudPulseAggregateFunction
-                    availableAggregateFunctions={
-                      availableMetrics!.available_aggregate_functions
-                    }
-                    defaultAggregateFunction={widgetProp?.aggregate_function}
-                    onAggregateFuncChange={handleAggregateFunctionChange}
-                  />
-                )}
-                <Box sx={{ display: 'flex', gap: 1, marginTop: 1 }}>
+                <Box
+                  sx={
+                    useCdsSelect
+                      ? {
+                          display: 'flex',
+                          flex: '0 0 140px',
+                          gap: 1,
+                          width: '140px',
+                        }
+                      : { display: 'contents' }
+                  }
+                >
+                  {availableMetrics?.scrape_interval && (
+                    <CloudPulseIntervalSelect
+                      defaultInterval={widgetProp?.time_granularity}
+                      duration={duration}
+                      onIntervalChange={handleIntervalChange}
+                      scrapeInterval={availableMetrics.scrape_interval}
+                    />
+                  )}
+                  {Boolean(
+                    availableMetrics?.available_aggregate_functions?.length
+                  ) && (
+                    <CloudPulseAggregateFunction
+                      availableAggregateFunctions={
+                        availableMetrics!.available_aggregate_functions
+                      }
+                      defaultAggregateFunction={widgetProp?.aggregate_function}
+                      onAggregateFuncChange={handleAggregateFunctionChange}
+                    />
+                  )}
+                </Box>
+                <Box
+                  sx={{
+                    alignItems: 'center',
+                    display: 'flex',
+                    gap: 1,
+                    marginLeft: { sm: 2, xs: 0 },
+                  }}
+                >
                   {flags.aclp?.showWidgetDimensionFilters &&
                     serviceType !== 'inference' && (
                       <CloudPulseDimensionFiltersSelect

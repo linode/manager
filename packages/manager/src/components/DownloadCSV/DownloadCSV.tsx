@@ -17,6 +17,7 @@ interface DownloadCSVProps {
   disabled?: boolean;
   filename: string;
   headers: { key: string; label: string }[];
+  icon?: React.ReactNode;
   iconStyles?: SxProps<Theme>;
   onClick: (() => void) | ((e: React.MouseEvent<HTMLButtonElement>) => void);
   sx?: SxProps<Theme>;
@@ -44,6 +45,7 @@ export const DownloadCSV = ({
   sx,
   text = 'Download CSV',
   disabled,
+  icon,
   iconStyles,
 }: DownloadCSVProps) => {
   const renderButton =
@@ -54,7 +56,7 @@ export const DownloadCSV = ({
         onClick={onClick}
         sx={sx}
       >
-        <DownloadIcon style={iconStyles} />
+        {icon ?? <DownloadIcon style={iconStyles} />}
         {text}
       </LinkButton>
     ) : (

@@ -1,8 +1,6 @@
+import { CollapseAll, ExpandAll } from '@akamai/cds-icons/react';
 import { IconButton } from '@mui/material';
 import * as React from 'react';
-
-import ZoomInMap from 'src/assets/icons/zoomin.svg';
-import ZoomOutMap from 'src/assets/icons/zoomout.svg';
 
 import { CloudPulseTooltip } from '../../shared/CloudPulseTooltip';
 
@@ -32,7 +30,7 @@ export const ZoomIcon = React.memo((props: ZoomIconProperties) => {
             visibility: { lg: 'visible', xs: 'hidden' },
           }}
         >
-          <ZoomOutMap />
+          <CollapseAll height={20} width={20} />
         </IconButton>
       </CloudPulseTooltip>
     );
@@ -54,7 +52,7 @@ export const ZoomIcon = React.memo((props: ZoomIconProperties) => {
           visibility: { lg: 'visible', xs: 'hidden' },
         }}
       >
-        <ZoomInMap />
+        <ExpandAll height={20} width={20} />
       </IconButton>
     </CloudPulseTooltip>
   );
