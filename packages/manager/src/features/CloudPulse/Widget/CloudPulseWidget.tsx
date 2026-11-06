@@ -1,5 +1,5 @@
 import { Font } from '@akamai/cds-tokens';
-import { useProfile, useRegionsQuery } from '@linode/queries';
+import { useProfile, useQueryClient, useRegionsQuery } from '@linode/queries';
 import { Box, Paper, TooltipIcon, Typography } from '@linode/ui';
 import { GridLegacy, Stack } from '@mui/material';
 import { DateTime } from 'luxon';
@@ -18,6 +18,7 @@ import { CloudPulseTooltip } from '../shared/CloudPulseTooltip';
 import {
   generateGraphData,
   getCloudPulseMetricRequest,
+  isInferenceModelArray,
 } from '../Utils/CloudPulseWidgetUtils';
 import {
   AGGREGATE_FUNCTION,
@@ -471,6 +472,8 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
     },
     [setHiddenLegendKeys]
   );
+
+  const queryClient = useQueryClient();
   const {
     data: metricsList,
     error,
@@ -521,6 +524,9 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
   let areas: DataPlot[] = [];
   const variant = widget.chart_type;
   if (!isLoading && metricsList) {
+    const cachedModels = queryClient
+      .getQueryCache()
+      .get('["allInferenceModels"]')?.state.data;
     const generatedData = generateGraphData({
       label: widget.label,
       metricsList,
@@ -531,6 +537,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
       groupBy: [...globalFilterGroupBy, ...(groupBy ?? [])],
       metricLabel: availableMetrics?.label,
       humanizableUnits: flags.aclp?.humanizableUnits ?? [],
+      models: isInferenceModelArray(cachedModels) ? cachedModels : [],
     });
 
     data = generatedData.dimensions;

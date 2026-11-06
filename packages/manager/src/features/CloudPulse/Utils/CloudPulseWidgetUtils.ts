@@ -24,6 +24,7 @@ import type {
   CloudPulseMetricsResponse,
   CloudPulseServiceType,
   DateTimeWithPreset,
+  InferenceModel,
   TimeDuration,
   Widgets,
 } from '@linode/api-v4';
@@ -31,6 +32,20 @@ import type { Theme } from '@mui/material';
 import type { DataSet } from 'src/components/AreaChart/AreaChart';
 import type { DataPlot } from 'src/components/chartTypes';
 import type { MetricsDisplayRow } from 'src/components/LineGraph/MetricsDisplay';
+
+export const isInferenceModelArray = (
+  data: unknown
+): data is InferenceModel[] =>
+  Array.isArray(data) &&
+  data.every(
+    (model: unknown) =>
+      typeof model === 'object' &&
+      model !== null &&
+      'id' in model &&
+      typeof model.id === 'string' &&
+      'label' in model &&
+      typeof model.label === 'string'
+  );
 
 export interface LabelNameOptionsProps {
   /**
@@ -56,6 +71,11 @@ export interface LabelNameOptionsProps {
    * label for the current metric
    */
   metricLabel?: string;
+
+  /**
+   * The inference models to be used for the current metric
+   */
+  models: InferenceModel[];
 
   /**
    * list of CloudPulseResources available
@@ -96,6 +116,11 @@ interface GraphDataOptionsProps {
    * data that will be displayed on graph
    */
   metricsList: CloudPulseMetricsResponse | undefined;
+
+  /**
+   * The inference models to be used for the graph data
+   */
+  models: InferenceModel[];
 
   /**
    * list of CloudPulse resources
@@ -167,9 +192,14 @@ export interface DimensionNameProperties {
    */
   hideMetricName?: boolean;
   /**
+   * models for inference
+   */
+  inferenceModels?: InferenceModel[];
+  /**
    * metric key-value to generate dimension name
    */
   metric: { [label: string]: string };
+
   /**
    * label for the current metric
    */
@@ -223,6 +253,7 @@ export const generateGraphData = (props: GraphDataOptionsProps): GraphData => {
     groupBy,
     metricLabel,
     humanizableUnits: humanizedUnits,
+    models,
   } = props;
   const legendRowsData: MetricsDisplayRow[] = [];
   const dimension: { [timestamp: number]: { [label: string]: null | number } } =
@@ -266,6 +297,7 @@ export const generateGraphData = (props: GraphDataOptionsProps): GraphData => {
           serviceType,
           groupBy,
           metricLabel,
+          models,
         };
         const labelName = getLabelName(labelOptions);
         const data = seriesDataFormatter(transformedData.values, start, end);
@@ -446,6 +478,7 @@ export const getLabelName = (props: LabelNameOptionsProps): string => {
     serviceType,
     groupBy,
     metricLabel,
+    models,
   } = props;
   // aggregated metric, where metric keys will be 0
   if (!Object.keys(metric).length) {
@@ -460,6 +493,7 @@ export const getLabelName = (props: LabelNameOptionsProps): string => {
     serviceType,
     groupBy,
     metricLabel,
+    inferenceModels: models,
   });
 };
 
@@ -476,6 +510,7 @@ export const getDimensionName = (props: DimensionNameProperties): string => {
     serviceType,
     groupBy = [],
     metricLabel = '',
+    inferenceModels = [],
   } = props;
   const labels: string[] = new Array(groupBy.length).fill('');
   Object.entries(metric).forEach(([key, value]) => {
@@ -512,6 +547,18 @@ export const getDimensionName = (props: DimensionNameProperties): string => {
         labels[index] = linodeLabel;
       } else {
         labels.push(linodeLabel);
+      }
+      return;
+    }
+
+    if (serviceType === 'inference' && key === 'model_id') {
+      const model = inferenceModels.find((m) => m.id === value);
+      const modelLabel = model?.label ?? value;
+      const index = groupBy.indexOf('model_id');
+      if (index !== -1) {
+        labels[index] = modelLabel;
+      } else {
+        labels.push(modelLabel);
       }
       return;
     }

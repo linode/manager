@@ -222,6 +222,11 @@ export interface BaseChartProps {
   height?: number;
 
   /**
+   * Keep bar legend icons colored and dim only the text for hidden series.
+   */
+  isNewlegendDisableNeeded?: boolean;
+
+  /**
    * Sets the height of the legend. Overflow scroll if the content exceeds the height.
    */
   legendHeight?: string;

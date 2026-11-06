@@ -704,7 +704,7 @@ export const AI_INFERENCE_CONFIG: Readonly<CloudPulseServiceTypeFilterMap> = {
         type: CloudPulseSelectTypes.dynamic,
         apiV4QueryKey: {
           queryFn: () => getAllInferenceModels(),
-          queryKey: ['all'],
+          queryKey: ['allInferenceModels'],
         },
         priority: 2,
       },
