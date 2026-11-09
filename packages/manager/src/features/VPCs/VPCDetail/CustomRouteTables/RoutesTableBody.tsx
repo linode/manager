@@ -31,6 +31,7 @@ interface Props {
   hasNoCustomRoutes: boolean;
   hasNoMatchingRoutes: boolean;
   loading: boolean;
+  onDeleteRoute: (route: Route) => void;
   routes: Route[];
 }
 
@@ -40,6 +41,7 @@ export const RoutesTableBody = ({
   hasNoMatchingRoutes,
   loading,
   routes,
+  onDeleteRoute,
 }: Props) => {
   const { columnWidths, showDestination, showNexthop, showNexthopType } =
     useRoutesTableColumns();
@@ -50,9 +52,10 @@ export const RoutesTableBody = ({
     // Handle edit route
   };
 
-  const handleDeleteRoute = (_route: Route) => {
-    // Handle delete route
+  const handleDeleteRoute = (route: Route) => {
+    onDeleteRoute(route);
   };
+
   const fullWidthCellStyle = getRoutesTableCellStyle('100%');
 
   if (loading) {

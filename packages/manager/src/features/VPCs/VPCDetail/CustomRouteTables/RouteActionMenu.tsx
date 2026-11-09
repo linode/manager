@@ -71,6 +71,7 @@ export const RouteActionMenu = ({
         data-testid="route-action-menu"
         direction="row"
         spacing={2}
+        wrap="nowrap"
       >
         {actions.map((action) => (
           <Button

@@ -21,11 +21,12 @@ import { VPC_ROUTING_TABLE_ROUTE } from 'src/features/VPCs/constants';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 
+import { DeleteRouteConfirmationDialog } from './DeleteRouteConfirmationDialog';
 import { RoutesTableBody } from './RoutesTableBody';
 import { RoutesTableHead } from './RoutesTableHead';
 import { getFormattedNextHopType } from './utilities';
 
-import type { Filter, NexthopType } from '@linode/api-v4';
+import type { Filter, NexthopType, Route } from '@linode/api-v4';
 import type { SelectOption } from 'src/features/IAM/Shared/types';
 
 const ALL_NEXTHOP_TYPES = 'all';
@@ -58,6 +59,10 @@ export const RoutesTable = ({ routeTableId }: Props) => {
   const [nexthopType, setNexthopType] = React.useState<SelectOption<string>>(
     NEXTHOP_TYPE_OPTIONS[0]
   );
+
+  const [isDeleteRouteDialogOpen, setIsDeleteRouteDialogOpen] =
+    React.useState<boolean>(false);
+  const [selectedRoute, setSelectedRoute] = React.useState<Route | undefined>();
 
   const pagination = usePaginationV2({
     currentRoute: VPC_ROUTING_TABLE_ROUTE,
@@ -130,6 +135,11 @@ export const RoutesTable = ({ routeTableId }: Props) => {
     pagination.handlePageChange(1);
   };
 
+  const handleDeleteRoute = (route: Route) => {
+    setIsDeleteRouteDialogOpen(true);
+    setSelectedRoute(route);
+  };
+
   return (
     <>
       <Box
@@ -200,6 +210,7 @@ export const RoutesTable = ({ routeTableId }: Props) => {
             hasNoCustomRoutes={hasNoCustomRoutes}
             hasNoMatchingRoutes={hasNoMatchingRoutes}
             loading={isRoutesLoading}
+            onDeleteRoute={handleDeleteRoute}
             routes={routes?.data ?? []}
           />
         </TableBody>
@@ -220,6 +231,12 @@ export const RoutesTable = ({ routeTableId }: Props) => {
           style={{ borderBottom: 0 }}
         />
       )}
+      <DeleteRouteConfirmationDialog
+        onClose={() => setIsDeleteRouteDialogOpen(false)}
+        open={isDeleteRouteDialogOpen}
+        route={selectedRoute}
+        routeTableId={routeTableId}
+      />
     </>
   );
 };
