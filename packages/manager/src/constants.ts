@@ -73,9 +73,6 @@ export const SENTRY_URL = import.meta.env.COMPUTE_SENTRY_URL;
 /** Adobe Analytics */
 export const ADOBE_ANALYTICS_URL = import.meta.env.COMPUTE_ADOBE_ANALYTICS_URL;
 
-/** Pendo */
-export const PENDO_API_KEY = import.meta.env.COMPUTE_PENDO_API_KEY;
-
 /** for hard-coding token used for API Requests. Example: "Bearer 1234" */
 export const ACCESS_TOKEN = import.meta.env.COMPUTE_ACCESS_TOKEN;
 
