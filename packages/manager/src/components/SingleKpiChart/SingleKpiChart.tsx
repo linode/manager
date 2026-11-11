@@ -10,6 +10,8 @@ import {
 import React from 'react';
 import { Area, AreaChart, ResponsiveContainer, YAxis } from 'recharts';
 
+import { humanizeLargeData } from '../AreaChart/utils';
+
 type MetricValue = number | string;
 
 export interface ChartData {
@@ -40,10 +42,8 @@ export interface SingleMetricChartProps {
    * The label for the chart, typically describing the metric being displayed (e.g., "CPU Usage").
    */
   label: string;
-  /**
-   * An optional label indicating the period over which the data is aggregated (e.g., "Last 24 Hours"). If not provided, no period label will be displayed.
-   */
-  periodLabel?: string;
+  /** Percentage change relative to the previous period, when available. */
+  percentageChange?: number;
   /**
    * The aggregate value to be displayed prominently in the chart. This is typically a summary statistic (e.g., average, maximum) of the data being visualized.
    */
@@ -53,10 +53,10 @@ export interface SingleMetricChartProps {
 export const SingleKpiChart = ({
   isLoading = false,
   label,
-  periodLabel,
   value,
   chartData,
   error,
+  percentageChange,
 }: SingleMetricChartProps) => {
   if (error || isLoading) {
     return (
@@ -165,34 +165,26 @@ export const SingleKpiChart = ({
           </Typography>
         </Box>
 
-        <Box
-          sx={{
-            width: 'fit-content',
-          }}
-        >
-          <Typography
-            sx={(theme) => ({
-              color: theme.tokens.alias.Content.Text.Primary.Default,
-              font: theme.font.bold,
-              fontSize: Font.FontSize.Xl,
-              letterSpacing: '-0.03em',
-            })}
-          >
-            {value}
-          </Typography>
-        </Box>
-
         <Typography
           sx={(theme) => ({
-            color: theme.tokens.alias.Content.Text.Secondary.Default,
-            font: theme.font.normal,
-            fontSize: Font.FontSize.Xxxs,
-            paddingLeft: '1px',
+            color: theme.tokens.alias.Content.Text.Primary.Default,
+            font: theme.font.bold,
+            fontSize: Font.FontSize.Xl,
+            letterSpacing: '-0.03em',
           })}
-          variant="body1"
         >
-          {periodLabel}
+          {value}
         </Typography>
+        {percentageChange !== undefined && (
+          <Typography
+            sx={(theme) => ({
+              font: theme.font.normal,
+              fontSize: Font.FontSize.Xxxs,
+            })}
+          >
+            {`${percentageChange === 0 ? '' : percentageChange > 0 ? '+' : '-'}${humanizeLargeData(Math.abs(Math.round(percentageChange)))}% vs prior period`}
+          </Typography>
+        )}
 
         {chartData && chartData.length > 0 && (
           <Box

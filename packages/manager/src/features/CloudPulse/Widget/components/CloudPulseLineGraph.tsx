@@ -27,6 +27,7 @@ export const CloudPulseLineGraph = React.memo(
       areas,
       aggregateValue,
       aggregationFunction,
+      isHumanizationNeeded,
       ...rest
     } = props;
 
@@ -88,6 +89,7 @@ export const CloudPulseLineGraph = React.memo(
           <Box display="flex" flexDirection="column" gap={3}>
             <CloudPulseTotal
               aggregationFunction={aggregationFunction}
+              isHumanizationNeeded={isHumanizationNeeded}
               value={
                 aggregateValue === undefined
                   ? undefined

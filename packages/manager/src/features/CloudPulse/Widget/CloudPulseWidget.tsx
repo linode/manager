@@ -44,7 +44,10 @@ import {
   getFilteredDimensions,
   getOrderedAreas,
 } from '../Utils/utils';
-import { isCloudPulseMetricsResponse } from './CloudPulseSingleCellUtils';
+import {
+  isCloudPulseMetricsResponse,
+  isHumanizableUnit,
+} from './CloudPulseSingleCellUtils';
 import { CloudPulseAggregateFunction } from './components/CloudPulseAggregateFunction';
 import { CloudPulseGraphPdfWrapper } from './components/CloudPulseGraphPdfWrapper';
 import { CloudPulseGraphPicker } from './components/CloudPulseGraphPicker';
@@ -874,6 +877,10 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                   : undefined
               }
               height={424}
+              isHumanizationNeeded={isHumanizableUnit(
+                flags.aclp?.humanizableUnits ?? [],
+                currentUnit
+              )}
               legendRows={showNonTableLegend ? undefined : legendRows}
               loading={widgetLoading} // keep loading until we are trying to fetch the refresh token
               onHiddenDataPlotChanges={onHiddenAreasChange}
