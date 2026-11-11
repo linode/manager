@@ -6,7 +6,9 @@ import {
 import type { InferenceUsageRequest, Params } from '@linode/api-v4';
 
 // Shared so the Dashboard route loader can prefetch the exact same query keys.
-export const ENGAGEMENT_API_KEYS_PARAMS: Params = { page: 1, page_size: 1 };
+// `page_size` must be within the API's allowed range (25-500), so request the
+// smallest valid page — only the `results` count is used.
+export const ENGAGEMENT_API_KEYS_PARAMS: Params = { page: 1, page_size: 25 };
 export const ENGAGEMENT_USAGE_REQUEST: InferenceUsageRequest = {
   include_breakdown: false,
   include_time_series: false,
@@ -22,7 +24,7 @@ export const useHasInferenceEngagement = (): {
   hasEngagement: boolean;
   isLoading: boolean;
 } => {
-  // Only the `results` count is needed, so request a single-item page.
+  // Only the `results` count is needed, so request the smallest valid page.
   const {
     data: apiKeys,
     isError: isApiKeysError,

@@ -40,7 +40,7 @@ Object.defineProperty(window, 'sessionStorage', {
 });
 
 // Constants
-const STORAGE_KEY = 'inference_playground_key';
+const STORAGE_KEY = 'inference_playground_key_testuser';
 const TEST_KEY = 'sk-aka-test-key';
 const TEST_KEY_FULL = 'sk-aka-test-key-full';
 const ROTATED_KEY = 'sk-aka-rotated-key';
@@ -80,7 +80,7 @@ beforeEach(() => {
 
 describe('getStoredPlaygroundKey', () => {
   it('returns null when no key is stored', () => {
-    const result = getStoredPlaygroundKey();
+    const result = getStoredPlaygroundKey('testuser');
     expect(result).toBeNull();
   });
 
@@ -88,7 +88,7 @@ describe('getStoredPlaygroundKey', () => {
     const storedKey = createStoredKey();
     mockSessionStorage.setItem(STORAGE_KEY, JSON.stringify(storedKey));
 
-    const result = getStoredPlaygroundKey();
+    const result = getStoredPlaygroundKey('testuser');
     expect(result).toEqual(storedKey);
   });
 
@@ -96,15 +96,31 @@ describe('getStoredPlaygroundKey', () => {
     const storedKey = createStoredKey({ status: 'revoked' });
     mockSessionStorage.setItem(STORAGE_KEY, JSON.stringify(storedKey));
 
-    const result = getStoredPlaygroundKey();
+    const result = getStoredPlaygroundKey('testuser');
     expect(result).toBeNull();
     expect(mockSessionStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("does not return another user's key (per-user storage isolation)", () => {
+    const storedKey = createStoredKey();
+    mockSessionStorage.setItem(
+      'inference_playground_key_otheruser',
+      JSON.stringify(storedKey)
+    );
+
+    // Current user has no key of their own
+    const result = getStoredPlaygroundKey('testuser');
+    expect(result).toBeNull();
+    // The other user's key remains untouched
+    expect(
+      mockSessionStorage.getItem('inference_playground_key_otheruser')
+    ).not.toBeNull();
   });
 
   it('returns null and clears storage when JSON is invalid', () => {
     mockSessionStorage.setItem(STORAGE_KEY, 'invalid-json');
 
-    const result = getStoredPlaygroundKey();
+    const result = getStoredPlaygroundKey('testuser');
     expect(result).toBeNull();
     expect(mockSessionStorage.getItem(STORAGE_KEY)).toBeNull();
   });
@@ -116,7 +132,7 @@ describe('getStoredPlaygroundKey', () => {
     });
     mockSessionStorage.setItem(STORAGE_KEY, JSON.stringify(expiredKey));
 
-    const result = getStoredPlaygroundKey();
+    const result = getStoredPlaygroundKey('testuser');
     expect(result).toEqual(expiredKey);
   });
 });
@@ -127,7 +143,7 @@ describe('getStoredPlaygroundKey', () => {
 
 describe('storePlaygroundKey', () => {
   it('stores the key in session storage', () => {
-    storePlaygroundKey(mockKeyResponse);
+    storePlaygroundKey(mockKeyResponse, 'testuser');
 
     const stored = mockSessionStorage.getItem(STORAGE_KEY);
     expect(stored).not.toBeNull();
@@ -150,7 +166,7 @@ describe('clearStoredPlaygroundKey', () => {
   it('removes the key from session storage', () => {
     mockSessionStorage.setItem(STORAGE_KEY, JSON.stringify({ key: 'test' }));
 
-    clearStoredPlaygroundKey();
+    clearStoredPlaygroundKey('testuser');
 
     expect(mockSessionStorage.getItem(STORAGE_KEY)).toBeNull();
   });
@@ -199,7 +215,7 @@ describe('rotatePlaygroundKey', () => {
     };
     vi.mocked(updateApiKey).mockResolvedValue(rotatedResponse);
 
-    const result = await rotatePlaygroundKey(123);
+    const result = await rotatePlaygroundKey(123, 'testuser');
 
     expect(updateApiKey).toHaveBeenCalledWith(123, {});
     expect(result).toEqual(rotatedResponse);
@@ -212,7 +228,7 @@ describe('rotatePlaygroundKey', () => {
     };
     vi.mocked(updateApiKey).mockResolvedValue(rotatedResponse);
 
-    await rotatePlaygroundKey(123);
+    await rotatePlaygroundKey(123, 'testuser');
 
     const stored = mockSessionStorage.getItem(STORAGE_KEY);
     expect(stored).not.toBeNull();
