@@ -6,6 +6,7 @@ import React from 'react';
 import { alertFactory } from 'src/factories';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
+import { CUI_NAVIGATE_EVENT } from '../../Utils/shellNavigate';
 import { AlertReusableComponent } from './AlertReusableComponent';
 
 const mockQuery = vi.hoisted(() => ({
@@ -91,10 +92,18 @@ mockQuery.useLinodeQuery.mockReturnValue({
 
 describe('Alert Resuable Component for contextual view', () => {
   it('Should go to alerts definition page on clicking manage alerts button', async () => {
-    const { getByTestId, router } = renderWithTheme(component);
+    const handler = vi.fn();
+    window.addEventListener(CUI_NAVIGATE_EVENT, handler);
+
+    const { getByTestId, unmount } = renderWithTheme(component);
     await userEvent.click(getByTestId('manage-alerts'));
 
-    expect(router.state.location.pathname).toBe('/alerts/definitions');
+    expect(handler.mock.calls.at(-1)?.[0].detail).toEqual({
+      url: '/alerts/definitions',
+    });
+    unmount();
+
+    window.removeEventListener(CUI_NAVIGATE_EVENT, handler);
   });
 
   it('Should filter alerts based on search text', async () => {

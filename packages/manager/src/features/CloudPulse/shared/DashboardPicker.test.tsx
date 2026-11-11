@@ -5,6 +5,7 @@ import React from 'react';
 import { dashboardFactory } from 'src/factories';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
+import { CUI_NAVIGATE_EVENT } from '../Utils/shellNavigate';
 import { DashboardPicker } from './DashboardPicker';
 
 import type { DashboardPickerPanelProps } from './DashboardPickerPanel';
@@ -79,6 +80,30 @@ describe('DashboardPicker', () => {
       'data-pendo-id',
       'cloudpulse-dashboard-picker-monitor-all-services'
     );
+  });
+
+  it('uses shell navigation to monitor all services', async () => {
+    const handler = vi.fn();
+    window.addEventListener(CUI_NAVIGATE_EVENT, handler);
+    const user = userEvent.setup();
+
+    renderWithTheme(
+      <DashboardPicker
+        isContextualView
+        onChange={mockOnChange}
+        options={[]}
+        serviceTypeMap={serviceTypeMap}
+        value={null}
+      />
+    );
+
+    await user.click(screen.getByText('Monitor all services'));
+
+    expect(handler.mock.calls.at(-1)?.[0].detail).toEqual({
+      url: '/metrics',
+    });
+
+    window.removeEventListener(CUI_NAVIGATE_EVENT, handler);
   });
 
   it('renders selected trigger text when a dashboard is selected', () => {

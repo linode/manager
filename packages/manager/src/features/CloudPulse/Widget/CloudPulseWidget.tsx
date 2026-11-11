@@ -766,7 +766,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                     alignItems: 'center',
                     display: 'flex',
                     gap: 1,
-                    marginLeft: { sm: 2, xs: 0 },
+                    marginLeft: { sm: 1, xs: 0 },
                   }}
                 >
                   {flags.aclp?.showWidgetDimensionFilters &&
