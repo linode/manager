@@ -1,5 +1,5 @@
 import { Box, Stack } from '@linode/ui';
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { FOOTER_HEIGHT } from 'src/features/Footer';
 
@@ -8,14 +8,17 @@ import { ModelFilter } from './ModelFilter/ModelFilter';
 // import { INFERENCE_MODEL_STUBS } from './modelLibrary.supplementary-EXTRA';
 import {
   applyModelFilters,
+  getContextTickValues,
   getInputModes,
   getLanguages,
   getOutputModes,
+  getParameterTickValues,
   getProviders,
   getUseCaseTags,
   mergeInferenceModel,
 } from './modelLibraryUtils';
 import { ModelList } from './ModelList';
+import { useResponsiveTickCount } from './useResponsiveTickCount';
 
 import type { ModelFilterState } from './modelLibrary.types';
 
@@ -40,12 +43,19 @@ export const ModelLibrary = () => {
   const { isModelsLoading, models: rawModels } = useInferencePlatform();
   const filterContainerRef = useRef<HTMLDivElement | null>(null);
   const listContainerRef = useRef<HTMLDivElement | null>(null);
+  const sliderWidthRef = useRef<HTMLDivElement | null>(null);
 
-  const inferenceModels = [
-    ...rawModels,
-    // ...INFERENCE_MODEL_STUBS.filter((s) => !apiIds.has(s.id)),
-  ];
-  const models = inferenceModels.map(mergeInferenceModel);
+  const inferenceModels = useMemo(
+    () => [
+      ...rawModels,
+      // ...INFERENCE_MODEL_STUBS.filter((s) => !apiIds.has(s.id)),
+    ],
+    [rawModels]
+  );
+  const models = useMemo(
+    () => inferenceModels.map(mergeInferenceModel),
+    [inferenceModels]
+  );
   const [filterState, setFilterState] =
     useState<ModelFilterState>(DEFAULT_FILTER_STATE);
   const [modelListHeight, setModelListHeight] = useState<number>(320);
@@ -60,6 +70,16 @@ export const ModelLibrary = () => {
   const inputModes = getInputModes(models);
   const outputModes = getOutputModes(models);
   const useCaseTags = getUseCaseTags(models);
+  // Slider ticks derive from the current model set and rendered slider width.
+  const tickCount = useResponsiveTickCount(sliderWidthRef);
+  const parameterValues = useMemo(
+    () => getParameterTickValues(models, tickCount),
+    [models, tickCount]
+  );
+  const contextValues = useMemo(
+    () => getContextTickValues(models, tickCount),
+    [models, tickCount]
+  );
 
   useLayoutEffect(() => {
     const updateModelListHeight = () => {
@@ -115,12 +135,15 @@ export const ModelLibrary = () => {
     <Stack gap={2} ref={listContainerRef} sx={{ pt: 1 }}>
       <Box ref={filterContainerRef}>
         <ModelFilter
+          contextValues={contextValues}
           filterState={filterState}
           inputModes={inputModes}
           languages={languages}
           onFilterChange={handleFilterChange}
           outputModes={outputModes}
+          parameterValues={parameterValues}
           providers={providers}
+          sliderWidthRef={sliderWidthRef}
           useCaseTags={useCaseTags}
         />
       </Box>

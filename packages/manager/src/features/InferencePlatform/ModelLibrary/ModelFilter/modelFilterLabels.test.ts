@@ -15,7 +15,7 @@ describe('formatParamLabel', () => {
   });
 
   it('returns a formatted range when only the min differs from default', () => {
-    expect(formatParamLabel(6, PARAM_MAX)).toBe(`6B – ${PARAM_MAX}B`);
+    expect(formatParamLabel(6, PARAM_MAX)).toBe(`6B – 1T`);
   });
 
   it('returns a formatted range when only the max differs from default', () => {

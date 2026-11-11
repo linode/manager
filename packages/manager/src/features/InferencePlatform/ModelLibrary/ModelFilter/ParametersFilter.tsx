@@ -1,54 +1,71 @@
 import { Box, Typography } from '@linode/ui';
 import React from 'react';
 
+import { PARAMETERS_MIN_FLOOR } from '../modelLibraryUtils';
 import { FilterSlider } from './FilterSlider';
 
 import type { ModelFilterState } from '../modelLibrary.types';
 
-// Real parameter values at each evenly-spaced tick position
-const PARAM_REAL_VALUES = [1, 6, 25, 50, 75, 100, 1000];
+// Static fallback ticks used before model data is available; also backs the
+// exported PARAM_MIN/PARAM_MAX constants consumed elsewhere.
+const PARAM_FALLBACK_VALUES = [1, 6, 25, 50, 75, 100, 1000];
 
-// Index-based marks so MUI spaces ticks evenly regardless of value gaps
-export const PARAM_MARKS = PARAM_REAL_VALUES.map((v, i) => ({
-  label: `${v}B`,
-  value: i,
-}));
+export const PARAM_MIN = PARAM_FALLBACK_VALUES[0];
+export const PARAM_MAX =
+  PARAM_FALLBACK_VALUES[PARAM_FALLBACK_VALUES.length - 1];
 
-const PARAM_IDX_MIN = 0;
-const PARAM_IDX_MAX = PARAM_MARKS.length - 1;
-
-export const PARAM_MIN = PARAM_REAL_VALUES[0];
-export const PARAM_MAX = PARAM_REAL_VALUES[PARAM_IDX_MAX];
-
-/** Map an index to its real B value. */
-const indexToValue = (idx: number): number =>
-  PARAM_REAL_VALUES[idx] ?? PARAM_MAX;
-
-/** Map a real B value to its index. */
-const valueToIndex = (val: number): number => {
-  const idx = PARAM_REAL_VALUES.indexOf(val);
-  return idx >= 0 ? idx : PARAM_IDX_MAX;
-};
+/** Format a parameter tick (billions) as e.g. "128B" or "2.8T". */
+const formatParamTick = (v: number): string =>
+  v >= 1000 ? `${(v / 1000).toFixed(1).replace(/\.0$/, '')}T` : `${v}B`;
 
 export function formatParamLabel(min: number, max: number): string {
   if (min === PARAM_MIN && max === PARAM_MAX) return 'All sizes';
-  return `${min}B – ${max}B`;
+  return `${formatParamTick(min)} – ${formatParamTick(max)}`;
 }
 
 interface ParametersFilterProps {
   maxParametersB: null | number;
   minParametersB: number;
   onFilterChange: (next: Partial<ModelFilterState>) => void;
+  /** Log-spaced, data-driven tick values (ascending billions). */
+  parameterValues?: number[];
 }
 
 export const ParametersFilter = ({
   maxParametersB,
   minParametersB,
   onFilterChange,
+  parameterValues,
 }: ParametersFilterProps) => {
+  const values =
+    parameterValues && parameterValues.length > 1
+      ? parameterValues
+      : PARAM_FALLBACK_VALUES;
+  const idxMax = values.length - 1;
+  const rangeMin = values[0];
+
+  const marks = values.map((v, i) => ({
+    label: formatParamTick(v),
+    value: i,
+  }));
+
+  // Index of the tick whose value is closest to the given B value.
+  const nearestIndex = (val: number): number => {
+    let best = 0;
+    let bestDiff = Infinity;
+    values.forEach((v, i) => {
+      const diff = Math.abs(v - val);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        best = i;
+      }
+    });
+    return best;
+  };
+
   const sliderIndices: [number, number] = [
-    valueToIndex(minParametersB),
-    valueToIndex(maxParametersB ?? PARAM_MAX),
+    minParametersB <= rangeMin ? 0 : nearestIndex(minParametersB),
+    maxParametersB === null ? idxMax : nearestIndex(maxParametersB),
   ];
 
   const handleSliderChange = (
@@ -65,21 +82,19 @@ export const ParametersFilter = ({
       maxIdx = Math.max(maxIdx, minIdx + MIN_DISTANCE);
     }
 
-    const min = indexToValue(minIdx);
-    const max = indexToValue(maxIdx);
     onFilterChange({
-      maxParametersB: max === PARAM_MAX ? null : max,
-      minParametersB: min,
+      maxParametersB: maxIdx === idxMax ? null : values[maxIdx],
+      minParametersB: minIdx === 0 ? PARAMETERS_MIN_FLOOR : values[minIdx],
     });
   };
 
   return (
     <Box
-      sx={(theme) => ({
-        flex: '1 1 35%',
+      sx={{
+        flex: '1 1 37.3%',
         minWidth: 0,
         paddingRight: 1,
-      })}
+      }}
     >
       <Typography
         sx={(theme) => ({
@@ -95,11 +110,11 @@ export const ParametersFilter = ({
       </Typography>
 
       <FilterSlider
-        marks={PARAM_MARKS}
-        max={PARAM_IDX_MAX}
-        min={PARAM_IDX_MIN}
+        marks={marks}
+        max={idxMax}
+        min={0}
         onChange={handleSliderChange}
-        scale={indexToValue}
+        scale={(idx) => values[Math.round(idx)] ?? values[idxMax]}
         type="parameters"
         value={sliderIndices}
       />
