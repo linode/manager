@@ -59,6 +59,7 @@ const options: { flag: keyof Flags; label: string }[] = [
   { flag: 'nodebalancerVpc', label: 'NodeBalancer-VPC Integration' },
   { flag: 'premiumNodebalancer', label: 'Premium Nodebalancer' },
   { flag: 'passwordlessLinodes', label: 'PasswordLess Linodes' },
+  { flag: 'patTokenExpiryChanges', label: 'PAT Token Expiry Changes' },
   {
     flag: 'placementGroupPolicyUpdate',
     label: 'Placement Group Policy Update',

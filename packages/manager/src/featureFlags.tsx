@@ -231,6 +231,12 @@ interface LimitsEvolution {
   requestForIncreaseDisabledForInternalAccountsOnly: boolean;
 }
 
+interface PATTokenExpiryChanges {
+  enabled: boolean;
+  message: string;
+  showNotification: boolean;
+}
+
 interface MTC {
   /**
    * Whether the MTC feature is enabled.
@@ -354,6 +360,7 @@ export interface Flags {
   objectStorageRegionsApiEndpoint: boolean;
   objectStorageSummaryPageLinks: boolean;
   passwordlessLinodes: boolean;
+  patTokenExpiryChanges: PATTokenExpiryChanges;
   placementGroupPolicyUpdate: boolean;
   premiumNodebalancer: boolean;
   privateImageSharing: boolean;

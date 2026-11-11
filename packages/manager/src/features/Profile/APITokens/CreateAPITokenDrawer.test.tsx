@@ -40,6 +40,14 @@ beforeEach(() => {
 const MAX_VALIDITY_WARNING =
   "Personal access token's maximum validity is 3 months. Default expiry is 3 months.";
 
+const enabledFlags = {
+  patTokenExpiryChanges: {
+    enabled: true,
+    message: MAX_VALIDITY_WARNING,
+    showNotification: true,
+  },
+};
+
 const props = {
   onClose: vi.fn(),
   open: true,
@@ -157,21 +165,39 @@ describe('Create API Token Drawer', () => {
 
     it('should show the max validity warning', () => {
       const { getByText } = renderWithTheme(
-        <CreateAPITokenDrawer {...props} />
+        <CreateAPITokenDrawer {...props} />,
+        { flags: enabledFlags }
       );
       expect(getByText(MAX_VALIDITY_WARNING)).toBeVisible();
     });
 
+    it('should not show the warning when showNotification is false', () => {
+      const { queryByText } = renderWithTheme(
+        <CreateAPITokenDrawer {...props} />,
+        {
+          flags: {
+            patTokenExpiryChanges: {
+              ...enabledFlags.patTokenExpiryChanges,
+              showNotification: false,
+            },
+          },
+        }
+      );
+      expect(queryByText(MAX_VALIDITY_WARNING)).not.toBeInTheDocument();
+    });
+
     it('should default to 3 months', () => {
       const { getAllByRole } = renderWithTheme(
-        <CreateAPITokenDrawer {...props} />
+        <CreateAPITokenDrawer {...props} />,
+        { flags: enabledFlags }
       );
       expect(getAllByRole('combobox')[0]).toHaveDisplayValue('In 3 months');
     });
 
     it('should not offer the 6 months and Never options', async () => {
       const { getAllByRole } = renderWithTheme(
-        <CreateAPITokenDrawer {...props} />
+        <CreateAPITokenDrawer {...props} />,
+        { flags: enabledFlags }
       );
 
       await userEvent.click(getAllByRole('combobox')[0]);
@@ -180,6 +206,43 @@ describe('Create API Token Drawer', () => {
         'In 3 months',
         'In 1 month',
       ]);
+    });
+
+    it('should keep the default expiry options and hide the warning when the flag is disabled', async () => {
+      const { getAllByRole, queryByText } = renderWithTheme(
+        <CreateAPITokenDrawer {...props} />,
+        {
+          flags: {
+            patTokenExpiryChanges: {
+              ...enabledFlags.patTokenExpiryChanges,
+              showNotification: false,
+              enabled: false,
+            },
+          },
+        }
+      );
+
+      expect(queryByText(MAX_VALIDITY_WARNING)).not.toBeInTheDocument();
+      expect(getAllByRole('combobox')[0]).toHaveDisplayValue('In 6 months');
+
+      await userEvent.click(getAllByRole('combobox')[0]);
+      expect(getAllByRole('option').map((o) => o.textContent)).toEqual([
+        'In 6 months',
+        'In 3 months',
+        'In 1 month',
+        'Never',
+      ]);
+    });
+  });
+
+  describe('Expiry for non-Akamai accounts with the flag enabled', () => {
+    it('should keep the default expiry options and hide the warning', () => {
+      const { getAllByRole, queryByText } = renderWithTheme(
+        <CreateAPITokenDrawer {...props} />,
+        { flags: enabledFlags }
+      );
+      expect(queryByText(MAX_VALIDITY_WARNING)).not.toBeInTheDocument();
+      expect(getAllByRole('combobox')[0]).toHaveDisplayValue('In 6 months');
     });
   });
 

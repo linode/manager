@@ -24,6 +24,7 @@ import { TableRow } from 'src/components/TableRow';
 import { ISO_DATETIME_NO_TZ_FORMAT } from 'src/constants';
 import { useIsInferencePlatformEnabled } from 'src/features/InferencePlatform/utils';
 import { VPC_READ_ONLY_TOOLTIP } from 'src/features/VPCs/constants';
+import { useFlags } from 'src/hooks/useFlags';
 import { useIsAkamaiAccount } from 'src/hooks/useIsAkamaiAccount';
 import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 import { useRestrictedGlobalGrantCheck } from 'src/hooks/useRestrictedGlobalGrantCheck';
@@ -49,8 +50,8 @@ import type { Permission } from './utils';
 
 type Expiry = [string, string];
 
-export const genExpiryTups = (isAkamaiAccount = false): Expiry[] => {
-  if (isAkamaiAccount) {
+export const genExpiryTups = (hasRestrictedExpiry = false): Expiry[] => {
+  if (hasRestrictedExpiry) {
     // Internal accounts: max and default expiry is 3 months, no "Never".
     return [
       [
@@ -120,7 +121,10 @@ interface Props {
 
 export const CreateAPITokenDrawer = (props: Props) => {
   const { isAkamaiAccount } = useIsAkamaiAccount();
-  const expiryTups = genExpiryTups(isAkamaiAccount);
+  const { patTokenExpiryChanges } = useFlags();
+  const hasRestrictedExpiry =
+    isAkamaiAccount && Boolean(patTokenExpiryChanges?.enabled);
+  const expiryTups = genExpiryTups(hasRestrictedExpiry);
   const { onClose, open, showSecret } = props;
 
   const initialValues = {
@@ -289,12 +293,11 @@ export const CreateAPITokenDrawer = (props: Props) => {
 
   return (
     <Drawer onClose={onClose} open={open} title="Add Personal Access Token">
-      {isAkamaiAccount && (
-        <Notice
-          text="Personal access token's maximum validity is 3 months. Default expiry is 3 months."
-          variant="warning"
-        />
-      )}
+      {isAkamaiAccount &&
+        patTokenExpiryChanges?.showNotification &&
+        patTokenExpiryChanges.message && (
+          <Notice text={patTokenExpiryChanges.message} variant="warning" />
+        )}
       {errorMap.none && <Notice text={errorMap.none} variant="error" />}
       <TextField
         errorText={errorMap.label}
