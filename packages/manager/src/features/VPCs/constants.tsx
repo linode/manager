@@ -121,3 +121,7 @@ export const REMOVABLE_SELECTIONS_LINODES_TABLE_HEADERS = [
   'VPC IPv4',
   'VPC IPv4 Ranges',
 ];
+
+// Error state text constants
+export const ERROR_STATE_TITLE = 'An unexpected error occurred.';
+export const ERROR_STATE_TEXT = 'Refresh the page or try again later.';

@@ -1,15 +1,15 @@
 import * as React from 'react';
 
 /**
- * Pixel widths — must stay aligned with `@linode/ui` `foundations/breakpoints`.
- * TODO: import from @akamai/compute-ui when available.
+ * Pixel widths — must stay aligned with Compute UI `foundations/breakpoints`.
+ * TODO: import from CUI or CDS if/when available.
  */
 export const THEME_BREAKPOINT_PX = {
-  xs: 0,
-  sm: 600,
-  md: 960,
   lg: 1280,
+  md: 960,
+  sm: 600,
   xl: 1920,
+  xs: 0,
 } as const;
 
 export type ThemeBreakpoint = keyof typeof THEME_BREAKPOINT_PX;
@@ -26,7 +26,6 @@ const getMediaQuery = (
     return `(min-width: ${px}px)`;
   }
 
-  // "down" = strictly below this breakpoint’s min width (same idea as MUI `breakpoints.down`)
   if (px <= 0) {
     return '(max-width: -1px)';
   }
@@ -34,10 +33,40 @@ const getMediaQuery = (
   return `(max-width: ${px - 1}px)`;
 };
 
-/**
- * Subscribes to a single viewport query derived from breakpoint widths.
- * Re-renders when the query’s `matches` value changes.
- */
+const BREAKPOINT_ORDER: readonly ThemeBreakpoint[] = [
+  'xs',
+  'sm',
+  'md',
+  'lg',
+  'xl',
+];
+
+export const getActiveBreakpointIndex = (): number => {
+  if (typeof window === 'undefined') {
+    return 0;
+  }
+  let index = 0;
+  for (let i = 0; i < BREAKPOINT_ORDER.length; i++) {
+    if (window.innerWidth >= THEME_BREAKPOINT_PX[BREAKPOINT_ORDER[i]]) {
+      index = i;
+    }
+  }
+  return index;
+};
+
+export const useActiveBreakpointIndex = (): number =>
+  React.useSyncExternalStore(
+    (onStoreChange) => {
+      if (typeof window === 'undefined') {
+        return () => undefined;
+      }
+      window.addEventListener('resize', onStoreChange);
+      return () => window.removeEventListener('resize', onStoreChange);
+    },
+    getActiveBreakpointIndex,
+    () => 0
+  );
+
 export const useBreakpoint = (
   direction: BreakpointDirection,
   breakpoint: ThemeBreakpoint
@@ -47,7 +76,7 @@ export const useBreakpoint = (
   return React.useSyncExternalStore(
     (onStoreChange) => {
       if (typeof window === 'undefined') {
-        return () => {};
+        return () => undefined;
       }
 
       const mq = window.matchMedia(query);

@@ -10,8 +10,8 @@ const queryMocks = vi.hoisted(() => ({
   useBreakpoint: vi.fn().mockReturnValue(true),
 }));
 
-vi.mock('src/features/IAM/hooks/useBreakpoint', async () => ({
-  ...(await vi.importActual('src/features/IAM/hooks/useBreakpoint')),
+vi.mock('src/features/VPCs/hooks/useBreakpoint', async () => ({
+  ...(await vi.importActual('src/features/VPCs/hooks/useBreakpoint')),
   useBreakpoint: queryMocks.useBreakpoint,
 }));
 
@@ -46,7 +46,7 @@ describe('RouteActionMenu', () => {
 
     expect(screen.getByLabelText('Edit Route')).toBeInTheDocument();
     expect(screen.getByLabelText('Delete Route')).toBeInTheDocument();
-    expect(screen.queryByTestId('route-action-menu')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('route-action-menu')).toBeInTheDocument();
   });
 
   it('calls the handlers with the route when buttons are clicked', () => {

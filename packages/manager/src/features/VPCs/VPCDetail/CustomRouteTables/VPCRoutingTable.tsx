@@ -1,8 +1,8 @@
 import { useGetRoutesQuery, useVPCQuery } from '@linode/queries';
 import * as React from 'react';
 
-import { CircleProgress } from 'src/features/IAM/Shared/CircleProgress/CircleProgress';
-import { ErrorState } from 'src/features/IAM/Shared/ErrorState/ErrorState';
+import { CircleProgress } from 'src/features/VPCs/components/CircleProgress/CircleProgress';
+import { ErrorState } from 'src/features/VPCs/components/ErrorState/ErrorState';
 
 import { RoutesTable } from './RoutesTable';
 

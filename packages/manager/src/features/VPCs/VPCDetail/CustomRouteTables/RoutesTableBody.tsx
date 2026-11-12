@@ -12,9 +12,9 @@ import {
 import { Spacing } from '@akamai/cds-tokens';
 import React from 'react';
 
-import { useHasTableStripingEnabled } from 'src/features/IAM/hooks/useHasTableStripingEnabled';
-import { CircleProgress } from 'src/features/IAM/Shared/CircleProgress/CircleProgress';
-import globalStyles from 'src/features/IAM/Shared/global.module.css';
+import { CircleProgress } from 'src/features/VPCs/components/CircleProgress/CircleProgress';
+import globalStyles from 'src/features/VPCs/components/global.module.css';
+import { useHasTableStripingEnabled } from 'src/features/VPCs/hooks/useHasTableStripingEnabled';
 
 import { NexthopCell } from './NexthopCell';
 import { RouteActionMenu } from './RouteActionMenu';
@@ -45,7 +45,6 @@ export const RoutesTableBody = ({
 }: Props) => {
   const { columnWidths, showDestination, showNexthop, showNexthopType } =
     useRoutesTableColumns();
-  // TODO: Add this hook to VPC from IAM
   const hasTableStripingEnabled = useHasTableStripingEnabled();
 
   const handleEditRoute = (_route: Route) => {
@@ -65,7 +64,6 @@ export const RoutesTableBody = ({
         data-testid="table-row-loading"
       >
         <TableCell style={fullWidthCellStyle}>
-          {/* TODO: Add this component to VPC from IAM */}
           <CircleProgress size="medium" />
         </TableCell>
       </TableRow>
@@ -151,7 +149,6 @@ export const RoutesTableBody = ({
               <NexthopCell route={route} />
             </TableCell>
           )}
-          {/* TODO: Add globalStyles to VPC from IAM */}
           <TableCell
             className={globalStyles.actionsCell}
             style={getRoutesTableCellStyle(columnWidths.actions)}

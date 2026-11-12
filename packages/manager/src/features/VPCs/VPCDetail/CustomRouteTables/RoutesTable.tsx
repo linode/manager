@@ -13,11 +13,11 @@ import { Spacing } from '@akamai/cds-tokens';
 import { useGetRoutesQuery, useVPCQuery } from '@linode/queries';
 import * as React from 'react';
 
-import { useBreakpoint } from 'src/features/IAM/hooks/useBreakpoint';
-import { Box } from 'src/features/IAM/Shared/Box/Box';
-import { DebouncedSearchField } from 'src/features/IAM/Shared/DebouncedSearchField/DebouncedSearchField';
-import globalStyles from 'src/features/IAM/Shared/global.module.css';
+import { Box } from 'src/features/VPCs/components/Box/Box';
+import { DebouncedSearchField } from 'src/features/VPCs/components/DebouncedSearchField/DebouncedSearchField';
+import globalStyles from 'src/features/VPCs/components/global.module.css';
 import { VPC_ROUTING_TABLE_ROUTE } from 'src/features/VPCs/constants';
+import { useBreakpoint } from 'src/features/VPCs/hooks/useBreakpoint';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 
@@ -28,7 +28,6 @@ import { RoutesTableHead } from './RoutesTableHead';
 import { getFormattedNextHopType } from './utilities';
 
 import type { Filter, NexthopType, Route } from '@linode/api-v4';
-import type { SelectOption } from 'src/features/IAM/Shared/types';
 
 const ALL_NEXTHOP_TYPES = 'all';
 
@@ -39,6 +38,8 @@ const NEXTHOP_TYPES: NexthopType[] = [
   'local',
   'vpn_gateway_id',
 ];
+
+type SelectOption<T = number | string> = { label: string; value: T };
 
 const NEXTHOP_TYPE_OPTIONS: SelectOption<string>[] = [
   { label: 'All', value: ALL_NEXTHOP_TYPES },
@@ -162,7 +163,6 @@ export const RoutesTable = ({ routeTableId, vpcId }: Props) => {
             labelPosition="top"
             style={{ padding: 0, width: isSMUp ? undefined : '100%' }}
           >
-            {/* TODO: Add globalStyles to VPC from IAM */}
             <FormLabel
               className={globalStyles.visuallyHidden}
               htmlFor="filter-routes"
@@ -170,7 +170,6 @@ export const RoutesTable = ({ routeTableId, vpcId }: Props) => {
             >
               Search Routes
             </FormLabel>
-            {/* TODO: Add DebouncedSearchField to VPC from IAM */}
             <DebouncedSearchField
               id="filter-routes"
               onSearch={handleSearch}

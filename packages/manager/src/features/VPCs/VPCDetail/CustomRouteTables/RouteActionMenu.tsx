@@ -8,8 +8,8 @@ import {
 import { Spacing } from '@akamai/cds-tokens';
 import React from 'react';
 
-import { useBreakpoint } from 'src/features/IAM/hooks/useBreakpoint';
-import { Box } from 'src/features/IAM/Shared/Box/Box';
+import { Box } from 'src/features/VPCs/components/Box/Box';
+import { useBreakpoint } from 'src/features/VPCs/hooks/useBreakpoint';
 
 import type { Route } from '@linode/api-v4';
 
@@ -65,7 +65,6 @@ export const RouteActionMenu = ({
 
   if (isSMUp) {
     return (
-      // TODO: Add to VPC Box component aria-label and data-testid for better accessibility and testing
       <Box
         aria-label={`Action menu for route ${route.label}`}
         data-testid="route-action-menu"

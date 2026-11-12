@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 
-import { useBreakpoint } from 'src/features/IAM/hooks/useBreakpoint';
-
+import { useBreakpoint } from '../../hooks/useBreakpoint';
 export interface RoutesTableColumnWidths {
   actions: string;
   destination: string;
@@ -57,7 +56,6 @@ export const getRoutesTableColumnWidths = ({
 };
 
 export const useRoutesTableColumns = () => {
-  // TODO: Add this hook to VPC from IAM
   const isSMUp = useBreakpoint('up', 'sm');
   const isMDUp = useBreakpoint('up', 'md');
 

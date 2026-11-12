@@ -38,6 +38,7 @@ export const getNexthopField = (
     return { text: label, url };
   }
 
+  // TODO: UIE-13588 - verify VPN gateway link
   if (nexthopType === 'vpn_gateway_id' && nexthop !== null) {
     const url = `/vpn-gateways/${nexthop}`;
     return { text: label, url };
