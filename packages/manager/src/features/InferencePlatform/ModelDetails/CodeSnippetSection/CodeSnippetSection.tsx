@@ -1,13 +1,15 @@
 import React from 'react';
 
 import { Link } from 'src/components/Link';
-import { CodeSnippetBrowser } from 'src/features/InferencePlatform/components/CodeSnippetBrowser';
+import {
+  CodeSnippetBrowser,
+  INFERENCE_BASE_URL_PLACEHOLDER,
+} from 'src/features/InferencePlatform/components/CodeSnippetBrowser';
 
 import { Box, Paper, Typography } from '../../components';
 import styles from './CodeSnippetSection.module.css';
 
 interface CodeSnippetSectionProps {
-  /** Model ID from the route, interpolated into each snippet. */
   modelId: string;
 }
 
@@ -26,29 +28,28 @@ const tabRightBorderWidthByIndex = {
 };
 
 const buildSnippets = (modelId: string): Record<string, string> => ({
-  curl: `curl -X POST "https://api.akamai-inference.com/v1/chat/completions" \\
-  -H "Authorization: Bearer \${AKAMAI_API_KEY}" \\
-  -H "Content-Type: application/json" \\
-  -d '{"model":"${modelId}","messages":[{"role":"user","content":"Write a release note summary."}]}'`,
+  curl: `curl -X POST "${INFERENCE_BASE_URL_PLACEHOLDER}/chat/completions" \\
+    -H "Authorization: Bearer \${AKAMAI_API_KEY}" \\
+    -H "Content-Type: application/json" \\
+    -d '{"model": "${modelId}", "messages": [{"role": "user", "content": "Write a release note summary."}]}'`,
   python: `import os
-
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://api.akamai-inference.com/v1",
+    base_url="${INFERENCE_BASE_URL_PLACEHOLDER}",
     api_key=os.environ["AKAMAI_API_KEY"],
 )
 
 response = client.chat.completions.create(
     model="${modelId}",
-    messages=[{"role": "user", "content": "Write a release note summary."}],
+    messages=[{"role": "user", "content": "Write a release note summary."}]
 )
 
 print(response.choices[0].message.content)`,
   typescript: `import OpenAI from "openai";
 
 const client = new OpenAI({
-  baseURL: "https://api.akamai-inference.com/v1",
+  baseURL: "${INFERENCE_BASE_URL_PLACEHOLDER}",
   apiKey: process.env.AKAMAI_API_KEY,
 });
 
@@ -60,14 +61,6 @@ const response = await client.chat.completions.create({
 console.log(response.choices[0].message.content);`,
 });
 
-/**
- * 4 — CodeSnippetSection
- *
- * Re-uses `CodeSnippetBrowser` (the same component the Dashboard's
- * QuickstartSection wraps). The snippets are built with the model ID from the
- * route so each language sample references the correct model, and VIEW MORE is
- * enabled so long snippets collapse.
- */
 export const CodeSnippetSection = ({ modelId }: CodeSnippetSectionProps) => {
   const snippets = React.useMemo(
     () => buildSnippets(modelId || 'model-id'),

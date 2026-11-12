@@ -12,6 +12,21 @@
 const INFERENCE_BASE_URL = import.meta.env.COMPUTE_INFERENCE_BASE_URL;
 
 /**
+ * Placeholder that code snippets can include wherever the inference API base
+ * URL belongs. `CodeSnippetBrowser` replaces it with the environment's URL.
+ */
+export const INFERENCE_BASE_URL_PLACEHOLDER = '{{INFERENCE_BASE_URL}}';
+
+/**
+ * Resolves the inference API base URL.
+ *
+ * The base URL is injected per environment by the Jenkins pipeline via the
+ * `COMPUTE_INFERENCE_BASE_URL` env var (see `acc/Jenkinsfile`). For local
+ * development, set `COMPUTE_INFERENCE_BASE_URL` in your `.env` file.
+ */
+export const getInferenceBaseUrl = (): string => INFERENCE_BASE_URL ?? '';
+
+/**
  * Client-side request timeout in milliseconds. Set slightly above the
  * backend's 300s gateway timeout so the server's own error response has a
  * chance to arrive first, giving a more specific error message.
