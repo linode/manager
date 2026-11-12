@@ -1,0 +1,122 @@
+import { Select } from '@akamai/cds-components/react';
+import * as React from 'react';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
+
+import { getFormattedNextHopType } from '../utilities';
+import { RouteFormField } from './RouteFormField';
+import { isTargetedType, NEXTHOP_TYPE_OPTIONS } from './utilities';
+
+import type { CreateRouteFormValues } from './CreateRouteDrawer';
+import type { CreatableNexthopType } from '@linode/api-v4';
+
+export interface NexthopTypeOption {
+  label: string;
+  value: CreatableNexthopType;
+}
+
+export interface NexthopOption {
+  label: string;
+  value: number;
+}
+
+interface Props {
+  isNexthopLoading: boolean;
+  /**
+   * An error for the selected Nexthop that doesn't come from the form schema,
+   * e.g. the interface route quota.
+   */
+  nexthopError?: string;
+  nexthopOptions: NexthopOption[];
+}
+
+/**
+ * Nexthop Type and Nexthop selects. Choosing a type enables the Nexthop select
+ * for types that need a target and resets any previous Nexthop.
+ */
+export const NexthopFields = (props: Props) => {
+  const { nexthopOptions, isNexthopLoading, nexthopError } = props;
+
+  const { clearErrors, control, setValue } =
+    useFormContext<CreateRouteFormValues>();
+
+  const nexthopType = useWatch({ control, name: 'nexthop_type' });
+
+  return (
+    <>
+      <Controller
+        control={control}
+        name="nexthop_type"
+        render={({ field, fieldState }) => {
+          const error = fieldState.error?.message;
+          return (
+            <RouteFormField
+              annotation="Choose how traffic is forwarded to the destination."
+              error={error}
+              id="route-nexthop-type"
+              label="Nexthop Type"
+            >
+              <Select
+                clearable
+                data-qa-route-nexthop-type
+                error={Boolean(error)}
+                id="route-nexthop-type"
+                items={NEXTHOP_TYPE_OPTIONS}
+                onBlur={() => field.onBlur()}
+                onChange={(e) => {
+                  field.onChange(e.detail?.value ?? null);
+                  setValue('nexthop', null);
+                  clearErrors('nexthop');
+                  clearErrors('nexthop_type');
+                }}
+                placeholder="Select a Nexthop Type"
+                selected={
+                  NEXTHOP_TYPE_OPTIONS.find(
+                    (option) => option.value === field.value
+                  ) ?? null
+                }
+                valueFn={(option) => option.label}
+              />
+            </RouteFormField>
+          );
+        }}
+      />
+      <Controller
+        control={control}
+        name="nexthop"
+        render={({ field, fieldState }) => {
+          const error = fieldState.error?.message ?? nexthopError;
+          return (
+            <RouteFormField error={error} id="route-nexthop" label="Nexthop">
+              <Select
+                data-qa-route-nexthop
+                disabled={!isTargetedType(nexthopType)}
+                error={Boolean(error)}
+                id="route-nexthop"
+                isLoading={isNexthopLoading}
+                items={nexthopOptions}
+                noItemsLabel={
+                  nexthopType === 'vpn_gateway_id'
+                    ? 'No VPN Gateways available.'
+                    : 'No active Linode interfaces in this VPC.'
+                }
+                onBlur={() => field.onBlur()}
+                onChange={(e) => field.onChange(e.detail?.value ?? null)}
+                placeholder={
+                  nexthopType && !isTargetedType(nexthopType)
+                    ? `Not applicable for ${getFormattedNextHopType(nexthopType)} routes`
+                    : 'Select a Nexthop'
+                }
+                selected={
+                  nexthopOptions.find(
+                    (option) => option.value === field.value
+                  ) ?? null
+                }
+                valueFn={(option) => option.label}
+              />
+            </RouteFormField>
+          );
+        }}
+      />
+    </>
+  );
+};

@@ -9,6 +9,7 @@ import { RoutesTable } from './RoutesTable';
 import type { Route } from '@linode/api-v4';
 
 const ROUTE_TABLE_ID = 7;
+const VPC_ID = 1;
 
 const ORDER_FILTER = { '+order': 'asc', '+order_by': 'label' };
 
@@ -70,11 +71,17 @@ describe('RoutesTable', () => {
 
   it('renders the routes returned by the API', () => {
     mockRoutesResponse([
-      platformRouteFactory.build({ label: 'vpc-top-level' }),
-      routeFactory.build({ destination: '172.16.0.0/24', label: 'custom' }),
+      platformRouteFactory.build({ id: 1, label: 'vpc-top-level' }),
+      routeFactory.build({
+        destination: '172.16.0.0/24',
+        id: 2,
+        label: 'custom',
+      }),
     ]);
 
-    renderWithTheme(<RoutesTable routeTableId={ROUTE_TABLE_ID} />);
+    renderWithTheme(
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
+    );
 
     expect(screen.getByText('vpc-top-level')).toBeVisible();
     expect(screen.getByText('custom')).toBeVisible();
@@ -82,7 +89,9 @@ describe('RoutesTable', () => {
   });
 
   it('fetches routes for the route table with pagination and order params', () => {
-    renderWithTheme(<RoutesTable routeTableId={ROUTE_TABLE_ID} />);
+    renderWithTheme(
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
+    );
 
     expect(queryMocks.useGetRoutesQuery).toHaveBeenLastCalledWith(
       ROUTE_TABLE_ID,
@@ -93,7 +102,7 @@ describe('RoutesTable', () => {
 
   it('toggles the label sort order when the Label header is clicked', () => {
     const { container } = renderWithTheme(
-      <RoutesTable routeTableId={ROUTE_TABLE_ID} />
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
     );
 
     act(() => {
@@ -112,7 +121,9 @@ describe('RoutesTable', () => {
       isLoading: true,
     });
 
-    renderWithTheme(<RoutesTable routeTableId={ROUTE_TABLE_ID} />);
+    renderWithTheme(
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
+    );
 
     expect(screen.getByTestId('table-row-loading')).toBeInTheDocument();
   });
@@ -125,7 +136,7 @@ describe('RoutesTable', () => {
     });
 
     const { container } = renderWithTheme(
-      <RoutesTable routeTableId={ROUTE_TABLE_ID} />
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
     );
 
     expect(screen.getByTestId('table-row-error')).toBeInTheDocument();
@@ -136,7 +147,7 @@ describe('RoutesTable', () => {
 
   it('filters out platform-managed routes when the switch is turned on', async () => {
     const { container } = renderWithTheme(
-      <RoutesTable routeTableId={ROUTE_TABLE_ID} />
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
     );
 
     await dispatchChange(container.querySelector('cds-switch'), true);
@@ -150,7 +161,7 @@ describe('RoutesTable', () => {
 
   it('shows the custom routes zero state and hides pagination when no custom routes exist', async () => {
     const { container } = renderWithTheme(
-      <RoutesTable routeTableId={ROUTE_TABLE_ID} />
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
     );
 
     await dispatchChange(container.querySelector('cds-switch'), true);
@@ -163,7 +174,7 @@ describe('RoutesTable', () => {
 
   it('does not show the custom routes zero state when the switch is off', () => {
     const { container } = renderWithTheme(
-      <RoutesTable routeTableId={ROUTE_TABLE_ID} />
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
     );
 
     expect(
@@ -174,7 +185,7 @@ describe('RoutesTable', () => {
 
   it('filters by the selected nexthop type', async () => {
     const { container } = renderWithTheme(
-      <RoutesTable routeTableId={ROUTE_TABLE_ID} />
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
     );
 
     await dispatchChange(container.querySelector('cds-select'), {
@@ -191,7 +202,7 @@ describe('RoutesTable', () => {
 
   it('falls back to all nexthop types when the select is cleared', async () => {
     const { container } = renderWithTheme(
-      <RoutesTable routeTableId={ROUTE_TABLE_ID} />
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
     );
     const select = container.querySelector('cds-select');
 
@@ -206,7 +217,7 @@ describe('RoutesTable', () => {
 
   it('shows a no-match message when the selected type has no routes', async () => {
     const { container } = renderWithTheme(
-      <RoutesTable routeTableId={ROUTE_TABLE_ID} />
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
     );
 
     await dispatchChange(container.querySelector('cds-select'), {
@@ -219,7 +230,7 @@ describe('RoutesTable', () => {
 
   it('prefers the no-match message over the custom routes zero state', async () => {
     const { container } = renderWithTheme(
-      <RoutesTable routeTableId={ROUTE_TABLE_ID} />
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
     );
 
     await dispatchChange(container.querySelector('cds-switch'), true);
@@ -236,7 +247,7 @@ describe('RoutesTable', () => {
 
   it('searches by label, destination and matching nexthop types', async () => {
     const { container } = renderWithTheme(
-      <RoutesTable routeTableId={ROUTE_TABLE_ID} />
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
     );
 
     await dispatchChange(container.querySelector('cds-search-field'), {
@@ -258,7 +269,7 @@ describe('RoutesTable', () => {
 
   it('combines search, type and platform route filters', async () => {
     const { container } = renderWithTheme(
-      <RoutesTable routeTableId={ROUTE_TABLE_ID} />
+      <RoutesTable routeTableId={ROUTE_TABLE_ID} vpcId={VPC_ID} />
     );
 
     await dispatchChange(container.querySelector('cds-switch'), true);

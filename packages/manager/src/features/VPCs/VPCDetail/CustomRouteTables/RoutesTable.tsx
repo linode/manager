@@ -10,7 +10,7 @@ import {
   TableBody,
 } from '@akamai/cds-components/react';
 import { Spacing } from '@akamai/cds-tokens';
-import { useGetRoutesQuery } from '@linode/queries';
+import { useGetRoutesQuery, useVPCQuery } from '@linode/queries';
 import * as React from 'react';
 
 import { useBreakpoint } from 'src/features/IAM/hooks/useBreakpoint';
@@ -21,6 +21,7 @@ import { VPC_ROUTING_TABLE_ROUTE } from 'src/features/VPCs/constants';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 
+import { CreateRouteDrawer } from './CreateRouteDrawer/CreateRouteDrawer';
 import { DeleteRouteConfirmationDialog } from './DeleteRouteConfirmationDialog';
 import { RoutesTableBody } from './RoutesTableBody';
 import { RoutesTableHead } from './RoutesTableHead';
@@ -49,9 +50,13 @@ const NEXTHOP_TYPE_OPTIONS: SelectOption<string>[] = [
 
 interface Props {
   routeTableId: number;
+  vpcId: number;
 }
 
-export const RoutesTable = ({ routeTableId }: Props) => {
+export const RoutesTable = ({ routeTableId, vpcId }: Props) => {
+  const [isCreateRouteDrawerOpen, setIsCreateRouteDrawerOpen] =
+    React.useState(false);
+
   const isSMUp = useBreakpoint('up', 'sm');
 
   const [hidePlatformRoutes, setHidePlatformRoutes] = React.useState(false);
@@ -112,6 +117,8 @@ export const RoutesTable = ({ routeTableId }: Props) => {
     { page: pagination.page, page_size: pagination.pageSize },
     routesFilter
   );
+
+  const { data: vpc } = useVPCQuery(vpcId);
 
   const isTypeFiltered = nexthopType.value !== ALL_NEXTHOP_TYPES;
   const isFiltered = isTypeFiltered || trimmedQuery !== '';
@@ -189,9 +196,8 @@ export const RoutesTable = ({ routeTableId }: Props) => {
           </Switch>
         </Box>
         <Button
-          onClick={() => {
-            // Handle add route click
-          }}
+          data-testid="add-route-button"
+          onClick={() => setIsCreateRouteDrawerOpen(true)}
           variant="primary"
         >
           <Icon icon="add" size="s" />
@@ -215,6 +221,15 @@ export const RoutesTable = ({ routeTableId }: Props) => {
           />
         </TableBody>
       </Table>
+      {vpc && routeTableId !== undefined && (
+        <CreateRouteDrawer
+          onClose={() => setIsCreateRouteDrawerOpen(false)}
+          open={isCreateRouteDrawerOpen}
+          routes={routes?.data ?? []}
+          routeTableId={routeTableId}
+          vpc={vpc}
+        />
+      )}
       {!hasNoCustomRoutes && (
         <Pagination
           count={routes?.results ?? 0}

@@ -703,6 +703,7 @@ const databases = [
   }),
 ];
 
+const addedRoutes: Route[] = [];
 const vpc = [
   http.get('*/v4beta/vpcs', () => {
     const vpcsWithSubnet1 = vpcFactory.buildList(5, {
@@ -771,6 +772,32 @@ const vpc = [
     const subnet = subnetFactory.build({ ...(body as any) });
     return HttpResponse.json(subnet);
   }),
+
+  http.get('*/v4beta/vpcs/:vpcId/ips', () =>
+    HttpResponse.json(
+      makeResourcePage([
+        {
+          active: true,
+          address: '10.0.0.2',
+          interface_id: 123,
+          linode_id: 1,
+        },
+        {
+          active: true,
+          address: '10.0.0.3',
+          interface_id: 124,
+          linode_id: 2,
+        },
+        {
+          active: true,
+          address: '10.0.0.4',
+          interface_id: 125,
+          linode_id: 3,
+        },
+      ])
+    )
+  ),
+
   http.get('*/v4beta/networking/routetables/:tableId/routes', ({ request }) => {
     const filter = JSON.parse(request.headers.get('x-filter') || '{}');
     const routes = [
@@ -787,6 +814,15 @@ const vpc = [
         nexthop_type: 'interface_id',
         protected: true,
       }),
+      ...Array.from({ length: 9 }, (_, index) =>
+        routeFactory.build({
+          destination: `192.0.${index + 2}.0/24`,
+          label: `quota-test-${index + 1}`,
+          nexthop: 123,
+          nexthop_type: 'interface_id',
+        })
+      ),
+
       routeFactory.build({
         description: 'Route to a VPN gateway',
         destination: '192.168.0.0/16',
@@ -849,8 +885,22 @@ const vpc = [
           : a.label.localeCompare(b.label)
       );
     }
-    return HttpResponse.json(makeResourcePage(filteredRoutes));
+    return HttpResponse.json(makeResourcePage([...filteredRoutes, ...addedRoutes]));
   }),
+  http.post(
+    '*/v4beta/networking/routetables/:tableId/routes',
+    async ({ request }) => {
+      const payload = await request.json();
+
+      const newRoute = routeFactory.build({
+        ...(payload as object),
+      });
+
+      addedRoutes.push(newRoute);
+
+      return HttpResponse.json(newRoute, { status: 201 });
+    }
+  ),
   http.get('*/v4beta/regions/vpc-availability', () => {
     return HttpResponse.json({
       data: [

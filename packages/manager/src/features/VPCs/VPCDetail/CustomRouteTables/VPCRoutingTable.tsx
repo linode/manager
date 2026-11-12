@@ -37,7 +37,7 @@ export const VPCRoutingTable = ({ vpcId }: Props) => {
 
   return (
     <div data-testid={`vpc-routing-table-${vpcId}`}>
-      <RoutesTable routeTableId={routeTableId} />
+      <RoutesTable routeTableId={routeTableId} vpcId={vpcId} />
     </div>
   );
 };

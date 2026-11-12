@@ -5,6 +5,7 @@ import {
   getRouteTables,
   updateRoute,
 } from '@linode/api-v4';
+import { getAll } from '@linode/utilities';
 import { createQueryKeys } from '@lukemorales/query-key-factory';
 import {
   keepPreviousData,
@@ -23,6 +24,7 @@ import type {
   RouteTable,
   UpdateRoutePayload,
 } from '@linode/api-v4';
+import type { UseQueryResult } from '@tanstack/react-query';
 
 export const routeTableQueries = createQueryKeys('routetables', {
   paginated: (params: Params = {}, filter: Filter = {}) => ({
@@ -31,6 +33,13 @@ export const routeTableQueries = createQueryKeys('routetables', {
   }),
   table: (tableId: number) => ({
     contextQueries: {
+      allRoutes: (filter: Filter = {}) => ({
+        queryFn: () =>
+          getAll<Route>((params) => getRoutes(tableId, params, filter))().then(
+            (data) => data.data,
+          ),
+        queryKey: [filter],
+      }),
       routes: (params: Params = {}, filter: Filter = {}) => ({
         queryFn: () => getRoutes(tableId, params, filter),
         queryKey: [params, filter],
@@ -68,6 +77,19 @@ export const useGetRoutesQuery = (
     ...routeTableQueries.table(tableId)._ctx.routes(params, filter),
     enabled,
     placeholderData: keepPreviousData,
+  });
+
+/**
+ * Fetches every page of routes matching the filter in a route table.
+ */
+export const useAllRoutesQuery = (
+  tableId: number,
+  filter: Filter = {},
+  enabled: boolean = true,
+): UseQueryResult<Route[], APIError[]> =>
+  useQuery<Route[], APIError[]>({
+    ...routeTableQueries.table(tableId)._ctx.allRoutes(filter),
+    enabled,
   });
 
 export const useCreateRouteMutation = (tableId: number) => {
