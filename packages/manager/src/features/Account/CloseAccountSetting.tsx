@@ -2,20 +2,21 @@ import { useProfile } from '@linode/queries';
 import { Box, Button, Paper, Typography } from '@linode/ui';
 import * as React from 'react';
 
-import { usePermissions } from '../IAM/hooks/usePermissions';
 import CloseAccountDialog from './CloseAccountDialog';
 import {
   CHILD_USER_CLOSE_ACCOUNT_TOOLTIP_TEXT,
   DELEGATE_USER_CLOSE_ACCOUNT_TOOLTIP_TEXT,
   PARENT_USER_CLOSE_ACCOUNT_TOOLTIP_TEXT,
 } from './constants';
+import { useAccountPermissions } from './permissions/useAccountPermissions';
 
 export const CloseAccountSetting = () => {
   const [dialogOpen, setDialogOpen] = React.useState<boolean>(false);
 
   const { data: profile } = useProfile();
 
-  const { data: permissions } = usePermissions('account', ['cancel_account']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useAccountPermissions('account', ['cancel_account']);
 
   // Disable the Close Account button for users with a Parent/Proxy/Delegate/Child user type.
   const isCloseAccountDisabled = Boolean(profile?.user_type !== 'default');
@@ -43,10 +44,14 @@ export const CloseAccountSetting = () => {
           <Button
             buttonType="outlined"
             data-testid="close-account-button"
-            disabled={isCloseAccountDisabled || !permissions.cancel_account}
+            disabled={
+              isCloseAccountDisabled ||
+              isPermissionsLoading ||
+              !permissions.cancel_account
+            }
             onClick={() => setDialogOpen(true)}
             tooltipText={
-              !permissions.cancel_account
+              !isPermissionsLoading && !permissions.cancel_account
                 ? "You don't have permission to close this account."
                 : closeAccountButtonTooltipText
             }

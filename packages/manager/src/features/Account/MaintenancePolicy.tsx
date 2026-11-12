@@ -22,7 +22,7 @@ import { MaintenancePolicySelect } from 'src/components/MaintenancePolicySelect/
 import { useFlags } from 'src/hooks/useFlags';
 import { useUpcomingMaintenanceNotice } from 'src/hooks/useUpcomingMaintenanceNotice';
 
-import { usePermissions } from '../IAM/hooks/usePermissions';
+import { useAccountPermissions } from './permissions/useAccountPermissions';
 
 import type { MaintenancePolicyValues } from 'src/hooks/useUpcomingMaintenanceNotice.ts';
 
@@ -33,9 +33,10 @@ export const MaintenancePolicy = () => {
   const { mutateAsync: updateAccountSettings } = useMutateAccountSettings();
 
   const flags = useFlags();
-  const { data: permissions } = usePermissions('account', [
-    'update_account_settings',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useAccountPermissions('account', ['update_account_settings']);
+  const isDisabled =
+    isPermissionsLoading || !permissions.update_account_settings;
   const {
     control,
     formState: { isDirty, isSubmitting },
@@ -94,7 +95,7 @@ export const MaintenancePolicy = () => {
             name="maintenance_policy"
             render={({ field, fieldState }) => (
               <MaintenancePolicySelect
-                disabled={!permissions.update_account_settings}
+                disabled={isDisabled}
                 errorText={fieldState.error?.message}
                 hideDefaultChip
                 onChange={(policy) => field.onChange(policy.slug)}
@@ -106,7 +107,7 @@ export const MaintenancePolicy = () => {
             <Button
               buttonType="outlined"
               data-pendo-id="maintenance-policy-save-button"
-              disabled={!isDirty || !permissions.update_account_settings}
+              disabled={!isDirty || isDisabled}
               loading={isSubmitting}
               type="submit"
             >

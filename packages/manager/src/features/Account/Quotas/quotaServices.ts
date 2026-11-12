@@ -9,7 +9,7 @@ import type {
   QuotaServiceType,
   VolumesQuota,
 } from '@linode/api-v4';
-import type { AllowedPermissionsFor } from 'src/features/IAM/hooks/usePermissions';
+import type { AccountPermission } from 'src/features/Account/permissions/catalog';
 
 /**
  * Represents the different scopes that a quota can have.
@@ -112,13 +112,13 @@ export interface QuotaService<Q extends Quota = Quota> {
    * An optional account permission required to list this service's quotas.
    * When omitted, no IAM permission check is applied.
    */
-  quotaPermission?: AllowedPermissionsFor<'account'> | null;
+  quotaPermission?: AccountPermission | null;
 
   /**
    * An optional account permission required to view this service's quota usage.
    * When omitted, no IAM permission check is applied.
    */
-  quotaUsagePermission?: AllowedPermissionsFor<'account'> | null;
+  quotaUsagePermission?: AccountPermission | null;
 
   /**
    * Defines the different scopes available for this service, such as global, region, or Object Storage endpoint.

@@ -20,7 +20,7 @@ import * as React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { FirewallSelect } from '../Firewalls/components/FirewallSelect';
-import { usePermissions } from '../IAM/hooks/usePermissions';
+import { useAccountPermissions } from './permissions/useAccountPermissions';
 
 import type { UpdateFirewallSettings } from '@linode/api-v4';
 
@@ -36,9 +36,10 @@ export const DefaultFirewalls = () => {
   } = useFirewallSettingsQuery({ enabled: true });
 
   const { mutateAsync: updateFirewallSettings } = useMutateFirewallSettings();
-  const { data: permissions } = usePermissions('account', [
-    'update_account_settings',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useAccountPermissions('account', ['update_account_settings']);
+  const isDisabled =
+    isPermissionsLoading || !permissions.update_account_settings;
   const values = {
     default_firewall_ids: { ...firewallSettings?.default_firewall_ids },
   };
@@ -117,7 +118,7 @@ export const DefaultFirewalls = () => {
               render={({ field, fieldState }) => (
                 <FirewallSelect
                   disableClearable
-                  disabled={!permissions.update_account_settings}
+                  disabled={isDisabled}
                   errorText={fieldState.error?.message}
                   hideDefaultChips
                   label="Configuration Profile Interfaces Firewall"
@@ -134,7 +135,7 @@ export const DefaultFirewalls = () => {
               render={({ field, fieldState }) => (
                 <FirewallSelect
                   disableClearable
-                  disabled={!permissions.update_account_settings}
+                  disabled={isDisabled}
                   errorText={fieldState.error?.message}
                   hideDefaultChips
                   label="Linode Interfaces - Public Interface Firewall"
@@ -151,7 +152,7 @@ export const DefaultFirewalls = () => {
               render={({ field, fieldState }) => (
                 <FirewallSelect
                   disableClearable
-                  disabled={!permissions.update_account_settings}
+                  disabled={isDisabled}
                   errorText={fieldState.error?.message}
                   hideDefaultChips
                   label="Linode Interfaces - VPC Interface Firewall"
@@ -171,7 +172,7 @@ export const DefaultFirewalls = () => {
               render={({ field, fieldState }) => (
                 <FirewallSelect
                   disableClearable
-                  disabled={!permissions.update_account_settings}
+                  disabled={isDisabled}
                   errorText={fieldState.error?.message}
                   hideDefaultChips
                   label="NodeBalancers Firewall"
@@ -187,7 +188,7 @@ export const DefaultFirewalls = () => {
         <Box sx={(theme) => ({ marginTop: theme.spacingFunction(16) })}>
           <Button
             buttonType="outlined"
-            disabled={!isDirty || !permissions.update_account_settings}
+            disabled={!isDirty || isDisabled}
             loading={isSubmitting}
             type="submit"
           >

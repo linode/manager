@@ -4,11 +4,11 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import * as React from 'react';
 
 import { DocumentTitleSegment } from 'src/components/DocumentTitle';
+import { useAccountPermissions } from 'src/features/Account/permissions/useAccountPermissions';
+import { useIsQuotasIamEnabled } from 'src/features/Account/permissions/useIsQuotasIamEnabled';
 import { useQuotaServices } from 'src/features/Account/Quotas/hooks/useQuotaServices';
 import { QuotaServicePanel } from 'src/features/Account/Quotas/QuotaServicePanel';
 import { QuotasPanel } from 'src/features/Account/Quotas/QuotasPanel/QuotasPanel';
-import { useIsQuotasIamEnabled } from 'src/features/IAM/hooks/useIsQuotasIamEnabled';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 
 import type { QuotaServiceType } from '@linode/api-v4';
 import type {
@@ -76,15 +76,17 @@ export const Quotas = () => {
   }, [selectedService]);
 
   const usagePermission = selectedService?.quotaUsagePermission;
-  const { data: usagePermissions } = usePermissions(
-    'account',
-    usagePermission ? [usagePermission] : [],
-    undefined,
-    isQuotasIamEnabled && Boolean(usagePermission)
-  );
+  const { data: usagePermissions, isLoading: isUsagePermissionsLoading } =
+    useAccountPermissions(
+      'account',
+      usagePermission ? [usagePermission] : [],
+      undefined,
+      isQuotasIamEnabled && Boolean(usagePermission)
+    );
   const isMissingUsagePermission = Boolean(
     selectedService &&
       isQuotasIamEnabled &&
+      !isUsagePermissionsLoading &&
       usagePermission &&
       availableScopes.length > 0 &&
       !usagePermissions[usagePermission]

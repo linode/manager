@@ -22,8 +22,8 @@ import { useTabs } from 'src/hooks/useTabs';
 import { sendSwitchAccountEvent } from 'src/utilities/analytics/customEventAnalytics';
 
 import { PlatformMaintenanceBanner } from '../../components/PlatformMaintenanceBanner/PlatformMaintenanceBanner';
-import { useDelegationRole } from '../IAM/hooks/useDelegationRole';
-import { usePermissions } from '../IAM/hooks/usePermissions';
+import { useDelegationRole } from './hooks/useDelegationRole';
+import { useAccountPermissions } from './permissions/useAccountPermissions';
 import { SwitchAccountButton } from './SwitchAccountButton';
 import { SwitchAccountDrawer } from './SwitchAccountDrawer';
 
@@ -44,9 +44,8 @@ export const AccountLanding = () => {
   } = useDelegationRole();
   const { limitsEvolution } = useFlags();
 
-  const { data: permissions } = usePermissions('account', [
-    'make_billing_payment',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useAccountPermissions('account', ['make_billing_payment']);
 
   const [isDrawerOpen, setIsDrawerOpen] = React.useState<boolean>(false);
   const sessionContext = React.useContext(switchAccountSessionContext);
@@ -55,7 +54,10 @@ export const AccountLanding = () => {
 
   const showQuotasTab = limitsEvolution?.enabled ?? false;
 
-  const isReadOnly = !permissions.make_billing_payment || isChildUserType;
+  const isReadOnly =
+    isPermissionsLoading ||
+    !permissions.make_billing_payment ||
+    isChildUserType;
 
   const { isParentTokenExpired } = useIsParentTokenExpired({
     isDelegateUserType,

@@ -11,7 +11,7 @@ import { makeStyles } from 'tss-react/mui';
 
 import { Link } from 'src/components/Link';
 
-import { usePermissions } from '../IAM/hooks/usePermissions';
+import { useAccountPermissions } from './permissions/useAccountPermissions';
 
 import type { Theme } from '@mui/material/styles';
 
@@ -49,9 +49,8 @@ const AutoBackups = (props: Props) => {
   } = props;
 
   const { classes } = useStyles();
-  const { data: permissions } = usePermissions('account', [
-    'update_account_settings',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useAccountPermissions('account', ['update_account_settings']);
   return (
     <Paper id="auto-backups">
       <Typography variant="h2">Backup Auto Enrollment</Typography>
@@ -82,7 +81,9 @@ const AutoBackups = (props: Props) => {
                 checked={isManagedCustomer ? true : backups_enabled}
                 data-qa-toggle-auto-backup
                 disabled={
-                  !!isManagedCustomer || !permissions.update_account_settings
+                  !!isManagedCustomer ||
+                  isPermissionsLoading ||
+                  !permissions.update_account_settings
                 }
                 onChange={onChange}
               />

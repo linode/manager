@@ -14,7 +14,7 @@ import { Controller, useForm } from 'react-hook-form';
 
 import { Link } from 'src/components/Link';
 
-import { usePermissions } from '../IAM/hooks/usePermissions';
+import { useAccountPermissions } from './permissions/useAccountPermissions';
 
 import type {
   AccountSettings,
@@ -67,9 +67,10 @@ export const NetworkInterfaceType = () => {
   const theme = useTheme();
 
   const { mutateAsync: updateAccountSettings } = useMutateAccountSettings();
-  const { data: permissions } = usePermissions('account', [
-    'update_account_settings',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useAccountPermissions('account', ['update_account_settings']);
+  const isDisabled =
+    isPermissionsLoading || !permissions.update_account_settings;
   const values = {
     interfaces_for_new_linodes:
       accountSettings?.interfaces_for_new_linodes ??
@@ -122,7 +123,7 @@ export const NetworkInterfaceType = () => {
             name="interfaces_for_new_linodes"
             render={({ field, fieldState }) => (
               <Select
-                disabled={!permissions.update_account_settings}
+                disabled={isDisabled}
                 errorText={fieldState.error?.message}
                 label="Allowed interfaces for new Linodes"
                 onChange={(
@@ -147,9 +148,11 @@ export const NetworkInterfaceType = () => {
                   sx: {
                     width: '468px',
                   },
-                  tooltipText: !permissions.update_account_settings
-                    ? "You don't have permission to change this setting."
-                    : optionsTooltipText,
+                  tooltipText:
+                    !isPermissionsLoading &&
+                    !permissions.update_account_settings
+                      ? "You don't have permission to change this setting."
+                      : optionsTooltipText,
                   tooltipWidth: 440,
                 }}
                 value={accountSettingInterfaceOptions.find(
@@ -161,7 +164,7 @@ export const NetworkInterfaceType = () => {
           <Box marginTop={2}>
             <Button
               buttonType="outlined"
-              disabled={!isDirty || !permissions.update_account_settings}
+              disabled={!isDirty || isDisabled}
               loading={isSubmitting}
               type="submit"
             >

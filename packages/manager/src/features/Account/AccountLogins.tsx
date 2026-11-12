@@ -1,5 +1,5 @@
 import { useAccountLoginsQuery } from '@linode/queries';
-import { Notice, Typography } from '@linode/ui';
+import { CircleProgress, Notice, Typography } from '@linode/ui';
 import { Hidden } from '@linode/ui';
 import * as React from 'react';
 import { makeStyles } from 'tss-react/mui';
@@ -18,9 +18,9 @@ import { TableSortCell } from 'src/components/TableSortCell';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 
-import { useDelegationRole } from '../IAM/hooks/useDelegationRole';
-import { usePermissions } from '../IAM/hooks/usePermissions';
 import AccountLoginsTableRow from './AccountLoginsTableRow';
+import { useDelegationRole } from './hooks/useDelegationRole';
+import { useAccountPermissions } from './permissions/useAccountPermissions';
 import { getRestrictedResourceText } from './utils';
 
 import type { AccountLogin } from '@linode/api-v4/lib/account/types';
@@ -44,9 +44,8 @@ const useStyles = makeStyles()((theme: Theme) => ({
 
 const AccountLogins = () => {
   const { classes } = useStyles();
-  const { data: permissions } = usePermissions('account', [
-    'list_account_logins',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useAccountPermissions('account', ['list_account_logins']);
   const pagination = usePaginationV2({
     currentRoute: '/login-history',
     preferenceKey: 'account-logins-pagination',
@@ -106,7 +105,9 @@ const AccountLogins = () => {
     return null;
   };
 
-  return canViewAccountLogins ? (
+  return isPermissionsLoading ? (
+    <CircleProgress />
+  ) : canViewAccountLogins ? (
     <>
       <DocumentTitleSegment segment="Login History" />
       <Typography className={classes.copy} variant="body1">

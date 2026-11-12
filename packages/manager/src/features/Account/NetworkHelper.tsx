@@ -1,7 +1,7 @@
 import { FormControlLabel, Paper, Stack, Toggle, Typography } from '@linode/ui';
 import * as React from 'react';
 
-import { usePermissions } from '../IAM/hooks/usePermissions';
+import { useAccountPermissions } from './permissions/useAccountPermissions';
 
 interface Props {
   networkHelperEnabled: boolean;
@@ -9,9 +9,8 @@ interface Props {
 }
 
 export const NetworkHelper = ({ networkHelperEnabled, onChange }: Props) => {
-  const { data: permissions } = usePermissions('account', [
-    'update_account_settings',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useAccountPermissions('account', ['update_account_settings']);
 
   return (
     <Paper id="network-helper">
@@ -27,7 +26,9 @@ export const NetworkHelper = ({ networkHelperEnabled, onChange }: Props) => {
               <Toggle
                 checked={networkHelperEnabled}
                 data-qa-toggle-network-helper
-                disabled={!permissions.update_account_settings}
+                disabled={
+                  isPermissionsLoading || !permissions.update_account_settings
+                }
                 onChange={onChange}
               />
             }

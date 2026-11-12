@@ -9,7 +9,6 @@ import { useSnackbar } from 'notistack';
 import * as React from 'react';
 
 import { BackupDrawer } from '../Backups';
-import { usePermissions } from '../IAM/hooks/usePermissions';
 import AutoBackups from './AutoBackups';
 import CloseAccountSetting from './CloseAccountSetting';
 import { DefaultFirewalls } from './DefaultFirewalls';
@@ -18,6 +17,7 @@ import { MaintenancePolicy } from './MaintenancePolicy';
 import { NetworkHelper } from './NetworkHelper';
 import { NetworkInterfaceType } from './NetworkInterfaceType';
 import { ObjectStorageSettings } from './ObjectStorageSettings';
+import { useAccountPermissions } from './permissions/useAccountPermissions';
 import {
   getRestrictedResourceText,
   useVMHostMaintenanceEnabled,
@@ -38,9 +38,8 @@ const GlobalSettings = () => {
 
   const { data: linodes } = useAllLinodesQuery();
 
-  const { data: permissions } = usePermissions('account', [
-    'view_account_settings',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useAccountPermissions('account', ['view_account_settings']);
 
   const hasLinodesWithoutBackups =
     linodes?.some((linode) => !linode.backups.enabled) ?? false;
@@ -63,7 +62,7 @@ const GlobalSettings = () => {
     });
   };
 
-  if (accountSettingsLoading) {
+  if (accountSettingsLoading || isPermissionsLoading) {
     return <CircleProgress />;
   }
 

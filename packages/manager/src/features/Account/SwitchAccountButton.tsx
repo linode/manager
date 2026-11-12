@@ -3,7 +3,7 @@ import * as React from 'react';
 
 import SwapIcon from 'src/assets/icons/swapSmall.svg';
 
-import { useDelegationRole } from '../IAM/hooks/useDelegationRole';
+import { useDelegationRole } from './hooks/useDelegationRole';
 
 import type { ButtonProps } from '@linode/ui';
 

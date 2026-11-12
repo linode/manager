@@ -15,15 +15,14 @@ import { Link } from 'src/components/Link';
 import { TypeToConfirmDialog } from 'src/components/TypeToConfirmDialog/TypeToConfirmDialog';
 import { useCancelObjectStorageMutation } from 'src/queries/object-storage/queries';
 
-import { usePermissions } from '../IAM/hooks/usePermissions';
+import { useAccountPermissions } from './permissions/useAccountPermissions';
 
 export const ObjectStorageSettings = () => {
   const { data: profile } = useProfile();
   const { data: accountSettings, isLoading } = useAccountSettings();
 
-  const { data: permissions } = usePermissions('account', [
-    'update_account_settings',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useAccountPermissions('account', ['update_account_settings']);
 
   const {
     error,
@@ -69,7 +68,9 @@ export const ObjectStorageSettings = () => {
             <Box>
               <Button
                 buttonType="outlined"
-                disabled={!permissions.update_account_settings}
+                disabled={
+                  isPermissionsLoading || !permissions.update_account_settings
+                }
                 onClick={() => setIsCancelDialogOpen(true)}
               >
                 Cancel Object Storage

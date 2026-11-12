@@ -8,7 +8,7 @@ import { useQuotaServices } from './useQuotaServices';
 const queryMocks = vi.hoisted(() => ({
   useAccountSettings: vi.fn(),
   useIsQuotasIamEnabled: vi.fn(),
-  usePermissions: vi.fn(),
+  useAccountPermissions: vi.fn(),
   useProfile: vi.fn(),
 }));
 
@@ -21,12 +21,12 @@ vi.mock('@linode/queries', async (importOriginal) => {
   };
 });
 
-vi.mock('src/features/IAM/hooks/useIsQuotasIamEnabled', () => ({
+vi.mock('src/features/Account/permissions/useIsQuotasIamEnabled', () => ({
   useIsQuotasIamEnabled: queryMocks.useIsQuotasIamEnabled,
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.usePermissions,
+vi.mock('src/features/Account/permissions/useAccountPermissions', () => ({
+  useAccountPermissions: queryMocks.useAccountPermissions,
 }));
 
 describe('useQuotaServices', () => {
@@ -40,7 +40,7 @@ describe('useQuotaServices', () => {
       data: { object_storage: 'active' },
       isFetching: false,
     });
-    queryMocks.usePermissions.mockReturnValue({
+    queryMocks.useAccountPermissions.mockReturnValue({
       data: { list_volume_quotas: true },
       isLoading: false,
     });
@@ -82,7 +82,7 @@ describe('useQuotaServices', () => {
     queryMocks.useIsQuotasIamEnabled.mockReturnValue({
       isQuotasIamEnabled: true,
     });
-    queryMocks.usePermissions.mockReturnValue({
+    queryMocks.useAccountPermissions.mockReturnValue({
       data: { list_volume_quotas: true },
       isLoading: false,
     });
@@ -102,7 +102,7 @@ describe('useQuotaServices', () => {
     queryMocks.useIsQuotasIamEnabled.mockReturnValue({
       isQuotasIamEnabled: true,
     });
-    queryMocks.usePermissions.mockReturnValue({
+    queryMocks.useAccountPermissions.mockReturnValue({
       data: { list_volume_quotas: false },
       isLoading: false,
     });
@@ -122,7 +122,7 @@ describe('useQuotaServices', () => {
     queryMocks.useIsQuotasIamEnabled.mockReturnValue({
       isQuotasIamEnabled: true,
     });
-    queryMocks.usePermissions.mockReturnValue({
+    queryMocks.useAccountPermissions.mockReturnValue({
       data: { list_volume_quotas: false },
       isLoading: false,
     });
@@ -139,7 +139,7 @@ describe('useQuotaServices', () => {
     queryMocks.useIsQuotasIamEnabled.mockReturnValue({
       isQuotasIamEnabled: true,
     });
-    queryMocks.usePermissions.mockReturnValue({
+    queryMocks.useAccountPermissions.mockReturnValue({
       data: { list_volume_quotas: false },
       isLoading: true,
     });
@@ -156,7 +156,7 @@ describe('useQuotaServices', () => {
     queryMocks.useIsQuotasIamEnabled.mockReturnValue({
       isQuotasIamEnabled: false,
     });
-    queryMocks.usePermissions.mockReturnValue({
+    queryMocks.useAccountPermissions.mockReturnValue({
       data: { list_volume_quotas: false },
       isLoading: true,
     });

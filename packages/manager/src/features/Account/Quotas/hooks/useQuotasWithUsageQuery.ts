@@ -1,8 +1,8 @@
 import { useAllQuotasQuery, useQuotaUsageQueries } from '@linode/queries';
 import * as React from 'react';
 
-import { useIsQuotasIamEnabled } from 'src/features/IAM/hooks/useIsQuotasIamEnabled';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useAccountPermissions } from 'src/features/Account/permissions/useAccountPermissions';
+import { useIsQuotasIamEnabled } from 'src/features/Account/permissions/useIsQuotasIamEnabled';
 
 import type {
   APIError,
@@ -43,7 +43,7 @@ export const useQuotasWithUsageQuery = ({
 }: QuotasWithUsageQueryProps): QuotasWithUsageQueryResult => {
   const { isQuotasIamEnabled } = useIsQuotasIamEnabled();
   const usagePermission = service.quotaUsagePermission;
-  const { data: permissions } = usePermissions(
+  const { data: permissions } = useAccountPermissions(
     'account',
     usagePermission ? [usagePermission] : [],
     undefined,

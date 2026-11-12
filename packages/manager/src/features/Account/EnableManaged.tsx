@@ -16,7 +16,7 @@ import { ConfirmationDialog } from 'src/components/ConfirmationDialog/Confirmati
 import { Link } from 'src/components/Link';
 import { SupportLink } from 'src/components/SupportLink';
 
-import { usePermissions } from '../IAM/hooks/usePermissions';
+import { useAccountPermissions } from './permissions/useAccountPermissions';
 
 import type { APIError } from '@linode/api-v4/lib/types';
 
@@ -32,7 +32,8 @@ interface ContentProps {
 export const ManagedContent = (props: ContentProps) => {
   const { isManaged, openConfirmationModal } = props;
 
-  const { data: permissions } = usePermissions('account', ['enable_managed']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useAccountPermissions('account', ['enable_managed']);
   if (isManaged) {
     return (
       <Typography>
@@ -54,7 +55,7 @@ export const ManagedContent = (props: ContentProps) => {
       <Box>
         <Button
           buttonType="outlined"
-          disabled={!permissions.enable_managed}
+          disabled={isPermissionsLoading || !permissions.enable_managed}
           onClick={openConfirmationModal}
         >
           Add Linode Managed
@@ -72,7 +73,8 @@ export const EnableManaged = (props: Props) => {
   const [error, setError] = React.useState<string | undefined>();
   const [isLoading, setLoading] = React.useState<boolean>(false);
 
-  const { data: permissions } = usePermissions('account', ['enable_managed']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useAccountPermissions('account', ['enable_managed']);
   const linodeCount = linodes?.results ?? 0;
 
   const handleClose = () => {
@@ -102,7 +104,7 @@ export const EnableManaged = (props: Props) => {
         'data-testid': 'submit-managed-enrollment',
         label: 'Add Linode Managed',
         loading: isLoading,
-        disabled: !permissions.enable_managed,
+        disabled: isPermissionsLoading || !permissions.enable_managed,
         onClick: handleSubmit,
       }}
       secondaryButtonProps={{

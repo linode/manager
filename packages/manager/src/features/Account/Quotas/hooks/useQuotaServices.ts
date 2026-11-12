@@ -1,16 +1,16 @@
 import { useAccountSettings, useProfile } from '@linode/queries';
 import { useMemo } from 'react';
 
+import { useAccountPermissions } from 'src/features/Account/permissions/useAccountPermissions';
+import { useIsQuotasIamEnabled } from 'src/features/Account/permissions/useIsQuotasIamEnabled';
 import {
   objectStorageQuotaService,
   volumesQuotaService,
 } from 'src/features/Account/Quotas/quotaServices';
-import { useIsQuotasIamEnabled } from 'src/features/IAM/hooks/useIsQuotasIamEnabled';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { useFlags } from 'src/hooks/useFlags';
 
+import type { AccountPermission } from 'src/features/Account/permissions/catalog';
 import type { QuotaService } from 'src/features/Account/Quotas/quotaServices';
-import type { AllowedPermissionsFor } from 'src/features/IAM/hooks/usePermissions';
 
 export interface UseQuotaServicesResult {
   data: null | QuotaService[];
@@ -21,7 +21,8 @@ export interface UseQuotaServicesResult {
 
 export const useQuotaServices = (): UseQuotaServicesResult => {
   const { blockStorageQuotas } = useFlags();
-  const { isQuotasIamEnabled } = useIsQuotasIamEnabled();
+  const { isLoading: isLoadingMode, isQuotasIamEnabled } =
+    useIsQuotasIamEnabled();
   const { data: profile, isFetching: isFetchingProfile } = useProfile();
   const { data: accountSettings, isFetching: isFetchingAccountSettings } =
     useAccountSettings();
@@ -47,18 +48,19 @@ export const useQuotaServices = (): UseQuotaServicesResult => {
 
   const permissionsToCheck = quotaServices
     .map((service) => service.quotaPermission)
-    .filter((permission): permission is AllowedPermissionsFor<'account'> =>
+    .filter((permission): permission is AccountPermission =>
       Boolean(permission)
     );
 
   // Only enforce permission checks once Quotas IAM RBAC is active;
   // otherwise preserve the existing flag-only behavior.
-  const { data: permissions, isLoading: isLoadingPermissions } = usePermissions(
-    'account',
-    permissionsToCheck,
-    undefined,
-    isQuotasIamEnabled
-  );
+  const { data: permissions, isLoading: isLoadingPermissions } =
+    useAccountPermissions(
+      'account',
+      permissionsToCheck,
+      undefined,
+      isQuotasIamEnabled
+    );
 
   const { result, restrictedServices } = useMemo(() => {
     const restrictedServices: QuotaService[] = [];
@@ -82,6 +84,7 @@ export const useQuotaServices = (): UseQuotaServicesResult => {
     isFetching: Boolean(
       isFetchingProfile ||
         isFetchingAccountSettings ||
+        isLoadingMode ||
         (isQuotasIamEnabled && isLoadingPermissions)
     ),
     restrictedServices,

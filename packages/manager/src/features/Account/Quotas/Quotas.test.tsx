@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   useQuotaServices: vi.fn(),
   useIsQuotasIamEnabled: vi.fn(),
   useNavigate: vi.fn(),
-  usePermissions: vi.fn(),
+  useAccountPermissions: vi.fn(),
   useSearch: vi.fn(),
 }));
 
@@ -20,12 +20,12 @@ vi.mock('src/features/Account/Quotas/hooks/useQuotaServices', () => ({
   useQuotaServices: mocks.useQuotaServices,
 }));
 
-vi.mock('src/features/IAM/hooks/useIsQuotasIamEnabled', () => ({
+vi.mock('src/features/Account/permissions/useIsQuotasIamEnabled', () => ({
   useIsQuotasIamEnabled: mocks.useIsQuotasIamEnabled,
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: mocks.usePermissions,
+vi.mock('src/features/Account/permissions/useAccountPermissions', () => ({
+  useAccountPermissions: mocks.useAccountPermissions,
 }));
 
 vi.mock('@tanstack/react-router', async () => {
@@ -76,8 +76,8 @@ describe('Quotas', () => {
     mocks.useIsQuotasIamEnabled.mockReturnValue({ isQuotasIamEnabled: true });
     mocks.useNavigate.mockReset();
     mocks.useSearch.mockReset();
-    mocks.usePermissions.mockReset();
-    mocks.usePermissions.mockReturnValue({
+    mocks.useAccountPermissions.mockReset();
+    mocks.useAccountPermissions.mockReturnValue({
       data: { view_volume_quota_usage: true },
     });
   });
@@ -230,7 +230,7 @@ describe('Quotas', () => {
     });
     mocks.useSearch.mockReturnValue({ service: volumesQuotaService.type });
     mocks.useNavigate.mockReturnValue(vi.fn());
-    mocks.usePermissions.mockReturnValue({
+    mocks.useAccountPermissions.mockReturnValue({
       data: { view_volume_quota_usage: false },
     });
 
@@ -249,7 +249,7 @@ describe('Quotas', () => {
     });
     mocks.useSearch.mockReturnValue({ service: volumesQuotaService.type });
     mocks.useNavigate.mockReturnValue(vi.fn());
-    mocks.usePermissions.mockReturnValue({
+    mocks.useAccountPermissions.mockReturnValue({
       data: { view_volume_quota_usage: true },
     });
 
@@ -267,7 +267,7 @@ describe('Quotas', () => {
     });
     mocks.useSearch.mockReturnValue({ service: volumesQuotaService.type });
     mocks.useNavigate.mockReturnValue(vi.fn());
-    mocks.usePermissions.mockReturnValue({
+    mocks.useAccountPermissions.mockReturnValue({
       data: { view_volume_quota_usage: false },
     });
 
@@ -284,7 +284,7 @@ describe('Quotas', () => {
     });
     mocks.useSearch.mockReturnValue({});
     mocks.useNavigate.mockReturnValue(vi.fn());
-    mocks.usePermissions.mockReturnValue({
+    mocks.useAccountPermissions.mockReturnValue({
       data: { view_volume_quota_usage: false },
     });
 

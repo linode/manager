@@ -9,7 +9,7 @@ import { useQuotasWithUsageQuery } from './useQuotasWithUsageQuery';
 const queryMocks = vi.hoisted(() => ({
   useAllQuotasQuery: vi.fn(),
   useIsQuotasIamEnabled: vi.fn(),
-  usePermissions: vi.fn(),
+  useAccountPermissions: vi.fn(),
   useQuotaUsageQueries: vi.fn(),
 }));
 
@@ -22,12 +22,12 @@ vi.mock('@linode/queries', async (importOriginal) => {
   };
 });
 
-vi.mock('src/features/IAM/hooks/useIsQuotasIamEnabled', () => ({
+vi.mock('src/features/Account/permissions/useIsQuotasIamEnabled', () => ({
   useIsQuotasIamEnabled: queryMocks.useIsQuotasIamEnabled,
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.usePermissions,
+vi.mock('src/features/Account/permissions/useAccountPermissions', () => ({
+  useAccountPermissions: queryMocks.useAccountPermissions,
 }));
 
 const quota = volumesQuotaFactory.build({ quota_id: 'vol-volumes' });
@@ -55,7 +55,7 @@ describe('useQuotasWithUsageQuery', () => {
     queryMocks.useIsQuotasIamEnabled.mockReturnValue({
       isQuotasIamEnabled: true,
     });
-    queryMocks.usePermissions.mockReturnValue({
+    queryMocks.useAccountPermissions.mockReturnValue({
       data: { view_volume_quota_usage: true },
     });
 
@@ -73,7 +73,7 @@ describe('useQuotasWithUsageQuery', () => {
     queryMocks.useIsQuotasIamEnabled.mockReturnValue({
       isQuotasIamEnabled: true,
     });
-    queryMocks.usePermissions.mockReturnValue({
+    queryMocks.useAccountPermissions.mockReturnValue({
       data: { view_volume_quota_usage: false },
     });
 
@@ -91,7 +91,7 @@ describe('useQuotasWithUsageQuery', () => {
     queryMocks.useIsQuotasIamEnabled.mockReturnValue({
       isQuotasIamEnabled: false,
     });
-    queryMocks.usePermissions.mockReturnValue({
+    queryMocks.useAccountPermissions.mockReturnValue({
       data: { view_volume_quota_usage: false },
     });
 
