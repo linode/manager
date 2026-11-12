@@ -15,9 +15,12 @@ const queryMocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
-}));
+vi.mock(
+  'src/features/EntityTransfers/permissions/useEntityTransferPermissions',
+  () => ({
+    useEntityTransferPermissions: queryMocks.userPermissions,
+  })
+);
 
 describe('TransferControls', () => {
   it('should disable "Make a Service Transfer" button if the user does not have create_service_transfer permission', async () => {

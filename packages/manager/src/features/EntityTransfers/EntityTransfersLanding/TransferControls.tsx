@@ -13,14 +13,15 @@ import {
   StyledTypography,
 } from './TransferControls.styles';
 
-import type { PermissionType } from '@linode/api-v4';
+import type { EntityTransferPermission } from '../permissions/catalog';
 
 interface Props {
-  permissions: Partial<Record<PermissionType, boolean>>;
+  isPermissionsLoading?: boolean;
+  permissions: Partial<Record<EntityTransferPermission, boolean>>;
 }
 
 export const TransferControls = React.memo((props: Props) => {
-  const { permissions } = props;
+  const { isPermissionsLoading, permissions } = props;
 
   const [token, setToken] = React.useState('');
   const [confirmDialogOpen, setConfirmDialogOpen] = React.useState(false);
@@ -42,6 +43,9 @@ export const TransferControls = React.memo((props: Props) => {
       to: '/service-transfers/create',
     });
 
+  const isAcceptDisabled =
+    isPermissionsLoading || !permissions.accept_service_transfer;
+
   return (
     <>
       <StyledRootGrid
@@ -61,7 +65,7 @@ export const TransferControls = React.memo((props: Props) => {
             direction="row"
           >
             <StyledTextField
-              disabled={!permissions.accept_service_transfer}
+              disabled={isAcceptDisabled}
               hideLabel
               label="Receive a Service Transfer"
               onChange={handleInputChange}
@@ -70,10 +74,10 @@ export const TransferControls = React.memo((props: Props) => {
             />
             <StyledReviewButton
               buttonType="primary"
-              disabled={!permissions.accept_service_transfer || token === ''}
+              disabled={isAcceptDisabled || token === ''}
               onClick={() => setConfirmDialogOpen(true)}
               tooltipText={
-                !permissions.accept_service_transfer
+                !isPermissionsLoading && !permissions.accept_service_transfer
                   ? 'You do not have permission to receive service transfers.'
                   : 'Enter a service transfer token to review the details and accept the transfer.'
               }
@@ -85,7 +89,9 @@ export const TransferControls = React.memo((props: Props) => {
         <StyledTransferGrid>
           <StyledTransferButton
             buttonType="primary"
-            disabled={!permissions.create_service_transfer}
+            disabled={
+              isPermissionsLoading || !permissions.create_service_transfer
+            }
             onClick={handleCreateTransfer}
           >
             Make a Service Transfer

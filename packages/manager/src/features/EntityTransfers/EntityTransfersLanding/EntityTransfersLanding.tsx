@@ -3,7 +3,7 @@ import { CircleProgress } from '@linode/ui';
 import { useLocation, useNavigate } from '@tanstack/react-router';
 import * as React from 'react';
 
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useEntityTransferPermissions } from 'src/features/EntityTransfers/permissions/useEntityTransferPermissions';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 
 import { TransfersTable } from '../TransfersTable';
@@ -116,15 +116,19 @@ export const EntityTransfersLanding = () => {
   const sentTransfers = Object.values(sentTransfersData?.entityTransfers ?? {});
   const sentTransfersResults = sentTransfersData?.results ?? 0;
 
-  const { data: permissions } = usePermissions('account', [
-    'accept_service_transfer',
-    'create_service_transfer',
-    'cancel_service_transfer',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useEntityTransferPermissions('account', [
+      'accept_service_transfer',
+      'create_service_transfer',
+      'cancel_service_transfer',
+    ]);
 
   return (
     <div style={{ overflowX: 'hidden' }}>
-      <TransferControls permissions={permissions} />
+      <TransferControls
+        isPermissionsLoading={isPermissionsLoading}
+        permissions={permissions}
+      />
       <CreateTransferSuccessDialog
         isOpen={successDialogOpen}
         onClose={handleCloseSuccessDialog}
@@ -144,6 +148,7 @@ export const EntityTransfersLanding = () => {
                 paginationPendingTransfers.handlePageSizeChange
               }
               isLoading={pendingTransfersLoading}
+              isPermissionsLoading={isPermissionsLoading}
               page={paginationPendingTransfers.page}
               pageSize={paginationPendingTransfers.pageSize}
               permissions={permissions}

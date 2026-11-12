@@ -29,6 +29,7 @@ interface Props {
     entities: TransferEntities
   ) => void;
   handleTokenClick: (token: string, entities: TransferEntities) => void;
+  isPermissionsLoading?: boolean;
   permissions?: Record<TransfersPermissions, boolean>;
   status?: string;
   token: string;
@@ -42,6 +43,7 @@ export const RenderTransferRow = React.memo((props: Props) => {
     expiry,
     handleCancelPendingTransferClick,
     handleTokenClick,
+    isPermissionsLoading,
     status,
     token,
     transferType,
@@ -96,6 +98,7 @@ export const RenderTransferRow = React.memo((props: Props) => {
           </StyledCreatedExpiryTableCell>
           <TableCell actionCell>
             <TransfersPendingActionMenu
+              isPermissionsLoading={isPermissionsLoading}
               onCancelClick={() =>
                 handleCancelPendingTransferClick(token, entities)
               }

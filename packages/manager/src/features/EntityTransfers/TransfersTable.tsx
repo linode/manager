@@ -1,5 +1,4 @@
 import { capitalize } from '@akamai/compute-ui-core/formatting';
-import { type PermissionType } from '@linode/api-v4';
 import { Accordion } from '@linode/ui';
 import { Hidden } from '@linode/ui';
 import * as React from 'react';
@@ -16,18 +15,19 @@ import { TransferDetailsDialog } from './EntityTransfersLanding/TransferDetailsD
 import { RenderTransferRow } from './RenderTransferRow';
 import { StyledDiv, StyledTable } from './TransfersTable.styles';
 
+import type { EntityTransferPermission } from './permissions/catalog';
 import type {
   APIError,
   EntityTransfer,
   TransferEntities,
 } from '@linode/api-v4/lib/types';
 
-type PermissionsSubset<T extends PermissionType> = T;
 interface Props {
   error: APIError[] | null;
   handlePageChange: (v: number, showSpinner?: boolean | undefined) => void;
   handlePageSizeChange: (v: number) => void;
   isLoading: boolean;
+  isPermissionsLoading?: boolean;
   page: number;
   pageSize: number;
   permissions?: Record<TransfersPermissions, boolean>;
@@ -36,11 +36,7 @@ interface Props {
   transferType: 'pending' | 'received' | 'sent';
 }
 
-export type TransfersPermissions = PermissionsSubset<
-  | 'accept_service_transfer'
-  | 'cancel_service_transfer'
-  | 'create_service_transfer'
->;
+export type TransfersPermissions = EntityTransferPermission;
 
 export const TransfersTable = React.memo((props: Props) => {
   const {
@@ -48,6 +44,7 @@ export const TransfersTable = React.memo((props: Props) => {
     handlePageChange,
     handlePageSizeChange,
     isLoading,
+    isPermissionsLoading,
     page,
     pageSize,
     results,
@@ -164,6 +161,7 @@ export const TransfersTable = React.memo((props: Props) => {
                       handleCancelPendingTransferClick
                     }
                     handleTokenClick={handleTokenClick}
+                    isPermissionsLoading={isPermissionsLoading}
                     key={`${transferType}-${idx}`}
                     permissions={permissions}
                     status={transfer.status}

@@ -9,7 +9,7 @@ import * as React from 'react';
 import { DocumentTitleSegment } from 'src/components/DocumentTitle';
 import { LandingHeader } from 'src/components/LandingHeader';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useEntityTransferPermissions } from 'src/features/EntityTransfers/permissions/useEntityTransferPermissions';
 import { sendEntityTransferCreateEvent } from 'src/utilities/analytics/customEventAnalytics';
 
 import { countByEntity } from '../utilities';
@@ -32,9 +32,10 @@ export const EntityTransfersCreate = () => {
   const { error, isPending, mutateAsync: createTransfer } = useCreateTransfer();
   const queryClient = useQueryClient();
 
-  const { data: permissions } = usePermissions('account', [
-    'create_service_transfer',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useEntityTransferPermissions('account', ['create_service_transfer']);
+  const isCreateDisabled =
+    isPermissionsLoading || !permissions.create_service_transfer;
 
   /**
    * Reducer and helpers for working with the payload/selection process
@@ -114,7 +115,7 @@ export const EntityTransfersCreate = () => {
             xs: 12,
           }}
         >
-          {!permissions.create_service_transfer && (
+          {!isPermissionsLoading && !permissions.create_service_transfer && (
             <Notice
               text={getRestrictedResourceText({
                 resourceType: 'Account',
@@ -125,7 +126,7 @@ export const EntityTransfersCreate = () => {
 
           <TransferHeader />
           <LinodeTransferTable
-            disabled={!permissions.create_service_transfer}
+            disabled={isCreateDisabled}
             handleRemove={removeEntitiesFromTransfer('linodes')}
             handleSelect={addEntitiesToTransfer('linodes')}
             handleToggle={toggleEntity('linodes')}
@@ -134,7 +135,7 @@ export const EntityTransfersCreate = () => {
         </Grid>
         <StyledSidebarGrid size={{ lg: 3, md: 4, xs: 12 }}>
           <TransferCheckoutBar
-            disabled={!permissions.create_service_transfer}
+            disabled={isCreateDisabled}
             handleSubmit={(payload) =>
               handleCreateTransfer(payload, queryClient)
             }

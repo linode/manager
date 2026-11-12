@@ -7,12 +7,13 @@ import type { TransfersPermissions } from './TransfersTable';
 import type { Action } from 'src/components/ActionMenu/ActionMenu';
 
 interface Props {
+  isPermissionsLoading?: boolean;
   onCancelClick: () => void;
   permissions?: Record<TransfersPermissions, boolean>;
 }
 
 export const TransfersPendingActionMenu = (props: Props) => {
-  const { onCancelClick, permissions } = props;
+  const { isPermissionsLoading, onCancelClick, permissions } = props;
 
   const actions: Action[] = [
     {
@@ -20,7 +21,7 @@ export const TransfersPendingActionMenu = (props: Props) => {
         onCancelClick();
       },
       title: 'Cancel',
-      disabled: !permissions?.cancel_service_transfer,
+      disabled: isPermissionsLoading || !permissions?.cancel_service_transfer,
     },
   ];
 
