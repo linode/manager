@@ -24,7 +24,7 @@ import { Currency } from 'src/components/Currency';
 import { LinearProgress } from 'src/components/LinearProgress';
 import { SupportLink } from 'src/components/SupportLink';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { useDelegationRole } from 'src/features/IAM/hooks/useDelegationRole';
+import { useDelegationRole } from 'src/features/Billing/hooks/useDelegationRole';
 import { useRestrictedGlobalGrantCheck } from 'src/hooks/useRestrictedGlobalGrantCheck';
 
 import { PayPalErrorBoundary } from '../../PaymentInfoPanel/PayPalErrorBoundary';

@@ -11,7 +11,7 @@ import { DeletePaymentMethodDialog } from 'src/components/PaymentMethodRow/Delet
 import { getRestrictedResourceText } from 'src/features/Account/utils';
 import { PaymentMethods } from 'src/features/Billing/BillingPanels/PaymentInfoPanel/PaymentMethods';
 import { ADD_PAYMENT_METHOD } from 'src/features/Billing/constants';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useBillingPermissions } from 'src/features/Billing/permissions/useBillingPermissions';
 
 import {
   BillingActionButton,
@@ -50,11 +50,13 @@ const PaymentInformation = (props: Props) => {
 
   const isChildUserType = profile?.user_type === 'child';
 
-  const { data: permissions } = usePermissions('account', [
-    'create_payment_method',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useBillingPermissions('account', ['create_payment_method']);
 
-  const isReadOnly = !permissions?.create_payment_method || isChildUserType;
+  const isReadOnly =
+    isPermissionsLoading ||
+    !permissions?.create_payment_method ||
+    isChildUserType;
 
   const doDelete = () => {
     setDeleteLoading(true);
@@ -131,11 +133,15 @@ const PaymentInformation = (props: Props) => {
                   }),
                 })
               }
-              tooltipText={getRestrictedResourceText({
-                includeContactInfo: false,
-                isChildUserType,
-                resourceType: 'Account',
-              })}
+              tooltipText={
+                isPermissionsLoading
+                  ? undefined
+                  : getRestrictedResourceText({
+                      includeContactInfo: false,
+                      isChildUserType,
+                      resourceType: 'Account',
+                    })
+              }
             >
               {ADD_PAYMENT_METHOD}
             </BillingActionButton>

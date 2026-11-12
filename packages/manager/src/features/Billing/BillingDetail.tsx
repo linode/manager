@@ -12,7 +12,7 @@ import { PayPalScriptProvider } from '@paypal/react-paypal-js';
 import * as React from 'react';
 
 import { PAYPAL_CLIENT_ID } from 'src/constants';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useBillingPermissions } from 'src/features/Billing/permissions/useBillingPermissions';
 
 import { BillingActivityPanel } from './BillingPanels/BillingActivityPanel/BillingActivityPanel';
 import BillingSummary from './BillingPanels/BillingSummary';
@@ -20,7 +20,7 @@ import { ContactInformation } from './BillingPanels/ContactInfoPanel/ContactInfo
 import PaymentInformation from './BillingPanels/PaymentInfoPanel';
 
 export const BillingDetail = () => {
-  const { data: permissions } = usePermissions('account', [
+  const { data: permissions } = useBillingPermissions('account', [
     'list_billing_payments',
   ]);
   const {

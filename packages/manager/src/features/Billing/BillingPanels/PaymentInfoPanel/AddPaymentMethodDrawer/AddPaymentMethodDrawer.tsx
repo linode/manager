@@ -12,8 +12,8 @@ import * as React from 'react';
 import { LinearProgress } from 'src/components/LinearProgress';
 import { MAXIMUM_PAYMENT_METHODS } from 'src/constants';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { useDelegationRole } from 'src/features/IAM/hooks/useDelegationRole';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useDelegationRole } from 'src/features/Billing/hooks/useDelegationRole';
+import { useBillingPermissions } from 'src/features/Billing/permissions/useBillingPermissions';
 
 import { GooglePayChip } from '../GooglePayChip';
 import { PayPalChip } from '../PayPalChip';
@@ -53,11 +53,13 @@ export const AddPaymentMethodDrawer = (props: Props) => {
     PaymentMessage | undefined
   >(undefined);
 
-  const { data: permissions } = usePermissions('account', [
-    'create_payment_method',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useBillingPermissions('account', ['create_payment_method']);
 
-  const isReadOnly = !permissions?.create_payment_method || isChildUserType;
+  const isReadOnly =
+    isPermissionsLoading ||
+    !permissions?.create_payment_method ||
+    isChildUserType;
 
   React.useEffect(() => {
     if (open) {
@@ -97,7 +99,7 @@ export const AddPaymentMethodDrawer = (props: Props) => {
           }}
         />
       )}
-      {isReadOnly && (
+      {isReadOnly && !isPermissionsLoading && (
         <Grid size={12}>
           <Notice
             text={getRestrictedResourceText({

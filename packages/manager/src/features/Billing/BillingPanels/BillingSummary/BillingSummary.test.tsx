@@ -17,11 +17,12 @@ const queryMocks = vi.hoisted(() => ({
     data: {
       create_promo_code: false,
     },
+    isLoading: false,
   })),
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
+vi.mock('src/features/Billing/permissions/useBillingPermissions', () => ({
+  useBillingPermissions: queryMocks.userPermissions,
 }));
 
 vi.mock('@linode/api-v4/lib/account', async () => {
@@ -195,6 +196,7 @@ describe('BillingSummary', () => {
       data: {
         create_promo_code: true,
       },
+      isLoading: false,
     });
     const { queryByText } = renderWithTheme(
       <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID }}>
@@ -210,5 +212,28 @@ describe('BillingSummary', () => {
       }
     );
     expect(queryByText('Add a promo code')).toBeInTheDocument();
+  });
+
+  it('does not display the "Add a promo code" button while permissions are loading', async () => {
+    queryMocks.userPermissions.mockReturnValue({
+      data: {
+        create_promo_code: true,
+      },
+      isLoading: true,
+    });
+    const { queryByText } = renderWithTheme(
+      <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID }}>
+        <BillingSummary
+          balance={-10}
+          balanceUninvoiced={5}
+          paymentMethods={[]}
+          promotions={[]}
+        />
+      </PayPalScriptProvider>,
+      {
+        initialRoute: '/billing',
+      }
+    );
+    expect(queryByText('Add a promo code')).not.toBeInTheDocument();
   });
 });

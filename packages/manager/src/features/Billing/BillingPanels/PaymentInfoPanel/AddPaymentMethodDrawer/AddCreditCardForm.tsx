@@ -10,7 +10,7 @@ import NumberFormat from 'react-number-format';
 import type { NumberFormatProps } from 'react-number-format';
 import { makeStyles } from 'tss-react/mui';
 
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useBillingPermissions } from 'src/features/Billing/permissions/useBillingPermissions';
 import { handleAPIErrors } from 'src/utilities/formikErrorUtils';
 
 import type { InputBaseComponentProps } from '@mui/material';
@@ -153,12 +153,12 @@ export const AddCreditCardForm = (props: Props) => {
   };
 
   const disableInput = isSubmitting || disabled;
-  const { data: permissions } = usePermissions('account', [
-    'create_payment_method',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useBillingPermissions('account', ['create_payment_method']);
 
   const disableAddButton =
     disabled ||
+    isPermissionsLoading ||
     !values.card_number ||
     !values.cvv ||
     !values.expiry_month ||

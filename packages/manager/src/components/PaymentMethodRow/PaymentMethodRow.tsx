@@ -7,7 +7,7 @@ import * as React from 'react';
 
 import { ActionMenu } from 'src/components/ActionMenu/ActionMenu';
 import CreditCard from 'src/features/Billing/BillingPanels/BillingSummary/PaymentDrawer/CreditCard';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useBillingPermissions } from 'src/features/Billing/permissions/useBillingPermissions';
 
 import { ThirdPartyPayment } from './ThirdPartyPayment';
 
@@ -43,11 +43,12 @@ export const PaymentMethodRow = (props: Props) => {
   const { mutateAsync: makePaymentMethodDefault } =
     useMakeDefaultPaymentMethodMutation(props.paymentMethod.id);
 
-  const { data: permissions } = usePermissions('account', [
-    'make_billing_payment',
-    'set_default_payment_method',
-    'delete_payment_method',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useBillingPermissions('account', [
+      'make_billing_payment',
+      'set_default_payment_method',
+      'delete_payment_method',
+    ]);
 
   const makeDefault = () => {
     makePaymentMethodDefault().catch((errors) =>
@@ -60,7 +61,10 @@ export const PaymentMethodRow = (props: Props) => {
 
   const actions: Action[] = [
     {
-      disabled: isChildUser || !permissions.make_billing_payment,
+      disabled:
+        isChildUser ||
+        isPermissionsLoading ||
+        !permissions.make_billing_payment,
       onClick: () => {
         navigate({
           to: '/billing',
@@ -76,6 +80,7 @@ export const PaymentMethodRow = (props: Props) => {
     {
       disabled:
         isChildUser ||
+        isPermissionsLoading ||
         !permissions.set_default_payment_method ||
         paymentMethod.is_default,
       onClick: makeDefault,
@@ -87,6 +92,7 @@ export const PaymentMethodRow = (props: Props) => {
     {
       disabled:
         isChildUser ||
+        isPermissionsLoading ||
         !permissions.delete_payment_method ||
         paymentMethod.is_default,
       onClick: onDelete,

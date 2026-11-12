@@ -21,8 +21,8 @@ const queryMocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
+vi.mock('src/features/Billing/permissions/useBillingPermissions', () => ({
+  useBillingPermissions: queryMocks.userPermissions,
 }));
 
 vi.mock('@linode/api-v4/lib/account', async () => {

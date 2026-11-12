@@ -22,8 +22,8 @@ vi.mock('@linode/queries', async () => {
   };
 });
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
+vi.mock('src/features/Billing/permissions/useBillingPermissions', () => ({
+  useBillingPermissions: queryMocks.userPermissions,
 }));
 
 describe('Billing Detail', () => {

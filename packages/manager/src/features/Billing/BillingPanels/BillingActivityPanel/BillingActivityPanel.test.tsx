@@ -14,6 +14,17 @@ import {
   transactionDateOptions,
 } from './BillingActivityPanel';
 
+vi.mock('src/features/Billing/permissions/useBillingPermissions', () => ({
+  useBillingPermissions: vi.fn(() => ({
+    data: {
+      list_billing_invoices: true,
+      list_billing_payments: true,
+      list_invoice_items: true,
+    },
+    isLoading: false,
+  })),
+}));
+
 vi.mock('@akamai/compute-ui-core/datetime', async () => {
   const actual = await vi.importActual<
     typeof import('@akamai/compute-ui-core/datetime')

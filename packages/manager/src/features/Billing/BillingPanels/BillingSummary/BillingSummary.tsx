@@ -7,7 +7,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import * as React from 'react';
 
 import { Currency } from 'src/components/Currency';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useBillingPermissions } from 'src/features/Billing/permissions/useBillingPermissions';
 
 import { BillingPaper } from '../../BillingDetail';
 import PaymentDrawer from './PaymentDrawer';
@@ -31,9 +31,8 @@ export const BillingSummary = (props: BillingSummaryProps) => {
   const { data: notifications } = useNotificationsQuery();
   const { data: account } = useAccount();
 
-  const { data: permissions } = usePermissions('account', [
-    'create_promo_code',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useBillingPermissions('account', ['create_promo_code']);
 
   const [isPromoDialogOpen, setIsPromoDialogOpen] =
     React.useState<boolean>(false);
@@ -164,6 +163,7 @@ export const BillingSummary = (props: BillingSummaryProps) => {
 
   const showAddPromoLink =
     balance <= 0 &&
+    !isPermissionsLoading &&
     permissions.create_promo_code &&
     isWithinDays(90, account?.active_since) &&
     promotions?.length === 0;

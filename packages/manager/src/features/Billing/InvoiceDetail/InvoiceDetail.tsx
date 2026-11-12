@@ -4,6 +4,7 @@ import { useAccount, useRegionsQuery } from '@linode/queries';
 import {
   Box,
   Button,
+  CircleProgress,
   IconButton,
   Notice,
   Paper,
@@ -23,7 +24,7 @@ import { DownloadCSV } from 'src/components/DownloadCSV/DownloadCSV';
 import { LandingHeader } from 'src/components/LandingHeader';
 import { Link } from 'src/components/Link';
 import { printInvoice } from 'src/features/Billing/PdfGenerator/PdfGenerator';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useBillingPermissions } from 'src/features/Billing/permissions/useBillingPermissions';
 import { useFlags } from 'src/hooks/useFlags';
 
 import { getShouldUseAkamaiBilling } from '../billingUtils';
@@ -40,9 +41,8 @@ export const InvoiceDetail = () => {
     from: '/billing/invoices/$invoiceId',
   });
   const theme = useTheme();
-  const { data: permissions } = usePermissions('account', [
-    'list_invoice_items',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useBillingPermissions('account', ['list_invoice_items']);
 
   const csvRef = React.useRef<any>(undefined);
 
@@ -89,8 +89,16 @@ export const InvoiceDetail = () => {
   };
 
   React.useEffect(() => {
+    if (isPermissionsLoading) {
+      return;
+    }
+
     requestData();
-  }, []);
+  }, [isPermissionsLoading]);
+
+  if (isPermissionsLoading) {
+    return <CircleProgress />;
+  }
 
   if (!permissions.list_invoice_items) {
     return (

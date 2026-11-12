@@ -13,9 +13,9 @@ import { sendSwitchAccountEvent } from 'src/utilities/analytics/customEventAnaly
 import { PlatformMaintenanceBanner } from '../../../components/PlatformMaintenanceBanner/PlatformMaintenanceBanner';
 import { SwitchAccountButton } from '../../Account/SwitchAccountButton';
 import { SwitchAccountDrawer } from '../../Account/SwitchAccountDrawer';
-import { useDelegationRole } from '../../IAM/hooks/useDelegationRole';
-import { usePermissions } from '../../IAM/hooks/usePermissions';
 import { BillingDetail } from '../BillingDetail';
+import { useDelegationRole } from '../hooks/useDelegationRole';
+import { useBillingPermissions } from '../permissions/useBillingPermissions';
 
 import type { LandingHeaderProps } from 'src/components/LandingHeader';
 
@@ -30,9 +30,8 @@ export const BillingLanding = () => {
 
   const { data: account } = useAccount();
 
-  const { data: permissions } = usePermissions('account', [
-    'make_billing_payment',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useBillingPermissions('account', ['make_billing_payment']);
 
   const [isDrawerOpen, setIsDrawerOpen] = React.useState<boolean>(false);
   const sessionContext = React.useContext(switchAccountSessionContext);
@@ -45,7 +44,10 @@ export const BillingLanding = () => {
     isDelegateUserType,
   });
 
-  const isReadOnly = !permissions.make_billing_payment || isChildUserType;
+  const isReadOnly =
+    isPermissionsLoading ||
+    !permissions.make_billing_payment ||
+    isChildUserType;
 
   const canSwitchAccount = isParentUserType;
 

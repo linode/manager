@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { MaskableTextAreaCopy } from 'src/components/MaskableText/MaskableTextArea';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
 import { EDIT_BILLING_CONTACT } from 'src/features/Billing/constants';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useBillingPermissions } from 'src/features/Billing/permissions/useBillingPermissions';
 import { StyledAutorenewIcon } from 'src/features/NotificationMenu/NotificationMenu';
 
 import {
@@ -76,9 +76,11 @@ export const ContactInformation = React.memo((props: Props) => {
     return notification.type === 'tax_id_verifying';
   });
 
-  const { data: permissions } = usePermissions('account', ['update_account']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useBillingPermissions('account', ['update_account']);
 
-  const isReadOnly = !permissions.update_account || isChildUserType;
+  const isReadOnly =
+    isPermissionsLoading || !permissions.update_account || isChildUserType;
 
   const handleEditDrawerOpen = () => {
     navigate({

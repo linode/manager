@@ -32,8 +32,8 @@ import {
   TAX_ID_AGREEMENT_TEXT,
   TAX_ID_HELPER_TEXT,
 } from 'src/features/Billing/constants';
-import { useDelegationRole } from 'src/features/IAM/hooks/useDelegationRole';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useDelegationRole } from 'src/features/Billing/hooks/useDelegationRole';
+import { useBillingPermissions } from 'src/features/Billing/permissions/useBillingPermissions';
 
 import type { Account } from '@linode/api-v4';
 import type { SelectOption } from '@linode/ui';
@@ -57,13 +57,17 @@ const UpdateContactInformationForm = ({ focusEmail, onClose }: Props) => {
   const [billingAgreementChecked, setBillingAgreementChecked] =
     React.useState(false);
   const { isTaxIdEnabled } = useIsTaxIdEnabled();
-  const { data: permissions } = usePermissions('account', [
-    'acknowledge_account_agreement',
-    'update_account',
-  ]);
-  const isAccountReadOnly = !permissions.update_account || isChildUserType;
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useBillingPermissions('account', [
+      'acknowledge_account_agreement',
+      'update_account',
+    ]);
+  const isAccountReadOnly =
+    isPermissionsLoading || !permissions.update_account || isChildUserType;
   const isAcknowledgeAgreementDisabled =
-    !permissions.acknowledge_account_agreement || isChildUserType;
+    isPermissionsLoading ||
+    !permissions.acknowledge_account_agreement ||
+    isChildUserType;
 
   const formik = useFormik({
     enableReinitialize: true,
@@ -261,7 +265,7 @@ const UpdateContactInformationForm = ({ focusEmail, onClose }: Props) => {
         data-qa-update-contact
         spacing={0}
       >
-        {isAccountReadOnly && (
+        {isAccountReadOnly && !isPermissionsLoading && (
           <Grid size={12}>
             <Notice
               text={getRestrictedResourceText({

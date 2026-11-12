@@ -38,7 +38,7 @@ import {
   printInvoice,
   printPayment,
 } from 'src/features/Billing/PdfGenerator/PdfGenerator';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useBillingPermissions } from 'src/features/Billing/permissions/useBillingPermissions';
 import { useFlags } from 'src/hooks/useFlags';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
@@ -200,11 +200,12 @@ export const BillingActivityPanel = React.memo((props: Props) => {
     preferenceKey: 'billing-activity-order',
   });
 
-  const { data: permissions } = usePermissions('account', [
-    'list_billing_payments',
-    'list_billing_invoices',
-    'list_invoice_items',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useBillingPermissions('account', [
+      'list_billing_payments',
+      'list_billing_invoices',
+      'list_invoice_items',
+    ]);
 
   const canViewInvoices = permissions.list_billing_invoices;
   const canViewPayments = permissions.list_billing_payments;
@@ -351,7 +352,11 @@ export const BillingActivityPanel = React.memo((props: Props) => {
   }, [data, orderBy, order, pagination.page, pagination.pageSize]);
 
   const renderTableContent = () => {
-    if (accountPaymentsLoading || accountInvoicesLoading) {
+    if (
+      isPermissionsLoading ||
+      accountPaymentsLoading ||
+      accountInvoicesLoading
+    ) {
       return <TableRowLoading columns={NUM_COLS} rows={1} />;
     }
     if (accountPaymentsError || accountInvoicesError) {
@@ -451,7 +456,9 @@ export const BillingActivityPanel = React.memo((props: Props) => {
             <Autocomplete
               className={classes.transactionType}
               disableClearable
-              disabled={!canViewInvoices && !canViewPayments}
+              disabled={
+                isPermissionsLoading || (!canViewInvoices && !canViewPayments)
+              }
               filterOptions={(options) => {
                 if (!canViewInvoices) {
                   return options.filter((option) => option.value !== 'invoice');
@@ -490,8 +497,9 @@ export const BillingActivityPanel = React.memo((props: Props) => {
             />
           </div>
         </StyledBillingAndPaymentHistoryHeader>
-        {(canViewInvoices && !canViewPayments) ||
-        (!canViewInvoices && canViewPayments) ? (
+        {!isPermissionsLoading &&
+        ((canViewInvoices && !canViewPayments) ||
+          (!canViewInvoices && canViewPayments)) ? (
           <Notice
             spacingBottom={20}
             text={`You do not have permission to view ${
