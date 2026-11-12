@@ -8,6 +8,7 @@ import {
   NotificationBanner,
   TextArea,
   TextField,
+  Tooltip,
 } from '@akamai/cds-components/react';
 import { Edit } from '@akamai/cds-icons/react';
 import { useInferenceUsageQuery } from '@linode/queries';
@@ -17,6 +18,7 @@ import * as React from 'react';
 
 import { DateTimeDisplay } from 'src/components/DateTimeDisplay';
 
+import { useInferenceApiKeyEntityPermissions } from '../hooks/useInferenceApiKeyPermissions';
 import { useInferencePlatform } from '../InferencePlatformContext';
 import { KeyTypeBadge } from './KeyTypeBadge';
 import { StatusBadge } from './StatusBadge';
@@ -42,16 +44,20 @@ interface ApiKeyDetailsDrawerProps {
 
 const DetailRow = ({
   children,
+  disabled,
   editable,
   isEditing,
   label,
   onEditClick,
+  reason,
 }: {
   children: React.ReactNode;
+  disabled?: boolean;
   editable?: boolean;
   isEditing?: boolean;
   label: string;
   onEditClick?: () => void;
+  reason?: string;
 }) => (
   <Box sx={{ mb: 3 }}>
     <Box alignItems="center" display="flex" gap={0.5} sx={{ mb: 0.5 }}>
@@ -59,13 +65,18 @@ const DetailRow = ({
         {label}
       </Typography>
       {editable && !isEditing && (
-        <Button
-          aria-label={`Edit ${label}`}
-          onClick={onEditClick}
-          variant="icon"
-        >
-          <Edit height={16} width={16} />
-        </Button>
+        <Tooltip disabled={!disabled || !reason} tooltipText={reason}>
+          <Box component="span" tabIndex={disabled ? 0 : undefined}>
+            <Button
+              aria-label={`Edit ${label}`}
+              disabled={disabled}
+              onClick={onEditClick}
+              variant="icon"
+            >
+              <Edit height={16} width={16} />
+            </Button>
+          </Box>
+        </Tooltip>
       )}
     </Box>
     <Box>{children}</Box>
@@ -78,6 +89,15 @@ export const ApiKeyDetailsDrawer = ({
   onSave,
   open,
 }: ApiKeyDetailsDrawerProps) => {
+  const permissions = useInferenceApiKeyEntityPermissions(apiKey?.id, open);
+  const canView = permissions.can('view_inference_api_key');
+  const canUpdate = permissions.can('update_inference_api_key');
+  useEffect(() => {
+    if (open && apiKey && !canView) {
+      onClose();
+    }
+  }, [apiKey, canView, onClose, open]);
+
   const { models } = useInferencePlatform();
   const sortedModels = useMemo(
     () => [...models].sort((a, b) => a.id.localeCompare(b.id)),
@@ -106,7 +126,7 @@ export const ApiKeyDetailsDrawer = ({
       include_breakdown: false,
       include_time_series: true,
     },
-    open && apiKey !== null
+    open && apiKey !== null && canView
   );
 
   // Transform usage data to sparkline format (hourly totals for last 24h)
@@ -140,12 +160,12 @@ export const ApiKeyDetailsDrawer = ({
   const isUserKey = apiKey?.key_type === 'user';
   const isDisabled =
     apiKey?.status === 'expired' || apiKey?.status === 'revoked';
-  const isEditable = isUserKey && !isDisabled;
+  const isEditable = isUserKey && !isDisabled && canUpdate;
 
   // Models are editable when the key is a user key that is not disabled and
   // the user has opted out of "All" (i.e. wants to pick a specific subset).
   // Playground keys are read-only.
-  const areModelsEditable = isUserKey && !isDisabled && !allModelsAllowed;
+  const areModelsEditable = isEditable && !allModelsAllowed;
 
   // Reset selected models and editable fields when the drawer opens with a new key
   useEffect(() => {
@@ -180,6 +200,7 @@ export const ApiKeyDetailsDrawer = ({
   }, [apiKey, open, allModelIds]);
 
   const handleModelToggle = (model: string, checked: boolean) => {
+    if (!isEditable) return;
     const newModels = checked
       ? [...selectedModels, model]
       : selectedModels.filter((m) => m !== model);
@@ -192,6 +213,9 @@ export const ApiKeyDetailsDrawer = ({
     allModelIds.length > 0 && selectedModels.length === allModelIds.length;
 
   const handleSave = async () => {
+    if (!isEditable || isSaving) {
+      return;
+    }
     if (!apiKey || !onSave) {
       onClose();
       return;
@@ -245,7 +269,7 @@ export const ApiKeyDetailsDrawer = ({
     onClose();
   };
 
-  if (!apiKey) {
+  if (!apiKey || !canView) {
     return null;
   }
 
@@ -261,10 +285,14 @@ export const ApiKeyDetailsDrawer = ({
           />
         )}
         <DetailRow
-          editable={isEditable}
+          disabled={!canUpdate}
+          editable={isUserKey && !isDisabled}
           isEditing={isEditingLabel}
           label="Name"
-          onEditClick={() => setIsEditingLabel(true)}
+          onEditClick={() => {
+            if (isEditable) setIsEditingLabel(true);
+          }}
+          reason={permissions.reason}
         >
           <Box alignItems="center" display="flex" gap={1}>
             {isEditingLabel ? (
@@ -276,7 +304,9 @@ export const ApiKeyDetailsDrawer = ({
                   labelPosition="top"
                 >
                   <TextField
+                    disabled={!isEditable}
                     onChange={(e) => {
+                      if (!isEditable) return;
                       setEditLabel(String(e.detail));
                       setHasChanges(true);
                     }}
@@ -301,14 +331,20 @@ export const ApiKeyDetailsDrawer = ({
         </DetailRow>
 
         <DetailRow
-          editable={isEditable}
+          disabled={!canUpdate}
+          editable={isUserKey && !isDisabled}
           isEditing={isEditingDescription}
           label="Description"
-          onEditClick={() => setIsEditingDescription(true)}
+          onEditClick={() => {
+            if (isEditable) setIsEditingDescription(true);
+          }}
+          reason={permissions.reason}
         >
           {isEditingDescription ? (
             <TextArea
+              disabled={!isEditable}
               onChange={(e) => {
+                if (!isEditable) return;
                 setEditDescription(String(e.detail));
                 setHasChanges(true);
               }}
@@ -350,43 +386,51 @@ export const ApiKeyDetailsDrawer = ({
         </DetailRow>
 
         <DetailRow label="Allowed models">
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <Checkbox
-              checked={allModelsAllowed}
-              disabled={!isEditable || allModelIds.length === 0}
-              indeterminate={
-                !allModelsAllowed &&
-                selectedModels.length > 0 &&
-                selectedModels.length < allModelIds.length
-              }
-              onChange={(e) => {
-                const checked = Boolean(e.detail);
-                setAllModelsAllowed(checked);
-                if (checked) {
-                  setSelectedModels([]);
-                }
-                setHasChanges(true);
-              }}
+          <Tooltip disabled={canUpdate} tooltipText={permissions.reason}>
+            <div
+              aria-label="Allowed models"
+              tabIndex={!canUpdate ? 0 : undefined}
             >
-              All
-            </Checkbox>
-            {!allModelsAllowed &&
-              sortedModels.map((model) => (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                 <Checkbox
-                  checked={selectedModels.includes(model.id)}
-                  disabled={!areModelsEditable}
-                  key={model.id}
-                  onChange={() =>
-                    handleModelToggle(
-                      model.id,
-                      !selectedModels.includes(model.id)
-                    )
+                  checked={allModelsAllowed}
+                  disabled={!isEditable || allModelIds.length === 0}
+                  indeterminate={
+                    !allModelsAllowed &&
+                    selectedModels.length > 0 &&
+                    selectedModels.length < allModelIds.length
                   }
+                  onChange={(e) => {
+                    if (!isEditable) return;
+                    const checked = Boolean(e.detail);
+                    setAllModelsAllowed(checked);
+                    if (checked) {
+                      setSelectedModels([]);
+                    }
+                    setHasChanges(true);
+                  }}
                 >
-                  {model.id}
+                  All
                 </Checkbox>
-              ))}
-          </Box>
+                {!allModelsAllowed &&
+                  sortedModels.map((model) => (
+                    <Checkbox
+                      checked={selectedModels.includes(model.id)}
+                      disabled={!areModelsEditable}
+                      key={model.id}
+                      onChange={() =>
+                        handleModelToggle(
+                          model.id,
+                          !selectedModels.includes(model.id)
+                        )
+                      }
+                    >
+                      {model.id}
+                    </Checkbox>
+                  ))}
+              </Box>
+            </div>
+          </Tooltip>
         </DetailRow>
 
         <Box
@@ -405,14 +449,22 @@ export const ApiKeyDetailsDrawer = ({
             {hasChanges ? 'Cancel' : 'Close'}
           </Button>
           {hasChanges && (
-            <Button
-              disabled={isSaving || editLabel.length > LABEL_MAX_LENGTH}
-              onClick={handleSave}
-              processing={isSaving}
-              variant="primary"
-            >
-              Save Changes
-            </Button>
+            <Tooltip disabled={canUpdate} tooltipText={permissions.reason}>
+              <span tabIndex={!canUpdate ? 0 : undefined}>
+                <Button
+                  disabled={
+                    !isEditable ||
+                    isSaving ||
+                    editLabel.length > LABEL_MAX_LENGTH
+                  }
+                  onClick={handleSave}
+                  processing={isSaving}
+                  variant="primary"
+                >
+                  Save Changes
+                </Button>
+              </span>
+            </Tooltip>
           )}
         </Box>
       </div>

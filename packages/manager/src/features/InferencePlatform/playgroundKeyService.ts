@@ -12,6 +12,19 @@ interface StoredPlaygroundKey {
   status: ApiKeyStatus;
 }
 
+export interface PlaygroundKeyAuthorization {
+  authorizeRotation: (keyId: number) => Promise<boolean>;
+  canCreatePlayground: boolean;
+}
+
+const requirePlaygroundPermission = (allowed: boolean): void => {
+  if (!allowed) {
+    throw new Error(
+      'You do not have permission to create Playground API keys.'
+    );
+  }
+};
+
 /**
  * Builds the per-user session storage key.
  * Format: inference_playground_key_<username>
@@ -103,10 +116,13 @@ export const clearStoredPlaygroundKey = (username: string): void => {
 /**
  * Creates a new playground API key via the Linode API.
  * @param username - The current user's username for generating a unique label
+ * @param allowed - Whether the current account permission allows Playground key creation
  */
 export const createPlaygroundKey = async (
-  username: string
+  username: string,
+  allowed: boolean
 ): Promise<CreateApiKeyResponse> => {
+  requirePlaygroundPermission(allowed);
   const label = generatePlaygroundKeyLabel(username);
 
   const response = await createApiKey({
@@ -142,17 +158,25 @@ export const rotatePlaygroundKey = async (
 };
 
 /**
- * Gets an existing valid playground key, rotates if expired, or creates a new one.
+ * Performs one Playground credential preparation operation.
+ * Requires account-level Playground creation permission for every credential source.
  * - If COMPUTE_INFERENCE_API_KEY env var is set, uses that directly
  * - If a valid (non-expired) key exists in session storage, returns it
- * - If the key is expired/expiring, rotates it to get fresh credentials
+ * - If the key is expired/expiring, rotates it when authorized or creates a replacement when denied
+ * - If rotation authorization or rotation fails, clears the stored key and attempts to create a replacement
  * - If no key exists, creates a new one
  * @param username - The current user's username for creating new keys
+ * @param authorization - Live account access and the stored-key rotation authorization check
+ * @param onStatusChange - Receives credential lookup, rotation, and creation progress messages
  * @returns The API key string to be used for inference requests.
+ * @throws If account access is denied or key creation fails.
  */
-export const getOrCreatePlaygroundKey = async (
-  username: string
+const preparePlaygroundKey = async (
+  username: string,
+  authorization: PlaygroundKeyAuthorization,
+  onStatusChange?: (message: string) => void
 ): Promise<string> => {
+  requirePlaygroundPermission(authorization.canCreatePlayground);
   // If a static API key is configured via env, use it directly
   const envApiKey = import.meta.env.COMPUTE_INFERENCE_API_KEY;
   if (envApiKey) {
@@ -167,14 +191,24 @@ export const getOrCreatePlaygroundKey = async (
       isKeyExpiredOrExpiring(storedKey.expiry) ||
       storedKey.status === 'expired'
     ) {
-      // Rotate the existing key to get fresh credentials
+      onStatusChange?.(
+        'Checking permission to renew your Playground API key...'
+      );
+      let canRotate = false;
       try {
-        const rotatedKey = await rotatePlaygroundKey(storedKey.id, username);
-        return rotatedKey.key;
+        canRotate = await authorization.authorizeRotation(storedKey.id);
       } catch {
-        // Rotation failed (key might be deleted/revoked on server)
-        // Clear and create a new one
         clearStoredPlaygroundKey(username);
+      }
+      if (canRotate) {
+        requirePlaygroundPermission(authorization.canCreatePlayground);
+        onStatusChange?.('Renewing your Playground API key...');
+        try {
+          const rotatedKey = await rotatePlaygroundKey(storedKey.id, username);
+          return rotatedKey.key;
+        } catch {
+          clearStoredPlaygroundKey(username);
+        }
       }
     } else {
       // Key is still valid, use it
@@ -182,7 +216,62 @@ export const getOrCreatePlaygroundKey = async (
     }
   }
 
-  // No valid key found - create a new one
-  const newKey = await createPlaygroundKey(username);
+  // Missing, unusable, or rotation-denied key - create with current account permission
+  onStatusChange?.('Creating your Playground API key...');
+  const newKey = await createPlaygroundKey(
+    username,
+    authorization.canCreatePlayground
+  );
   return newKey.key;
+};
+
+let pendingPreparation:
+  | undefined
+  | { promise: Promise<string>; username: string };
+
+/**
+ * Gets Playground credentials without overlapping preparation operations.
+ * Concurrent callers with the same username share the pending result; other
+ * usernames wait for it to settle before starting their own preparation.
+ * Cancelling a prompt does not cancel preparation, since overlapping rotations
+ * of the same key can invalidate credentials returned by an earlier rotation.
+ * Each caller's live account permission is checked before waiting and again
+ * before returning credentials. Settled operations release the pending guard.
+ * @param username - The current user's username, used to identify shared preparation
+ * @param authorization - Live account access and the stored-key rotation authorization check
+ * @param onStatusChange - Receives preparation progress or a waiting message when joining pending work
+ * @returns The prepared API key string for an authorized caller.
+ * @throws If account access is denied or credential preparation fails.
+ */
+export const getOrCreatePlaygroundKey = async (
+  username: string,
+  authorization: PlaygroundKeyAuthorization,
+  onStatusChange?: (message: string) => void
+): Promise<string> => {
+  requirePlaygroundPermission(authorization.canCreatePlayground);
+
+  while (pendingPreparation) {
+    const pending = pendingPreparation;
+    onStatusChange?.('Waiting for your Playground API key...');
+    if (pending.username === username) {
+      const key = await pending.promise;
+      requirePlaygroundPermission(authorization.canCreatePlayground);
+      return key;
+    }
+    await pending.promise.catch(() => undefined);
+    requirePlaygroundPermission(authorization.canCreatePlayground);
+  }
+
+  const pending = {
+    promise: preparePlaygroundKey(username, authorization, onStatusChange),
+    username,
+  };
+  pendingPreparation = pending;
+  try {
+    const key = await pending.promise;
+    requirePlaygroundPermission(authorization.canCreatePlayground);
+    return key;
+  } finally {
+    if (pendingPreparation === pending) pendingPreparation = undefined;
+  }
 };

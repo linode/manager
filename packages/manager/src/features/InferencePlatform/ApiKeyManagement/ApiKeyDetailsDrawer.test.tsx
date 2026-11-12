@@ -3,15 +3,30 @@ import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 
 import { apiKeyFactory } from 'src/factories/inferencePlatform';
-import { getUsage } from 'src/mocks/presets/crud/handlers/inferencePlatform';
-import { server } from 'src/mocks/testServer';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import { InferencePlatformContext } from '../InferencePlatformContext';
 import { ApiKeyDetailsDrawer } from './ApiKeyDetailsDrawer';
 
 import type { ApiKey, InferenceModel } from '@linode/api-v4';
-import type { MockState } from 'src/mocks/types';
+import type * as LinodeQueries from '@linode/queries';
+
+const mocks = vi.hoisted(() => ({ usage: vi.fn() }));
+
+vi.mock('@linode/queries', async (importOriginal) => ({
+  ...(await importOriginal<typeof LinodeQueries>()),
+  useInferenceUsageQuery: mocks.usage,
+}));
+
+vi.mock('../hooks/useInferenceApiKeyPermissions', () => ({
+  useInferenceApiKeyEntityPermissions: () => ({
+    can: () => true,
+    isChecking: false,
+    isError: false,
+    reason: '',
+    refetch: vi.fn(),
+  }),
+}));
 
 vi.mock('./UsageSparkline', () => ({
   UsageSparkline: ({ data }: { data: number[] }) => (
@@ -149,7 +164,7 @@ const renderWithContext = (props: TestProps = defaultProps) => {
 describe('ApiKeyDetailsDrawer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    server.use(...getUsage({} as MockState));
+    mocks.usage.mockReturnValue({ isLoading: false });
   });
 
   it('renders the drawer with key label in title', () => {
@@ -271,6 +286,12 @@ describe('ApiKeyDetailsDrawer', () => {
   });
 
   it('renders non-zero usage sparkline for used keys', async () => {
+    mocks.usage.mockReturnValue({
+      data: {
+        time_series: [{ bucket: new Date().toISOString(), total_tokens: 42 }],
+      },
+      isLoading: false,
+    });
     const { getByLabelText } = renderWithContext({
       ...defaultProps,
       apiKey: apiKeyFactory.build({ id: 1, last_used: '2026-05-14T10:30:00Z' }),

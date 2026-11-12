@@ -4,10 +4,12 @@ import {
   Icon,
   Select,
   TextField,
+  Tooltip,
 } from '@akamai/cds-components/react';
 import { Stack } from '@linode/ui';
 import React from 'react';
 
+import { useInferenceAccountPermissions } from '../hooks/useInferenceApiKeyPermissions';
 import { ApiKeyTable } from './ApiKeyTable';
 import { CreateApiKeyDrawer } from './CreateApiKeyDrawer';
 
@@ -28,6 +30,8 @@ const statusOptions: StatusOption[] = [
 ];
 
 export const ApiKeyManagement = () => {
+  const { can, reason } = useInferenceAccountPermissions();
+  const canCreate = can('create_inference_api_key');
   const [filter, setFilter] = React.useState('');
   const [statusFilter, setStatusFilter] =
     React.useState<StatusFilterOption>('all');
@@ -74,10 +78,22 @@ export const ApiKeyManagement = () => {
               Show playground keys
             </Checkbox>
           </Stack>
-          <Button onClick={() => setIsCreateDrawerOpen(true)} variant="primary">
-            <Icon icon="add" size="s" />
-            Create API Key
-          </Button>
+          <Tooltip disabled={canCreate} tooltipText={reason}>
+            <span tabIndex={!canCreate ? 0 : undefined}>
+              <Button
+                disabled={!canCreate}
+                onClick={() => {
+                  if (canCreate) {
+                    setIsCreateDrawerOpen(true);
+                  }
+                }}
+                variant="primary"
+              >
+                <Icon icon="add" size="s" />
+                Create API Key
+              </Button>
+            </span>
+          </Tooltip>
         </Stack>
         <ApiKeyTable
           filter={filter}

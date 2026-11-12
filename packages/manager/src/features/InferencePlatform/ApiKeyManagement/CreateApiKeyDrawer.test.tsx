@@ -11,6 +11,16 @@ import { CreateApiKeyDrawer } from './CreateApiKeyDrawer';
 
 import type { InferenceModel } from '@linode/api-v4';
 
+vi.mock('../hooks/useInferenceApiKeyPermissions', () => ({
+  useInferenceAccountPermissions: () => ({
+    can: () => true,
+    isChecking: false,
+    isError: false,
+    reason: '',
+    refetch: vi.fn(),
+  }),
+}));
+
 const defaultProps = {
   onClose: vi.fn(),
   open: true,

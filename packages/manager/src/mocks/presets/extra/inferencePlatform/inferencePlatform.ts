@@ -3,6 +3,7 @@ import {
   createChatCompletion,
   deleteApiKey,
   getApiKey,
+  getApiKeyEntityPermissions,
   getApiKeys,
   getApiKeysEmpty,
   getModelDetail,
@@ -28,12 +29,13 @@ export const inferencePlatformChatPreset: MockPresetExtra = {
 };
 
 export const inferencePlatformApiKeysPreset: MockPresetExtra = {
-  desc: 'Mocks the inference platform API keys endpoints.',
+  desc: 'Mocks API keys with no access, viewer, contributor, and admin entity permissions. Use a restricted profile and enable inferenceApiKeyEntityPermissions to exercise per-key differences. Unrestricted profiles receive full entity access after a successful check.',
   group: {
     id: 'Inference Platform',
     type: 'checkbox',
   },
   handlers: [
+    getApiKeyEntityPermissions,
     getApiKeys,
     getApiKey,
     createApiKey,
