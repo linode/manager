@@ -4,16 +4,6 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [2026-11-16] - v2.4.0
-
-
-### :
-
-- Add account and entity permission enforcement for Inference API key management and the Model Playground ([#993](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/993))
-
-### Fixed:
-
-- Fix Inference Platform Dashboard and Model Details code snippets to use the configured inference API base URL instead of a hardcoded endpoint ([#1007](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/1007))
 
 ## [2026-11-16] - v2.4.0
 
@@ -26,6 +16,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Add a No Impact option to support ticket severity selection ([#946](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/946))
 - IA Endpoint tab on the summary page ([#955](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/955))
 - Create bucket button to the OBJ summary page ([#965](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/965))
+- Add account and entity permission enforcement for Inference API key management and the Model Playground ([#993](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/993))
 
 ### Changed:
 
@@ -47,6 +38,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Legacy-to-IAM deep-link redirects ([#976](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/976))
 - Firewall Device ID permission lookup for updating parent entity ([#983](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/983))
 - Export router create function to reinitialize tanstack router on MFE mount ([#986](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/986))
+- Fix Inference Platform Dashboard and Model Details code snippets to use the configured inference API base URL instead of a hardcoded endpoint ([#1007](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/1007))
 
 ### Removed:
 
