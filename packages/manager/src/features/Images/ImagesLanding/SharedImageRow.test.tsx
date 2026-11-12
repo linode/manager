@@ -19,8 +19,8 @@ const queryMocks = vi.hoisted(() => ({
   usePermissions: vi.fn().mockReturnValue({}),
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.usePermissions,
+vi.mock('src/features/Images/permissions/useImagePermissions', () => ({
+  useImagePermissions: queryMocks.usePermissions,
 }));
 
 describe('Shared Image Table Row', () => {

@@ -6,7 +6,7 @@ import * as React from 'react';
 import { ActionMenu } from 'src/components/ActionMenu/ActionMenu';
 import { InlineMenuAction } from 'src/components/InlineMenuAction/InlineMenuAction';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useNodeBalancerPermissions } from 'src/features/NodeBalancers/permissions/useNodeBalancerPermissions';
 import { useFlags } from 'src/hooks/useFlags';
 
 import { useIsNodebalancerVPCEnabled } from '../utils';
@@ -26,7 +26,7 @@ export const NodeBalancerActionMenu = (props: Props) => {
   const { nodeBalancerId } = props;
   const [isOpen, setIsOpen] = React.useState<boolean>(false);
 
-  const { data: permissions, isLoading } = usePermissions(
+  const { data: permissions, isLoading } = useNodeBalancerPermissions(
     'nodebalancer',
     ['delete_nodebalancer'],
     nodeBalancerId,
@@ -75,7 +75,7 @@ export const NodeBalancerActionMenu = (props: Props) => {
       title: 'Metrics',
     },
     {
-      disabled: !permissions.delete_nodebalancer,
+      disabled: isLoading || !permissions.delete_nodebalancer,
       onClick: () => {
         navigate({
           params: {
@@ -86,12 +86,13 @@ export const NodeBalancerActionMenu = (props: Props) => {
       },
       pendoId: 'NodeBalancers Landing-Delete',
       title: 'Delete',
-      tooltip: !permissions.delete_nodebalancer
-        ? getRestrictedResourceText({
-            action: 'delete',
-            resourceType: 'NodeBalancers',
-          })
-        : undefined,
+      tooltip:
+        !isLoading && !permissions.delete_nodebalancer
+          ? getRestrictedResourceText({
+              action: 'delete',
+              resourceType: 'NodeBalancers',
+            })
+          : undefined,
     },
   ];
 

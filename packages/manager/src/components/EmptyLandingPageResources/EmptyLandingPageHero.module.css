@@ -1,0 +1,81 @@
+
+:root {
+  --empty-landing-page-hero-informative-color: light-dark(var(--token-alias-background-informative, #4067e5), #aec0f5);
+  --empty-landing-page-primary-button-background: light-dark(var(--token-alias-background-informative, #4067e5), #aec0f5);
+  --empty-landing-page-primary-button-border: light-dark(var(--token-alias-border-informative, #4067e5), var(--alias-content-icon-informative, #8da4ef));
+  --empty-landing-page-primary-button-color: light-dark(var(--token-global-color-neutrals-white, #ffffff), var(--token-global-color-ultramarine-100, #002856));
+  
+  --empty-landing-page-secondary-button-background: light-dark(var(--token-global-color-neutrals-white, #ffffff), var(--global-color-ultramarine-100, #002856));
+  --empty-landing-page-secondary-button-border: light-dark(var(--token-alias-border-informative, #4067e5), #aec0f5);
+  --empty-landing-page-secondary-button-color: light-dark(var(--token-alias-content-text-informative, #4067e5), #aec0f5);
+
+  --empty-landing-page-button-hover-background: var(--component-button-secondary-hover-background, light-dark(#edf8ff, #515157));
+  --empty-landing-page-button-hover-color: var(--component-button-secondary-hover-text, light-dark(#0174bc, #7dcdff));
+  --empty-landing-page-button-hover-border: var(--component-button-secondary-hover-border, light-dark(#0174bc, #96cff0));
+  --empty-landing-page-button-hover-icon-color: var(--component-button-secondary-hover-text, light-dark(#0174bc, #7dcdff));
+}
+
+.icon {
+  align-self: center;
+  color: var(--empty-landing-page-hero-informative-color);
+  height: 120px;
+  margin-top: var(--token-global-spacing-s6, 6px);
+  position: relative;
+  width: 120px;
+}
+
+.content {
+  align-self: center;
+  color: var(--empty-landing-page-hero-informative-color);
+  margin-left: var(--token-global-spacing-s20, 20px);
+}
+
+.title {
+  font: var(--token-alias-typography-heading-xxxl, 700 2.25rem/2.625rem 'Nunito Sans');
+  margin: 0;
+}
+
+.subtitle {
+  font: var(--token-alias-typography-heading-s, 700 0.875rem/1rem "Nunito Sans");
+  margin-bottom: var(--token-global-spacing-s12, 12px);
+}
+
+.actions {
+  align-items: flex-start;
+  align-self: stretch;
+  display: flex;
+  flex-direction: row;
+  gap: var(--token-global-spacing-s20, 20px);
+}
+
+.primaryButton {
+  --cds-button-background-default: var(--empty-landing-page-primary-button-background);
+  --cds-button-border-color-default: var(--empty-landing-page-primary-button-border);
+  --cds-button-text-color-default: var(--empty-landing-page-primary-button-color);
+  --cds-button-background-hover: var(--empty-landing-page-button-hover-background);
+  --cds-button-border-color-hover: var(--empty-landing-page-button-hover-border);
+  --cds-button-text-color-hover: var(--empty-landing-page-button-hover-color);
+}
+
+.secondaryButton {
+  --cds-button-background-default: var(--empty-landing-page-secondary-button-background);
+  --cds-button-border-color-default: var(--empty-landing-page-secondary-button-border);
+  --cds-button-text-color-default: var(--empty-landing-page-secondary-button-color);
+  --cds-button-background-hover: var(--empty-landing-page-button-hover-background);
+  --cds-button-border-color-hover: var(--empty-landing-page-button-hover-border);
+  --cds-button-text-color-hover: var(--empty-landing-page-button-hover-color);
+}
+
+.buttonIcon {
+  width: var(--token-global-spacing-s16, 16px);
+  height: var(--token-global-spacing-s16, 16px);
+  display: flex;
+}
+
+
+
+@media (max-width: 767px) {
+  .icon {
+    display: none;
+  }
+}

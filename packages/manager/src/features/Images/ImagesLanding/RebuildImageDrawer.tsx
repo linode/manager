@@ -5,10 +5,10 @@ import * as React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { DescriptionList } from 'src/components/DescriptionList/DescriptionList';
-import { useGetAllUserEntitiesByPermission } from 'src/features/IAM/hooks/useGetAllUserEntitiesByPermission';
+import { useImagePermittedEntities } from 'src/features/Images/permissions/useImagePermittedEntities';
 import { REBUILD_LINODE_IMAGE_PARAM_NAME } from 'src/features/Linodes/LinodesDetail/LinodeRebuild/utils';
 
-import type { APIError, Image, Linode } from '@linode/api-v4';
+import type { APIError, Image } from '@linode/api-v4';
 
 interface Props {
   image: Image | undefined;
@@ -27,7 +27,7 @@ export const RebuildImageDrawer = (props: Props) => {
     filter: linodeFilter,
     isLoading,
     error: linodeError,
-  } = useGetAllUserEntitiesByPermission<Linode>({
+  } = useImagePermittedEntities({
     entityType: 'linode',
     permission: 'rebuild_linode',
     enabled: open,

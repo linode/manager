@@ -24,6 +24,18 @@ import {
 import { WARNING_ICON_UNRECOMMENDED_CONFIG } from '../constants';
 import { SubnetLinodeRow } from './SubnetLinodeRow';
 
+vi.mock('src/features/VPCs/permissions/useVPCPermissions', () => ({
+  useVPCPermissions: () => ({
+    data: {
+      boot_linode: true,
+      delete_linode: true,
+      reboot_linode: true,
+      shutdown_linode: true,
+    },
+    isLoading: false,
+  }),
+}));
+
 beforeAll(() => mockMatchMedia());
 
 const queryMocks = vi.hoisted(() => ({

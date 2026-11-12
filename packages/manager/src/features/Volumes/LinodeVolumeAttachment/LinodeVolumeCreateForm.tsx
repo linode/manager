@@ -22,7 +22,7 @@ import { Encryption } from 'src/components/Encryption/Encryption';
 import { useIsBlockStorageEncryptionFeatureEnabled } from 'src/components/Encryption/utils';
 import { TagsInput } from 'src/components/TagsInput/TagsInput';
 import { MAX_VOLUME_SIZE } from 'src/constants';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVolumePermissions } from 'src/features/Volumes/permissions/useVolumePermissions';
 import { useEventsPollingActions } from 'src/queries/events/events';
 import { sendCreateVolumeEvent } from 'src/utilities/analytics/customEventAnalytics';
 import {
@@ -86,8 +86,9 @@ export const LinodeVolumeCreateForm = (props: Props) => {
 
   const { checkForNewEvents } = useEventsPollingActions();
 
-  const { data: permissions } = usePermissions('account', ['create_volume']);
-  const canCreateVolume = permissions?.create_volume;
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVolumePermissions('account', ['create_volume']);
+  const canCreateVolume = permissions.create_volume;
 
   const { isBlockStorageEncryptionFeatureEnabled } =
     useIsBlockStorageEncryptionFeatureEnabled();
@@ -182,7 +183,7 @@ export const LinodeVolumeCreateForm = (props: Props) => {
 
   return (
     <form onSubmit={handleSubmit}>
-      {!canCreateVolume && (
+      {!isPermissionsLoading && !canCreateVolume && (
         <Notice
           text={
             "You don't have permissions to create a new Volume. Please contact an account administrator for details."

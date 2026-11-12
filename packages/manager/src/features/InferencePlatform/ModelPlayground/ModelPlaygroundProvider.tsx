@@ -17,6 +17,7 @@ import {
   mockModels,
 } from 'src/mocks/presets/crud/handlers/mockInferenceModels';
 
+import { useInferencePlaygroundKeyAuthorization } from '../hooks/useInferenceApiKeyPermissions';
 import { useInferenceStream } from '../hooks/useInferenceStream';
 import {
   classifyNetworkError,
@@ -31,6 +32,7 @@ import { getOrCreatePlaygroundKey } from '../playgroundKeyService';
 import {
   type Message,
   type MessageMetadata,
+  ModelPlaygroundAccessContext,
   ModelPlaygroundInputContext,
   ModelPlaygroundModelContext,
   ModelPlaygroundOptionsContext,
@@ -54,6 +56,17 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
   const modelFromUrl = search.model;
   const navigate = useNavigate();
   const { data: profile } = useProfile();
+  const keyAuthorization = useInferencePlaygroundKeyAuthorization();
+  const { permissions } = keyAuthorization;
+  const canUsePlayground = keyAuthorization.canCreatePlayground;
+  const accessRef = useRef(canUsePlayground);
+  const requestVersionRef = useRef(0);
+  if (accessRef.current !== canUsePlayground) {
+    requestVersionRef.current += 1;
+  }
+  accessRef.current = canUsePlayground;
+  const [credentialError, setCredentialError] = useState('');
+  const [credentialStatus, setCredentialStatus] = useState('');
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -61,12 +74,19 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
   const [streamingMessageId, setStreamingMessageId] = useState<null | string>(
     null
   );
+  const activeAssistantIdRef = useRef<null | string>(null);
   const [selectedModel, setSelectedModel] = useState(modelFromUrl ?? '');
 
   const flags = useFlags();
 
-  const { onSettingsChange, settings } = useContext(
+  const { onSettingsChange: updateSettings, settings } = useContext(
     ModelPlaygroundOptionsContext
+  );
+  const onSettingsChange = useCallback(
+    (patch: Partial<typeof settings>) => {
+      if (accessRef.current) updateSettings(patch);
+    },
+    [updateSettings]
   );
   const {
     data: apiModelDetails,
@@ -133,14 +153,32 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
   useEffect(() => {
     if (!modelDetails || modelDetails.id !== selectedModel) return;
     onSettingsChange(getPlaygroundSettingsFromModelDetails(modelDetails));
-  }, [modelDetails, onSettingsChange, selectedModel]);
+  }, [canUsePlayground, modelDetails, onSettingsChange, selectedModel]);
 
   const { cancel, stream } = useInferenceStream();
   const nonStreamAbortRef = useRef<AbortController | null>(null);
 
+  const onCancel = useCallback(() => {
+    requestVersionRef.current += 1;
+    setCredentialStatus('');
+    cancel();
+    nonStreamAbortRef.current?.abort();
+    isLoadingRef.current = false;
+    activeAssistantIdRef.current = null;
+    setIsLoading(false);
+    setStreamingMessageId(null);
+  }, [cancel]);
+
+  useEffect(() => {
+    if (!canUsePlayground) {
+      onCancel();
+    }
+  }, [canUsePlayground, onCancel]);
+
   // Abort any in-flight request if the user navigates away from the playground.
   useEffect(() => {
     return () => {
+      requestVersionRef.current += 1;
       cancel();
       nonStreamAbortRef.current?.abort();
     };
@@ -162,6 +200,7 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
   settingsRef.current = settings;
 
   const applyStreamStart = useCallback((id: string, startedAt: number) => {
+    activeAssistantIdRef.current = id;
     setMessages((prev) => [
       ...prev,
       { content: '', id, role: 'assistant', startedAt },
@@ -201,8 +240,12 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
           m.id === id ? { ...m, ...final, ...(metadata && { metadata }) } : m
         )
       );
-      setStreamingMessageId(null);
-      setIsLoading(false);
+      if (activeAssistantIdRef.current === id) {
+        activeAssistantIdRef.current = null;
+        isLoadingRef.current = false;
+        setStreamingMessageId(null);
+        setIsLoading(false);
+      }
     },
     []
   );
@@ -223,13 +266,64 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
             }
       )
     );
-    setStreamingMessageId(null);
-    setIsLoading(false);
+    if (activeAssistantIdRef.current === id) {
+      activeAssistantIdRef.current = null;
+      isLoadingRef.current = false;
+      setStreamingMessageId(null);
+      setIsLoading(false);
+    }
   }, []);
 
   const onSend = useCallback(async () => {
     const trimmed = inputValueRef.current.trim();
-    if (!trimmed || isLoadingRef.current || !selectedModelRef.current) return;
+    if (
+      !accessRef.current ||
+      !trimmed ||
+      isLoadingRef.current ||
+      !selectedModelRef.current
+    )
+      return;
+
+    const requestVersion = ++requestVersionRef.current;
+    const isCurrentRequest = () =>
+      accessRef.current && requestVersion === requestVersionRef.current;
+    isLoadingRef.current = true;
+    setIsLoading(true);
+    setCredentialError('');
+    const useMock =
+      isMSWEnabled &&
+      getExtraPresets().includes('inferencePlatform:chat-completions');
+    let apiKey = '';
+    if (!useMock) {
+      setCredentialStatus('Preparing your Playground API key...');
+      try {
+        if (!profile?.username) throw new Error('Missing profile');
+        apiKey = await getOrCreatePlaygroundKey(
+          profile.username,
+          {
+            authorizeRotation: keyAuthorization.authorizeRotation,
+            get canCreatePlayground() {
+              return accessRef.current && keyAuthorization.canCreatePlayground;
+            },
+          },
+          (message) => {
+            if (isCurrentRequest()) setCredentialStatus(message);
+          }
+        );
+      } catch {
+        if (isCurrentRequest()) {
+          setCredentialError(
+            'Unable to prepare a Playground API key. Retry your prompt. If this continues, ask an account administrator to check your API key permissions.'
+          );
+          isLoadingRef.current = false;
+          setIsLoading(false);
+        }
+        return;
+      } finally {
+        if (isCurrentRequest()) setCredentialStatus('');
+      }
+    }
+    if (!isCurrentRequest()) return;
 
     const userMessage: Message = {
       content: trimmed,
@@ -246,25 +340,7 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
       .filter((m) => m.role === 'user' || (Boolean(m.content) && !m.error))
       .map(({ content, role }) => ({ content, role }));
 
-    if (
-      !isMSWEnabled ||
-      !getExtraPresets().includes('inferencePlatform:chat-completions')
-    ) {
-      // Get or create a playground API key for authentication
-      let apiKey: string;
-      try {
-        if (!profile?.username) {
-          // Cannot create playground key without a valid username
-          setIsLoading(false);
-          return;
-        }
-        apiKey = await getOrCreatePlaygroundKey(profile.username);
-      } catch {
-        // TODO: Handle API key creation failure
-        setIsLoading(false);
-        return;
-      }
-
+    if (!useMock) {
       // Streaming path
       if (settingsRef.current.stream) {
         await stream(
@@ -272,7 +348,9 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
           selectedModelRef.current,
           apiKey,
           {
-            onChunk: applyStreamChunk,
+            onChunk: (...args) => {
+              if (isCurrentRequest()) applyStreamChunk(...args);
+            },
             onComplete: applyStreamComplete,
             onError: applyStreamError,
             onStart: applyStreamStart,
@@ -326,6 +404,9 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
         }
 
         const data = await response.json();
+        if (nonStreamAbort.signal.aborted) {
+          throw new DOMException('Request cancelled', 'AbortError');
+        }
         const durationMs = Date.now() - startTime;
 
         // Some gateways return 200 with an error body instead of a 4xx status.
@@ -386,7 +467,9 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
         }
       } finally {
         clearTimeout(nonStreamTimeoutId);
-        nonStreamAbortRef.current = null;
+        if (nonStreamAbortRef.current === nonStreamAbort) {
+          nonStreamAbortRef.current = null;
+        }
       }
       return;
     }
@@ -401,6 +484,7 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
         model: selectedModelRef.current,
         provider: MOCK_PROVIDER,
       });
+      if (!isCurrentRequest()) return;
       const raw = response.choices[0]?.message.content ?? '';
       const { content: assistantContent, thinking } = parseThinking(raw);
       applyStreamComplete(
@@ -411,13 +495,14 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
         }
       );
     } catch {
-      applyStreamError(assistantId);
+      if (isCurrentRequest()) applyStreamError(assistantId);
     }
   }, [
     applyStreamChunk,
     applyStreamComplete,
     applyStreamError,
     applyStreamStart,
+    keyAuthorization,
     profile?.username,
     stream,
   ]);
@@ -428,15 +513,14 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
     () => ({
       inputValue,
       isLoading,
-      onCancel: () => {
-        cancel();
-        nonStreamAbortRef.current?.abort();
-      },
+      onCancel,
       onClearMessages,
-      onInputChange: setInputValue,
+      onInputChange: (value: string) => {
+        if (accessRef.current) setInputValue(value);
+      },
       onSend,
     }),
-    [cancel, inputValue, isLoading, onClearMessages, onSend]
+    [inputValue, isLoading, onCancel, onClearMessages, onSend]
   );
 
   const modelContextValue = useMemo(
@@ -458,20 +542,37 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
 
   const outputContextValue = useMemo(
     () => ({
+      credentialStatus,
       isLoading,
       messages,
       streamingMessageId,
     }),
-    [isLoading, messages, streamingMessageId]
+    [credentialStatus, isLoading, messages, streamingMessageId]
   );
 
   return (
-    <ModelPlaygroundInputContext.Provider value={inputContextValue}>
-      <ModelPlaygroundModelContext.Provider value={modelContextValue}>
-        <ModelPlaygroundOutputContext.Provider value={outputContextValue}>
-          {children}
-        </ModelPlaygroundOutputContext.Provider>
-      </ModelPlaygroundModelContext.Provider>
-    </ModelPlaygroundInputContext.Provider>
+    <ModelPlaygroundAccessContext.Provider
+      value={{
+        canUsePlayground,
+        credentialError,
+        isChecking: permissions.isChecking,
+        isError: permissions.isError,
+        retry: () => {
+          permissions.refetch();
+        },
+      }}
+    >
+      <ModelPlaygroundOptionsContext.Provider
+        value={{ onSettingsChange, settings }}
+      >
+        <ModelPlaygroundInputContext.Provider value={inputContextValue}>
+          <ModelPlaygroundModelContext.Provider value={modelContextValue}>
+            <ModelPlaygroundOutputContext.Provider value={outputContextValue}>
+              {children}
+            </ModelPlaygroundOutputContext.Provider>
+          </ModelPlaygroundModelContext.Provider>
+        </ModelPlaygroundInputContext.Provider>
+      </ModelPlaygroundOptionsContext.Provider>
+    </ModelPlaygroundAccessContext.Provider>
   );
 };

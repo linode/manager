@@ -19,10 +19,18 @@ export const CloudPulseGraphPicker = React.memo(
     switch (variant) {
       case 'area':
       case 'line':
-        return <CloudPulseLineGraph {...graphPickerProps} />;
+        return (
+          <CloudPulseLineGraph
+            {...graphPickerProps}
+            curveType={variant === 'line' ? 'linear' : undefined}
+            isNewlegendDisableNeeded
+          />
+        );
       case 'bar':
       case 'stacked-bar':
-        return <CloudPulseBarChart {...graphPickerProps} />;
+        return (
+          <CloudPulseBarChart {...graphPickerProps} isNewlegendDisableNeeded />
+        );
       default:
         return null;
     }

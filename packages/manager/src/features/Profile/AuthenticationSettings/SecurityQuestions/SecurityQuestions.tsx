@@ -121,7 +121,7 @@ export const SecurityQuestions = ({
       <Typography variant="h3">Security Questions</Typography>
       <StyledCopy variant="body1">
         Security questions enable you to regain access to your Cloud Manager
-        user account in certain situations, such as when 2FA is enabled and you
+        user account in certain situations, such as when MFA is enabled and you
         no longer have access to the token or recovery codes. Answers to
         security questions should not be easily guessed or discoverable through
         research.{' '}

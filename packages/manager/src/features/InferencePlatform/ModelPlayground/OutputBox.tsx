@@ -1,3 +1,4 @@
+import { NotificationBanner } from '@akamai/cds-components/react';
 import { Checkmark, ChevronDown } from '@akamai/cds-icons/react';
 import { useTheme } from '@linode/ui';
 import Collapse from '@mui/material/Collapse';
@@ -327,7 +328,7 @@ const AssistantMessageRow = memo(
 );
 
 export const OutputBox = () => {
-  const { messages, streamingMessageId } = useContext(
+  const { credentialStatus, messages, streamingMessageId } = useContext(
     ModelPlaygroundOutputContext
   );
   const theme = useTheme();
@@ -367,14 +368,30 @@ export const OutputBox = () => {
   }, [messages]);
 
   return (
-    <Box style={{ flex: 1, minHeight: 0 }}>
+    <Box
+      style={{
+        display: 'flex',
+        flex: 1,
+        flexDirection: 'column',
+        minHeight: 0,
+      }}
+    >
+      {credentialStatus && (
+        <Box role="status" style={{ flexShrink: 0, padding: '0 16px 12px' }}>
+          <NotificationBanner
+            text={`${credentialStatus} Your prompt will be sent to the model once the key is ready.`}
+            type="info"
+          />
+        </Box>
+      )}
       <Box
         onScroll={handleScroll}
         ref={scrollBoxRef}
         style={{
           backgroundColor:
             theme.palette.mode === 'light' ? theme.bg.white : theme.bg.offWhite,
-          height: '100%',
+          flex: 1,
+          minHeight: 0,
           overflowY: 'auto',
           padding: '16px',
           position: 'relative',

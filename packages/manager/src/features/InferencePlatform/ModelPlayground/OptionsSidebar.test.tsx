@@ -6,6 +6,7 @@ import React from 'react';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import {
+  ModelPlaygroundAccessContext,
   ModelPlaygroundModelContext,
   ModelPlaygroundOptionsContext,
 } from './ModelPlaygroundContext';
@@ -137,21 +138,52 @@ const defaultOptionsContext: ModelPlaygroundOptionsContextValue = {
 
 const renderSidebar = (
   modelContext: Partial<ModelPlaygroundModelContextValue> = {},
-  optionsContext: Partial<ModelPlaygroundOptionsContextValue> = {}
+  optionsContext: Partial<ModelPlaygroundOptionsContextValue> = {},
+  canUsePlayground = true
 ) =>
   renderWithTheme(
-    <ModelPlaygroundModelContext.Provider
-      value={{ ...defaultModelContext, ...modelContext }}
+    <ModelPlaygroundAccessContext.Provider
+      value={{
+        canUsePlayground,
+        credentialError: '',
+        isChecking: false,
+        isError: false,
+        retry: vi.fn(),
+      }}
     >
-      <ModelPlaygroundOptionsContext.Provider
-        value={{ ...defaultOptionsContext, ...optionsContext }}
+      <ModelPlaygroundModelContext.Provider
+        value={{ ...defaultModelContext, ...modelContext }}
       >
-        <OptionsSidebar />
-      </ModelPlaygroundOptionsContext.Provider>
-    </ModelPlaygroundModelContext.Provider>
+        <ModelPlaygroundOptionsContext.Provider
+          value={{ ...defaultOptionsContext, ...optionsContext }}
+        >
+          <OptionsSidebar />
+        </ModelPlaygroundOptionsContext.Provider>
+      </ModelPlaygroundModelContext.Provider>
+    </ModelPlaygroundAccessContext.Provider>
   );
 
 describe('OptionsSidebar', () => {
+  it.each([
+    { isModelDetailsLoading: true },
+    { isModelDetailsError: true },
+    {
+      modelDetails: createModelDetails({
+        temperature: createParameter({ label: 'Temperature' }),
+      }),
+    },
+  ])('only renders the Controls heading without access: %j', (modelContext) => {
+    renderSidebar(modelContext, {}, false);
+
+    expect(screen.getByRole('heading', { name: 'Controls' })).toBeVisible();
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/unable to load|no controls available/i)
+    ).not.toBeInTheDocument();
+  });
+
   it('shows a loading spinner while model details load', () => {
     renderSidebar({ isModelDetailsLoading: true, modelDetails: undefined });
 

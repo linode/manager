@@ -18,36 +18,44 @@ export const AddTag = (props: AddTagProps) => {
 
   const queryClient = useQueryClient();
   const { data: profile } = useProfile();
-  const { data: accountTags, isFetching: accountTagsLoading } = useAllTagsQuery(
-    !profile?.restricted
-  );
-  // @todo should we toast for this? If we swallow the error the only
-  // thing we lose is preexisting tabs as options; the add tag flow
-  // should still work.
+
+  // Determine if the user can list tags since it requires unrestricted access for /v4/tags endpoint
+  const canListTags = profile?.restricted === false;
+  const { data: accountTags, isFetching: accountTagsLoading } =
+    useAllTagsQuery(canListTags);
 
   const [inputValue, setInputValue] = React.useState('');
   const [loading, setLoading] = React.useState(false);
 
-  const createTag =
-    !!accountTags &&
-    !!inputValue &&
-    inputValue.trim() !== '' &&
-    !accountTags.some(
-      (tag) => tag.label.toLowerCase() === inputValue.toLowerCase()
-    );
+  const suggestions = canListTags ? (accountTags ?? []) : [];
+  const matchesInput = (label: string) =>
+    label.toLowerCase() === inputValue.toLowerCase();
+
+  const alreadyAttached = existingTags.some(matchesInput);
+  const existsInSuggestions = suggestions.some((tag) =>
+    matchesInput(tag.label)
+  );
+
+  const showAddOption =
+    inputValue.trim() !== '' && !alreadyAttached && !existsInSuggestions;
 
   const tagOptions: { displayLabel?: string; label: string }[] = [
-    ...(createTag
-      ? [{ displayLabel: `Create "${inputValue}"`, label: inputValue }]
+    ...(showAddOption
+      ? [{ displayLabel: `Add "${inputValue}"`, label: inputValue }]
       : []),
-    ...(accountTags?.filter((tag) => !existingTags.includes(tag.label)) ?? []),
+    ...suggestions.filter(
+      (tag) =>
+        !existingTags.some(
+          (existingTag) => existingTag.toLowerCase() === tag.label.toLowerCase()
+        )
+    ),
   ];
 
   const handleAddTag = (newTag: string) => {
     setLoading(true);
     addTag(newTag)
       .then(() => {
-        if (accountTags) {
+        if (canListTags && accountTags) {
           updateTagsSuggestionsData(
             [...accountTags, { label: newTag }],
             queryClient
@@ -66,13 +74,13 @@ export const AddTag = (props: AddTagProps) => {
     <Autocomplete
       disableClearable
       forcePopupIcon
-      label={'Create or Select a Tag'}
-      loading={accountTagsLoading || loading}
+      label="Add a Tag"
+      loading={(canListTags && accountTagsLoading) || loading}
       noOptionsText={
-        inputValue.length === 0 ? (
-          'No tags to choose from. Type to create a new tag.'
+        inputValue.trim().length === 0 ? (
+          'No tags to choose from. Type to add a tag.'
         ) : (
-          <i>{`"${inputValue}" already added`}</i> // Will display create option unless that tag is already added
+          <i>{`"${inputValue}" already added`}</i>
         )
       }
       onBlur={() => {
@@ -87,8 +95,8 @@ export const AddTag = (props: AddTagProps) => {
       }}
       onInputChange={(_, value) => setInputValue(value)}
       openOnFocus
-      options={tagOptions ?? []}
-      placeholder="Create or Select a Tag"
+      options={tagOptions}
+      placeholder="Add a Tag"
       renderOption={(props, option) => {
         const { key, ...rest } = props;
 

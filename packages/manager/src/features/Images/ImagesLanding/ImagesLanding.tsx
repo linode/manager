@@ -27,7 +27,7 @@ import { TableRow } from 'src/components/TableRow';
 import { TableRowEmpty } from 'src/components/TableRowEmpty/TableRowEmpty';
 import { TableRowError } from 'src/components/TableRowError/TableRowError';
 import { TableSortCell } from 'src/components/TableSortCell';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useImagePermissions } from 'src/features/Images/permissions/useImagePermissions';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 import {
@@ -85,7 +85,8 @@ export const ImagesLanding = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { data: permissions } = usePermissions('account', ['create_image']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useImagePermissions('account', ['create_image']);
   const canCreateImage = permissions?.create_image;
 
   /**
@@ -342,11 +343,12 @@ export const ImagesLanding = () => {
           removeCrumbX: 1,
         }}
         buttonDataAttrs={{
-          tooltipText: canCreateImage
-            ? false
-            : "You don't have permissions to create Images. Please contact your account administrator to request the necessary permissions.",
+          tooltipText:
+            canCreateImage || isPermissionsLoading
+              ? false
+              : "You don't have permissions to create Images. Please contact your account administrator to request the necessary permissions.",
         }}
-        disabledCreateButton={!canCreateImage}
+        disabledCreateButton={isPermissionsLoading || !canCreateImage}
         docsLink="https://techdocs.akamai.com/cloud-computing/docs/images"
         entity="Image"
         onButtonClick={() =>

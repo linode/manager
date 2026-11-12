@@ -6,33 +6,24 @@ import React from 'react';
 import { CopyTooltip } from 'src/components/CopyTooltip/CopyTooltip';
 import { TableCell } from 'src/components/TableCell';
 
-import { useObjectStorageRegions } from '../../shared/hooks/useObjectStorageRegions';
 import { useAccessKeyDrawers } from '../hooks/useAccessKeyDrawers';
 
 import type { ObjectStorageKey, ObjectStorageKeyRegions } from '@linode/api-v4';
 
 interface Props {
+  formatEndpoint: (region: ObjectStorageKeyRegions) => string;
   storageKeyData: ObjectStorageKey;
 }
 
 export const EndpointHostnameTableCell = (props: Props) => {
-  const { storageKeyData } = props;
+  const { storageKeyData, formatEndpoint } = props;
   const { openDrawer } = useAccessKeyDrawers();
-
-  const { regionsByIdMap } = useObjectStorageRegions();
 
   const { regions } = storageKeyData;
 
-  if (!regionsByIdMap || !regions || regions.length === 0) {
+  if (!regions || regions.length === 0) {
     return <TableCell>None</TableCell>;
   }
-  const formatEndpoint = (region: ObjectStorageKeyRegions) => {
-    const label = regionsByIdMap[region.id]?.label;
-    const endpointType = region.endpoint_type
-      ? ` (${region.endpoint_type})`
-      : '';
-    return `${label}${endpointType}: ${region.s3_endpoint}`;
-  };
 
   const firstRegion = regions[0];
   const formattedFirstEndpoint = formatEndpoint(firstRegion);

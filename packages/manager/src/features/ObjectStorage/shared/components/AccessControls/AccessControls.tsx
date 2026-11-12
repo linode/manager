@@ -20,7 +20,7 @@ import {
 } from 'src/queries/object-storage/queries';
 
 import { getEndpointCapabilities } from '../../../shared/endpointCapabilities';
-import { bucketACLOptions, objectACLOptions } from '../../utils/utilities';
+import { getACLOptions } from '../../utils/utilities';
 import { ActionsPanel } from '../ActionsPanel/ActionsPanel';
 import { Link } from '../Link/Link';
 import { copy } from './AccessControls.data';
@@ -116,7 +116,7 @@ export const AccessControls = React.memo((props: Props) => {
 
   const selectedACL = watch('acl');
 
-  const aclOptions = variant === 'bucket' ? bucketACLOptions : objectACLOptions;
+  const aclOptions = getACLOptions(variant, endpointType);
 
   // An Object/Bucket's ACL is "custom" if the user has done things with the S3
   // API directly (instead of using one of the canned ACLs). "Custom" is not a

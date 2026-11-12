@@ -1,7 +1,10 @@
 import React from 'react';
 
 import { Link } from 'src/components/Link';
-import { CodeSnippetBrowser } from 'src/features/InferencePlatform/components/CodeSnippetBrowser';
+import {
+  CodeSnippetBrowser,
+  INFERENCE_BASE_URL_PLACEHOLDER,
+} from 'src/features/InferencePlatform/components/CodeSnippetBrowser';
 
 import { Paper, Stack, Typography } from '../../components';
 import { HIGHLIGHT_QUICKSTART_EVENT } from './constants';
@@ -21,16 +24,15 @@ const tabRightBorderWidthByIndex = {
 };
 
 const snippets: Record<string, string> = {
-  curl: `curl -X POST "https://api.akamai-inference.com/v1/chat/completions" \\
+  curl: `curl -X POST "${INFERENCE_BASE_URL_PLACEHOLDER}/chat/completions" \\
   -H "Authorization: Bearer \${AKAMAI_API_KEY}" \\
   -H "Content-Type: application/json" \\
   -d '{"model":"gemma-4-26b-a4b-it","messages":[{"role":"user","content":"Write a release note summary."}]}'`,
   python: `import os
-
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://api.akamai-inference.com/v1",
+    base_url="${INFERENCE_BASE_URL_PLACEHOLDER}",
     api_key=os.environ["AKAMAI_API_KEY"],
 )
 
@@ -43,7 +45,7 @@ print(response.choices[0].message.content)`,
   typescript: `import OpenAI from "openai";
 
 const client = new OpenAI({
-  baseURL: "https://api.akamai-inference.com/v1",
+  baseURL: "${INFERENCE_BASE_URL_PLACEHOLDER}",
   apiKey: process.env.AKAMAI_API_KEY,
 });
 
@@ -55,29 +57,21 @@ const response = await client.chat.completions.create({
 console.log(response.choices[0].message.content);`,
 };
 
-/**
- * Event other sections (e.g. the Get Started cards) dispatch on `window` to
- * flash-highlight this section after scrolling to it. See `constants.ts`.
- */
+const SCROLL_SETTLE_MS = 50;
 
-// Wait for the smooth scroll to settle before pulsing, so it isn't missed
-// while the section is still off-screen.
-const SCROLL_SETTLE_MS = 50; // no scroll movement for this long => scroll ended
-const SCROLL_MAX_WAIT_MS = 2000; // safety cap if the scroll never settles
+const SCROLL_MAX_WAIT_MS = 2000;
 
-// Opacity pulse: 100% -> 80% over 700ms, then 80% -> 100% over 1000ms.
 const HIGHLIGHT_FADE_DOWN_MS = 50;
 const HIGHLIGHT_FADE_UP_MS = 350;
 const HIGHLIGHT_MIN_OPACITY = 0.5;
 
 export const QuickstartSection = () => {
-  // Everything except the "Developer Quickstart" label pulses on highlight.
   const linksRef = React.useRef<HTMLDivElement>(null);
   const browserRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const playHighlight = () => {
-      const duration = HIGHLIGHT_FADE_DOWN_MS + HIGHLIGHT_FADE_UP_MS;
+      const duration = HIGHLIGHT_FADE_UP_MS + HIGHLIGHT_FADE_DOWN_MS;
       const keyframes: Keyframe[] = [
         { easing: 'ease-in-out', offset: 0, opacity: 1 },
         {
@@ -93,7 +87,6 @@ export const QuickstartSection = () => {
       }
     };
 
-    // Fire `playHighlight` once the page stops scrolling (or after a cap).
     const handleHighlight = () => {
       let settleTimer: number;
 
@@ -109,7 +102,6 @@ export const QuickstartSection = () => {
         settleTimer = window.setTimeout(finish, SCROLL_SETTLE_MS);
       };
 
-      // Capture phase catches scroll from the window or any scrollable ancestor.
       window.addEventListener('scroll', onScroll, true);
       settleTimer = window.setTimeout(finish, SCROLL_SETTLE_MS);
       const maxTimer = window.setTimeout(finish, SCROLL_MAX_WAIT_MS);

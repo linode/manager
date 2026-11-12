@@ -1,6 +1,4 @@
 import { DateTimeRangePicker } from '@linode/ui';
-import { screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import React from 'react';
 
 import { renderWithTheme } from 'src/utilities/testHelpers';
@@ -12,6 +10,26 @@ import {
   PRESET_TO_INTERVALS_MAP,
 } from './CloudPulseIntervalSelect';
 
+const mocks = vi.hoisted(() => ({
+  useFlags: vi.fn(),
+}));
+
+vi.mock('src/hooks/useFlags', () => ({
+  useFlags: mocks.useFlags,
+}));
+
+interface IntervalOption {
+  label: string;
+  unit: string;
+  value: number;
+}
+
+type CdsSelectHost = HTMLElement & {
+  items?: IntervalOption[];
+  placeholder?: string;
+  selected?: IntervalOption | null;
+};
+
 /** Builds a DateTimeWithPreset spanning the given number of seconds ending now. */
 const makeDuration = (durationSeconds: number) => ({
   end: new Date().toISOString(),
@@ -21,13 +39,27 @@ const makeDuration = (durationSeconds: number) => ({
 /** data-testid of the CloudPulseTooltip wrapper around the interval select. */
 const INTERVAL_TOOLTIP_TESTID = 'Data aggregation interval';
 
-/** Opens the Autocomplete dropdown via the 'Open' button. */
-const openDropdown = async (container: HTMLElement) => {
-  const user = userEvent.setup();
-  await user.click(within(container).getByRole('button', { name: 'Open' }));
+/**
+ * CDS Select is a Lit web component whose listbox lives in a shadow root, so
+ * role-based option queries cannot reach it. Instead we read the available
+ * options from the host element's `items` property and the current value from
+ * `placeholder` / `selected`.
+ */
+const getIntervalSelect = (container: HTMLElement): CdsSelectHost => {
+  // eslint-disable-next-line testing-library/no-node-access -- CDS web component
+  const select = container.querySelector('cds-select');
+  expect(select).toBeInTheDocument();
+  return select as CdsSelectHost;
 };
 
+const getOptionLabels = (container: HTMLElement): string[] =>
+  (getIntervalSelect(container).items ?? []).map((option) => option.label);
+
 describe('Interval select component', () => {
+  beforeEach(() => {
+    mocks.useFlags.mockReturnValue({ aclp: { useCdsSelect: true } });
+  });
+
   // ─── Utility: getIntervalOptionInSeconds ───────────────────────────────────
   describe('getIntervalOptionInSeconds', () => {
     it('converts 1 min to 60 seconds', () => {
@@ -102,8 +134,8 @@ describe('Interval select component', () => {
 
   // ─── Preset-based component filtering ─────────────────────────────────────
   describe('preset-based option visibility', () => {
-    it('shows only 1 min and 5 min for Last 30 minutes preset', async () => {
-      const { getByTestId } = renderWithTheme(
+    it('shows only 1 min and 5 min for Last 30 minutes preset', () => {
+      const { container } = renderWithTheme(
         <CloudPulseIntervalSelect
           defaultInterval={{ unit: 'Auto', value: -1 }}
           duration={{
@@ -115,20 +147,16 @@ describe('Interval select component', () => {
           scrapeInterval="30s"
         />
       );
-      await openDropdown(getByTestId(INTERVAL_TOOLTIP_TESTID));
 
-      expect(screen.getByRole('option', { name: '1 min' })).toBeVisible();
-      expect(screen.getByRole('option', { name: '5 min' })).toBeVisible();
-      expect(
-        screen.queryByRole('option', { name: '1 hr' })
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole('option', { name: '1 day' })
-      ).not.toBeInTheDocument();
+      const labels = getOptionLabels(container);
+      expect(labels).toContain('1 min');
+      expect(labels).toContain('5 min');
+      expect(labels).not.toContain('1 hr');
+      expect(labels).not.toContain('1 day');
     });
 
-    it('shows all options for Last day preset', async () => {
-      const { getByTestId } = renderWithTheme(
+    it('shows all options for Last day preset', () => {
+      const { container } = renderWithTheme(
         <CloudPulseIntervalSelect
           defaultInterval={{ unit: 'Auto', value: -1 }}
           duration={{
@@ -140,16 +168,16 @@ describe('Interval select component', () => {
           scrapeInterval="30s"
         />
       );
-      await openDropdown(getByTestId(INTERVAL_TOOLTIP_TESTID));
 
-      expect(screen.getByRole('option', { name: '1 min' })).toBeVisible();
-      expect(screen.getByRole('option', { name: '5 min' })).toBeVisible();
-      expect(screen.getByRole('option', { name: '1 hr' })).toBeVisible();
-      expect(screen.getByRole('option', { name: '1 day' })).toBeVisible();
+      const labels = getOptionLabels(container);
+      expect(labels).toContain('1 min');
+      expect(labels).toContain('5 min');
+      expect(labels).toContain('1 hr');
+      expect(labels).toContain('1 day');
     });
 
-    it('still applies scrape filter on top of preset map (hides 1 min when scrape is 2m)', async () => {
-      const { getByTestId } = renderWithTheme(
+    it('still applies scrape filter on top of preset map (hides 1 min when scrape is 2m)', () => {
+      const { container } = renderWithTheme(
         <CloudPulseIntervalSelect
           defaultInterval={{ unit: 'Auto', value: -1 }}
           duration={{
@@ -161,12 +189,10 @@ describe('Interval select component', () => {
           scrapeInterval="2m"
         />
       );
-      await openDropdown(getByTestId(INTERVAL_TOOLTIP_TESTID));
 
-      expect(
-        screen.queryByRole('option', { name: '1 min' })
-      ).not.toBeInTheDocument();
-      expect(screen.getByRole('option', { name: '5 min' })).toBeVisible();
+      const labels = getOptionLabels(container);
+      expect(labels).not.toContain('1 min');
+      expect(labels).toContain('5 min');
     });
   });
 
@@ -198,7 +224,7 @@ describe('Interval select component', () => {
   // ─── Rendered value ────────────────────────────────────────────────────────
   describe('rendered dropdown value', () => {
     it('shows the defaultInterval when it is within the duration', () => {
-      const { getByRole, getByTestId } = renderWithTheme(
+      const { container, getByTestId } = renderWithTheme(
         <CloudPulseIntervalSelect
           defaultInterval={{ unit: 'min', value: 5 }}
           duration={makeDuration(3600)}
@@ -207,13 +233,13 @@ describe('Interval select component', () => {
         />
       );
 
-      expect(getByRole('combobox')).toHaveAttribute('value', '5 min');
+      expect(getIntervalSelect(container).placeholder).toBe('5 min');
       getByTestId(INTERVAL_TOOLTIP_TESTID);
     });
 
     it('falls back to Auto when defaultInterval exceeds the duration', () => {
       const onIntervalChange = vi.fn();
-      const { getByRole } = renderWithTheme(
+      const { container } = renderWithTheme(
         <CloudPulseIntervalSelect
           defaultInterval={{ unit: 'days', value: 1 }}
           duration={makeDuration(1800)} // only 30 min
@@ -222,7 +248,7 @@ describe('Interval select component', () => {
         />
       );
 
-      expect(getByRole('combobox')).toHaveAttribute('value', 'Auto');
+      expect(getIntervalSelect(container).placeholder).toBe('Auto');
       expect(onIntervalChange).toHaveBeenCalledWith(
         {
           unit: 'Auto',
@@ -233,7 +259,7 @@ describe('Interval select component', () => {
     });
 
     it('renders Auto when defaultInterval is explicitly Auto', () => {
-      const { getByRole } = renderWithTheme(
+      const { container } = renderWithTheme(
         <CloudPulseIntervalSelect
           defaultInterval={{ unit: 'Auto', value: -1 }}
           duration={makeDuration(86400)}
@@ -242,14 +268,14 @@ describe('Interval select component', () => {
         />
       );
 
-      expect(getByRole('combobox')).toHaveAttribute('value', 'Auto');
+      expect(getIntervalSelect(container).placeholder).toBe('Auto');
     });
   });
 
   // ─── Duration-based option visibility ─────────────────────────────────────
   describe('duration-based option visibility', () => {
-    it('hides 1 hr and 1 day when duration is 30 minutes', async () => {
-      const { getByTestId } = renderWithTheme(
+    it('hides 1 hr and 1 day when duration is 30 minutes', () => {
+      const { container } = renderWithTheme(
         <CloudPulseIntervalSelect
           defaultInterval={{ unit: 'Auto', value: -1 }}
           duration={makeDuration(1800)} // 30 min
@@ -257,21 +283,17 @@ describe('Interval select component', () => {
           scrapeInterval="30s"
         />
       );
-      await openDropdown(getByTestId(INTERVAL_TOOLTIP_TESTID));
 
-      expect(screen.getByRole('option', { name: 'Auto' })).toBeVisible();
-      expect(screen.getByRole('option', { name: '1 min' })).toBeVisible();
-      expect(screen.getByRole('option', { name: '5 min' })).toBeVisible();
-      expect(
-        screen.queryByRole('option', { name: '1 hr' })
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole('option', { name: '1 day' })
-      ).not.toBeInTheDocument();
+      const labels = getOptionLabels(container);
+      expect(labels).toContain('Auto');
+      expect(labels).toContain('1 min');
+      expect(labels).toContain('5 min');
+      expect(labels).not.toContain('1 hr');
+      expect(labels).not.toContain('1 day');
     });
 
-    it('hides only 1 day when duration is exactly 1 hour', async () => {
-      const { getByTestId } = renderWithTheme(
+    it('hides only 1 day when duration is exactly 1 hour', () => {
+      const { container } = renderWithTheme(
         <CloudPulseIntervalSelect
           defaultInterval={{ unit: 'Auto', value: -1 }}
           duration={makeDuration(3600)} // 1 hr
@@ -279,16 +301,14 @@ describe('Interval select component', () => {
           scrapeInterval="30s"
         />
       );
-      await openDropdown(getByTestId(INTERVAL_TOOLTIP_TESTID));
 
-      expect(screen.getByRole('option', { name: '1 hr' })).toBeVisible();
-      expect(
-        screen.queryByRole('option', { name: '1 day' })
-      ).not.toBeInTheDocument();
+      const labels = getOptionLabels(container);
+      expect(labels).toContain('1 hr');
+      expect(labels).not.toContain('1 day');
     });
 
-    it('shows all options when duration is 1 day', async () => {
-      const { getByTestId } = renderWithTheme(
+    it('shows all options when duration is 1 day', () => {
+      const { container } = renderWithTheme(
         <CloudPulseIntervalSelect
           defaultInterval={{ unit: 'Auto', value: -1 }}
           duration={makeDuration(86400)} // 1 day
@@ -296,16 +316,16 @@ describe('Interval select component', () => {
           scrapeInterval="30s"
         />
       );
-      await openDropdown(getByTestId(INTERVAL_TOOLTIP_TESTID));
 
-      expect(screen.getByRole('option', { name: '1 min' })).toBeVisible();
-      expect(screen.getByRole('option', { name: '5 min' })).toBeVisible();
-      expect(screen.getByRole('option', { name: '1 hr' })).toBeVisible();
-      expect(screen.getByRole('option', { name: '1 day' })).toBeVisible();
+      const labels = getOptionLabels(container);
+      expect(labels).toContain('1 min');
+      expect(labels).toContain('5 min');
+      expect(labels).toContain('1 hr');
+      expect(labels).toContain('1 day');
     });
 
-    it('shows only Auto and 1 min for a 2-minute duration', async () => {
-      const { getByTestId } = renderWithTheme(
+    it('shows only Auto and 1 min for a 2-minute duration', () => {
+      const { container } = renderWithTheme(
         <CloudPulseIntervalSelect
           defaultInterval={{ unit: 'Auto', value: -1 }}
           duration={makeDuration(120)} // 2 min
@@ -313,26 +333,20 @@ describe('Interval select component', () => {
           scrapeInterval="30s"
         />
       );
-      await openDropdown(getByTestId(INTERVAL_TOOLTIP_TESTID));
 
-      expect(screen.getByRole('option', { name: 'Auto' })).toBeVisible();
-      expect(screen.getByRole('option', { name: '1 min' })).toBeVisible();
-      expect(
-        screen.queryByRole('option', { name: '5 min' })
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole('option', { name: '1 hr' })
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole('option', { name: '1 day' })
-      ).not.toBeInTheDocument();
+      const labels = getOptionLabels(container);
+      expect(labels).toContain('Auto');
+      expect(labels).toContain('1 min');
+      expect(labels).not.toContain('5 min');
+      expect(labels).not.toContain('1 hr');
+      expect(labels).not.toContain('1 day');
     });
 
-    it('applies scrape interval and duration filters together', async () => {
+    it('applies scrape interval and duration filters together', () => {
       // scrape_interval=2m (120s): hides 1 min
       // duration=30min (1800s): hides 1 hr and 1 day
       // Result: Auto + 5 min only
-      const { getByTestId } = renderWithTheme(
+      const { container } = renderWithTheme(
         <CloudPulseIntervalSelect
           defaultInterval={{ unit: 'Auto', value: -1 }}
           duration={makeDuration(1800)} // 30 min
@@ -340,19 +354,13 @@ describe('Interval select component', () => {
           scrapeInterval="2m"
         />
       );
-      await openDropdown(getByTestId(INTERVAL_TOOLTIP_TESTID));
 
-      expect(screen.getByRole('option', { name: 'Auto' })).toBeVisible();
-      expect(
-        screen.queryByRole('option', { name: '1 min' })
-      ).not.toBeInTheDocument();
-      expect(screen.getByRole('option', { name: '5 min' })).toBeVisible();
-      expect(
-        screen.queryByRole('option', { name: '1 hr' })
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole('option', { name: '1 day' })
-      ).not.toBeInTheDocument();
+      const labels = getOptionLabels(container);
+      expect(labels).toContain('Auto');
+      expect(labels).not.toContain('1 min');
+      expect(labels).toContain('5 min');
+      expect(labels).not.toContain('1 hr');
+      expect(labels).not.toContain('1 day');
     });
   });
 
@@ -360,7 +368,7 @@ describe('Interval select component', () => {
   describe('auto-reset on duration change', () => {
     it('resets to Auto when duration shrinks and current selection becomes invalid', () => {
       const onIntervalChange = vi.fn();
-      const { getByRole, rerender } = renderWithTheme(
+      const { container, rerender } = renderWithTheme(
         <CloudPulseIntervalSelect
           defaultInterval={{ unit: 'hr', value: 1 }}
           duration={makeDuration(3600)} // 1 hour — "1 hr" is valid
@@ -369,7 +377,7 @@ describe('Interval select component', () => {
         />
       );
 
-      expect(getByRole('combobox')).toHaveAttribute('value', '1 hr');
+      expect(getIntervalSelect(container).placeholder).toBe('1 hr');
 
       // Shrink to 30 minutes — "1 hr" is no longer valid
       rerender(
@@ -381,7 +389,7 @@ describe('Interval select component', () => {
         />
       );
 
-      expect(getByRole('combobox')).toHaveAttribute('value', 'Auto');
+      expect(getIntervalSelect(container).placeholder).toBe('Auto');
       expect(onIntervalChange).toHaveBeenLastCalledWith(
         {
           unit: 'Auto',
@@ -393,7 +401,7 @@ describe('Interval select component', () => {
 
     it('does not reset when duration shrinks but selection remains valid', () => {
       const onIntervalChange = vi.fn();
-      const { getByRole, rerender } = renderWithTheme(
+      const { container, rerender } = renderWithTheme(
         <CloudPulseIntervalSelect
           defaultInterval={{ unit: 'min', value: 5 }}
           duration={makeDuration(3600)} // 1 hour — "5 min" is valid
@@ -402,7 +410,7 @@ describe('Interval select component', () => {
         />
       );
 
-      expect(getByRole('combobox')).toHaveAttribute('value', '5 min');
+      expect(getIntervalSelect(container).placeholder).toBe('5 min');
 
       // Shrink to 30 minutes — "5 min" (300s) ≤ 1800s, still valid
       rerender(
@@ -414,7 +422,7 @@ describe('Interval select component', () => {
         />
       );
 
-      expect(getByRole('combobox')).toHaveAttribute('value', '5 min');
+      expect(getIntervalSelect(container).placeholder).toBe('5 min');
       // onIntervalChange should NOT have been called with Auto
       expect(onIntervalChange).not.toHaveBeenCalledWith({
         unit: 'Auto',

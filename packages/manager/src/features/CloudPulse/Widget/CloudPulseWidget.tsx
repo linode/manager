@@ -1,5 +1,5 @@
 import { Font } from '@akamai/cds-tokens';
-import { useProfile, useRegionsQuery } from '@linode/queries';
+import { useProfile, useQueryClient, useRegionsQuery } from '@linode/queries';
 import { Box, Paper, TooltipIcon, Typography } from '@linode/ui';
 import { GridLegacy, Stack } from '@mui/material';
 import { DateTime } from 'luxon';
@@ -18,6 +18,7 @@ import { CloudPulseTooltip } from '../shared/CloudPulseTooltip';
 import {
   generateGraphData,
   getCloudPulseMetricRequest,
+  isInferenceModelArray,
 } from '../Utils/CloudPulseWidgetUtils';
 import {
   AGGREGATE_FUNCTION,
@@ -41,8 +42,12 @@ import { useAclpPreference } from '../Utils/UserPreference';
 import {
   convertStringToCamelCasesWithSpaces,
   getFilteredDimensions,
+  getOrderedAreas,
 } from '../Utils/utils';
-import { isCloudPulseMetricsResponse } from './CloudPulseSingleCellUtils';
+import {
+  isCloudPulseMetricsResponse,
+  isHumanizableUnit,
+} from './CloudPulseSingleCellUtils';
 import { CloudPulseAggregateFunction } from './components/CloudPulseAggregateFunction';
 import { CloudPulseGraphPdfWrapper } from './components/CloudPulseGraphPdfWrapper';
 import { CloudPulseGraphPicker } from './components/CloudPulseGraphPicker';
@@ -238,6 +243,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
     duration.timeZone ?? profile?.timezone ?? DateTime.local().zoneName;
 
   const flags = useFlags();
+  const useCdsSelect = flags.aclp?.useCdsSelect === true;
   const scaledWidgetUnit = React.useRef(generateCurrentUnit(unit));
   const filterConfig = FILTER_CONFIG.get(dashboardId);
 
@@ -469,6 +475,8 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
     },
     [setHiddenLegendKeys]
   );
+
+  const queryClient = useQueryClient();
   const {
     data: metricsList,
     error,
@@ -490,6 +498,16 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
       include_aggregations:
         widget.summary_level_aggregate_function !== undefined,
       filters, // any additional dimension filters will be constructed and passed here
+      ...(widget.topN
+        ? {
+            topN: widget.topN,
+          }
+        : {}),
+      ...(widget.include_others
+        ? {
+            include_others: widget.include_others,
+          }
+        : {}),
     },
     {
       isFiltersLoading: isLoadingFilters,
@@ -509,6 +527,9 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
   let areas: DataPlot[] = [];
   const variant = widget.chart_type;
   if (!isLoading && metricsList) {
+    const cachedModels = queryClient
+      .getQueryCache()
+      .get('["allInferenceModels"]')?.state.data;
     const generatedData = generateGraphData({
       label: widget.label,
       metricsList,
@@ -519,13 +540,14 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
       groupBy: [...globalFilterGroupBy, ...(groupBy ?? [])],
       metricLabel: availableMetrics?.label,
       humanizableUnits: flags.aclp?.humanizableUnits ?? [],
+      models: isInferenceModelArray(cachedModels) ? cachedModels : [],
     });
 
     data = generatedData.dimensions;
     legendRows = generatedData.legendRowsData;
     scaledWidgetUnit.current = generatedData.unit; // here state doesn't matter, as this is always the latest re-render
     currentUnit = generatedData.unit;
-    areas = generatedData.areas;
+    areas = getOrderedAreas(widget.chart_type, generatedData.areas);
   }
 
   const metricsApiCallError = error?.[0]?.reason;
@@ -653,7 +675,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                   flex: isMaximizedWidget ? '0 0 auto' : 1,
                   gap: 1,
                   minWidth: {
-                    sm: isMaximizedWidget ? 0 : 200,
+                    sm: isMaximizedWidget ? 0 : useCdsSelect ? 278 : 200,
                     xs: 0,
                   },
                 }}
@@ -702,36 +724,54 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
               </Box>
               <Stack
                 direction={{ sm: 'row' }}
-                sx={(theme) => ({
+                sx={() => ({
                   flex: { sm: 3, xs: 0 },
                   justifyContent: 'end',
                   alignItems: 'center',
                   gap: 1,
-                  maxHeight: `calc(${theme.spacing(10)} + 5px)`,
-                  overflow: 'auto',
                   width: { sm: 'inherit', xs: '100%' },
                 })}
               >
-                {availableMetrics?.scrape_interval && (
-                  <CloudPulseIntervalSelect
-                    defaultInterval={widgetProp?.time_granularity}
-                    duration={duration}
-                    onIntervalChange={handleIntervalChange}
-                    scrapeInterval={availableMetrics.scrape_interval}
-                  />
-                )}
-                {Boolean(
-                  availableMetrics?.available_aggregate_functions?.length
-                ) && (
-                  <CloudPulseAggregateFunction
-                    availableAggregateFunctions={
-                      availableMetrics!.available_aggregate_functions
-                    }
-                    defaultAggregateFunction={widgetProp?.aggregate_function}
-                    onAggregateFuncChange={handleAggregateFunctionChange}
-                  />
-                )}
-                <Box sx={{ display: 'flex', gap: 1, marginTop: 1 }}>
+                <Box
+                  sx={
+                    useCdsSelect
+                      ? {
+                          display: 'flex',
+                          flex: '0 0 140px',
+                          gap: 1,
+                          width: '140px',
+                        }
+                      : { display: 'contents' }
+                  }
+                >
+                  {availableMetrics?.scrape_interval && (
+                    <CloudPulseIntervalSelect
+                      defaultInterval={widgetProp?.time_granularity}
+                      duration={duration}
+                      onIntervalChange={handleIntervalChange}
+                      scrapeInterval={availableMetrics.scrape_interval}
+                    />
+                  )}
+                  {Boolean(
+                    availableMetrics?.available_aggregate_functions?.length
+                  ) && (
+                    <CloudPulseAggregateFunction
+                      availableAggregateFunctions={
+                        availableMetrics!.available_aggregate_functions
+                      }
+                      defaultAggregateFunction={widgetProp?.aggregate_function}
+                      onAggregateFuncChange={handleAggregateFunctionChange}
+                    />
+                  )}
+                </Box>
+                <Box
+                  sx={{
+                    alignItems: 'center',
+                    display: 'flex',
+                    gap: 1,
+                    marginLeft: { sm: 1, xs: 0 },
+                  }}
+                >
                   {flags.aclp?.showWidgetDimensionFilters &&
                     serviceType !== 'inference' && (
                       <CloudPulseDimensionFiltersSelect
@@ -837,6 +877,10 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                   : undefined
               }
               height={424}
+              isHumanizationNeeded={isHumanizableUnit(
+                flags.aclp?.humanizableUnits ?? [],
+                currentUnit
+              )}
               legendRows={showNonTableLegend ? undefined : legendRows}
               loading={widgetLoading} // keep loading until we are trying to fetch the refresh token
               onHiddenDataPlotChanges={onHiddenAreasChange}

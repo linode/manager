@@ -2,7 +2,7 @@ import { Box, CircleProgress, Drawer, ErrorState } from '@linode/ui';
 import * as React from 'react';
 
 import { CopyableTextField } from 'src/components/CopyableTextField/CopyableTextField';
-import { useObjectStorageRegions } from 'src/features/ObjectStorage/shared/hooks/useObjectStorageRegions';
+import { useRegionLabelLookup } from 'src/features/ObjectStorage/shared/hooks/useRegionLabelLookup';
 import { useObjectStorageAccessKey } from 'src/queries/object-storage/queries';
 
 import { CopyAllEndpointHostnames } from './CopyAllEndpointHostnames';
@@ -39,12 +39,12 @@ export const EndpointHostnamesDrawerContent = ({
     accessKeyId !== null && accessKeyId !== undefined
   );
   const {
-    regionsByIdMap,
-    isLoading: isStorageEndpointsLoading,
+    regionLabelLookup,
+    isLoading: isRegionLabelLookupLoading,
     errors: regionsError,
-  } = useObjectStorageRegions();
+  } = useRegionLabelLookup();
 
-  if (isAccessKeyLoading || isStorageEndpointsLoading) {
+  if (isAccessKeyLoading || isRegionLabelLookupLoading) {
     return <CircleProgress />;
   }
 
@@ -52,10 +52,6 @@ export const EndpointHostnamesDrawerContent = ({
     const error = accessKeyError ?? regionsError!;
 
     return <ErrorState errorText={error[0].reason} />;
-  }
-
-  if (!regionsByIdMap) {
-    return null;
   }
 
   const keyRegions = objectStorageKey?.regions ?? [];
@@ -67,11 +63,8 @@ export const EndpointHostnamesDrawerContent = ({
           text={
             keyRegions
               .map((keyRegion) => {
-                const label = regionsByIdMap[keyRegion.id]?.label;
-                const endpointType = keyRegion.endpoint_type
-                  ? ` (${keyRegion.endpoint_type})`
-                  : '';
-                return `${label}${endpointType}: ${keyRegion.s3_endpoint}`;
+                const label = regionLabelLookup.get(keyRegion.id);
+                return `${label} (${keyRegion.endpoint_type}): ${keyRegion.s3_endpoint}`;
               })
               .join('\n') ?? ''
           }
@@ -100,9 +93,9 @@ export const EndpointHostnamesDrawerContent = ({
                 border: 'none',
                 maxWidth: '100%',
               }}
-              value={`${
-                regionsByIdMap[region.id]?.label
-              }${endpointTypeLabel}: ${region.s3_endpoint}`}
+              value={`${regionLabelLookup.get(
+                region.id
+              )}${endpointTypeLabel}: ${region.s3_endpoint}`}
             />
           );
         })}

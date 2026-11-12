@@ -8,13 +8,13 @@ import {
   Stack,
   Typography,
 } from '@linode/ui';
-import { useNavigate } from '@tanstack/react-router';
 import React from 'react';
 
 import { DebouncedSearchTextField } from 'src/components/DebouncedSearchTextField';
 import { useFlags } from 'src/hooks/useFlags';
 import { useAlertDefinitionByServiceTypeQuery } from 'src/queries/cloudpulse/alerts';
 
+import { shellNavigate } from '../../Utils/shellNavigate';
 import { AlertContextualViewTableHeaderMap } from '../AlertsListing/constants';
 import { convertAlertsToTypeSet, filterAlerts } from '../Utils/utils';
 import { AlertInformationActionTable } from './AlertInformationActionTable';
@@ -127,8 +127,6 @@ export const AlertReusableComponent = (props: AlertReusableComponentProps) => {
 
   const { aclpAlerting } = useFlags();
 
-  const navigate = useNavigate();
-
   // Filter unique alert types from alerts list
   const types = convertAlertsToTypeSet(alerts);
 
@@ -151,7 +149,7 @@ export const AlertReusableComponent = (props: AlertReusableComponentProps) => {
                 buttonType="outlined"
                 data-qa-buttons="true"
                 data-testid="manage-alerts"
-                onClick={() => navigate({ to: '/alerts/definitions' })}
+                onClick={() => shellNavigate({ url: '/alerts/definitions' })}
               >
                 Manage Alerts
               </Button>
@@ -193,7 +191,7 @@ export const AlertReusableComponent = (props: AlertReusableComponentProps) => {
                   buttonType="outlined"
                   data-qa-buttons="true"
                   data-testid="manage-alerts"
-                  onClick={() => navigate({ to: '/alerts/definitions' })}
+                  onClick={() => shellNavigate({ url: '/alerts/definitions' })}
                   sx={{ marginLeft: 'auto' }}
                 >
                   Manage Alerts

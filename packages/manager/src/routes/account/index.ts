@@ -1,5 +1,10 @@
 import { createRoute, redirect } from '@tanstack/react-router';
 
+import {
+  redirectAccountUsersListToIam,
+  redirectAccountUsersToIam,
+} from 'src/features/IAM/iamAccessGuard';
+
 import { rootRoute } from '../root';
 import { AccountRoute } from './AccountRoute';
 
@@ -44,11 +49,7 @@ const accountBillingRoute = createRoute({
 const accountUsersRoute = createRoute({
   getParentRoute: () => accountTabsRoute,
   path: '/users',
-  beforeLoad: ({ context }) => {
-    if (context.isIAMEnabled) {
-      throw redirect({ to: '/iam/users' });
-    }
-  },
+  beforeLoad: ({ context }) => redirectAccountUsersListToIam(context),
 }).lazy(() =>
   import('src/features/Users/usersLandingLazyRoute').then(
     (m) => m.usersLandingLazyRoute
@@ -133,22 +134,14 @@ const accountSettingsRoute = createRoute({
 const accountUsersUsernameRoute = createRoute({
   getParentRoute: () => accountRoute,
   path: '/users/$username',
-  beforeLoad: ({ context, params, location }) => {
+  beforeLoad: async ({ context, params, location }) => {
     const { username } = params;
 
     if (!username) {
       return;
     }
 
-    if (context.isIAMEnabled) {
-      throw redirect({
-        to: location.pathname.endsWith('/permissions')
-          ? '/iam/users/$username/roles'
-          : '/iam/users/$username/details',
-        params: { username },
-        replace: true,
-      });
-    }
+    await redirectAccountUsersToIam(context, location.pathname, username);
 
     const url = location.pathname.endsWith('/profile')
       ? '/users/$username/profile'

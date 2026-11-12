@@ -27,12 +27,12 @@ import { Controller, useForm } from 'react-hook-form';
 import { Link } from 'src/components/Link';
 import { TagsInput } from 'src/components/TagsInput/TagsInput';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { useGetAllUserEntitiesByPermission } from 'src/features/IAM/hooks/useGetAllUserEntitiesByPermission';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useImagePermissions } from 'src/features/Images/permissions/useImagePermissions';
+import { useImagePermittedEntities } from 'src/features/Images/permissions/useImagePermittedEntities';
 import { useFlags } from 'src/hooks/useFlags';
 import { useEventsPollingActions } from 'src/queries/events/events';
 
-import type { CreateImagePayload, Linode } from '@linode/api-v4';
+import type { CreateImagePayload } from '@linode/api-v4';
 
 export const CreateImageTab = () => {
   const {
@@ -67,9 +67,8 @@ export const CreateImageTab = () => {
 
   const { checkForNewEvents } = useEventsPollingActions();
 
-  const { data: imagePermissions } = usePermissions('account', [
-    'create_image',
-  ]);
+  const { data: imagePermissions, isLoading: isPermissionsLoading } =
+    useImagePermissions('account', ['create_image']);
   const canCreateImage = imagePermissions?.create_image;
 
   const onSubmit = handleSubmit(async (values) => {
@@ -109,10 +108,10 @@ export const CreateImageTab = () => {
     data: linodes,
     isLoading,
     filter: linodeFilter,
-  } = useGetAllUserEntitiesByPermission<Linode>({
+  } = useImagePermittedEntities({
+    enabled: Boolean(imagePermissions.create_image),
     entityType: 'linode',
     permission: 'update_linode',
-    enabled: Boolean(imagePermissions.create_image),
   });
   const availableLinodes = linodes?.map((linode) => linode.id) ?? [];
 
@@ -160,7 +159,7 @@ export const CreateImageTab = () => {
   return (
     <form onSubmit={onSubmit}>
       <Stack spacing={2}>
-        {!canCreateImage && !isLoading && (
+        {!canCreateImage && !isLoading && !isPermissionsLoading && (
           <Notice
             text={getRestrictedResourceText({
               action: 'create',

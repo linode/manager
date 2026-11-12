@@ -57,7 +57,7 @@ export const EnableTwoFactorForm = (props: Props) => {
           // Filter potentially confusing API error
           return (
             err.reason !==
-            'Invalid token. Two-factor auth not enabled. Please try again.'
+            'Invalid token. Multi-factor auth not enabled. Please try again.'
           );
         });
 

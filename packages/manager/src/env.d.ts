@@ -29,7 +29,6 @@ interface ImportMetaEnv {
   COMPUTE_LOGIN_ROOT?: string;
   COMPUTE_PAYPAL_CLIENT_ID?: string;
   COMPUTE_PAYPAL_ENV?: string;
-  COMPUTE_PENDO_API_KEY?: string;
   COMPUTE_PROXY_PAT?: string; // @TODO: Parent/Child - Remove once we're off mocks.
   COMPUTE_SENTRY_URL?: string;
   COMPUTE_STATUS_PAGE_URL?: string;

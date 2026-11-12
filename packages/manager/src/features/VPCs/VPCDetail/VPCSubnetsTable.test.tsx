@@ -49,8 +49,8 @@ vi.mock('@linode/queries', async () => {
     useLinodeInterfacesQuery: queryMocks.useLinodeInterfacesQuery,
   };
 });
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
+vi.mock('src/features/VPCs/permissions/useVPCPermissions', () => ({
+  useVPCPermissions: queryMocks.userPermissions,
 }));
 vi.mock('src/hooks/useIsGpuRdmaPlanEnabled', () => ({
   useIsGpuRdmaPlanEnabled: queryMocks.useIsGpuRdmaPlanEnabled,

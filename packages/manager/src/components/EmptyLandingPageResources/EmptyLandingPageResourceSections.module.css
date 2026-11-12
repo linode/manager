@@ -1,0 +1,67 @@
+.resourceSections {
+  display: grid;
+  gap: var(--token-global-spacing-s24, 24px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.resourceSection {
+  background-color: var(--token-component-content-panel-background, light-dark(#ffffff, #3d3d42));
+  padding: var(--token-global-spacing-s16, 16px) var(--token-global-spacing-s24, 24px);
+}
+
+.sectionHeader {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: var(--token-global-spacing-s16, 16px);
+}
+
+.sectionLink {
+  align-items: center;
+  display: flex;
+  font: var(--token-alias-typography-body-semibold, 600 0.875rem/1.25rem "Nunito Sans");
+  gap: var(--token-global-spacing-s4, 4px);
+}
+
+.resourceList {
+  display: grid;
+  gap: var(--token-global-spacing-s16, 16px);
+}
+
+.resourceCard {
+  border: none;
+  min-width: 0;
+}
+
+.resourceCardContent {
+  font: var(--token-alias-typography-label-regular-s, 400 0.875rem/1rem 'Nunito Sans');
+  padding-block-end: var(--token-global-spacing-s16, 16px);
+
+  p {
+    margin: 0;
+  }
+}
+
+.resourceCardHeader {
+  gap: var(--token-global-spacing-s16, 16px);
+  padding-block-end: 0;
+  padding-block-start: var(--token-global-spacing-s16, 16px);
+}
+
+.resourceTitle {
+  font: var(--token-alias-typography-heading-xs, 700 0.875rem/1.125rem 'Nunito Sans');
+}
+
+.resourceIcon {
+  color: var(--cds-icon-color, var(--token-component-card-icon, light-dark(#3d3d42, #ffffff)));
+  flex: 0 0 16px;
+  height: var(--token-global-spacing-s16, 16px);
+  width: var(--token-global-spacing-s16, 16px);
+}
+
+@media (max-width: 1023px) {
+  .resourceSections {
+    grid-template-columns: 1fr;
+  }
+}

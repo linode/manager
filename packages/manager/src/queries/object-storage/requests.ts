@@ -1,6 +1,7 @@
 import {
   getBucketsInRegion,
   getObjectStorageEndpoints,
+  getObjectStorageRegions,
   getObjectStorageTypes,
 } from '@linode/api-v4';
 import { getAll } from '@linode/utilities';
@@ -10,12 +11,18 @@ import type {
   APIError,
   ObjectStorageBucket,
   ObjectStorageEndpoint,
+  ObjectStorageRegion,
 } from '@linode/api-v4';
 
 export const getAllObjectStorageTypes = () =>
   getAll<PriceType>((params) => getObjectStorageTypes(params))().then(
     (data) => data.data
   );
+
+export const getAllObjectStorageRegions = () =>
+  getAll<ObjectStorageRegion>((params, filter) =>
+    getObjectStorageRegions({ filter, params })
+  )().then((data) => data.data);
 
 export const getAllObjectStorageEndpoints = () =>
   getAll<ObjectStorageEndpoint>((params, filter) =>

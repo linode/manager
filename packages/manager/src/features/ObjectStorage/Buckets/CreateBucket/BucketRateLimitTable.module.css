@@ -1,0 +1,35 @@
+.description {
+  margin-top: 0;
+  margin-bottom: var(--token-global-spacing-s8);
+}
+
+.table {
+  --token-component-table-header-outlined-border: var(
+    --token-component-table-row-border
+  );
+  margin-bottom: var(--token-global-spacing-s16);
+}
+
+.table cds-table-cell:first-child {
+  flex: 1.15 1 0%;
+}
+
+.table cds-table-cell::part(content) {
+  padding: var(--token-global-spacing-s8) var(--token-global-spacing-s12);
+  white-space: nowrap;
+}
+
+.table .headerCell {
+  font-weight: var(--token-global-font-font-weight-semibold, 600);
+}
+
+.limitChoice {
+  --token-global-spacing-s20: 16px;
+  --token-component-radio-button-active-read-only-border: var(
+    --token-component-radio-button-active-default-border
+  );
+  --token-component-radio-button-inactive-read-only-border: var(
+    --token-component-radio-button-inactive-default-border
+  );
+  margin: 0;
+}

@@ -46,6 +46,7 @@ import {
 import {
   getAllBucketsInRegion,
   getAllObjectStorageEndpoints,
+  getAllObjectStorageRegions,
   getAllObjectStorageTypes,
 } from './requests';
 import { prefixToQueryKey } from './utilities';
@@ -66,6 +67,7 @@ import type {
   ObjectStorageObjectACL,
   ObjectStorageObjectList,
   ObjectStorageObjectURL,
+  ObjectStorageRegion,
   Params,
   ResourcePage,
   UpdateObjectStorageBucketAccessPayload,
@@ -117,6 +119,10 @@ export const objectStorageQueries = createQueryKeys('object-storage', {
   }),
   endpoints: {
     queryFn: getAllObjectStorageEndpoints,
+    queryKey: null,
+  },
+  regions: {
+    queryFn: getAllObjectStorageRegions,
     queryKey: null,
   },
   types: {
@@ -232,6 +238,28 @@ export const useDeleteAccessKeyMutation = () => {
       sendRevokeAccessKeyEvent();
     },
   });
+};
+
+export const useObjectStorageRegionsQuery = (enabled = true) => {
+  return useQuery<ObjectStorageRegion[], APIError[]>({
+    ...objectStorageQueries.regions,
+    ...queryPresets.oneTimeFetch,
+    select: (regions: ObjectStorageRegion[]) =>
+      regions.map((region) => ({
+        ...region,
+        label: getNewRegionLabel(region),
+      })),
+    enabled,
+  });
+};
+
+const getNewRegionLabel = (region: ObjectStorageRegion) => {
+  const [city] = region.label.split(', ');
+  // Include state for the US
+  if (region.country === 'us') {
+    return `${region.country.toUpperCase()}, ${region.label}`;
+  }
+  return `${region.country.toUpperCase()}, ${city}`;
 };
 
 export const useObjectStorageEndpointsQuery = (enabled = true) => {

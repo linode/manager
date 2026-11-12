@@ -396,4 +396,32 @@ describe('Streams Landing Table', () => {
       });
     });
   });
+
+  it('should render an error state with no access message when user does not have admin permission', () => {
+    queryMocks.useStreamsQuery.mockReturnValue({
+      error: [{ reason: 'Unauthorized' }],
+    });
+
+    renderComponent();
+
+    // search text input
+    const errorMessage = screen.getByText(
+      "You don't have permission to view streams. Contact your account administrator to request access."
+    );
+    expect(errorMessage).toBeInTheDocument();
+  });
+
+  it('should render an error state with default message when request for streams fails', () => {
+    queryMocks.useStreamsQuery.mockReturnValue({
+      error: [{ reason: 'An unexpected error occurred.' }],
+    });
+
+    renderComponent();
+
+    // search text input
+    const errorMessage = screen.getByText(
+      'There was an error retrieving your streams. Please reload and try again.'
+    );
+    expect(errorMessage).toBeInTheDocument();
+  });
 });

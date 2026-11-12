@@ -22,7 +22,7 @@ export const RadioCard = ({
 }: RadioCardProps) => {
   return (
     <button
-      className={`${classes.radioCard} ${value === value ? classes.radioCardSelected : ''}`}
+      className={`${classes.radioCard} ${checked ? classes.radioCardSelected : ''}`}
       onClick={() => onClick?.(value)}
       type="button"
     >
@@ -37,7 +37,7 @@ export const RadioCard = ({
         {tag}
       </div>
 
-      {children}
+      <div>{children}</div>
     </button>
   );
 };

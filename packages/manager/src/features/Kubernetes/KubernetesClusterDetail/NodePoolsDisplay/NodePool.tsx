@@ -84,7 +84,7 @@ export const NodePool = (props: Props) => {
 
   const { data: permissions } = useLkePermissions(
     'lkecluster',
-    ['update_lkecluster', 'delete_lkecluster', 'recycle_lkecluster'],
+    ['update_lkecluster', 'recycle_lkecluster'],
     clusterId
   );
 
@@ -168,10 +168,10 @@ export const NodePool = (props: Props) => {
                     : undefined,
                 },
                 {
-                  disabled: !permissions?.delete_lkecluster || isOnlyNodePool,
+                  disabled: !permissions?.update_lkecluster || isOnlyNodePool,
                   onClick: () => openDeletePoolDialog(poolId),
                   title: 'Delete Pool',
-                  tooltip: !permissions?.delete_lkecluster
+                  tooltip: !permissions?.update_lkecluster
                     ? 'You do not have permission to delete this node pool.'
                     : isOnlyNodePool
                       ? 'Clusters must contain at least one node pool.'

@@ -9,16 +9,16 @@ import { SubnetUnassignLinodesDrawer } from './SubnetUnassignLinodesDrawer';
 import type { Subnet } from '@linode/api-v4';
 
 const queryMocks = vi.hoisted(() => ({
-  useGetAllUserEntitiesByPermission: vi.fn().mockReturnValue({
+  useVPCPermittedEntities: vi.fn().mockReturnValue({
     data: [],
     error: null,
     isLoading: false,
+    refetch: vi.fn(),
   }),
 }));
 
-vi.mock('src/features/IAM/hooks/useGetAllUserEntitiesByPermission', () => ({
-  useGetAllUserEntitiesByPermission:
-    queryMocks.useGetAllUserEntitiesByPermission,
+vi.mock('src/features/VPCs/permissions/useVPCPermittedEntities', () => ({
+  useVPCPermittedEntities: queryMocks.useVPCPermittedEntities,
 }));
 
 const props = {
@@ -40,10 +40,11 @@ describe('Subnet Unassign Linodes Drawer', () => {
   });
 
   beforeEach(() => {
-    queryMocks.useGetAllUserEntitiesByPermission.mockReturnValue({
+    queryMocks.useVPCPermittedEntities.mockReturnValue({
       data: [linode],
       error: null,
       isLoading: false,
+      refetch: vi.fn(),
     });
   });
 

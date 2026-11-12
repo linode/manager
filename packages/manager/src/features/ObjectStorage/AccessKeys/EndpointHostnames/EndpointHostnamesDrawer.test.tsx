@@ -1,4 +1,3 @@
-import { regionFactory } from '@linode/utilities';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
@@ -16,31 +15,31 @@ const mockAccessKey = objectStorageKeyFactory.build({
     {
       id: 'region1',
       s3_endpoint: 'endpoint1',
+      endpoint_type: 'E1',
     },
     {
       id: 'region2',
       s3_endpoint: 'endpoint2',
+      endpoint_type: 'E2',
     },
   ],
 });
 
-vi.mock('@linode/queries', async (importOriginal) => ({
-  ...(await importOriginal()),
-  useRegionsQuery: vi.fn(() => ({
-    data: [
-      ...regionFactory.buildList(1, {
-        id: 'region1',
-        label: 'Newark, NJ',
-        capabilities: ['Object Storage'],
-      }),
-      ...regionFactory.buildList(1, {
-        id: 'region2',
-        label: 'Atlanta, GA',
-        capabilities: ['Object Storage'],
-      }),
-    ],
-  })),
-}));
+vi.mock(
+  'src/features/ObjectStorage/shared/hooks/useRegionLabelLookup',
+  async (importOriginal) => ({
+    ...(await importOriginal()),
+    useRegionLabelLookup: vi.fn(() => ({
+      regionLabelLookup: {
+        get: (regionId: string) =>
+          new Map([
+            ['region1', 'Newark, NJ'],
+            ['region2', 'Atlanta, GA'],
+          ]).get(regionId) ?? regionId,
+      },
+    })),
+  })
+);
 
 vi.mock('src/queries/object-storage/queries', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -65,16 +64,16 @@ describe('EndpointHostnamesDrawer', () => {
       screen.getByRole('heading', { name: 'Regions / S3 Hostnames' })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('textbox', { name: 'region1: endpoint1' })
+      screen.getByRole('textbox', { name: 'region1 (E1): endpoint1' })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', {
-        name: 'Copy Atlanta, GA: endpoint2 to clipboard',
+        name: 'Copy Atlanta, GA (E2): endpoint2 to clipboard',
       })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', {
-        name: 'Copy Newark, NJ: endpoint1 to clipboard',
+        name: 'Copy Newark, NJ (E1): endpoint1 to clipboard',
       })
     ).toBeInTheDocument();
   });

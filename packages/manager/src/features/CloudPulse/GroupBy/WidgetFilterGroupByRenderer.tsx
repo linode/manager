@@ -114,14 +114,14 @@ export const WidgetFilterGroupByRenderer = (
           onClick={() => setOpen(true)}
           size="small"
           sx={(theme) => ({
-            marginBlockEnd: 'auto',
+            alignSelf: 'center',
             color: isSelected
               ? theme.tokens.component.Button.Primary.Hover.Background
               : 'inherit',
             padding: 0,
           })}
         >
-          <GroupByIcon height="24px" width="24px" />
+          <GroupByIcon height="20px" width="20px" />
         </IconButton>
       </CloudPulseTooltip>
 

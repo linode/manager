@@ -1,6 +1,9 @@
+import { Select } from '@akamai/cds-components/react/Select';
 import { Autocomplete, DateTimeRangePicker } from '@linode/ui';
 import { DateTime } from 'luxon';
 import React from 'react';
+
+import { useFlags } from 'src/hooks/useFlags';
 
 import { CloudPulseTooltip } from '../../shared/CloudPulseTooltip';
 import { getAutocompleteWidgetStyles } from '../../Utils/CloudPulseWidgetUtils';
@@ -187,6 +190,8 @@ export const CloudPulseIntervalSelect = React.memo(
   (props: IntervalSelectProperties) => {
     const { defaultInterval, duration, onIntervalChange, scrapeInterval } =
       props;
+    const flags = useFlags();
+    const useCdsSelect = flags.aclp?.useCdsSelect === true;
     const scrapeIntervalValue = getInSeconds(scrapeInterval);
 
     const firstIntervalIndex = getIntervalIndex(scrapeIntervalValue);
@@ -280,33 +285,61 @@ export const CloudPulseIntervalSelect = React.memo(
 
     return (
       <CloudPulseTooltip title={'Data aggregation interval'}>
-        <Autocomplete
-          autoHighlight
-          disableClearable
-          isOptionEqualToValue={(option, value) => {
-            return (
+        {useCdsSelect ? (
+          <Select<IntervalOptions>
+            aria-label="Select an Interval"
+            borderless
+            data-pendo-id={`Widget interval select - ${selectedInterval.label}`}
+            data-qa-id="Select an Interval"
+            items={[autoIntervalOption, ...availableIntervalOptions]}
+            itemTemplateFn={(option) => (
+              <span data-pendo-id={option.label}>{option.label}</span>
+            )}
+            onChange={(event) => {
+              const nextInterval = event.detail;
+              if (!nextInterval) {
+                return;
+              }
+              setSelectedInterval(nextInterval);
+              onIntervalChange(
+                {
+                  unit: nextInterval.unit,
+                  value: nextInterval.value,
+                },
+                'user'
+              );
+            }}
+            placeholder={selectedInterval.label}
+            selected={selectedInterval}
+            style={{ width: '66px' }}
+            valueFn={(option) => option.label}
+          />
+        ) : (
+          <Autocomplete
+            autoHighlight
+            data-pendo-id={`Widget interval select - ${selectedInterval.label}`}
+            disableClearable
+            isOptionEqualToValue={(option, value) =>
               option?.value === value?.value && option?.unit === value?.unit
-            );
-          }}
-          label="Select an Interval"
-          noMarginTop={true}
-          onChange={(e, selectedInterval) => {
-            setSelectedInterval(selectedInterval);
-            onIntervalChange(
-              {
-                unit: selectedInterval?.unit,
-                value: selectedInterval?.value,
-              },
-              'user'
-            );
-          }}
-          options={[autoIntervalOption, ...availableIntervalOptions]}
-          sx={getAutocompleteWidgetStyles}
-          textFieldProps={{
-            hideLabel: true,
-          }}
-          value={selectedInterval}
-        />
+            }
+            label="Select an Interval"
+            noMarginTop={true}
+            onChange={(_, nextInterval) => {
+              setSelectedInterval(nextInterval);
+              onIntervalChange(
+                {
+                  unit: nextInterval?.unit,
+                  value: nextInterval?.value,
+                },
+                'user'
+              );
+            }}
+            options={[autoIntervalOption, ...availableIntervalOptions]}
+            sx={getAutocompleteWidgetStyles}
+            textFieldProps={{ hideLabel: true }}
+            value={selectedInterval}
+          />
+        )}
       </CloudPulseTooltip>
     );
   }

@@ -6,7 +6,7 @@ import { TableCell } from 'src/components/TableCell';
 import { TableHead } from 'src/components/TableHead';
 import { TableRow } from 'src/components/TableRow';
 import { TableRowEmpty } from 'src/components/TableRowEmpty/TableRowEmpty';
-import { useObjectStorageRegions } from 'src/features/ObjectStorage/shared/hooks/useObjectStorageRegions';
+import { useRegionLabelLookup } from 'src/features/ObjectStorage/shared/hooks/useRegionLabelLookup';
 
 import {
   StyledBucketCell,
@@ -58,9 +58,9 @@ interface Props {
 
 export const AccessKeyBucketPermissionsTable = React.memo((props: Props) => {
   const { bucket_access, checked, mode, selectedRegions, updateScopes } = props;
-  const { regionsByIdMap } = useObjectStorageRegions();
+  const { regionLabelLookup, isLoading } = useRegionLabelLookup();
 
-  if (!bucket_access || !regionsByIdMap) {
+  if (!bucket_access || isLoading) {
     return null;
   }
 
@@ -165,8 +165,8 @@ export const AccessKeyBucketPermissionsTable = React.memo((props: Props) => {
             colSpan={9}
             message={
               !selectedRegions?.length
-                ? 'Select at least one Region to see buckets'
-                : 'There are no buckets in the selected regions'
+                ? 'Select at least one Region to see buckets.'
+                : 'There are no buckets in the selected regions.'
             }
           />
         ) : (
@@ -183,7 +183,7 @@ export const AccessKeyBucketPermissionsTable = React.memo((props: Props) => {
                   padding="checkbox"
                   sx={{ minWidth: '150px' }}
                 >
-                  {regionsByIdMap[thisScope.region ?? '']?.label}
+                  {regionLabelLookup.get(thisScope.region)}
                 </StyledClusterCell>
                 <StyledBucketCell padding="checkbox">
                   {thisScope.bucket_name}

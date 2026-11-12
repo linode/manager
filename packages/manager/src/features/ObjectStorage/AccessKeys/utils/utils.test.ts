@@ -15,32 +15,37 @@ describe('generateUpdatePayload', () => {
     bucket_access: [],
     label: 'initialLabel',
     regions: ['region1', 'region2'],
+    key_class: 'E',
   };
 
   it('should return empty object if no changes', () => {
-    const updatedValues = { ...initialValues };
+    const updatedValues: FormState = { ...initialValues };
     expect(generateUpdatePayload(updatedValues, initialValues)).toEqual({});
   });
 
   it('should return updated label if only label changed', () => {
-    const updatedValues = { ...initialValues, label: 'newLabel' };
+    const updatedValues: FormState = { ...initialValues, label: 'newLabel' };
     expect(generateUpdatePayload(updatedValues, initialValues)).toEqual({
       label: 'newLabel',
     });
   });
 
   it('should return updated regions if only regions changed', () => {
-    const updatedValues = { ...initialValues, regions: ['region3', 'region4'] };
+    const updatedValues: FormState = {
+      ...initialValues,
+      regions: ['region3', 'region4'],
+    };
     expect(generateUpdatePayload(updatedValues, initialValues)).toEqual({
       regions: ['region3', 'region4'],
     });
   });
 
   it('should return updated label and regions if both changed', () => {
-    const updatedValues = {
+    const updatedValues: FormState = {
       bucket_access: [],
       label: 'newLabel',
       regions: ['region3', 'region4'],
+      key_class: 'E',
     };
     expect(generateUpdatePayload(updatedValues, initialValues)).toEqual({
       label: 'newLabel',
@@ -54,6 +59,7 @@ describe('hasLabelOrRegionsChanged', () => {
     bucket_access: [],
     label: 'initialLabel',
     regions: ['region3', 'region4'],
+    key_class: 'E',
   };
   const initialValues: ObjectStorageKey = {
     access_key: '',
@@ -62,10 +68,10 @@ describe('hasLabelOrRegionsChanged', () => {
     label: updatedValues.label,
     limited: false,
     regions: [
-      { id: 'region3', s3_endpoint: '' },
-      { id: 'region4', s3_endpoint: '' },
+      { id: 'region3', endpoint_type: 'E1', s3_endpoint: '' },
+      { id: 'region4', endpoint_type: 'E1', s3_endpoint: '' },
     ],
-
+    key_class: 'E',
     secret_key: '',
   };
 

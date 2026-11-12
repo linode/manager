@@ -111,8 +111,8 @@ import {
   notificationChannelAlertsFactory,
   notificationChannelFactory,
   notificationFactory,
+  objectStorageBucketAccessFactory,
   objectStorageBucketFactoryGen2,
-  objectStorageEndpointsFactory,
   objectStorageKeyFactory,
   objectStorageMetricCriteria,
   objectStorageMetricRules,
@@ -121,8 +121,11 @@ import {
   paymentFactory,
   paymentMethodFactory,
   placementGroupFactory,
+  platformRouteFactory,
   postgresConfigResponse,
   promoFactory,
+  routeFactory,
+  routeTableEntityEnvelopeFactory,
   serviceAlertFactory,
   serviceTypesFactory,
   stackScriptFactory,
@@ -144,6 +147,10 @@ import { accountLoginFactory } from 'src/factories/accountLogin';
 import { accountUserFactory } from 'src/factories/accountUsers';
 import { LinodeKernelFactory } from 'src/factories/linodeKernel';
 import { objEndpointQuotaFactory } from 'src/factories/quotas';
+import {
+  getObjectStorageEndpoints,
+  getObjectStorageRegions,
+} from 'src/mocks/presets/crud/handlers/objectStorage';
 
 import type { PathParams } from 'msw';
 
@@ -173,6 +180,7 @@ import type {
   NotificationChannel,
   NotificationType,
   ObjectStorageEndpointTypes,
+  Route,
   SecurityQuestionsPayload,
   ServiceTypesList,
   TokenRequest,
@@ -718,6 +726,13 @@ const vpc = [
       vpcFactory.build({
         description: `VPC for webserver and database. VPC for webserver and database. VPC for webserver and database. VPC for webserver and database. VPC for webserver VPC for webserver VPC for webserver VPC for webserver VPC for webserver.VPC for webserver and database!!! VPC`,
         subnets: subnetFactory.buildList(Math.floor(Math.random() * 10) + 1),
+        route_tables: [
+          routeTableEntityEnvelopeFactory.build({
+            id: 100,
+            label: 'main',
+            url: '/networking/routetables/100',
+          }),
+        ],
       })
     );
   }),
@@ -755,6 +770,86 @@ const vpc = [
     const body = await request.json();
     const subnet = subnetFactory.build({ ...(body as any) });
     return HttpResponse.json(subnet);
+  }),
+  http.get('*/v4beta/networking/routetables/:tableId/routes', ({ request }) => {
+    const filter = JSON.parse(request.headers.get('x-filter') || '{}');
+    const routes = [
+      platformRouteFactory.build({
+        id: 1000,
+        label: 'vpc-top-level',
+      }),
+      routeFactory.build({
+        description: 'Route to a Linode VPC interface',
+        destination: '172.16.0.0/24',
+        label: 'to-interface',
+        nexthop: 123,
+        nexthop_label: 'my-linode',
+        nexthop_type: 'interface_id',
+        protected: true,
+      }),
+      routeFactory.build({
+        description: 'Route to a VPN gateway',
+        destination: '192.168.0.0/16',
+        label: 'to-vpn-gateway',
+        metric: 1,
+        nexthop: 456,
+        nexthop_label: 'my-vpn-gateway',
+        nexthop_is_managed: false,
+        nexthop_type: 'vpn_gateway_id',
+      }),
+      routeFactory.build({
+        description: 'Drop traffic to this range',
+        destination: '203.0.113.0/24',
+        label: 'blackhole',
+        metric: 2,
+        nexthop: null,
+        nexthop_label: null,
+        nexthop_is_managed: true,
+        nexthop_type: 'blackhole',
+      }),
+      routeFactory.build({
+        description: 'Default route to the internet gateway',
+        destination: '0.0.0.0/0',
+        label: 'default-internet',
+        metric: 3,
+        nexthop: null,
+        nexthop_is_managed: true,
+        nexthop_label: null,
+        nexthop_type: 'internet_gateway',
+      }),
+    ];
+    const matchesSearch = (route: Route) =>
+      !filter['+or'] ||
+      filter['+or'].some(
+        (condition: Record<string, unknown>) =>
+          (condition.nexthop_type !== undefined &&
+            route.nexthop_type === condition.nexthop_type) ||
+          (['label', 'destination'] as const).some((field) => {
+            const contains = (
+              condition[field] as undefined | { '+contains': string }
+            )?.['+contains'];
+            return (
+              contains !== undefined &&
+              route[field].toLowerCase().includes(contains.toLowerCase())
+            );
+          })
+      );
+    const filteredRoutes = routes.filter(
+      (route) =>
+        (filter.nexthop_is_managed === undefined ||
+          route.nexthop_is_managed === filter.nexthop_is_managed) &&
+        (filter.nexthop_type === undefined ||
+          route.nexthop_type === filter.nexthop_type) &&
+        matchesSearch(route)
+    );
+    if (filter['+order_by'] === 'label') {
+      filteredRoutes.sort((a, b) =>
+        filter['+order'] === 'desc'
+          ? b.label.localeCompare(a.label)
+          : a.label.localeCompare(b.label)
+      );
+    }
+    return HttpResponse.json(makeResourcePage(filteredRoutes));
   }),
   http.get('*/v4beta/regions/vpc-availability', () => {
     return HttpResponse.json({
@@ -1990,56 +2085,8 @@ export const handlers = [
     ];
     return HttpResponse.json(makeResourcePage(objectStorageTypes));
   }),
-  http.get('*/v4/object-storage/endpoints', ({}) => {
-    const endpoints = [
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E0',
-        region: 'us-sea',
-        s3_endpoint: null,
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E1',
-        region: 'us-sea',
-        s3_endpoint: 'us-sea-1.linodeobjects.com',
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E1',
-        region: 'us-sea',
-        s3_endpoint: null,
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E2',
-        region: 'us-sea',
-        s3_endpoint: null,
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E3',
-        region: 'us-sea',
-        s3_endpoint: null,
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E3',
-        region: 'us-east',
-        s3_endpoint: null,
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E3',
-        region: 'us-mia',
-        s3_endpoint: 'us-mia-1.linodeobjects.com',
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E3',
-        region: 'ap-west',
-        s3_endpoint: 'ap-west-1.linodeobjects.com',
-      }),
-      objectStorageEndpointsFactory.build({
-        endpoint_type: 'E3',
-        region: 'us-iad',
-        s3_endpoint: 'us-iad-1.linodeobjects.com',
-      }),
-    ];
-    return HttpResponse.json(makeResourcePage(endpoints));
-  }),
+  ...getObjectStorageRegions(),
+  ...getObjectStorageEndpoints(),
   http.get('*/v4*/object-storage/quotas', () => {
     const quotas = [
       objEndpointQuotaFactory.build({
@@ -2095,14 +2142,7 @@ export const handlers = [
   }),
   http.get('*object-storage/buckets/*/*/access', async () => {
     await sleep(2000);
-    return HttpResponse.json({
-      acl: 'private',
-      acl_xml:
-        '<AccessControlPolicy xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Owner><ID>2a2ce653-20dd-43f1-b803-e8a924ee6374</ID><DisplayName>2a2ce653-20dd-43f1-b803-e8a924ee6374</DisplayName></Owner><AccessControlList><Grant><Grantee xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="CanonicalUser"><ID>2a2ce653-20dd-43f1-b803-e8a924ee6374</ID><DisplayName>2a2ce653-20dd-43f1-b803-e8a924ee6374</DisplayName></Grantee><Permission>FULL_CONTROL</Permission></Grant></AccessControlList></AccessControlPolicy>',
-      cors_enabled: true,
-      cors_xml:
-        '<CORSConfiguration><CORSRule><AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod><AllowedMethod>DELETE</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedMethod>POST</AllowedMethod><AllowedOrigin>*</AllowedOrigin><AllowedHeader>*</AllowedHeader></CORSRule></CORSConfiguration>',
-    });
+    return HttpResponse.json(objectStorageBucketAccessFactory.build());
   }),
 
   http.put('*object-storage/buckets/*/*/access', async () => {
@@ -5374,6 +5414,16 @@ export const handlers = [
               },
             ],
           },
+          {
+            label: 'Network Transfer (Percent of Quota)',
+            metric: 'vm_network_transfer_usage_pct',
+            unit: 'percent',
+            metric_type: 'gauge',
+            scrape_interval: '300s',
+            is_alertable: true,
+            available_aggregate_functions: ['avg'],
+            dimensions: [],
+          },
         ],
       };
 
@@ -6017,6 +6067,8 @@ export const handlers = [
           summary_level_aggregate_function: 'sum',
           widget_grouping: 'Usage & Traffic',
           widget_order: 1,
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_requests_status_success_rps',
@@ -6030,6 +6082,8 @@ export const handlers = [
           summary_level_aggregate_function: 'avg',
           widget_grouping: 'Usage & Traffic',
           widget_order: 2,
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_tokens_usage',
@@ -6070,6 +6124,8 @@ export const handlers = [
           widget_grouping: 'Usage & Traffic',
           widget_order: 5,
           legacy_legend: false,
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_requests_status_success_rps',
@@ -6084,6 +6140,8 @@ export const handlers = [
           widget_grouping: 'Usage & Traffic',
           widget_order: 6,
           legacy_legend: false,
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_tokens_usage',
@@ -6106,6 +6164,8 @@ export const handlers = [
               value: 'input',
             },
           ],
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_tokens_usage',
@@ -6129,6 +6189,8 @@ export const handlers = [
               value: 'output',
             },
           ],
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_tokens_usage',
@@ -6143,6 +6205,7 @@ export const handlers = [
           widget_grouping: 'Usage & Traffic',
           widget_order: 9,
           legacy_legend: false,
+          topN: 5,
         },
         {
           metric: 'inference_requests_status_error_total',
@@ -6262,6 +6325,7 @@ export const handlers = [
           summary_level_aggregate_function: 'avg',
           widget_grouping: 'Performance',
           widget_order: 20,
+          topN: 5,
         },
         {
           metric: 'inference_tokens_tpot_ms_p50',
@@ -6275,6 +6339,8 @@ export const handlers = [
           summary_level_aggregate_function: 'avg',
           widget_grouping: 'Performance',
           widget_order: 21,
+          topN: 5,
+          include_others: false,
         },
         {
           metric: 'inference_tokens_tpot_ms_p95',
@@ -6288,6 +6354,8 @@ export const handlers = [
           summary_level_aggregate_function: 'avg',
           widget_grouping: 'Performance',
           widget_order: 22,
+          topN: 5,
+          include_others: true,
         },
         {
           metric: 'inference_tokens_tpot_ms_p99',
@@ -6301,6 +6369,8 @@ export const handlers = [
           summary_level_aggregate_function: 'avg',
           widget_grouping: 'Performance',
           widget_order: 23,
+          topN: 5,
+          include_others: true,
         },
       ];
     } else if (id === '1') {
@@ -7085,6 +7155,29 @@ Number of available entries in the firewall’s connection table recorded each m
               // [1788278460, '6.2510446264479045'],
               // [1788278520, '6.479625918489283'],
               // [1788278580, '6.1903965199710775'],
+            ],
+          },
+          {
+            metric: {
+              metric_name: 'Others',
+            },
+            values: [
+              [1788274980, '5400.880387571014323'],
+              [1788275040, '7400.5329881409856885'],
+              [1788275100, '6300.234330603374218'],
+              [1788275160, '6300.004348553231641'],
+              [1788275220, '6300.470489884656909'],
+              [1788275280, '6300.066176470600393'],
+              [1788275340, '7300.029288702933871'],
+              [1788275400, '6300.506104699756948'],
+              [1788275460, '6300.287625418047718'],
+              [1788275520, '6300.831056314581446'],
+              [1788275580, '6300.231155778880032'],
+              [1788275640, '7300.052139037428503'],
+              [1788275700, '5300.951186894027878'],
+              [1788275760, '6300.275100401643805'],
+              [1788275820, '6300.8170426064981235'],
+              [1788275880, '5300.855780491900569'],
             ],
           },
         ],

@@ -7,7 +7,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMatchRoute, useParams } from '@tanstack/react-router';
 import React from 'react';
 
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useNodeBalancerPermissions } from 'src/features/NodeBalancers/permissions/useNodeBalancerPermissions';
 
 import { useIsNodebalancerVPCEnabled } from '../utils';
 import { NodeBalancerConfigurations } from './NodeBalancerConfigurations';
@@ -31,15 +31,16 @@ export const NodeBalancerConfigurationsWrapper = () => {
 
   const configId = configParams !== false ? configParams.configId : undefined;
 
-  const { data: permissions } = usePermissions(
-    'nodebalancer',
-    [
-      'update_nodebalancer',
-      'delete_nodebalancer',
-      'create_nodebalancer_config',
-    ],
-    Number(nodeBalancerId)
-  );
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useNodeBalancerPermissions(
+      'nodebalancer',
+      [
+        'update_nodebalancer',
+        'delete_nodebalancer',
+        'create_nodebalancer_config',
+      ],
+      Number(nodeBalancerId)
+    );
 
   const { data: nodeBalancer } = useNodeBalancerBetaQuery(+nodeBalancerId);
   const { isNodebalancerVPCEnabled } = useIsNodebalancerVPCEnabled();
@@ -86,6 +87,7 @@ export const NodeBalancerConfigurationsWrapper = () => {
       nodeBalancerSubnetId={nodeBalancerSubnetId}
       nodeBalancerVpcId={nodeBalancerVpcId}
       permissions={permissions}
+      permissionsLoading={isPermissionsLoading}
       queryClient={queryClient}
     />
   );

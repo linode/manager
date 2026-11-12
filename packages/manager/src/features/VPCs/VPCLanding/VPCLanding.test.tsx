@@ -30,8 +30,8 @@ vi.mock('@linode/queries', async () => {
 vi.mock('src/hooks/useIsGpuRdmaPlanEnabled', () => ({
   useIsGpuRdmaPlanEnabled: queryMocks.useIsGpuRdmaPlanEnabled,
 }));
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
+vi.mock('src/features/VPCs/permissions/useVPCPermissions', () => ({
+  useVPCPermissions: queryMocks.userPermissions,
 }));
 describe('VPC Landing Table', () => {
   it('should render vpc landing table with items', async () => {

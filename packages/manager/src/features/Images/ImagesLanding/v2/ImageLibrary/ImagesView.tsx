@@ -6,7 +6,7 @@ import * as React from 'react';
 
 import { DebouncedSearchTextField } from 'src/components/DebouncedSearchTextField';
 import { DocumentTitleSegment } from 'src/components/DocumentTitle';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useImagePermissions } from 'src/features/Images/permissions/useImagePermissions';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 import {
@@ -36,7 +36,8 @@ export const ImagesView = (props: Props) => {
   const navigate = useNavigate();
   const search = useSearch({ from: '/images' });
 
-  const { data: permissions } = usePermissions('account', ['create_image']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useImagePermissions('account', ['create_image']);
   const canCreateImage = permissions?.create_image;
 
   /**
@@ -198,10 +199,11 @@ export const ImagesView = (props: Props) => {
                     search: () => ({}),
                     to: config.buttonProps?.navigateTo ?? '/',
                   }),
-                disabled: !canCreateImage,
-                tooltipText: !canCreateImage
-                  ? config.buttonProps.disabledToolTipText
-                  : undefined,
+                disabled: isPermissionsLoading || !canCreateImage,
+                tooltipText:
+                  !isPermissionsLoading && !canCreateImage
+                    ? config.buttonProps.disabledToolTipText
+                    : undefined,
                 pendoId: config.buttonProps.pendoId,
               }
             : undefined,

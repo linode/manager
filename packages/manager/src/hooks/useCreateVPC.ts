@@ -7,8 +7,8 @@ import { useNavigate } from '@tanstack/react-router';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { useGetLinodeCreateType } from 'src/features/Linodes/LinodeCreate/Tabs/utils/useGetLinodeCreateType';
+import { useVPCPermissions } from 'src/features/VPCs/permissions/useVPCPermissions';
 import { useIsGpuRdmaPlanEnabled } from 'src/hooks/useIsGpuRdmaPlanEnabled';
 import { sendLinodeCreateFormStepEvent } from 'src/utilities/analytics/formEventAnalytics';
 import { DEFAULT_SUBNET_IPV4_VALUE } from 'src/utilities/subnets';
@@ -31,8 +31,9 @@ export const useCreateVPC = (inputs: UseCreateVPCInputs) => {
 
   const previousSubmitCount = React.useRef<number>(0);
 
-  const { data: permissions } = usePermissions('account', ['create_vpc']);
-  const userCannotAddVPC = !permissions?.create_vpc;
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVPCPermissions('account', ['create_vpc']);
+  const userCannotAddVPC = !permissions.create_vpc;
 
   const createType = useGetLinodeCreateType();
   const isFromLinodeCreate = location.pathname.includes('/linodes/create');
@@ -127,6 +128,7 @@ export const useCreateVPC = (inputs: UseCreateVPCInputs) => {
   return {
     form,
     isLoadingCreateVPC,
+    isPermissionsLoading,
     onCreateVPC,
     regionsData,
     userCannotAddVPC,

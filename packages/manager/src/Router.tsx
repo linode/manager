@@ -14,9 +14,10 @@ import { useIsPrivateImageSharingEnabled } from './features/Images/utils';
 import { useIsPlacementGroupsEnabled } from './features/PlacementGroups/utils';
 import { isAuthCallbackPath, markAppShellReady } from './hooks/appShellReady';
 import { useAppShellBootstrap } from './hooks/useAppShellBootstrap';
-import { router } from './routes';
+import { createManagerRouter } from './routes';
 
 export const Router = () => {
+  const [router] = React.useState(() => createManagerRouter());
   const queryClient = useQueryClient();
   const globalErrors = useGlobalErrors();
 

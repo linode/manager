@@ -5,40 +5,23 @@ import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import { TagCell } from './TagCell';
 
-const queryMocks = vi.hoisted(() => ({
-  usePermissions: vi.fn(),
-}));
-
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.usePermissions,
-}));
-
 describe('TagCell Component', () => {
   const tags = ['tag1', 'tag2'];
   const updateTags = vi.fn(() => Promise.resolve());
 
-  beforeEach(() => {
-    queryMocks.usePermissions.mockReturnValue({
-      data: { is_account_admin: true },
-    });
-  });
-
   afterEach(() => {
-    vi.resetAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('Add a tag button', () => {
-    it('is disabled when the user is not an account admin', () => {
-      queryMocks.usePermissions.mockReturnValue({
-        data: { is_account_admin: false },
-      });
+    it('is disabled when disabled is true', () => {
       const { getByTestId } = renderWithTheme(
-        <TagCell tags={tags} updateTags={updateTags} view="panel" />
+        <TagCell disabled tags={tags} updateTags={updateTags} view="panel" />
       );
       expect(getByTestId('button')).toHaveAttribute('aria-disabled', 'true');
     });
 
-    it('is enabled when the user is an account admin', () => {
+    it('is enabled when disabled is not set', () => {
       const { getByTestId } = renderWithTheme(
         <TagCell tags={tags} updateTags={updateTags} view="panel" />
       );
@@ -49,11 +32,9 @@ describe('TagCell Component', () => {
     });
 
     it('shows a tooltip explaining why it is disabled', async () => {
-      queryMocks.usePermissions.mockReturnValue({
-        data: { is_account_admin: false },
-      });
       const { getByTestId } = renderWithTheme(
         <TagCell
+          disabled
           entity="Linode"
           tags={tags}
           updateTags={updateTags}
@@ -69,7 +50,7 @@ describe('TagCell Component', () => {
 
       expect(
         screen.getByText(
-          'You must be an unrestricted User in order to add or modify tags on a Linode.'
+          "You don't have permission to add or modify tags on this Linode."
         )
       ).toBeVisible();
     });

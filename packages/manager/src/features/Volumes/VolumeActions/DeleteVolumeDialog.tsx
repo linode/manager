@@ -2,7 +2,7 @@ import { useDeleteVolumeMutation } from '@linode/queries';
 import * as React from 'react';
 
 import { TypeToConfirmDialog } from 'src/components/TypeToConfirmDialog/TypeToConfirmDialog';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVolumePermissions } from 'src/features/Volumes/permissions/useVolumePermissions';
 import { useEventsPollingActions } from 'src/queries/events/events';
 
 import type { APIError, Volume } from '@linode/api-v4';
@@ -20,12 +20,13 @@ export const DeleteVolumeDialog = (props: Props) => {
   const { isFetching, onClose, onDeleteSuccess, open, volume, volumeError } =
     props;
 
-  const { data: volumePermissions } = usePermissions(
-    'volume',
-    ['delete_volume'],
-    volume?.id,
-    open
-  );
+  const { data: volumePermissions, isLoading: isPermissionsLoading } =
+    useVolumePermissions(
+      'volume',
+      ['delete_volume'],
+      volume?.id,
+      open && volume?.id !== undefined
+    );
 
   const isAttached = volume?.linode_id !== null;
 
@@ -52,7 +53,7 @@ export const DeleteVolumeDialog = (props: Props) => {
   return (
     <TypeToConfirmDialog
       disableTypeToConfirmInput={
-        !volumePermissions?.delete_volume || isAttached
+        isPermissionsLoading || !volumePermissions.delete_volume || isAttached
       }
       entity={{
         action: 'deletion',
@@ -65,7 +66,7 @@ export const DeleteVolumeDialog = (props: Props) => {
       expand
       isFetching={isFetching}
       label="Volume Label"
-      loading={isPending}
+      loading={isPending || isPermissionsLoading}
       onClick={onDelete}
       onClose={onClose}
       open={open}

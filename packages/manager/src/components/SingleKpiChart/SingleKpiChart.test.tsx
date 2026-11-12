@@ -12,7 +12,6 @@ const KPI_LABEL = 'CPU Usage(%)';
 describe('SingleMetricCellChart', () => {
   const defaultProps: SingleMetricChartProps = {
     label: KPI_LABEL,
-    periodLabel: 'Last 24 Hours',
     value: 45.2,
     chartData: [
       { timestamp: 1724745600, value: 20 },
@@ -20,15 +19,20 @@ describe('SingleMetricCellChart', () => {
     ],
   };
 
-  it('renders label, value, and period label correctly in standard state', () => {
+  it('renders label, value correctly in standard state', () => {
     renderWithTheme(<SingleKpiChart {...defaultProps} />);
 
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
       KPI_LABEL
     );
     screen.getByText('45.2');
-    screen.getByText('Last 24 Hours');
     screen.getByLabelText(`single-metric-chart-container - ${KPI_LABEL}`);
+  });
+
+  it('renders a signed percentage change beside the KPI value', () => {
+    renderWithTheme(<SingleKpiChart {...defaultProps} percentageChange={10} />);
+
+    screen.getByText('+10% vs prior period');
   });
 
   it('renders the label above the progress indicator when loading', () => {

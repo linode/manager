@@ -14,7 +14,7 @@ export const NetworkHelper = ({ networkHelperEnabled, onChange }: Props) => {
   ]);
 
   return (
-    <Paper>
+    <Paper id="network-helper">
       <Typography variant="h2">Network Helper</Typography>
       <Stack mt={1} spacing={1}>
         <Typography variant="body1">

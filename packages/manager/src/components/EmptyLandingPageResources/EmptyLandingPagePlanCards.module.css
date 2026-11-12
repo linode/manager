@@ -1,0 +1,44 @@
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: var(--token-global-spacing-s12, 12px);
+}
+
+.sectionLink {
+  align-items: center;
+  display: flex;
+  font: var(--token-alias-typography-body-semibold, 600 0.875rem/1.25rem "Nunito Sans");
+  gap: var(--token-global-spacing-s4, 4px);
+}
+
+.sectionLink svg,
+.planLink svg {
+  height: 14px;
+  width: 14px;
+}
+
+.planGrid {
+  display: grid;
+  gap: var(--token-global-spacing-s12, 12px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.planCardHeader {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.planLink {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--token-global-spacing-s4, 4px);
+}
+
+@media (max-width: 767px) {
+  .planGrid {
+    grid-template-columns: 1fr;
+  }
+}

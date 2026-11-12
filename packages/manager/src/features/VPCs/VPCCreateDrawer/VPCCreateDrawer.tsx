@@ -28,6 +28,7 @@ export const VPCCreateDrawer = (props: Props) => {
   const {
     form,
     isLoadingCreateVPC,
+    isPermissionsLoading,
     onCreateVPC,
     regionsData,
     userCannotAddVPC,
@@ -50,7 +51,7 @@ export const VPCCreateDrawer = (props: Props) => {
 
   return (
     <Drawer onClose={handleDrawerClose} open={open} title={'Create VPC'}>
-      {userCannotAddVPC && CannotCreateVPCNotice}
+      {!isPermissionsLoading && userCannotAddVPC && CannotCreateVPCNotice}
       <FormProvider {...form}>
         <Grid>
           <form onSubmit={handleSubmit(onCreateVPC)}>

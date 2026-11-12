@@ -11,6 +11,7 @@ import {
   RadioGroup,
   TextArea,
   TextField,
+  Tooltip,
 } from '@akamai/cds-components/react';
 import { useCreateInferenceApiKeyMutation } from '@linode/queries';
 import { Box, Stack, Typography } from '@linode/ui';
@@ -19,6 +20,7 @@ import React from 'react';
 
 import { SecretTokenDialog } from 'src/features/Profile/SecretTokenDialog/SecretTokenDialog';
 
+import { useInferenceAccountPermissions } from '../hooks/useInferenceApiKeyPermissions';
 import { useInferencePlatform } from '../InferencePlatformContext';
 
 interface CreateApiKeyDrawerProps {
@@ -47,6 +49,8 @@ export const CreateApiKeyDrawer = ({
   onClose,
   open,
 }: CreateApiKeyDrawerProps) => {
+  const { can, reason } = useInferenceAccountPermissions();
+  const canCreate = can('create_inference_api_key');
   const { models } = useInferencePlatform();
   const sortedModels = React.useMemo(
     () => [...models].sort((a, b) => a.id.localeCompare(b.id)),
@@ -104,6 +108,9 @@ export const CreateApiKeyDrawer = ({
   const isLabelTooLong = label.length > LABEL_MAX_LENGTH;
 
   const handleSubmit = () => {
+    if (!canCreate || isSubmitting) {
+      return;
+    }
     setValidationError(null);
 
     if (!label.trim()) {
@@ -312,15 +319,19 @@ export const CreateApiKeyDrawer = ({
             >
               Cancel
             </Button>
-            <Button
-              data-testid="create-api-key-submit"
-              disabled={isLabelTooLong}
-              onClick={handleSubmit}
-              processing={isSubmitting}
-              variant="primary"
-            >
-              Create API key
-            </Button>
+            <Tooltip disabled={canCreate} tooltipText={reason}>
+              <span tabIndex={!canCreate ? 0 : undefined}>
+                <Button
+                  data-testid="create-api-key-submit"
+                  disabled={isLabelTooLong || !canCreate}
+                  onClick={handleSubmit}
+                  processing={isSubmitting}
+                  variant="primary"
+                >
+                  Create API key
+                </Button>
+              </span>
+            </Tooltip>
           </Box>
         </div>
       </Drawer>

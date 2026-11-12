@@ -14,6 +14,14 @@ export interface MessageMetadata {
   stopReason?: string;
 }
 
+export const ModelPlaygroundAccessContext = React.createContext({
+  canUsePlayground: false,
+  credentialError: '',
+  isChecking: true,
+  isError: false,
+  retry: () => undefined,
+});
+
 export interface Message {
   content: string;
   error?: string;
@@ -43,6 +51,7 @@ export interface ModelPlaygroundModelContextValue {
 }
 
 export interface ModelPlaygroundOutputContextValue {
+  credentialStatus?: string;
   isLoading: boolean;
   messages: Message[];
   streamingMessageId: null | string;

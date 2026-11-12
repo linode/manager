@@ -7,6 +7,20 @@ import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import { ApiKeyTable } from './ApiKeyTable';
 
+vi.mock('../hooks/useInferenceApiKeyPermissions', () => {
+  const allowed = () => ({
+    can: () => true,
+    isChecking: false,
+    isError: false,
+    reason: '',
+    refetch: vi.fn(),
+  });
+  return {
+    useInferenceAccountPermissions: allowed,
+    useInferenceApiKeyEntityPermissions: allowed,
+  };
+});
+
 const mockApiKeys = [
   apiKeyFactory.build({
     expiry: '2027-01-01T00:00:00Z',

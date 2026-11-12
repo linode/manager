@@ -34,9 +34,12 @@ import {
   formatObjectStorageUrl,
   getEnabledServiceTypes,
   getFilteredDimensions,
+  getOrderedAreas,
   getValidSortedEndpoints,
   isValidFilter,
   isValidPort,
+  moveOthersToFirst,
+  moveOthersToLast,
   useIsAclpSupportedRegion,
   validationFunction,
 } from './utils';
@@ -44,6 +47,7 @@ import {
 import type { FetchOptions } from '../Alerts/CreateAlert/Criteria/DimensionFilterValue/constants';
 import type { MetricsDimensionFilter } from '../Widget/components/DimensionFilters/types';
 import type { Dimension } from '@linode/api-v4';
+import type { DataPlot } from 'src/components/chartTypes';
 import type { AclpServices } from 'src/featureFlags';
 
 const queryMocks = vi.hoisted(() => ({
@@ -795,5 +799,118 @@ describe('formatObjectStorageUrl', () => {
     expect(formatObjectStorageUrl('bucket.region.linodeobjects.org')).toBe(
       'bucket[region]'
     );
+  });
+});
+
+const buildDataPlot = (dataKey: string): DataPlot => ({
+  color: '#000000',
+  dataKey,
+});
+
+describe('moveOthersToFirst', () => {
+  it('should move the "Others" item to the first position', () => {
+    const array = [
+      buildDataPlot('cpu'),
+      buildDataPlot('Others'),
+      buildDataPlot('memory'),
+    ];
+
+    expect(moveOthersToFirst(array).map((item) => item.dataKey)).toEqual([
+      'Others',
+      'cpu',
+      'memory',
+    ]);
+  });
+
+  it('should leave the array unchanged if "Others" is already first', () => {
+    const array = [buildDataPlot('Others'), buildDataPlot('cpu')];
+
+    expect(moveOthersToFirst(array).map((item) => item.dataKey)).toEqual([
+      'Others',
+      'cpu',
+    ]);
+  });
+
+  it('should return the array unchanged if "Others" is not present', () => {
+    const array = [buildDataPlot('cpu'), buildDataPlot('memory')];
+
+    expect(moveOthersToFirst(array).map((item) => item.dataKey)).toEqual([
+      'cpu',
+      'memory',
+    ]);
+  });
+
+  it('should return an empty array if given an empty array', () => {
+    expect(moveOthersToFirst([])).toEqual([]);
+  });
+});
+
+describe('moveOthersToLast', () => {
+  it('should move the "Others" item to the last position', () => {
+    const array = [
+      buildDataPlot('Others'),
+      buildDataPlot('cpu'),
+      buildDataPlot('memory'),
+    ];
+
+    expect(moveOthersToLast(array).map((item) => item.dataKey)).toEqual([
+      'cpu',
+      'memory',
+      'Others',
+    ]);
+  });
+
+  it('should leave the array unchanged if "Others" is already last', () => {
+    const array = [buildDataPlot('cpu'), buildDataPlot('Others')];
+
+    expect(moveOthersToLast(array).map((item) => item.dataKey)).toEqual([
+      'cpu',
+      'Others',
+    ]);
+  });
+
+  it('should return the array unchanged if "Others" is not present', () => {
+    const array = [buildDataPlot('cpu'), buildDataPlot('memory')];
+
+    expect(moveOthersToLast(array).map((item) => item.dataKey)).toEqual([
+      'cpu',
+      'memory',
+    ]);
+  });
+
+  it('should return an empty array if given an empty array', () => {
+    expect(moveOthersToLast([])).toEqual([]);
+  });
+});
+
+describe('getOrderedAreas', () => {
+  it('should move "Others" to the first position for stacked-bar charts', () => {
+    const areas = [buildDataPlot('cpu'), buildDataPlot('Others')];
+
+    expect(
+      getOrderedAreas('stacked-bar', areas).map((item) => item.dataKey)
+    ).toEqual(['Others', 'cpu']);
+  });
+
+  it('should move "Others" to the last position for bar charts', () => {
+    const areas = [buildDataPlot('Others'), buildDataPlot('cpu')];
+
+    expect(getOrderedAreas('bar', areas).map((item) => item.dataKey)).toEqual([
+      'cpu',
+      'Others',
+    ]);
+  });
+
+  it('should leave the areas unchanged for other chart types', () => {
+    const areas = [buildDataPlot('Others'), buildDataPlot('cpu')];
+
+    expect(getOrderedAreas('line', areas).map((item) => item.dataKey)).toEqual([
+      'Others',
+      'cpu',
+    ]);
+    expect(getOrderedAreas('area', areas).map((item) => item.dataKey)).toEqual([
+      'Others',
+      'cpu',
+    ]);
   });
 });

@@ -26,7 +26,7 @@ describe('EventRow', () => {
 
     expect(
       getByRole('cell', {
-        name: /Two-factor authentication has been enabled./i,
+        name: /Multi-factor authentication has been enabled./i,
       })
     ).toBeInTheDocument();
     expect(getByRole('cell', { name: /test_user/i })).toBeInTheDocument();

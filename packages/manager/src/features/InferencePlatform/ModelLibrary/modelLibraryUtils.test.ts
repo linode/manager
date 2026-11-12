@@ -411,6 +411,22 @@ describe('applyModelFilters — parameter range', () => {
     });
     expect(result).toHaveLength(3);
   });
+
+  it('keeps models with no parameter value when the range is narrowed', () => {
+    const result = applyModelFilters(
+      [...models, makeModel({ id: '4', parametersB: 0 })],
+      { ...emptyFilters, minParametersB: 7, maxParametersB: 10 }
+    );
+    expect(result.map((m) => m.id)).toEqual(['2', '4']);
+  });
+
+  it('does not filter at the full range', () => {
+    const result = applyModelFilters(
+      [...models, makeModel({ id: '4', parametersB: 0.5 })],
+      { ...emptyFilters, minParametersB: 1, maxParametersB: null }
+    );
+    expect(result).toHaveLength(4);
+  });
 });
 
 describe('applyModelFilters — context length range', () => {
@@ -442,6 +458,22 @@ describe('applyModelFilters — context length range', () => {
       maxContextLengthK: null,
     });
     expect(result).toHaveLength(3);
+  });
+
+  it('keeps models with no context value when the range is narrowed', () => {
+    const result = applyModelFilters(
+      [...models, makeModel({ id: '4', contextLengthK: 0 })],
+      { ...emptyFilters, minContextLengthK: 32, maxContextLengthK: 64 }
+    );
+    expect(result.map((m) => m.id)).toEqual(['2', '4']);
+  });
+
+  it('does not filter at the full range', () => {
+    const result = applyModelFilters(
+      [...models, makeModel({ id: '4', contextLengthK: 4 })],
+      { ...emptyFilters, minContextLengthK: 8, maxContextLengthK: null }
+    );
+    expect(result).toHaveLength(4);
   });
 });
 
@@ -730,12 +762,15 @@ describe('getContextTickValues', () => {
     expect(getContextTickValues([])).toEqual([8, 32, 128, 256]);
   });
 
-  it('returns a single value when all models share one context length', () => {
+  it('returns a ±10% band when all models share one context length', () => {
     const models = [
       makeModel({ contextLengthK: 128 }),
       makeModel({ contextLengthK: 128 }),
     ];
-    expect(getContextTickValues(models)).toEqual([128]);
+    const ticks = getContextTickValues(models);
+    expect(ticks[0]).toBe(115); // round(128 * 0.9)
+    expect(ticks[ticks.length - 1]).toBe(141); // round(128 * 1.1)
+    expect(ticks.length).toBeGreaterThanOrEqual(2);
   });
 
   it('spans the data min/max with log-spaced ticks in between', () => {
@@ -751,7 +786,7 @@ describe('getContextTickValues', () => {
     expect(ticks[ticks.length - 1]).toBe(256);
     // A handful of ticks, strictly ascending.
     expect(ticks.length).toBeGreaterThanOrEqual(2);
-    expect(ticks.length).toBeLessThanOrEqual(7);
+    expect(ticks.length).toBeLessThanOrEqual(10);
     for (let i = 1; i < ticks.length; i++) {
       expect(ticks[i]).toBeGreaterThan(ticks[i - 1]);
     }
@@ -771,12 +806,15 @@ describe('getParameterTickValues', () => {
     expect(getParameterTickValues([])).toEqual([1, 8, 70, 1000]);
   });
 
-  it('returns a single value when all models share one parameter count', () => {
+  it('returns a ±10% band when all models share one parameter count', () => {
     const models = [
       makeModel({ parametersB: 70 }),
       makeModel({ parametersB: 70 }),
     ];
-    expect(getParameterTickValues(models)).toEqual([70]);
+    const ticks = getParameterTickValues(models);
+    expect(ticks[0]).toBe(63); // round(70 * 0.9)
+    expect(ticks[ticks.length - 1]).toBe(77); // round(70 * 1.1)
+    expect(ticks.length).toBeGreaterThanOrEqual(2);
   });
 
   it('spans the data min/max with log-spaced ticks in between', () => {
@@ -790,7 +828,7 @@ describe('getParameterTickValues', () => {
     expect(ticks[0]).toBe(4);
     expect(ticks[ticks.length - 1]).toBe(2000);
     expect(ticks.length).toBeGreaterThanOrEqual(2);
-    expect(ticks.length).toBeLessThanOrEqual(7);
+    expect(ticks.length).toBeLessThanOrEqual(10);
     for (let i = 1; i < ticks.length; i++) {
       expect(ticks[i]).toBeGreaterThan(ticks[i - 1]);
     }

@@ -124,14 +124,14 @@ importers:
   packages/cloudpulse:
     dependencies:
       '@akamai/cds-components':
-        specifier: ^1.0.1
-        version: 1.0.1(@akamai/cds-icons@1.0.0(lit@3.3.3)(react@19.2.8))(@akamai/cds-tokens@1.0.0)(@lit/context@1.1.6)(@lit/react@1.0.8(@types/react@19.2.18))(lit@3.3.3)(luxon@3.4.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: ^1.1.0
+        version: 1.1.1(@akamai/cds-icons@1.1.0(lit@3.3.3)(react@19.2.8))(@akamai/cds-tokens@1.1.0)(@lit/context@1.1.6)(@lit/react@1.0.8(@types/react@19.2.18))(lit@3.3.3)(luxon@3.4.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@akamai/cds-icons':
-        specifier: ^1.0.0
-        version: 1.0.0(lit@3.3.3)(react@19.2.8)
+        specifier: ^1.1.0
+        version: 1.1.0(lit@3.3.3)(react@19.2.8)
       '@akamai/cds-tokens':
-        specifier: ^1.0.0
-        version: 1.0.0
+        specifier: ^1.1.0
+        version: 1.1.0
       '@akamai/compute-ui-core':
         specifier: ^1.2.0
         version: 1.2.0(luxon@3.4.4)(peggy@4.2.0)
@@ -302,14 +302,14 @@ importers:
   packages/manager:
     dependencies:
       '@akamai/cds-components':
-        specifier: ^1.0.1
-        version: 1.0.1(@akamai/cds-icons@1.0.0(lit@3.3.3)(react@19.2.8))(@akamai/cds-tokens@1.0.0)(@lit/context@1.1.6)(@lit/react@1.0.8(@types/react@19.2.18))(lit@3.3.3)(luxon@3.4.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: 1.1.1
+        version: 1.1.1(@akamai/cds-icons@1.1.0(lit@3.3.3)(react@19.2.8))(@akamai/cds-tokens@1.1.0)(@lit/context@1.1.6)(@lit/react@1.0.8(@types/react@19.2.18))(lit@3.3.3)(luxon@3.4.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@akamai/cds-icons':
-        specifier: ^1.0.0
-        version: 1.0.0(lit@3.3.3)(react@19.2.8)
+        specifier: ^1.1.0
+        version: 1.1.0(lit@3.3.3)(react@19.2.8)
       '@akamai/cds-tokens':
-        specifier: ^1.0.0
-        version: 1.0.0
+        specifier: ^1.1.0
+        version: 1.1.0
       '@akamai/compute-ui-core':
         specifier: ^1.2.0
         version: 1.2.0(luxon@3.4.4)(peggy@4.2.0)
@@ -541,7 +541,7 @@ importers:
         version: 1.1.0(luxon@3.4.4)(peggy@4.2.0)
       '@akamai/compute-ui-portal':
         specifier: latest
-        version: 1.2.0(@lit/react@1.0.8(@types/react@19.2.18))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        version: 1.3.0(@lit/react@1.0.8(@types/react@19.2.18))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@akamai/compute-ui-portal-menu':
         specifier: latest
         version: 1.0.5
@@ -976,40 +976,13 @@ packages:
   '@adobe/css-tools@4.4.4':
     resolution: {integrity: sha512-Elp+iwUx5rN5+Y8xLt5/GRoG20WGoDCQ/1Fb+1LiGtvwbDavuSk0jhD/eZdckHAuzcDzccnkv+rEjyWfRx18gg==}
 
-  '@akamai/cds-components@1.0.1':
-    resolution: {integrity: sha512-+CoI6K4mkqN1Na1JBr+g4d86kXd77Cnfn61sok/BWF53xUc2WKZ7VTC2zVpMRiO5tHDgt0SzAn8AmzNYxylGRQ==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/cds-components/-/@akamai/cds-components-1.0.1.tgz}
-    peerDependencies:
-      '@akamai/cds-icons': 1.0.0
-      '@akamai/cds-tokens': 1.0.0
-      '@angular/core': ^21.2.5
-      '@angular/forms': ^21.2.5
-      '@lit/context': ^1.1.6
-      '@lit/react': ^1.0.0
-      lit: ^3.2.1
-      luxon: ^3.0.0
-      react: ^18.0.0
-      react-dom: ^18.0.0
-    peerDependenciesMeta:
-      '@angular/core':
-        optional: true
-      '@angular/forms':
-        optional: true
-      '@lit/react':
-        optional: true
-      luxon:
-        optional: true
-      react:
-        optional: true
-      react-dom:
-        optional: true
-
-  '@akamai/cds-components@1.1.0':
-    resolution: {integrity: sha512-tvDGWxk1PLxgFwK8WGyjN+4LI9O09QLOx2M5idzX6T0RkxGawLtf0WRykzgw7SRiWHBuOlPADAFvkM4/US/nDw==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/cds-components/-/@akamai/cds-components-1.1.0.tgz}
+  '@akamai/cds-components@1.1.1':
+    resolution: {integrity: sha512-BmrDr467+enZ5HIWd4CS2jvJXmQuWfnnFyO4pyH63gWhfZoqA8Wt7iac6Taj6DcdVT6mxcE7T5P774PZCRJd6w==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/cds-components/-/@akamai/cds-components-1.1.1.tgz}
     peerDependencies:
       '@akamai/cds-icons': 1.1.0
-      '@akamai/cds-tokens': 1.0.0
-      '@angular/core': ^21.2.5
-      '@angular/forms': ^21.2.5
+      '@akamai/cds-tokens': 1.1.0
+      '@angular/core': ^21.2.25
+      '@angular/forms': ^21.2.25
       '@lit/context': ^1.1.6
       '@lit/react': ^1.0.0
       lit: ^3.2.1
@@ -1030,8 +1003,8 @@ packages:
       react-dom:
         optional: true
 
-  '@akamai/cds-icons@1.0.0':
-    resolution: {integrity: sha512-IkWU5bcYHC/1zLMuSMWGl/qY/SMxrcU+enqtGa2uPAD0fSFnhmbsP7FnqRvl5/cD+G2yuToWmMAej3uLDGATxw==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/cds-icons/-/@akamai/cds-icons-1.0.0.tgz}
+  '@akamai/cds-icons@1.1.0':
+    resolution: {integrity: sha512-fTHEB1xsq9msc5Vk0unYLa3Lmuvj5GrG5JPJC8xclHsi59EKIDYvNGU67Lu6O5WRHC/wgKGVEOf8271PubvBNw==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/cds-icons/-/@akamai/cds-icons-1.1.0.tgz}
     peerDependencies:
       lit: ^3.2.1
       react: ^18.0.0
@@ -1041,8 +1014,8 @@ packages:
       react:
         optional: true
 
-  '@akamai/cds-tokens@1.0.0':
-    resolution: {integrity: sha512-1fAqru3RXZ2o09106Cc0HgwWPQPsMXozRjI6pcWeqfDLP3V2Ze0Uz9u0qfY4rXnRcdK+1mGh7kMCL62Ob3BBKA==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/cds-tokens/-/@akamai/cds-tokens-1.0.0.tgz}
+  '@akamai/cds-tokens@1.1.0':
+    resolution: {integrity: sha512-sbiBIZ36XD91qKFdIe+be/fHlDWGIBX1M5ffMwNMoQOMZoBEZyp3NGKx2QkBoxRL4pJcWymmyqS5kvvYcwzUIQ==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/cds-tokens/-/@akamai/cds-tokens-1.1.0.tgz}
 
   '@akamai/compute-ui-app-loader@1.1.0':
     resolution: {integrity: sha512-dsvg/Kgnjv6G8lAqTtbPnkbc4f1m/aNpv3/Uz0J7oCju8HoMezxRIPr7UPR5PfO6NmRtsJirW1C0L3DOMxkdyQ==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-app-loader/-/@akamai/compute-ui-app-loader-1.1.0.tgz}
@@ -1075,11 +1048,25 @@ packages:
       peggy:
         optional: true
 
+  '@akamai/compute-ui-core@1.2.2':
+    resolution: {integrity: sha512-l5Bg2jSnquGXeWwgedDhRi6aJOigdzo5BFUE6PQHrjrl8IT97vfOqhp8/eII9RqEu0Fgw4LUR9p47GcchwsVSg==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-core/-/@akamai/compute-ui-core-1.2.2.tgz}
+    peerDependencies:
+      '@launchdarkly/js-client-sdk': ^4
+      luxon: ^3
+      peggy: ^5
+    peerDependenciesMeta:
+      '@launchdarkly/js-client-sdk':
+        optional: true
+      luxon:
+        optional: true
+      peggy:
+        optional: true
+
   '@akamai/compute-ui-portal-menu@1.0.5':
     resolution: {integrity: sha512-4ZyG8XqzV12626H+cIzQ8eV0VneG76/HnQmjnvq5WpL7mnTxHkkfZL7IeAsNa2g9WFarRuptGUYAXgEn08Lh8Q==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-portal-menu/-/@akamai/compute-ui-portal-menu-1.0.5.tgz}
 
-  '@akamai/compute-ui-portal@1.2.0':
-    resolution: {integrity: sha512-40Yir4PtHXMqc2xXss+RHqf896EMkYMp0WDSVs4DJ8MDgOqx6R7PoQCSWB1jDObeVHOQMVUAEuNH8frlEtBYYA==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-portal/-/@akamai/compute-ui-portal-1.2.0.tgz}
+  '@akamai/compute-ui-portal@1.3.0':
+    resolution: {integrity: sha512-CRrfw7yLId4MsuqmUjDem7Kq0yO0/+mHl6lsy9eL7+/VEFi+fDSjdHBnHkcoVx5DKyGgcSG39t1xXQCirvFVmg==, tarball: https://repos.akamai.com/artifactory/api/npm/npmjs-repos/@akamai/compute-ui-portal/-/@akamai/compute-ui-portal-1.3.0.tgz}
 
   '@algolia/cache-browser-local-storage@4.24.0':
     resolution: {integrity: sha512-t63W9BnoXVrGy9iYHBgObNXqYXM3tYXCjDSHeNwnsc324r4o5UiVKUiAB4THQ5z9U5hTj6qUvwg/Ez43ZD85ww==}
@@ -4356,6 +4343,9 @@ packages:
   dompurify@3.4.16:
     resolution: {integrity: sha512-sqo+pNp3qRhCIpbgRi1y8Tgk27Bo2Ry7w0dC1NBeNTdZChWjz9Xb/KOoZbRP/R6pQZ80Qw8YhXw13hWWBbMRnQ==}
 
+  dompurify@3.4.17:
+    resolution: {integrity: sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w==}
+
   dot-case@3.0.4:
     resolution: {integrity: sha512-Kv5nKlh6yRrdrGvxeJ2e5y2eRUpkUosIW4A2AS38zwSz27zu7ufDwQPi5Jhs3XAlGNetl3bmnGhQsMtkKJnj3w==}
 
@@ -6963,10 +6953,10 @@ snapshots:
 
   '@adobe/css-tools@4.4.4': {}
 
-  '@akamai/cds-components@1.0.1(@akamai/cds-icons@1.0.0(lit@3.3.3)(react@19.2.8))(@akamai/cds-tokens@1.0.0)(@lit/context@1.1.6)(@lit/react@1.0.8(@types/react@19.2.18))(lit@3.3.3)(luxon@3.4.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@akamai/cds-components@1.1.1(@akamai/cds-icons@1.1.0(lit@3.3.3)(react@19.2.8))(@akamai/cds-tokens@1.1.0)(@lit/context@1.1.6)(@lit/react@1.0.8(@types/react@19.2.18))(lit@3.3.3)(luxon@3.4.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
-      '@akamai/cds-icons': 1.0.0(lit@3.3.3)(react@19.2.8)
-      '@akamai/cds-tokens': 1.0.0
+      '@akamai/cds-icons': 1.1.0(lit@3.3.3)(react@19.2.8)
+      '@akamai/cds-tokens': 1.1.0
       '@lit/context': 1.1.6
       lit: 3.3.3
     optionalDependencies:
@@ -6975,24 +6965,12 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@akamai/cds-components@1.1.0(@akamai/cds-icons@1.0.0(lit@3.3.3)(react@19.2.8))(@akamai/cds-tokens@1.0.0)(@lit/context@1.1.6)(@lit/react@1.0.8(@types/react@19.2.18))(lit@3.3.3)(luxon@3.4.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
-    dependencies:
-      '@akamai/cds-icons': 1.0.0(lit@3.3.3)(react@19.2.8)
-      '@akamai/cds-tokens': 1.0.0
-      '@lit/context': 1.1.6
-      lit: 3.3.3
-    optionalDependencies:
-      '@lit/react': 1.0.8(@types/react@19.2.18)
-      luxon: 3.4.4
-      react: 19.2.8
-      react-dom: 19.2.8(react@19.2.8)
-
-  '@akamai/cds-icons@1.0.0(lit@3.3.3)(react@19.2.8)':
+  '@akamai/cds-icons@1.1.0(lit@3.3.3)(react@19.2.8)':
     optionalDependencies:
       lit: 3.3.3
       react: 19.2.8
 
-  '@akamai/cds-tokens@1.0.0': {}
+  '@akamai/cds-tokens@1.1.0': {}
 
   '@akamai/compute-ui-app-loader@1.1.0(luxon@3.4.4)(peggy@4.2.0)':
     dependencies:
@@ -7021,18 +6999,27 @@ snapshots:
       luxon: 3.4.4
       peggy: 4.2.0
 
+  '@akamai/compute-ui-core@1.2.2(luxon@3.4.4)(peggy@4.2.0)':
+    dependencies:
+      ipaddr.js: 2.5.0
+      ky: 2.2.0
+      zod: 4.6.7
+    optionalDependencies:
+      luxon: 3.4.4
+      peggy: 4.2.0
+
   '@akamai/compute-ui-portal-menu@1.0.5': {}
 
-  '@akamai/compute-ui-portal@1.2.0(@lit/react@1.0.8(@types/react@19.2.18))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@akamai/compute-ui-portal@1.3.0(@lit/react@1.0.8(@types/react@19.2.18))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
-      '@akamai/cds-components': 1.1.0(@akamai/cds-icons@1.0.0(lit@3.3.3)(react@19.2.8))(@akamai/cds-tokens@1.0.0)(@lit/context@1.1.6)(@lit/react@1.0.8(@types/react@19.2.18))(lit@3.3.3)(luxon@3.4.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@akamai/cds-icons': 1.0.0(lit@3.3.3)(react@19.2.8)
-      '@akamai/cds-tokens': 1.0.0
-      '@akamai/compute-ui-core': 1.2.1(luxon@3.4.4)(peggy@4.2.0)
+      '@akamai/cds-components': 1.1.1(@akamai/cds-icons@1.1.0(lit@3.3.3)(react@19.2.8))(@akamai/cds-tokens@1.1.0)(@lit/context@1.1.6)(@lit/react@1.0.8(@types/react@19.2.18))(lit@3.3.3)(luxon@3.4.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@akamai/cds-icons': 1.1.0(lit@3.3.3)(react@19.2.8)
+      '@akamai/cds-tokens': 1.1.0
+      '@akamai/compute-ui-core': 1.2.2(luxon@3.4.4)(peggy@4.2.0)
       '@lit/context': 1.1.6
       '@lit/task': 1.0.3
       '@tanstack/query-core': 5.51.24
-      dompurify: 3.4.16
+      dompurify: 3.4.17
       lit: 3.3.3
       logic-query-parser: 0.0.5
       luxon: 3.4.4
@@ -10088,6 +10075,10 @@ snapshots:
     optional: true
 
   dompurify@3.4.16:
+    optionalDependencies:
+      '@types/trusted-types': 2.0.7
+
+  dompurify@3.4.17:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 

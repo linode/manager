@@ -1,17 +1,22 @@
-import { Box, FormControlLabel, Radio, Typography } from '@linode/ui';
+import {
+  FormField,
+  FormLabel,
+  RadioButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from '@akamai/cds-components/react';
 import React from 'react';
 
-import { FormLabel } from 'src/components/FormLabel';
 import { Link } from 'src/components/Link';
 import { SupportLink } from 'src/components/SupportLink';
-import { Table } from 'src/components/Table';
-import { TableBody } from 'src/components/TableBody';
-import { TableCell } from 'src/components/TableCell';
-import { TableHead } from 'src/components/TableHead';
-import { TableRow } from 'src/components/TableRow';
+import { InfoTooltip } from 'src/features/ObjectStorage/shared/components/InfoTooltip/InfoTooltip';
+
+import classes from './BucketRateLimitTable.module.css';
 
 import type { ObjectStorageEndpointTypes } from '@linode/api-v4';
-import type { TypographyProps } from '@linode/ui';
 
 /**
  * TODO: [IMPORTANT NOTE]: This component is currently using static data until
@@ -21,7 +26,6 @@ import type { TypographyProps } from '@linode/ui';
 
 interface BucketRateLimitTableProps {
   endpointType?: ObjectStorageEndpointTypes;
-  typographyProps?: TypographyProps;
 }
 
 const tableHeaders = ['Limits', 'GET', 'PUT', 'LIST', 'DELETE', 'OTHER'];
@@ -32,13 +36,13 @@ const tableData = ({ endpointType }: BucketRateLimitTableProps) => {
     {
       checked: true,
       id: '1',
-      label: 'Basic',
+      label: 'Default',
       values: ['2,000', '500', '100', '200', '400'],
     },
     {
       checked: false,
       id: '2',
-      label: 'High',
+      label: 'Maximum',
       values: [
         isE3 ? '20,000' : '5,000',
         isE3 ? '2,000' : '1,000',
@@ -52,56 +56,91 @@ const tableData = ({ endpointType }: BucketRateLimitTableProps) => {
 
 export const BucketRateLimitTable = ({
   endpointType,
-  typographyProps,
 }: BucketRateLimitTableProps) => {
+  if (endpointType == 'IA0') {
+    return null;
+  }
+
   const isGen2EndpointType = endpointType === 'E2' || endpointType === 'E3';
 
   return (
-    <Box>
+    <FormField
+      labelPosition="top"
+      style={{
+        padding: 0,
+        paddingTop: 'var(--token-global-spacing-s12)',
+      }}
+    >
       <FormLabel>
-        <Typography
-          {...typographyProps}
+        <div
           data-testid="bucketRateLimit"
-          marginBottom={1}
-          marginTop={2}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--token-global-spacing-s4)',
+          }}
         >
           Bucket Rate Limits
-        </Typography>
+          <InfoTooltip>
+            Bucket rate limits specify the maximum requests per second (RPS) for
+            an endpoint. Understand{' '}
+            <a
+              href="https://techdocs.akamai.com/cloud-computing/docs/object-storage-product-limits#per-bucket-rate-limits"
+              rel="noopener noreferrer"
+              target={'_blank'}
+            >
+              bucket rate limits
+            </a>
+            .
+          </InfoTooltip>
+        </div>
       </FormLabel>
-      <Typography marginBottom={isGen2EndpointType ? 2 : 3}>
+      <p
+        className={classes.description}
+        style={{
+          marginBottom: isGen2EndpointType
+            ? undefined
+            : 'var(--token-global-spacing-s12)',
+        }}
+      >
         {isGen2EndpointType ? (
           <>
-            Specifies the maximum Requests Per Second (RPS) for a bucket. To
-            increase it to High,{' '}
+            Specifies the maximum requests per second (RPS) for a bucket.
+            <br />
+            To increase it,{' '}
             <SupportLink
               text="open a support ticket"
               title="Request to Increase Bucket Rate Limits"
             />
-            .{' '}
+            .
           </>
         ) : (
-          'This endpoint type supports up to 750 Requests Per Second (RPS). '
+          <>
+            This endpoint type supports up to 750 requests per second (RPS).
+            <br />
+            Understand{' '}
+            <Link to="https://techdocs.akamai.com/cloud-computing/docs/object-storage-product-limits#optimize-to-avoid-rate-limiting">
+              bucket rate limits
+            </Link>
+            .
+          </>
         )}
-        Understand{' '}
-        <Link to="https://techdocs.akamai.com/cloud-computing/docs/object-storage-product-limits#optimize-to-avoid-rate-limiting">
-          bucket rate limits
-        </Link>
-        .
-      </Typography>
+      </p>
 
       {isGen2EndpointType && (
-        <Table data-testid="bucket-rate-limit-table" sx={{ marginBottom: 3 }}>
+        <Table
+          className={classes.table}
+          data-testid="bucket-rate-limit-table"
+          style={{ whiteSpace: 'nowrap' }}
+        >
           <TableHead>
-            <TableRow>
+            <TableRow headerborder={true}>
               {tableHeaders.map((header, index) => {
                 return (
                   <TableCell
+                    className={classes.headerCell}
                     key={`${index}-${header}`}
-                    sx={{
-                      '&&:last-child': {
-                        paddingRight: 2,
-                      },
-                    }}
+                    role="columnheader"
                   >
                     {header}
                   </TableCell>
@@ -110,33 +149,21 @@ export const BucketRateLimitTable = ({
             </TableRow>
           </TableHead>
           <TableBody>
-            {tableData({ endpointType }).map((row, rowIndex) => (
-              <TableRow key={rowIndex}>
+            {tableData({ endpointType }).map((row) => (
+              <TableRow key={row.id} rowborder={true}>
                 <TableCell>
-                  <FormControlLabel
-                    control={
-                      <Radio
-                        checked={rowIndex === 0}
-                        disabled
-                        onChange={() => null}
-                        value={row.id}
-                      />
-                    }
-                    label={row.label}
-                  />
+                  <RadioButton
+                    checked={row.checked}
+                    className={classes.limitChoice}
+                    readonly
+                    value={row.id}
+                  >
+                    {row.label}
+                  </RadioButton>
                 </TableCell>
                 {row.values.map((value, index) => {
                   return (
-                    <TableCell
-                      key={`${index}-${value}`}
-                      sx={{
-                        '&&:last-child': {
-                          paddingRight: 2,
-                        },
-                      }}
-                    >
-                      {value}
-                    </TableCell>
+                    <TableCell key={`${index}-${value}`}>{value}</TableCell>
                   );
                 })}
               </TableRow>
@@ -144,6 +171,6 @@ export const BucketRateLimitTable = ({
           </TableBody>
         </Table>
       )}
-    </Box>
+    </FormField>
   );
 };

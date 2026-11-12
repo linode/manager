@@ -75,6 +75,15 @@ describe('priceInterval utilities', () => {
   });
 
   describe('formatPrice', () => {
+    it('supports minimum decimal places without reducing precision', () => {
+      expect(formatPrice(2, 2)).toBe('2.00');
+      expect(formatPrice(0, 2)).toBe('0.00');
+      expect(formatPrice(0.018, 2)).toBe('0.018');
+      expect(formatPrice(0.00369, 2)).toBe('0.00369');
+      expect(formatPrice(null, 2)).toBe(UNKNOWN_PRICE);
+      expect(formatPrice(undefined, 2)).toBe(UNKNOWN_PRICE);
+    });
+
     it('formats price with natural decimal precision', () => {
       expect(formatPrice(0.0075)).toBe('0.0075');
       expect(formatPrice(0.015)).toBe('0.015');

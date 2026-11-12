@@ -14,6 +14,20 @@ import { NodeBalancerConfigurationsWrapper } from './NodeBalancerConfigurationsW
 
 const loadingTestId = 'circle-progress';
 
+vi.mock(
+  'src/features/NodeBalancers/permissions/useNodeBalancerPermissions',
+  () => ({
+    useNodeBalancerPermissions: vi.fn(() => ({
+      data: {
+        create_nodebalancer_config: true,
+        delete_nodebalancer: true,
+        update_nodebalancer: true,
+      },
+      isLoading: false,
+    })),
+  })
+);
+
 const nodeBalancerConfig = nodeBalancerConfigFactory.build({
   id: 1,
   port: 3000,

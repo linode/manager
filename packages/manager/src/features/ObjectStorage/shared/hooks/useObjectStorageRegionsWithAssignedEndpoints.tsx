@@ -1,14 +1,20 @@
-import { useRegionsQuery } from '@linode/queries';
 import * as React from 'react';
 
+import { useObjectStorageRegions } from 'src/features/ObjectStorage/shared/hooks/useObjectStorageRegions';
 import { useObjectStorageEndpointsQuery } from 'src/queries/object-storage/queries';
 
 import { filterRegionsByEndpoints } from '../utils/utilities';
 
-import type { APIError, ObjectStorageEndpoint, Region } from '@linode/api-v4';
+import type {
+  APIError,
+  ObjectStorageEndpoint,
+  ObjectStorageKeyClass,
+  Region,
+} from '@linode/api-v4';
 
 export interface UseObjectStorageRegionsWithAssignedEndpointsOptions {
   enabled?: boolean;
+  supportedKeyClass?: ObjectStorageKeyClass;
 }
 
 export type AssignedObjectStorageEndpoint = ObjectStorageEndpoint & {
@@ -30,13 +36,14 @@ const isAssignedObjectStorageEndpoint = (
 
 export function useObjectStorageRegionsWithAssignedEndpoints({
   enabled = true,
+  supportedKeyClass,
 }: UseObjectStorageRegionsWithAssignedEndpointsOptions = {}): UseObjectStorageRegionsWithAssignedEndpointsResult {
   const {
-    data: allRegions,
-    error: regionsErrors,
+    objectStorageRegions: allRegions,
+    errors: regionsErrors,
     isLoading: areRegionsLoading,
     isPending,
-  } = useRegionsQuery(enabled);
+  } = useObjectStorageRegions({ enabled, supportedKeyClass });
   const {
     data: allEndpoints,
     error: endpointsErrors,

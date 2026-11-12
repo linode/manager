@@ -21,7 +21,7 @@ import { useAdobeAnalytics } from './hooks/useAdobeAnalytics';
 import { useGlobalErrors } from './hooks/useGlobalErrors';
 import { useLiveChatBootstrap } from './hooks/useLiveChatBootstrap';
 import { useNewRelic } from './hooks/useNewRelic';
-import { usePendo } from './hooks/usePendo';
+import { useScrollToHash } from './hooks/useScrollToHash';
 import { useSessionExpiryToast } from './hooks/useSessionExpiryToast';
 import { useEventsPoller } from './queries/events/events';
 
@@ -100,9 +100,9 @@ const GlobalListeners = () => {
   useEventsPoller();
   useAdobeAnalytics();
   useLiveChatBootstrap();
-  usePendo();
   useNewRelic();
   useSessionExpiryToast();
   usePreferencesSubscription();
+  useScrollToHash();
   return null;
 };

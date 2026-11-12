@@ -4,7 +4,7 @@ import { useSnackbar } from 'notistack';
 import React from 'react';
 
 import { TagCell } from 'src/components/TagCell/TagCell';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVolumePermissions } from 'src/features/Volumes/permissions/useVolumePermissions';
 
 import type { Volume } from '@linode/api-v4';
 
@@ -15,11 +15,8 @@ interface Props {
 export const VolumeEntityDetailFooter = ({ volume }: Props) => {
   const { enqueueSnackbar } = useSnackbar();
   const { mutateAsync: updateVolume } = useVolumeUpdateMutation(volume.id);
-  const { data: permissions } = usePermissions(
-    'volume',
-    ['update_volume'],
-    volume.id
-  );
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVolumePermissions('volume', ['update_volume'], volume.id);
 
   const updateTags = React.useCallback(
     async (tags: string[]) => {
@@ -37,7 +34,7 @@ export const VolumeEntityDetailFooter = ({ volume }: Props) => {
 
   return (
     <TagCell
-      disabled={!permissions?.update_volume}
+      disabled={isPermissionsLoading || !permissions.update_volume}
       entity="Volume"
       sx={{
         width: '100%',

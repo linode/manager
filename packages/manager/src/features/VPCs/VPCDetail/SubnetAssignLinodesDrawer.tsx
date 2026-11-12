@@ -29,7 +29,6 @@ import { DownloadCSV } from 'src/components/DownloadCSV/DownloadCSV';
 import { Link } from 'src/components/Link';
 import { RemovableSelectionsListTable } from 'src/components/RemovableSelectionsList/RemovableSelectionsListTable';
 import { FirewallSelect } from 'src/features/Firewalls/components/FirewallSelect';
-import { useGetAllUserEntitiesByPermission } from 'src/features/IAM/hooks/useGetAllUserEntitiesByPermission';
 import { WARNING_MESSAGE_FOR_NO_FIREWALL_OPTION } from 'src/features/Linodes/constants';
 import { getDefaultFirewallForInterfacePurpose } from 'src/features/Linodes/LinodeCreate/Networking/utilities';
 import {
@@ -40,6 +39,7 @@ import {
   VPC_IPV6_INPUT_HELPER_TEXT,
   VPC_MULTIPLE_CONFIGURATIONS_LEARN_MORE_LINK,
 } from 'src/features/VPCs/constants';
+import { useVPCPermittedEntities } from 'src/features/VPCs/permissions/useVPCPermittedEntities';
 import { useUnassignLinode } from 'src/hooks/useUnassignLinode';
 import { useVPCDualStack } from 'src/hooks/useVPCDualStack';
 import { SUBNET_LINODE_CSV_HEADERS } from 'src/utilities/subnets';
@@ -167,8 +167,7 @@ export const SubnetAssignLinodesDrawer = (
     data: availableLinodes,
     filter: availableLinodesFilter,
     isLoading: availableLinodesLoading,
-  } = useGetAllUserEntitiesByPermission<Linode>({
-    entityType: 'linode',
+  } = useVPCPermittedEntities({
     permission: 'update_linode',
     enabled: open,
   });

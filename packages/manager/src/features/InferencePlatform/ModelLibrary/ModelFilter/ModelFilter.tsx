@@ -13,23 +13,29 @@ import { UseCaseFilter } from './UseCaseFilter';
 import type { ModelFilterState } from '../modelLibrary.types';
 
 interface ModelFilterProps {
+  contextValues: number[];
   filterState: ModelFilterState;
   inputModes: string[];
   languages: string[];
   onFilterChange: (next: Partial<ModelFilterState>) => void;
   outputModes: string[];
+  parameterValues: number[];
   providers: string[];
+  sliderWidthRef: React.RefObject<HTMLDivElement | null>;
   useCaseTags: string[];
 }
 
 export const ModelFilter = ({
+  contextValues,
   filterState,
   inputModes,
   // Not currently rendered; the Languages dropdown is hidden for now.
   languages: _languages,
   onFilterChange,
   outputModes,
+  parameterValues,
   providers,
+  sliderWidthRef,
   useCaseTags,
 }: ModelFilterProps) => {
   const filterBGLight = '#FFFFFF';
@@ -62,13 +68,16 @@ export const ModelFilter = ({
           maxParametersB={filterState.maxParametersB}
           minParametersB={filterState.minParametersB}
           onFilterChange={onFilterChange}
+          parameterValues={parameterValues}
         />
 
         {/* Context length range slider */}
         <MaxContextFilter
+          contextValues={contextValues}
           maxContextLengthK={filterState.maxContextLengthK}
           minContextLengthK={filterState.minContextLengthK}
           onFilterChange={onFilterChange}
+          sliderWidthRef={sliderWidthRef}
         />
       </Stack>
 
@@ -110,6 +119,7 @@ export const ModelFilter = ({
       </Stack>
 
       <ActiveFilters
+        contextValues={contextValues}
         inputModes={filterState.inputModes}
         isServerless={filterState.isServerless}
         languages={filterState.languages}
@@ -119,6 +129,7 @@ export const ModelFilter = ({
         minParametersB={filterState.minParametersB}
         onFilterChange={onFilterChange}
         outputModes={filterState.outputModes}
+        parameterValues={parameterValues}
         providerLabel={filterState.providerLabel}
         searchQuery={filterState.searchQuery}
         useCaseTags={filterState.useCaseTags}

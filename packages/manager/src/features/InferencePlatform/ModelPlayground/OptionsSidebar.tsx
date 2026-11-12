@@ -16,6 +16,7 @@ import React, {
 import { Box, Typography } from '../components';
 import { EffortControl } from './EffortControl';
 import {
+  ModelPlaygroundAccessContext,
   ModelPlaygroundModelContext,
   ModelPlaygroundOptionsContext,
 } from './ModelPlaygroundContext';
@@ -165,6 +166,7 @@ const ParameterCheckbox = ({
 );
 
 export const OptionsSidebar = () => {
+  const { canUsePlayground } = useContext(ModelPlaygroundAccessContext);
   const { onSettingsChange, settings } = useContext(
     ModelPlaygroundOptionsContext
   );
@@ -272,7 +274,7 @@ export const OptionsSidebar = () => {
       >
         Controls
       </Typography>
-      {isModelDetailsLoading ? (
+      {!canUsePlayground ? null : isModelDetailsLoading ? (
         <Box
           style={{
             alignItems: 'center',

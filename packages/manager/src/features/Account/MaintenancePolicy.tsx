@@ -70,7 +70,7 @@ export const MaintenancePolicy = () => {
   };
 
   return (
-    <Paper data-testid="host-maintenance-policy">
+    <Paper data-testid="host-maintenance-policy" id="host-maintenance-policy">
       <Typography variant="h2">
         Host Maintenance Policy {getFeatureChip(flags.vmHostMaintenance || {})}
       </Typography>

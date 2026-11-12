@@ -10,7 +10,7 @@ import {
 
 const CountConsumer = () => {
   const { selectedSummaryEndpoints } = useObjectStorageSelection();
-  return <div data-testid="count">{selectedSummaryEndpoints.length}</div>;
+  return <div data-testid="count">{selectedSummaryEndpoints['E'].length}</div>;
 };
 
 const Setter = () => {
@@ -22,9 +22,10 @@ const Setter = () => {
   return (
     <button
       onClick={() =>
-        setSelectedSummaryEndpoints([
-          { endpoint, label: endpoint.s3_endpoint! },
-        ])
+        setSelectedSummaryEndpoints({
+          E: [{ endpoint, label: endpoint.s3_endpoint! }],
+          IA: [],
+        })
       }
     >
       set
@@ -51,7 +52,9 @@ test('state is shared between multiple consumers', () => {
     // map to the s3_endpoint string for assertions
     return (
       <div data-testid="a">
-        {selectedSummaryEndpoints.map((e) => e.endpoint.s3_endpoint).join(',')}
+        {selectedSummaryEndpoints['E']
+          .map((e) => e.endpoint.s3_endpoint)
+          .join(',')}
       </div>
     );
   };
@@ -63,9 +66,10 @@ test('state is shared between multiple consumers', () => {
     return (
       <button
         onClick={() =>
-          setSelectedSummaryEndpoints([
-            { endpoint, label: endpoint.s3_endpoint! },
-          ])
+          setSelectedSummaryEndpoints({
+            E: [{ endpoint, label: endpoint.s3_endpoint! }],
+            IA: [],
+          })
         }
       >
         b

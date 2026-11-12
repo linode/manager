@@ -3,7 +3,10 @@ import * as React from 'react';
 
 import { useObjectStorageEndpointsQuery } from 'src/queries/object-storage/queries';
 
-import type { ObjectStorageEndpoint } from '@linode/api-v4';
+import type {
+  ObjectStorageEndpoint,
+  ObjectStorageKeyClass,
+} from '@linode/api-v4';
 import type { SxProps, Theme } from '@linode/ui';
 
 export interface EndpointMultiselectValue {
@@ -17,6 +20,7 @@ interface Props {
   options?: EndpointMultiselectValue[];
   optionsLoading?: boolean;
   showLabel?: boolean;
+  supportedKeyClass?: ObjectStorageKeyClass;
   sx?: SxProps<Theme>;
   values: EndpointMultiselectValue[];
 }
@@ -29,6 +33,7 @@ export const EndpointMultiSelect = ({
   showLabel = false,
   sx,
   disabled = false,
+  supportedKeyClass,
 }: Props) => {
   const { data: endpoints, isFetching } =
     useObjectStorageEndpointsQuery(!options);
@@ -36,7 +41,11 @@ export const EndpointMultiSelect = ({
     () =>
       options ??
       ((endpoints ?? []) as ObjectStorageEndpoint[])
-        .filter((endpoint) => endpoint.s3_endpoint)
+        .filter(
+          (endpoint) =>
+            endpoint.s3_endpoint &&
+            endpointSupportsKeyClass(endpoint, supportedKeyClass)
+        )
         .map(
           (endpoint) =>
             ({
@@ -83,3 +92,20 @@ export const EndpointMultiSelect = ({
     />
   );
 };
+
+function endpointSupportsKeyClass(
+  endpoint: ObjectStorageEndpoint,
+  supportedKeyClass?: ObjectStorageKeyClass
+): boolean {
+  if (!supportedKeyClass) {
+    return true;
+  }
+
+  // before adding the supported_key_classes field to the endpoint object, we only supported E keys,
+  // so if the field is undefined, we can assume that E keys are supported
+  if (endpoint.supported_key_classes === undefined) {
+    return supportedKeyClass === 'E';
+  }
+
+  return endpoint.supported_key_classes.includes(supportedKeyClass);
+}

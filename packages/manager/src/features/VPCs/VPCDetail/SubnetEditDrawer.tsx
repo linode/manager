@@ -3,10 +3,11 @@ import { useUpdateSubnetMutation, useVPCQuery } from '@linode/queries';
 import { ActionsPanel, Drawer, Notice, TextField } from '@linode/ui';
 import { modifySubnetSchema } from '@linode/validation';
 import * as React from 'react';
-import { Controller, Resolver, useForm } from 'react-hook-form';
+import type { Resolver } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { NATGatewaySelect } from 'src/features/VPCs/components/NATGatewaySelect';
+import { useVPCPermissions } from 'src/features/VPCs/permissions/useVPCPermissions';
 import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 
 import type { APIError, ModifySubnetPayload, Subnet } from '@linode/api-v4';
@@ -68,7 +69,11 @@ export const SubnetEditDrawer = (props: Props) => {
     }
   };
   // TODO: change 'update_vpc' to 'update_vpc_subnet' once it's available
-  const { data: permissions } = usePermissions('vpc', ['update_vpc'], vpcId);
+  // TODO: change 'update_vpc' to 'update_vpc_subnet' once it's available
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVPCPermissions('vpc', ['update_vpc'], vpcId);
+  const canUpdateVPC = permissions.update_vpc;
+  const showUpdateDenied = !isPermissionsLoading && !canUpdateVPC;
 
   return (
     <Drawer
@@ -81,7 +86,7 @@ export const SubnetEditDrawer = (props: Props) => {
       {errors.root?.message && (
         <Notice text={errors.root.message} variant="error" />
       )}
-      {!permissions.update_vpc && (
+      {showUpdateDenied && (
         <Notice
           text={`You don't have permissions to edit ${subnet?.label}. Please contact an account administrator for details.`}
           variant="error"
@@ -93,7 +98,7 @@ export const SubnetEditDrawer = (props: Props) => {
           name="label"
           render={({ field, fieldState }) => (
             <TextField
-              disabled={!permissions.update_vpc}
+              disabled={!canUpdateVPC}
               errorText={fieldState.error?.message}
               label="Label"
               name="label"
@@ -118,7 +123,7 @@ export const SubnetEditDrawer = (props: Props) => {
                 currentSubnetId={subnet?.id}
                 dataPendoIdForOption="VPC Details Create Subnet NAT Gateway Options"
                 dataPendoIdForSelect="VPC Details Create Subnet NAT Gateway open"
-                disabled={!permissions.update_vpc}
+                disabled={!canUpdateVPC}
                 errorText={fieldState.error?.message}
                 interfaces={
                   subnet?.linodes?.flatMap((linode) => linode.interfaces) ?? []
@@ -136,7 +141,7 @@ export const SubnetEditDrawer = (props: Props) => {
         <ActionsPanel
           primaryButtonProps={{
             'data-testid': 'save-button',
-            disabled: !isDirty || !permissions.update_vpc,
+            disabled: !isDirty || !canUpdateVPC,
             label: 'Save',
             loading: isPending || isSubmitting,
             type: 'submit',

@@ -17,7 +17,9 @@ export const RadioCardGroup = ({ children, selected, onChange }: Props) => {
         React.cloneElement(child, {
           checked: child.props.value === selected,
           onClick: () => {
-            onChange(child.props.value);
+            if (child.props.value !== selected) {
+              onChange(child.props.value);
+            }
           },
         })
       )}

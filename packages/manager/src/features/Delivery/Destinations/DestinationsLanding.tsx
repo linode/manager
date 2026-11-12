@@ -89,8 +89,16 @@ export const DestinationsLanding = () => {
   };
 
   if (error) {
+    const isAccessError = error.some(({ reason }) => reason === 'Unauthorized');
+
     return (
-      <ErrorState errorText="There was an error retrieving your destinations. Please reload and try again." />
+      <ErrorState
+        errorText={
+          isAccessError
+            ? "You don't have permission to view destinations. Contact your account administrator to request access."
+            : 'There was an error retrieving your destinations. Please reload and try again.'
+        }
+      />
     );
   }
 

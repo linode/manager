@@ -120,6 +120,7 @@ export const useComputePricing = (planTypeId?: null | string) => {
      *
      * @param options.missingPriceFallback - Pass `missingPriceFallback: 'zero'` to show `$0` for missing prices
      * (e.g. before a plan is picked) instead of the default unknown-price placeholder `$--.--`.
+     * @param options.minimumFractionDigits - Minimum decimal places to show without reducing price precision.
      *
      * @example
      * 1. Monthly billing (default)
@@ -146,16 +147,23 @@ export const useComputePricing = (planTypeId?: null | string) => {
       priceObject: null | PriceObject | undefined,
       options: {
         format?: 'long' | 'short';
+        minimumFractionDigits?: number;
         missingPriceFallback?: 'unknown' | 'zero';
       } = {}
     ): string => {
-      const { format = 'long', missingPriceFallback = 'unknown' } = options;
+      const {
+        format = 'long',
+        minimumFractionDigits = 0,
+        missingPriceFallback = 'unknown',
+      } = options;
 
       const formatValue = (value: null | number | undefined): string => {
         if (value === null || value === undefined) {
-          return missingPriceFallback === 'zero' ? '0' : UNKNOWN_PRICE;
+          return missingPriceFallback === 'zero'
+            ? formatPrice(0, minimumFractionDigits)
+            : UNKNOWN_PRICE;
         }
-        return formatPrice(value);
+        return formatPrice(value, minimumFractionDigits);
       };
 
       const monthlyLabel = getLabelForInterval('monthly', format);

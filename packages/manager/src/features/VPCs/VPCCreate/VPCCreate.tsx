@@ -19,6 +19,7 @@ const VPCCreate = () => {
   const {
     form,
     isLoadingCreateVPC,
+    isPermissionsLoading,
     onCreateVPC,
     regionsData,
     userCannotAddVPC,
@@ -48,7 +49,7 @@ const VPCCreate = () => {
         docsLink={VPC_GETTING_STARTED_LINK}
         title="Create"
       />
-      {userCannotAddVPC && CannotCreateVPCNotice}
+      {!isPermissionsLoading && userCannotAddVPC && CannotCreateVPCNotice}
       <Grid>
         <form data-testid="formVpcCreate" onSubmit={handleSubmit(onCreateVPC)}>
           {errors.root?.message && (

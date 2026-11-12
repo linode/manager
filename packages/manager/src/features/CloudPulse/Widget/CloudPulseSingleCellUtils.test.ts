@@ -1,8 +1,12 @@
+import { DateTimeRangePicker } from '@linode/ui';
+
 import { cloudPulseMetricsResponseFactory } from 'src/factories';
 
 import {
   calculateAggregatedValue,
   getMetricResponseAggregateValue,
+  getPercentageChange,
+  getPreviousDuration,
   getSingleCellDisplayValue,
   getWidgetPeriodLabel,
   isHumanizableUnit,
@@ -159,6 +163,91 @@ describe('getMetricResponseAggregateValue', () => {
         data,
       })
     ).toBe(30);
+  });
+});
+
+describe('getPercentageChange', () => {
+  it('returns signed percentage changes', () => {
+    expect(getPercentageChange(10, 100)).toBe(10);
+    expect(getPercentageChange(-5, 100)).toBe(-5);
+  });
+
+  it('uses 100 percent when the previous value is zero', () => {
+    expect(getPercentageChange(10, 0)).toBe(100);
+    expect(getPercentageChange(0, 0)).toBe(0);
+  });
+
+  it('omits percentage change when either value is unavailable', () => {
+    expect(getPercentageChange(undefined, 100)).toBeUndefined();
+    expect(getPercentageChange(10, undefined)).toBeUndefined();
+  });
+});
+
+describe('getPreviousDuration', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shifts a seven-day range to the immediately preceding seven days', () => {
+    vi.setSystemTime(new Date('2026-10-08T00:00:00.000Z'));
+
+    expect(
+      getPreviousDuration({
+        end: '2026-09-07T00:00:00.000Z',
+        preset: DateTimeRangePicker.PRESET_LABELS.LAST_7_DAYS,
+        start: '2026-08-31T00:00:00.000Z',
+        timeZone: 'UTC',
+      })
+    ).toEqual({
+      end: '2026-10-01T00:00:00Z',
+      start: '2026-09-24T00:00:00Z',
+      timeZone: 'UTC',
+    });
+  });
+
+  it('uses the current time for relative presets instead of supplied dates', () => {
+    vi.setSystemTime(new Date('2026-10-08T12:00:00.789Z'));
+
+    expect(
+      getPreviousDuration({
+        end: '2026-09-01T00:00:00.000Z',
+        preset: DateTimeRangePicker.PRESET_LABELS.LAST_7_DAYS,
+        start: '2026-08-25T00:00:00.000Z',
+        timeZone: 'UTC',
+      })
+    ).toEqual({
+      end: '2026-10-01T12:00:00Z',
+      start: '2026-09-24T12:00:00Z',
+      timeZone: 'UTC',
+    });
+  });
+
+  it('shifts a custom range by its exact elapsed duration', () => {
+    expect(
+      getPreviousDuration({
+        end: '2026-10-07T12:00:00.000Z',
+        preset: 'Reset',
+        start: '2026-10-01T12:00:00.000Z',
+        timeZone: 'UTC',
+      })
+    ).toEqual({
+      end: '2026-10-01T12:00:00Z',
+      start: '2026-09-25T12:00:00Z',
+      timeZone: 'UTC',
+    });
+  });
+
+  it('returns undefined for an invalid or empty range', () => {
+    expect(
+      getPreviousDuration({
+        end: '2026-10-01T00:00:00.000Z',
+        start: '2026-10-01T00:00:00.000Z',
+      })
+    ).toBeUndefined();
   });
 });
 

@@ -1,4 +1,5 @@
 import { formatPercentage } from '@akamai/compute-ui-core/api';
+import { act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DateTime } from 'luxon';
 import React from 'react';
@@ -13,6 +14,38 @@ import { renderWithTheme } from 'src/utilities/testHelpers';
 import { CloudPulseWidget } from './CloudPulseWidget';
 
 import type { CloudPulseWidgetProperties } from './CloudPulseWidget';
+import type { FlagSet } from 'src/featureFlags';
+
+/**
+ * The interval and aggregate-function dropdowns are CDS `cds-select` web
+ * components whose combobox lives in a shadow root. We locate each host via its
+ * CloudPulseTooltip `data-testid` and drive selection by dispatching the
+ * `change` CustomEvent the component listens for.
+ */
+type CdsSelectHost = HTMLElement & {
+  placeholder?: string;
+};
+
+const getCdsSelectByTooltip = (
+  getByTestId: (id: string) => HTMLElement,
+  tooltipTestId: string
+): CdsSelectHost => {
+  // eslint-disable-next-line testing-library/no-node-access -- CDS web component
+  const select = getByTestId(tooltipTestId).querySelector('cds-select');
+  expect(select).toBeInTheDocument();
+  return select as CdsSelectHost;
+};
+
+const selectCdsOption = (host: HTMLElement, detail: unknown) => {
+  act(() => {
+    host.dispatchEvent(
+      new CustomEvent('change', {
+        bubbles: true,
+        detail,
+      })
+    );
+  });
+};
 
 const props: CloudPulseWidgetProperties = {
   additionalFilters: [],
@@ -54,6 +87,10 @@ const props: CloudPulseWidgetProperties = {
       'Percentage of the available CPU capacity used by the Linode hosting the database.',
   }),
   globalFilterGroupBy: [],
+};
+
+const cdsSelectFlags: FlagSet = {
+  aclp: { beta: false, enabled: true, useCdsSelect: true },
 };
 
 const queryMocks = vi.hoisted(() => ({
@@ -230,13 +267,14 @@ describe('Cloud pulse widgets', () => {
   });
 
   it('should update preferences for aggregation function select', async () => {
-    const { getByRole } = renderWithTheme(<CloudPulseWidget {...props} />);
+    const { getByTestId } = renderWithTheme(<CloudPulseWidget {...props} />, {
+      flags: cdsSelectFlags,
+    });
 
-    await userEvent.click(
-      getByRole('combobox', { name: 'Select an Aggregate Function' })
+    selectCdsOption(
+      getCdsSelectByTooltip(getByTestId, 'Aggregation function'),
+      { label: 'max', value: 'max' }
     );
-
-    await userEvent.click(getByRole('option', { name: 'Max' }));
 
     expect(mockUpdatePreferences).toHaveBeenCalledWith('CPU Utilization', {
       aggregateFunction: 'max',
@@ -257,11 +295,14 @@ describe('Cloud pulse widgets', () => {
   });
 
   it('should update preferences for interval select', async () => {
-    const { getByRole } = renderWithTheme(<CloudPulseWidget {...props} />);
-    await userEvent.click(
-      getByRole('combobox', { name: 'Select an Interval' })
+    const { getByTestId } = renderWithTheme(<CloudPulseWidget {...props} />, {
+      flags: cdsSelectFlags,
+    });
+
+    selectCdsOption(
+      getCdsSelectByTooltip(getByTestId, 'Data aggregation interval'),
+      { label: '5 min', unit: 'min', value: 5 }
     );
-    await userEvent.click(getByRole('option', { name: '5 min' }));
 
     expect(mockUpdatePreferences).toHaveBeenCalledWith('CPU Utilization', {
       timeGranularity: { unit: 'min', value: 5 },
@@ -288,13 +329,15 @@ describe('Cloud pulse widgets', () => {
       }),
     };
 
-    const { getByRole, rerender } = renderWithTheme(
-      <CloudPulseWidget {...initialProps} />
+    const { getByTestId, rerender } = renderWithTheme(
+      <CloudPulseWidget {...initialProps} />,
+      { flags: cdsSelectFlags }
     );
 
     expect(
-      getByRole('combobox', { name: 'Select an Interval' })
-    ).toHaveAttribute('value', '5 min');
+      getCdsSelectByTooltip(getByTestId, 'Data aggregation interval')
+        .placeholder
+    ).toBe('5 min');
 
     mockUpdatePreferences.mockClear();
 
@@ -309,8 +352,9 @@ describe('Cloud pulse widgets', () => {
     );
 
     expect(
-      getByRole('combobox', { name: 'Select an Interval' })
-    ).toHaveAttribute('value', 'Auto');
+      getCdsSelectByTooltip(getByTestId, 'Data aggregation interval')
+        .placeholder
+    ).toBe('Auto');
     expect(mockUpdatePreferences).not.toHaveBeenCalled();
   });
 });

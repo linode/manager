@@ -430,7 +430,7 @@ export const defaultValues = async (
 
   const values: LinodeCreateFormValues = {
     backup_id: params.backupID ? Number(params.backupID) : undefined,
-    backups_enabled: linode?.backups.enabled,
+    backups_enabled: linode?.backups.enabled ?? true,
     firewall_id:
       firewallSettings && firewallSettings.default_firewall_ids.linode
         ? firewallSettings.default_firewall_ids.linode

@@ -2,9 +2,11 @@ import { Factory } from '@linode/utilities';
 
 import type {
   ObjectStorageBucket,
+  ObjectStorageBucketAccess,
   ObjectStorageEndpoint,
   ObjectStorageKey,
   ObjectStorageObject,
+  ObjectStorageRegion,
 } from '@linode/api-v4/lib/object-storage/types';
 
 type ObjectStorageBucketFactoryOptions = Pick<
@@ -38,6 +40,16 @@ export const objectStorageBucketFactory = makeStorageBucketFactory({
   size: 999999,
 });
 
+export const objectStorageBucketAccessFactory =
+  Factory.Sync.makeFactory<ObjectStorageBucketAccess>({
+    acl: 'private',
+    acl_xml:
+      '<AccessControlPolicy xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Owner><ID>2a2ce653-20dd-43f1-b803-e8a924ee6374</ID><DisplayName>2a2ce653-20dd-43f1-b803-e8a924ee6374</DisplayName></Owner><AccessControlList><Grant><Grantee xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="CanonicalUser"><ID>2a2ce653-20dd-43f1-b803-e8a924ee6374</ID><DisplayName>2a2ce653-20dd-43f1-b803-e8a924ee6374</DisplayName></Grantee><Permission>FULL_CONTROL</Permission></Grant></AccessControlList></AccessControlPolicy>',
+    cors_enabled: true,
+    cors_xml:
+      '<CORSConfiguration><CORSRule><AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod><AllowedMethod>DELETE</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedMethod>POST</AllowedMethod><AllowedOrigin>*</AllowedOrigin><AllowedHeader>*</AllowedHeader></CORSRule></CORSConfiguration>',
+  });
+
 // TODO: OBJ Gen2 - Once we eliminate legacy and Gen1 support, we can rename this to `objectStorageBucketFactory` and set it as the default.
 export const objectStorageBucketFactoryGen2 = makeStorageBucketFactory({
   actualCluster: 'us-iad-12',
@@ -46,24 +58,6 @@ export const objectStorageBucketFactoryGen2 = makeStorageBucketFactory({
   region: 'us-iad',
   objects: 103,
   size: 999999,
-});
-
-export const createObjectStorageBucketFactoryGen1 = makeStorageBucketFactory({
-  actualCluster: 'us-east-1',
-  endpoint_type: 'E1',
-  region: 'us-east',
-  objects: 0,
-  size: 0,
-});
-
-// TODO: OBJ Gen2 - Once we eliminate legacy and Gen1 support, we can rename this to `createObjectStorageBucketFactory` and set it as the default.
-export const createObjectStorageBucketFactoryGen2 = makeStorageBucketFactory({
-  actualCluster: 'us-iad-12',
-  returnedCluster: '',
-  endpoint_type: 'E3',
-  region: 'us-iad',
-  objects: 0,
-  size: 0,
 });
 
 export const objectStorageObjectFactory =
@@ -81,23 +75,11 @@ export const objectStorageKeyFactory =
     access_key: Factory.each((id) => `FAKeACCeSsKEy${id}`),
     bucket_access: null,
     id: Factory.each((id) => id),
-    label: Factory.each((id) => `access-key-${id}`),
-    limited: false,
-    regions: [{ id: 'us-east', s3_endpoint: 'us-east.com' }],
-    secret_key: Factory.each((id) => `FAkeSECretkEY${id}`),
-  });
-
-// TODO: OBJ Gen2 - Once we eliminate legacy and Gen1 support, we can rename this to `objectStorageKeyFactory` and set it as the default.
-// Generate fake access_key and secret_key on the fly.
-export const objectStorageKeyFactoryGen2 =
-  Factory.Sync.makeFactory<ObjectStorageKey>({
-    access_key: Factory.each((id) => `FAKeACCeSsKEy${id}`),
-    bucket_access: null,
-    id: Factory.each((id) => id),
+    key_class: 'E',
     label: Factory.each((id) => `access-key-${id}`),
     limited: false,
     regions: [
-      { endpoint_type: 'E1', id: 'us-east', s3_endpoint: 'us-east.com' },
+      { id: 'us-east', endpoint_type: 'E1', s3_endpoint: 'us-east.com' },
     ],
     secret_key: Factory.each((id) => `FAkeSECretkEY${id}`),
   });
@@ -115,7 +97,19 @@ export const staticObjects = objectStorageObjectFactory.buildList(250);
 
 export const objectStorageEndpointsFactory =
   Factory.Sync.makeFactory<ObjectStorageEndpoint>({
+    country: 'us',
     endpoint_type: 'E2',
     region: 'us-east',
+    region_label: 'Newark, NJ',
     s3_endpoint: 'us-east-1.linodeobjects.com',
+    supported_key_classes: ['E'],
+  });
+
+export const objectStorageRegionFactory =
+  Factory.Sync.makeFactory<ObjectStorageRegion>({
+    country: 'us',
+    id: 'us-sea',
+    label: 'Seattle, WA',
+    supported_endpoint_types: ['E1'],
+    supported_key_classes: ['E'],
   });

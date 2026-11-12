@@ -13,6 +13,13 @@ import { renderWithThemeAndHookFormContext } from 'src/utilities/testHelpers';
 import * as VPCUtils from '../../utils';
 import { VPCTopSectionContent } from './VPCTopSectionContent';
 
+vi.mock('src/features/VPCs/permissions/useVPCPermissions', () => ({
+  useVPCPermissions: () => ({
+    data: { create_vpc: true },
+    isLoading: false,
+  }),
+}));
+
 /**
  * <cds-radio-button> exposes `checked` as an element property (set by the
  * @lit/react wrapper).

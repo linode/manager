@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 type BucketDrawerType = 'bucket-details' | 'create-bucket';
 
 const BUCKETS_BASE_URL = '/object-storage/buckets';
+const SUMMARY_BASE_URL = '/object-storage/summary';
 
 interface BucketDrawerState {
   bucketName?: string;
@@ -24,6 +25,8 @@ export const useBucketDrawers = () => {
         return { type: 'bucket-details', regionId, bucketName };
       case `${BUCKETS_BASE_URL}/create`:
         return { type: 'create-bucket' };
+      case `${SUMMARY_BASE_URL}/create-bucket`:
+        return { type: 'create-bucket' };
       default:
         return null;
     }
@@ -42,13 +45,25 @@ export const useBucketDrawers = () => {
         });
         break;
       case 'create-bucket':
-        navigate({ to: `${BUCKETS_BASE_URL}/create`, search: true });
+        navigate({
+          to: routeId.endsWith(SUMMARY_BASE_URL)
+            ? `${SUMMARY_BASE_URL}/create-bucket`
+            : `${BUCKETS_BASE_URL}/create`,
+          search: true,
+        });
         break;
     }
   }
 
-  function closeDrawer() {
-    navigate({ to: BUCKETS_BASE_URL, search: true });
+  function closeDrawer(url?: string) {
+    navigate({
+      to: url
+        ? url
+        : routeId.startsWith(SUMMARY_BASE_URL)
+          ? SUMMARY_BASE_URL
+          : BUCKETS_BASE_URL,
+      search: true,
+    });
   }
 
   return {

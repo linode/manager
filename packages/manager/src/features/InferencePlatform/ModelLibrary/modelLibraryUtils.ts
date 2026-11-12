@@ -7,8 +7,8 @@ import type { InferenceModel } from '@linode/api-v4';
 
 /**
  * Default lower bounds for the parameter-count and context-length sliders,
- * shared between `DEFAULT_FILTER_STATE` in `ModelLibrary.tsx` and the
- * "unknown value" branches in `applyModelFilters`. Keep in sync.
+ * shared between `DEFAULT_FILTER_STATE` in `ModelLibrary.tsx`, the slider
+ * handlers, and the "full range" checks in `applyModelFilters`. Keep in sync.
  */
 export const PARAMETERS_MIN_FLOOR = 1;
 export const CONTEXT_LENGTH_MIN_FLOOR = 8;
@@ -95,9 +95,10 @@ export function mergeInferenceModel(m: InferenceModel): Model {
   // we hit the real API and must not leak stale mock text/pricing/icons.
   const supp = isMSWEnabled ? logoData : {};
 
-  // Convert context_window from tokens to K (thousands)
+  // Convert context_window from tokens to K (thousands). Floor the token count
+  // at 500 so a small-but-present context never quantizes down to 0 (unknown).
   const contextLengthK = m.parameters?.context_window
-    ? Math.round(m.parameters.context_window / 1000)
+    ? Math.round(Math.max(m.parameters.context_window, 500) / 1000)
     : 0;
 
   // Convert use_cases strings to ModelCapability format with descriptions
@@ -193,6 +194,14 @@ export function applyModelFilters(
   models: Model[],
   filters: ModelFilterState
 ): Model[] {
+  // A slider spanning its whole range (min at floor, no max) applies no filter.
+  const isParamRangeActive =
+    filters.minParametersB > PARAMETERS_MIN_FLOOR ||
+    filters.maxParametersB !== null;
+  const isContextRangeActive =
+    filters.minContextLengthK > CONTEXT_LENGTH_MIN_FLOOR ||
+    filters.maxContextLengthK !== null;
+
   return models.filter((m) => {
     // 1. Search query — split on commas/colons, AND logic: every term must match
     if (filters.searchQuery) {
@@ -221,17 +230,9 @@ export function applyModelFilters(
     if (filters.providerLabel && m.providerName !== filters.providerLabel)
       return false;
 
-    // 5. Parameter range. `parametersB === 0` means the API did not return
-    // `parameters.parameter_count_billions`. Let unknowns pass ONLY when the
-    // user has not narrowed the range from its default (min at floor AND no
-    // max set). As soon as either bound is user-narrowed, unknowns must
-    // prove they match and are dropped.
-    const isParamRangeAtDefault =
-      filters.minParametersB <= PARAMETERS_MIN_FLOOR &&
-      filters.maxParametersB === null;
-    if (m.parametersB === 0) {
-      if (!isParamRangeAtDefault) return false;
-    } else {
+    // 5. Parameter range. `parametersB === 0` means the API returned no value,
+    // so the slider does not apply to that model.
+    if (isParamRangeActive && m.parametersB !== 0) {
       if (m.parametersB < filters.minParametersB) return false;
       if (
         filters.maxParametersB !== null &&
@@ -240,14 +241,8 @@ export function applyModelFilters(
         return false;
     }
 
-    // 6. Context length range. Same "unknown passes only at default state"
-    // treatment as parameters above.
-    const isContextRangeAtDefault =
-      filters.minContextLengthK <= CONTEXT_LENGTH_MIN_FLOOR &&
-      filters.maxContextLengthK === null;
-    if (m.contextLengthK === 0) {
-      if (!isContextRangeAtDefault) return false;
-    } else {
+    // 6. Context length range. Same treatment as parameters above.
+    if (isContextRangeActive && m.contextLengthK !== 0) {
       if (m.contextLengthK < filters.minContextLengthK) return false;
       if (
         filters.maxContextLengthK !== null &&
@@ -336,8 +331,15 @@ export function getUseCaseTags(models: Model[]): string[] {
 }
 
 /** Build a strictly-ascending, log-spaced set of tick values spanning [min, max]. */
-function computeLogTickValues(min: number, max: number, count = 5): number[] {
-  if (min === max) return [min];
+function computeLogTickValues(min: number, max: number, count = 10): number[] {
+  // A single distinct value spans no range; give it a ±10% band so the slider
+  // still has a usable min/max instead of a single tick.
+  if (min === max) {
+    const lo = Math.max(1, Math.round(min * 0.9));
+    const hi = Math.max(lo + 1, Math.round(min * 1.1));
+    min = lo;
+    max = hi;
+  }
 
   const logMin = Math.log(min);
   const logMax = Math.log(max);
@@ -352,23 +354,23 @@ function computeLogTickValues(min: number, max: number, count = 5): number[] {
 }
 
 /** Derive slider tick values for context length (K tokens) across a model list. */
-export function getContextTickValues(models: Model[]): number[] {
-  const values = models.map((m) => m.contextLengthK);
+export function getContextTickValues(models: Model[], count = 10): number[] {
+  const values = models.map((m) => m.contextLengthK).filter((v) => v > 0);
   if (values.length === 0) return [8, 32, 128, 256];
 
   const min = Math.min(...values);
   const max = Math.max(...values);
-  return computeLogTickValues(min, max);
+  return computeLogTickValues(min, max, count);
 }
 
 /** Derive slider tick values for parameter count (billions) across a model list. */
-export function getParameterTickValues(models: Model[]): number[] {
-  const values = models.map((m) => m.parametersB);
+export function getParameterTickValues(models: Model[], count = 10): number[] {
+  const values = models.map((m) => m.parametersB).filter((v) => v > 0);
   if (values.length === 0) return [1, 8, 70, 1000];
 
   const min = Math.min(...values);
   const max = Math.max(...values);
-  return computeLogTickValues(min, max);
+  return computeLogTickValues(min, max, count);
 }
 
 /**

@@ -5,6 +5,13 @@ import { renderWithThemeAndHookFormContext } from 'src/utilities/testHelpers';
 
 import { VPCCreateDrawer } from './VPCCreateDrawer';
 
+vi.mock('src/features/VPCs/permissions/useVPCPermissions', () => ({
+  useVPCPermissions: () => ({
+    data: { create_vpc: true },
+    isLoading: false,
+  }),
+}));
+
 const props = {
   onClose: vi.fn(),
   onSuccess: vi.fn(),

@@ -19,9 +19,8 @@ const queryMocks = vi.hoisted(() => ({
   useParams: vi.fn(),
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.usePermissions,
-  useQueryWithPermissions: queryMocks.useQueryWithPermissions,
+vi.mock('src/features/Images/permissions/useImagePermissions', () => ({
+  useImagePermissions: queryMocks.usePermissions,
 }));
 
 vi.mock('@tanstack/react-router', async () => {

@@ -1,4 +1,5 @@
 import {
+  Button,
   LoadingSpinner,
   Table,
   TableBody,
@@ -18,11 +19,12 @@ import {
 import { Box, Typography } from '@linode/ui';
 import React, { useMemo, useState } from 'react';
 
-import { ActionMenu } from 'src/components/ActionMenu/ActionMenu';
 import { DateTimeDisplay } from 'src/components/DateTimeDisplay';
 import { PaginationFooter } from 'src/components/PaginationFooter/PaginationFooter';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 
+import { useInferenceApiKeyEntityPermissions } from '../hooks/useInferenceApiKeyPermissions';
+import { ApiKeyActions } from './ApiKeyActions';
 import { ApiKeyDetailsDrawer } from './ApiKeyDetailsDrawer';
 import { KeyTypeBadge } from './KeyTypeBadge';
 import { ModelsPopover } from './ModelsPopover';
@@ -30,7 +32,6 @@ import { RevokeApiKeyDialog } from './RevokeApiKeyDialog';
 import { StatusBadge } from './StatusBadge';
 
 import type { ApiKey, ApiKeyStatus } from '@linode/api-v4';
-import type { Action } from 'src/components/ActionMenu/ActionMenu';
 
 type StatusFilterOption = 'all' | ApiKeyStatus;
 
@@ -93,6 +94,13 @@ export const ApiKeyTable = ({
   const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
   const [revokeDialogOpen, setRevokeDialogOpen] = useState(false);
   const [selectedApiKey, setSelectedApiKey] = useState<ApiKey | null>(null);
+  const entityPermissions = useInferenceApiKeyEntityPermissions(
+    selectedApiKey?.id,
+    detailsDrawerOpen
+  );
+  const canUpdateSelectedKey = entityPermissions.can(
+    'update_inference_api_key'
+  );
 
   // Use React Query for data fetching - provides caching, automatic refetching, and cross-component sync
   // Uses getAll utility to fetch all pages for client-side pagination
@@ -100,7 +108,8 @@ export const ApiKeyTable = ({
     data: apiKeys = [],
     error,
     isLoading,
-  } = useAllInferenceApiKeysQuery();
+    refetch,
+  } = useAllInferenceApiKeysQuery({}, {}, true);
 
   const { mutateAsync: updateApiKey } = useUpdateInferenceApiKeyMutation();
 
@@ -122,24 +131,6 @@ export const ApiKeyTable = ({
     setRevokeDialogOpen(false);
   };
 
-  const getApiKeyActions = (apiKey: ApiKey): Action[] => {
-    const actions: Action[] = [
-      {
-        onClick: () => handleOpenDetails(apiKey),
-        title: 'Details',
-      },
-    ];
-
-    if (apiKey.status !== 'revoked') {
-      actions.push({
-        onClick: () => handleOpenRevoke(apiKey),
-        title: 'Revoke key',
-      });
-    }
-
-    return actions;
-  };
-
   const handleSaveApiKey = async (
     keyId: number,
     updates: {
@@ -148,6 +139,9 @@ export const ApiKeyTable = ({
       label: string;
     }
   ) => {
+    if (keyId !== selectedApiKey?.id || !canUpdateSelectedKey) {
+      throw new Error(entityPermissions.reason);
+    }
     // Return the mutation promise so the drawer can await it, keep the drawer
     // open on error, and close only after a successful update.
     await updateApiKey({
@@ -276,6 +270,9 @@ export const ApiKeyTable = ({
       <ZeroErrorState>
         <ZeroErrorIcon icon="error-cloud" />
         <ZeroErrorTitle>{errorMessage}</ZeroErrorTitle>
+        <Button onClick={() => refetch()} variant="secondary">
+          Retry
+        </Button>
       </ZeroErrorState>
     );
   }
@@ -399,9 +396,10 @@ export const ApiKeyTable = ({
                   <ExpiresDisplay expiry={key.expiry} />
                 </TableCell>
                 <TableCell style={getCellStyle('actions')}>
-                  <ActionMenu
-                    actionsList={getApiKeyActions(key)}
-                    ariaLabel={key.label}
+                  <ApiKeyActions
+                    apiKey={key}
+                    onDetails={handleOpenDetails}
+                    onRevoke={handleOpenRevoke}
                   />
                 </TableCell>
               </TableRow>

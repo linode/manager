@@ -1,14 +1,14 @@
-import { getRegionsByRegionId } from '@akamai/compute-ui-core/api';
-import { useRegionsQuery } from '@linode/queries';
+import { LoadingSpinner } from '@akamai/cds-components/react/LoadingSpinner';
 import { ActionsPanel, Box, Notice } from '@linode/ui';
 import { styled } from '@mui/material/styles';
 import * as React from 'react';
 
 import { ConfirmationDialog } from 'src/components/ConfirmationDialog/ConfirmationDialog';
 import { CopyableTextField } from 'src/components/CopyableTextField/CopyableTextField';
+import { useRegionLabelLookup } from 'src/features/ObjectStorage/shared/hooks/useRegionLabelLookup';
 
+import { CopyableList } from '../../shared/components/CopyableList/CopyableList';
 import { CopyAllEndpointHostnames } from '../EndpointHostnames/CopyAllEndpointHostnames';
-import { EndpointHostnameList } from '../EndpointHostnames/EndpointHostnameList';
 
 import type { ObjectStorageKey } from '@linode/api-v4';
 
@@ -35,10 +35,15 @@ const renderActions = (
 export const AccessKeySecretTokenDialog = (props: Props) => {
   const { objectStorageKey, onClose, open, title } = props;
 
-  const { data: regionsData } = useRegionsQuery();
-  const regionsLookup = regionsData && getRegionsByRegionId(regionsData);
+  const { regionLabelLookup, isLoading: isRegionLabelLookupLoading } =
+    useRegionLabelLookup();
 
   const modalConfirmationButtonText = 'I Have Saved My Secret Key';
+
+  const regionEndpointLabels =
+    objectStorageKey.regions.map(
+      (region) => `${regionLabelLookup.get(region.id)}: ${region.s3_endpoint}`
+    ) ?? [];
 
   const actions = renderActions(onClose, modalConfirmationButtonText);
 
@@ -64,18 +69,17 @@ export const AccessKeySecretTokenDialog = (props: Props) => {
       />
       <div>
         <CopyAllEndpointHostnames
-          hideShowAll={objectStorageKey?.regions?.length <= 1}
-          text={
-            objectStorageKey?.regions
-              .map(
-                (region) =>
-                  `${regionsLookup?.[region.id]?.label}: ${region.s3_endpoint}`
-              )
-              .join('\n') ?? ''
+          hideShowAll={
+            isRegionLabelLookupLoading || regionEndpointLabels.length <= 1
           }
+          text={regionEndpointLabels.join('\n')}
         />
       </div>
-      <EndpointHostnameList objectStorageKey={objectStorageKey} />
+      {isRegionLabelLookupLoading ? (
+        <LoadingSpinner />
+      ) : (
+        <CopyableList values={regionEndpointLabels} />
+      )}
 
       <Box marginBottom="16px">
         <CopyableTextField

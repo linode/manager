@@ -27,6 +27,7 @@ export const CloudPulseBarChart = React.memo(
       onHiddenDataPlotChanges: onHiddenAreasChange,
       aggregateValue,
       aggregationFunction,
+      isHumanizationNeeded,
       ...rest
     } = props;
     const { axis, tooltip, zoom } = useCloudPulseChartInteractions({
@@ -80,6 +81,7 @@ export const CloudPulseBarChart = React.memo(
         <Box display="flex" flexDirection="column" gap={3}>
           <CloudPulseTotal
             aggregationFunction={aggregationFunction}
+            isHumanizationNeeded={isHumanizationNeeded}
             value={
               aggregateValue === undefined ? undefined : roundTo(aggregateValue)
             }

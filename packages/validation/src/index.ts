@@ -20,6 +20,7 @@ export * from './objectStorageKeys.schema';
 export * from './placement-groups.schema';
 export * from './profile.schema';
 export * from './records.schema';
+export * from './routetables.schema';
 export * from './stackscripts.schema';
 export * from './support.schema';
 export * from './transfers.schema';

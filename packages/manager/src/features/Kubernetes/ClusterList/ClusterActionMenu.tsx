@@ -43,11 +43,7 @@ export const ClusterActionMenu = (props: Props) => {
       },
       title: 'Download kubeconfig',
       tooltip: !permissions.view_lkecluster_kubeconfig
-        ? getRestrictedResourceText({
-            action: 'download',
-            isSingular: true,
-            resourceType: 'LKE Clusters',
-          })
+        ? "You don't have permissions to download this Kubeconfig. Please contact your account administrator to request the necessary permissions."
         : undefined,
     },
     {

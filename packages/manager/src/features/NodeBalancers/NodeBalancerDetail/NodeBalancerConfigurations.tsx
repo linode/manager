@@ -84,6 +84,7 @@ interface Props {
   nodeBalancerSubnetId?: number;
   nodeBalancerVpcId?: number;
   permissions: Partial<Record<NodeBalancerConfigurationsPermissions, boolean>>;
+  permissionsLoading?: boolean;
   queryClient: QueryClient;
 }
 
@@ -539,9 +540,13 @@ export class NodeBalancerConfigurations extends React.Component<Props, State> {
             <StyledConfigsButton
               buttonType="outlined"
               data-qa-add-config
-              disabled={!this.props.permissions.update_nodebalancer}
+              disabled={
+                this.props.permissionsLoading ||
+                !this.props.permissions.update_nodebalancer
+              }
               onClick={() => this.addNodeBalancerConfig()}
               tooltipText={
+                !this.props.permissionsLoading &&
                 !this.props.permissions.update_nodebalancer
                   ? NO_PERMISSIONS_TOOLTIP_TEXT
                   : undefined

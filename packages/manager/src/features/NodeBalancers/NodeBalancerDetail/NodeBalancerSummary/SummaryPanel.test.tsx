@@ -13,20 +13,39 @@ import { renderWithTheme } from 'src/utilities/testHelpers';
 import { SummaryPanel } from './SummaryPanel';
 
 const queryMocks = vi.hoisted(() => ({
+  isAccountAdmin: vi.fn(() => false),
   useAllNodeBalancerConfigsQuery: vi.fn().mockReturnValue({ data: null }),
   useNodeBalancerQuery: vi.fn().mockReturnValue({ data: null }),
   useNodeBalancersFirewallsQuery: vi.fn().mockReturnValue({ data: null }),
   useNodeBalancerVPCConfigsBetaQuery: vi.fn().mockReturnValue({ data: null }),
   useParams: vi.fn().mockReturnValue({}),
-  userPermissions: vi.fn(() => ({
+  useNodeBalancerPermissions: vi.fn(() => ({
     data: {
-      is_account_admin: false,
+      update_nodebalancer: false,
     },
   })),
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
+vi.mock(
+  'src/features/NodeBalancers/permissions/useNodeBalancerPermissions',
+  () => ({
+    useNodeBalancerPermissions: queryMocks.useNodeBalancerPermissions,
+  })
+);
+
+// Mirrors the real TagCell: "Add a tag" is gated by the account-wide admin check,
+// while `disabled` (tag editing/deleting) is whatever the consumer passes in.
+vi.mock('src/components/TagCell/TagCell', () => ({
+  TagCell: (props: { disabled?: boolean }) => (
+    <div>
+      <button aria-disabled={!queryMocks.isAccountAdmin() ? 'true' : undefined}>
+        Add a tag
+      </button>
+      <button aria-disabled={props.disabled ? 'true' : undefined}>
+        Edit tags
+      </button>
+    </div>
+  ),
 }));
 
 vi.mock('@tanstack/react-router', async () => {
@@ -241,30 +260,51 @@ describe('SummaryPanel', () => {
     expect(clusterElement).not.toHaveAttribute('href');
   });
 
-  it('should disable "Add a tag" if user does not have permission', () => {
+  it('should disable "Add a tag" if user is not an account admin', () => {
+    queryMocks.isAccountAdmin.mockReturnValue(false);
     const { getByText } = renderWithTheme(<SummaryPanel />, {
       flags: { nodebalancerVpc: true },
     });
 
-    // Tags panel
     expect(getByText('Tags')).toBeVisible();
     expect(getByText('Add a tag')).toBeVisible();
     expect(getByText('Add a tag')).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('should enable "Add a tag" if user has permission', () => {
-    queryMocks.userPermissions.mockReturnValue({
+  it('should enable "Add a tag" if user is an account admin', () => {
+    queryMocks.isAccountAdmin.mockReturnValue(true);
+    const { getByText } = renderWithTheme(<SummaryPanel />, {
+      flags: { nodebalancerVpc: true },
+    });
+
+    expect(getByText('Tags')).toBeVisible();
+    expect(getByText('Add a tag')).toBeVisible();
+    expect(getByText('Add a tag')).not.toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('should disable tag editing if user does not have update_nodebalancer permission', () => {
+    queryMocks.useNodeBalancerPermissions.mockReturnValue({
       data: {
-        is_account_admin: true,
+        update_nodebalancer: false,
       },
     });
     const { getByText } = renderWithTheme(<SummaryPanel />, {
       flags: { nodebalancerVpc: true },
     });
 
-    // Tags panel
-    expect(getByText('Tags')).toBeVisible();
-    expect(getByText('Add a tag')).toBeVisible();
-    expect(getByText('Add a tag')).not.toHaveAttribute('aria-disabled', 'true');
+    expect(getByText('Edit tags')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('should enable tag editing if user has update_nodebalancer permission', () => {
+    queryMocks.useNodeBalancerPermissions.mockReturnValue({
+      data: {
+        update_nodebalancer: true,
+      },
+    });
+    const { getByText } = renderWithTheme(<SummaryPanel />, {
+      flags: { nodebalancerVpc: true },
+    });
+
+    expect(getByText('Edit tags')).not.toHaveAttribute('aria-disabled', 'true');
   });
 });

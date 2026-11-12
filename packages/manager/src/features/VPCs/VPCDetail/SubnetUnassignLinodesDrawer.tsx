@@ -15,8 +15,8 @@ import * as React from 'react';
 
 import { DownloadCSV } from 'src/components/DownloadCSV/DownloadCSV';
 import { RemovableSelectionsListTable } from 'src/components/RemovableSelectionsList/RemovableSelectionsListTable';
-import { useGetAllUserEntitiesByPermission } from 'src/features/IAM/hooks/useGetAllUserEntitiesByPermission';
 import { REMOVABLE_SELECTIONS_LINODES_TABLE_HEADERS } from 'src/features/VPCs/constants';
+import { useVPCPermittedEntities } from 'src/features/VPCs/permissions/useVPCPermittedEntities';
 import { useUnassignLinode } from 'src/hooks/useUnassignLinode';
 import { useVPCDualStack } from 'src/hooks/useVPCDualStack';
 import { SUBNET_LINODE_CSV_HEADERS } from 'src/utilities/subnets';
@@ -107,8 +107,7 @@ export const SubnetUnassignLinodesDrawer = React.memo(
       isLoading: availableLinodesLoading,
       error: availableLinodesError,
       refetch: getCSVData,
-    } = useGetAllUserEntitiesByPermission<Linode>({
-      entityType: 'linode',
+    } = useVPCPermittedEntities({
       permission: 'delete_linode',
       enabled: open,
     });
