@@ -1,3 +1,10 @@
+## [2026-11-16] - v0.31.0
+
+
+### Upcoming Features:
+
+- VPC Custom Route Tables queries ([#972](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/972))
+
 ## [2026-10-13] - v0.30.0
 
 

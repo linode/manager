@@ -1,3 +1,14 @@
+## [2026-11-16] - v0.93.0
+
+
+### Changed:
+
+- Updated validation schema for creating buckets ([#909](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/909))
+
+### Upcoming Features:
+
+- VPC Custom Route Tables validation schema ([#972](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/972))
+
 ## [2026-10-26] - v0.92.0
 
 
