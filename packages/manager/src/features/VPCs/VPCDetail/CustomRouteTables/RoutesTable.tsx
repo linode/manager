@@ -21,13 +21,14 @@ import { useBreakpoint } from 'src/features/VPCs/hooks/useBreakpoint';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 
-import { CreateRouteDrawer } from './CreateRouteDrawer/CreateRouteDrawer';
 import { DeleteRouteConfirmationDialog } from './DeleteRouteConfirmationDialog';
+import { RouteDrawer } from './RouteDrawer/RouteDrawer';
 import { RoutesTableBody } from './RoutesTableBody';
 import { RoutesTableHead } from './RoutesTableHead';
 import { getFormattedNextHopType } from './utilities';
 
-import type { Filter, NexthopType, Route } from '@linode/api-v4';
+import type { EditableRoute } from './utilities';
+import type { Filter, NexthopType } from '@linode/api-v4';
 
 const ALL_NEXTHOP_TYPES = 'all';
 
@@ -55,9 +56,6 @@ interface Props {
 }
 
 export const RoutesTable = ({ routeTableId, vpcId }: Props) => {
-  const [isCreateRouteDrawerOpen, setIsCreateRouteDrawerOpen] =
-    React.useState(false);
-
   const isSMUp = useBreakpoint('up', 'sm');
 
   const [hidePlatformRoutes, setHidePlatformRoutes] = React.useState(false);
@@ -66,9 +64,15 @@ export const RoutesTable = ({ routeTableId, vpcId }: Props) => {
     NEXTHOP_TYPE_OPTIONS[0]
   );
 
+  const [isCreateRouteDrawerOpen, setIsCreateRouteDrawerOpen] =
+    React.useState(false);
+  const [isEditRouteDrawerOpen, setIsEditRouteDrawerOpen] =
+    React.useState(false);
   const [isDeleteRouteDialogOpen, setIsDeleteRouteDialogOpen] =
     React.useState<boolean>(false);
-  const [selectedRoute, setSelectedRoute] = React.useState<Route | undefined>();
+  const [selectedRoute, setSelectedRoute] = React.useState<
+    EditableRoute | undefined
+  >();
 
   const pagination = usePaginationV2({
     currentRoute: VPC_ROUTING_TABLE_ROUTE,
@@ -143,9 +147,14 @@ export const RoutesTable = ({ routeTableId, vpcId }: Props) => {
     pagination.handlePageChange(1);
   };
 
-  const handleDeleteRoute = (route: Route) => {
+  const handleDeleteRoute = (route: EditableRoute) => {
     setIsDeleteRouteDialogOpen(true);
     setSelectedRoute(route);
+  };
+
+  const handleEditRoute = (route: EditableRoute) => {
+    setSelectedRoute(route);
+    setIsEditRouteDrawerOpen(true);
   };
 
   return (
@@ -216,12 +225,13 @@ export const RoutesTable = ({ routeTableId, vpcId }: Props) => {
             hasNoMatchingRoutes={hasNoMatchingRoutes}
             loading={isRoutesLoading}
             onDeleteRoute={handleDeleteRoute}
+            onEditRoute={handleEditRoute}
             routes={routes?.data ?? []}
           />
         </TableBody>
       </Table>
-      {vpc && routeTableId !== undefined && (
-        <CreateRouteDrawer
+      {vpc && (
+        <RouteDrawer
           onClose={() => setIsCreateRouteDrawerOpen(false)}
           open={isCreateRouteDrawerOpen}
           routes={routes?.data ?? []}
@@ -243,6 +253,18 @@ export const RoutesTable = ({ routeTableId, vpcId }: Props) => {
           pageSize={pagination.pageSize}
           pageSizes={[25, 50, 75, 100]}
           style={{ borderBottom: 0 }}
+        />
+      )}
+      {vpc && selectedRoute && (
+        <RouteDrawer
+          key={selectedRoute.id}
+          mode="edit"
+          onClose={() => setIsEditRouteDrawerOpen(false)}
+          open={isEditRouteDrawerOpen}
+          route={selectedRoute}
+          routes={routes?.data ?? []}
+          routeTableId={routeTableId}
+          vpc={vpc}
         />
       )}
       <DeleteRouteConfirmationDialog

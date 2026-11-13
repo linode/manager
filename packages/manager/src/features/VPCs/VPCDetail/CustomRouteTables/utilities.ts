@@ -1,7 +1,16 @@
 import { capitalize } from '@akamai/compute-ui-core/formatting';
 
 import type { BadgeColor } from '@akamai/cds-components/react';
-import type { NexthopType } from '@linode/api-v4';
+import type { EditableNexthopType, NexthopType, Route } from '@linode/api-v4';
+
+export type EditableRoute = Omit<Route, 'nexthop_type'> & {
+  nexthop_is_managed: false;
+  nexthop_type: EditableNexthopType;
+};
+
+// Unmanaged routes always have an interface or VPN gateway nexthop.
+export const isEditableRoute = (route: Route): route is EditableRoute =>
+  !route.nexthop_is_managed;
 
 export const getFormattedNextHopType = (nexthopType: NexthopType): string => {
   const overrideCapitalization: Record<string, string> = {

@@ -24,6 +24,7 @@ import {
 } from './useRoutesTableColumns';
 import { getFormattedNextHopType, getNexthopBadgeColor } from './utilities';
 
+import type { EditableRoute } from './utilities';
 import type { APIError, Route } from '@linode/api-v4';
 
 interface Props {
@@ -31,7 +32,8 @@ interface Props {
   hasNoCustomRoutes: boolean;
   hasNoMatchingRoutes: boolean;
   loading: boolean;
-  onDeleteRoute: (route: Route) => void;
+  onDeleteRoute: (route: EditableRoute) => void;
+  onEditRoute: (route: EditableRoute) => void;
   routes: Route[];
 }
 
@@ -42,16 +44,17 @@ export const RoutesTableBody = ({
   loading,
   routes,
   onDeleteRoute,
+  onEditRoute,
 }: Props) => {
   const { columnWidths, showDestination, showNexthop, showNexthopType } =
     useRoutesTableColumns();
   const hasTableStripingEnabled = useHasTableStripingEnabled();
 
-  const handleEditRoute = (_route: Route) => {
-    // Handle edit route
+  const handleEditRoute = (route: EditableRoute) => {
+    onEditRoute(route);
   };
 
-  const handleDeleteRoute = (route: Route) => {
+  const handleDeleteRoute = (route: EditableRoute) => {
     onDeleteRoute(route);
   };
 

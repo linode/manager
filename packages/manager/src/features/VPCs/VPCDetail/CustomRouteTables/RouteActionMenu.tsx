@@ -11,11 +11,14 @@ import React from 'react';
 import { Box } from 'src/features/VPCs/components/Box/Box';
 import { useBreakpoint } from 'src/features/VPCs/hooks/useBreakpoint';
 
+import { isEditableRoute } from './utilities';
+
+import type { EditableRoute } from './utilities';
 import type { Route } from '@linode/api-v4';
 
 interface Props {
-  handleDeleteRoute: (route: Route) => void;
-  handleEditRoute: (route: Route) => void;
+  handleDeleteRoute: (route: EditableRoute) => void;
+  handleEditRoute: (route: EditableRoute) => void;
   route: Route;
 }
 
@@ -37,6 +40,19 @@ export const RouteActionMenu = ({
 }: Props) => {
   const isSMUp = useBreakpoint('up', 'sm');
 
+  if (!isEditableRoute(route)) {
+    return (
+      <Tooltip
+        tooltipPlacement="left"
+        tooltipText={
+          "This route is managed by the platform and can't be edited or deleted."
+        }
+      >
+        <Icon disabled icon="lock" size="s" />
+      </Tooltip>
+    );
+  }
+
   const actions: Action[] = [
     {
       icon: 'edit',
@@ -49,19 +65,6 @@ export const RouteActionMenu = ({
       title: 'Delete Route',
     },
   ];
-
-  if (route.nexthop_is_managed) {
-    return (
-      <Tooltip
-        tooltipPlacement="left"
-        tooltipText={
-          "This route is managed by the platform and can't be edited or deleted."
-        }
-      >
-        <Icon disabled icon="lock" size="s" />
-      </Tooltip>
-    );
-  }
 
   if (isSMUp) {
     return (

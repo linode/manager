@@ -6,7 +6,9 @@ import { platformRouteFactory, routeFactory, vpcFactory } from 'src/factories';
 import { http, HttpResponse, server } from 'src/mocks/testServer';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
-import { CreateRouteDrawer } from './CreateRouteDrawer';
+import { RouteDrawer } from './RouteDrawer';
+
+import type { EditableRoute } from '../utilities';
 
 const mocks = vi.hoisted(() => ({
   error: null as null | { reason: string }[],
@@ -28,6 +30,12 @@ vi.mock('@linode/queries', async () => ({
     isLoading: false,
   }),
   useCreateRouteMutation: () => ({
+    error: mocks.error,
+    isPending: false,
+    mutateAsync: mocks.mutate,
+    reset: mocks.reset,
+  }),
+  useUpdateRouteMutation: () => ({
     error: mocks.error,
     isPending: false,
     mutateAsync: mocks.mutate,
@@ -110,7 +118,7 @@ const errors = () =>
 
 const submitButton = () => getHost('data-testid="create-route-drawer-button"');
 
-describe('CreateRouteDrawer', () => {
+describe('RouteDrawer', () => {
   beforeEach(() => {
     server.use(
       http.get('*/networking/routetables/5/routes', () =>
@@ -131,7 +139,7 @@ describe('CreateRouteDrawer', () => {
   });
 
   it('starts with disabled nexthop and submit', () => {
-    renderWithTheme(<CreateRouteDrawer {...props} />);
+    renderWithTheme(<RouteDrawer {...props} />);
 
     expect(getHost('data-qa-route-nexthop').disabled).toBe(true);
     expect(submitButton().disabled).toBe(true);
@@ -145,20 +153,20 @@ describe('CreateRouteDrawer', () => {
   });
 
   it('validates required fields', async () => {
-    renderWithTheme(<CreateRouteDrawer {...props} />);
+    renderWithTheme(<RouteDrawer {...props} />);
 
     await typeInto('data-qa-route-label', 'rt-web-01');
     await submit();
 
     await waitFor(() => {
       expect(errors()).toContain('Destination is required.');
-      expect(errors()).toContain('Nexthop type is required.');
     });
+    expect(errors()).toContain('Nexthop type is required.');
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
 
   it('clears the nexthop type error when a type is selected after clearing', async () => {
-    renderWithTheme(<CreateRouteDrawer {...props} />);
+    renderWithTheme(<RouteDrawer {...props} />);
 
     await selectItem('data-qa-route-nexthop-type', 'Blackhole');
     await dispatch(getHost('data-qa-route-nexthop-type'), 'change');
@@ -176,7 +184,7 @@ describe('CreateRouteDrawer', () => {
   });
 
   it('rejects destinations inside the VPC prefix', async () => {
-    renderWithTheme(<CreateRouteDrawer {...props} />);
+    renderWithTheme(<RouteDrawer {...props} />);
 
     await typeInto('data-qa-route-destination', '10.0.1.0/24');
 
@@ -188,7 +196,7 @@ describe('CreateRouteDrawer', () => {
   });
 
   it('blocks an interface that already has 10 routes', async () => {
-    renderWithTheme(<CreateRouteDrawer {...props} />);
+    renderWithTheme(<RouteDrawer {...props} />);
 
     await fillForm('Linode Interface');
     await selectItem('data-qa-route-nexthop', 'linode-web-01 (10.0.0.2)');
@@ -202,12 +210,54 @@ describe('CreateRouteDrawer', () => {
     await waitFor(() => expect(submitButton().disabled).toBe(false));
   });
 
+  it('does not block editing a route that already uses a full interface', async () => {
+    const route: EditableRoute = {
+      ...routeFactory.build({ nexthop: 100, nexthop_type: 'interface_id' }),
+      nexthop_is_managed: false,
+      nexthop_type: 'interface_id',
+    };
+    renderWithTheme(<RouteDrawer {...props} mode="edit" route={route} />);
+
+    await waitFor(() =>
+      expect(getHost('data-qa-route-nexthop').disabled).toBe(false)
+    );
+    expect(
+      errors().some((error) => error.includes('Next-hop limit reached'))
+    ).toBe(false);
+
+    await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+    await waitFor(() => expect(submitButton().disabled).toBe(false));
+  });
+
+  it('sends an empty description when clearing it in edit mode', async () => {
+    const route: EditableRoute = {
+      ...routeFactory.build({
+        description: 'old description',
+        nexthop: 100,
+        nexthop_type: 'interface_id',
+      }),
+      nexthop_is_managed: false,
+      nexthop_type: 'interface_id',
+    };
+    renderWithTheme(<RouteDrawer {...props} mode="edit" route={route} />);
+
+    await typeInto('data-qa-route-description', '');
+    await waitFor(() => expect(submitButton().disabled).toBe(false));
+    await submit();
+
+    await waitFor(() =>
+      expect(mocks.mutate).toHaveBeenCalledWith(
+        expect.objectContaining({ description: '' })
+      )
+    );
+  });
+
   it('creates an interface route, shows a success toast, and resets and closes the drawer', async () => {
     const Drawer = () => {
       const [open, setOpen] = React.useState(true);
 
       return (
-        <CreateRouteDrawer
+        <RouteDrawer
           {...props}
           onClose={() => {
             onClose();
@@ -248,7 +298,7 @@ describe('CreateRouteDrawer', () => {
     ['Blackhole', 'blackhole'],
     ['Internet Gateway', 'internet_gateway'],
   ])('creates a %s route without nexthop', async (label, type) => {
-    renderWithTheme(<CreateRouteDrawer {...props} />);
+    renderWithTheme(<RouteDrawer {...props} />);
 
     await fillForm(label);
     expect(getHost('data-qa-route-nexthop').disabled).toBe(true);

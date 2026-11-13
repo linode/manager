@@ -4,9 +4,13 @@ import { Controller, useFormContext, useWatch } from 'react-hook-form';
 
 import { getFormattedNextHopType } from '../utilities';
 import { RouteFormField } from './RouteFormField';
-import { isTargetedType, NEXTHOP_TYPE_OPTIONS } from './utilities';
+import {
+  EDIT_NEXTHOP_TYPE_OPTIONS,
+  isTargetedType,
+  NEXTHOP_TYPE_OPTIONS,
+} from './utilities';
 
-import type { CreateRouteFormValues } from './CreateRouteDrawer';
+import type { CreateRouteFormValues } from './types';
 import type { CreatableNexthopType } from '@linode/api-v4';
 
 export interface NexthopTypeOption {
@@ -20,6 +24,7 @@ export interface NexthopOption {
 }
 
 interface Props {
+  isEdit: boolean;
   isNexthopLoading: boolean;
   /**
    * An error for the selected Nexthop that doesn't come from the form schema,
@@ -34,7 +39,10 @@ interface Props {
  * for types that need a target and resets any previous Nexthop.
  */
 export const NexthopFields = (props: Props) => {
-  const { nexthopOptions, isNexthopLoading, nexthopError } = props;
+  const { isEdit, nexthopOptions, isNexthopLoading, nexthopError } = props;
+  const nexthopTypeOptions = isEdit
+    ? EDIT_NEXTHOP_TYPE_OPTIONS
+    : NEXTHOP_TYPE_OPTIONS;
 
   const { clearErrors, control, setValue } =
     useFormContext<CreateRouteFormValues>();
@@ -60,7 +68,7 @@ export const NexthopFields = (props: Props) => {
                 data-qa-route-nexthop-type
                 error={Boolean(error)}
                 id="route-nexthop-type"
-                items={NEXTHOP_TYPE_OPTIONS}
+                items={nexthopTypeOptions}
                 onBlur={() => field.onBlur()}
                 onChange={(e) => {
                   field.onChange(e.detail?.value ?? null);
@@ -70,7 +78,7 @@ export const NexthopFields = (props: Props) => {
                 }}
                 placeholder="Select a Nexthop Type"
                 selected={
-                  NEXTHOP_TYPE_OPTIONS.find(
+                  nexthopTypeOptions.find(
                     (option) => option.value === field.value
                   ) ?? null
                 }

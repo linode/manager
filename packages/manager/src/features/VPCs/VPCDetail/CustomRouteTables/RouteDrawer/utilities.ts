@@ -5,8 +5,8 @@ import {
 
 import { getFormattedNextHopType } from '../utilities';
 
-import type { CreateRouteFormValues } from './CreateRouteDrawer';
 import type { NexthopOption } from './NexthopFields';
+import type { CreateRouteFormValues } from './types';
 import type {
   CreatableNexthopType,
   CreateRoutePayload,
@@ -19,6 +19,13 @@ import type {
 // TODO: Enable vpn_gateway_id when the VPN Gateway service is available.
 export const NEXTHOP_TYPE_OPTIONS = CREATABLE_NEXTHOP_TYPES.filter(
   (type) => type !== 'vpn_gateway_id'
+).map((value) => ({
+  label: getFormattedNextHopType(value),
+  value,
+}));
+
+export const EDIT_NEXTHOP_TYPE_OPTIONS = (
+  ['interface_id', 'vpn_gateway_id'] satisfies CreatableNexthopType[]
 ).map((value) => ({
   label: getFormattedNextHopType(value),
   value,

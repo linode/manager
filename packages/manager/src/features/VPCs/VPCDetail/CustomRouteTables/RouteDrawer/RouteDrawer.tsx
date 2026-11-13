@@ -1,17 +1,18 @@
 import { toast } from '@akamai/cds-components/notification-toast';
-import { Button, TextArea, TextField } from '@akamai/cds-components/react';
+import { Button } from '@akamai/cds-components/react';
 import { Spacing } from '@akamai/cds-tokens';
 import { yupResolver } from '@hookform/resolvers/yup';
 import {
   useAllLinodesQuery,
   useAllRoutesQuery,
   useCreateRouteMutation,
+  useUpdateRouteMutation,
   useVPCIPsQuery,
 } from '@linode/queries';
 import { getCreateRouteFormSchema } from '@linode/validation';
 import * as React from 'react';
 import type { Resolver } from 'react-hook-form';
-import { Controller, FormProvider, useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 
 import {
   Drawer,
@@ -19,7 +20,7 @@ import {
 } from 'src/features/VPCs/components/Drawer';
 
 import { NexthopFields } from './NexthopFields';
-import { RouteFormField } from './RouteFormField';
+import { RouteFormFields } from './RouteFormFields';
 import {
   getCreateRoutePayload,
   getInterfaceOptions,
@@ -27,7 +28,9 @@ import {
   getVPCLocalPrefixes,
 } from './utilities';
 
-import type { CreatableNexthopType, Route, VPC } from '@linode/api-v4';
+import type { EditableRoute } from '../utilities';
+import type { CreateRouteFormValues } from './types';
+import type { Route, VPC } from '@linode/api-v4';
 
 /**
  * Max custom routes that may target a single Linode interface.
@@ -35,32 +38,22 @@ import type { CreatableNexthopType, Route, VPC } from '@linode/api-v4';
 const MAX_ROUTES_PER_NEXTHOP = 10;
 const NEXTHOP_QUOTA_ERROR = `Next-hop limit reached for this interface (max ${MAX_ROUTES_PER_NEXTHOP} routes per interface).`;
 
-export interface CreateRouteFormValues {
-  description: string;
-  destination: string;
-  label: string;
-  nexthop: null | number;
-  nexthop_type: CreatableNexthopType | null;
-}
-
-interface Props {
+type Props = {
   onClose: () => void;
   open: boolean;
   routes: Route[];
   routeTableId: number;
   vpc: VPC;
-}
+} & (
+  | { mode: 'edit'; route: EditableRoute }
+  | { mode?: 'create'; route?: never }
+);
 
-const initialValues: CreateRouteFormValues = {
-  description: '',
-  destination: '',
-  label: '',
-  nexthop: null,
-  nexthop_type: null,
-};
+export const RouteDrawer = (props: Props) => {
+  const { onClose, open, vpc, routes, routeTableId, route, mode } = props;
 
-export const CreateRouteDrawer = (props: Props) => {
-  const { onClose, open, vpc, routes, routeTableId } = props;
+  const isEdit = mode === 'edit';
+  const title = isEdit ? 'Edit Route' : 'Add route';
 
   const { data: vpcIPs, isLoading: isInterfacesLoading } = useVPCIPsQuery(
     vpc.id,
@@ -100,11 +93,41 @@ export const CreateRouteDrawer = (props: Props) => {
     isPending,
     mutateAsync: createRoute,
     reset: resetRequest,
-  } = useCreateRouteMutation(routeTableId ?? -1);
+  } = useCreateRouteMutation(routeTableId);
+
+  const {
+    isPending: isUpdatePending,
+    mutateAsync: updateRoute,
+    reset: resetUpdateRequest,
+  } = useUpdateRouteMutation(routeTableId, route?.id ?? -1);
+
+  const mutateFn = isEdit ? updateRoute : createRoute;
+  const resetFn = isEdit ? resetUpdateRequest : resetRequest;
+  const isMutating = isEdit ? isUpdatePending : isPending;
 
   const schema = React.useMemo(
     () => getCreateRouteFormSchema({ localPrefixes }),
     [localPrefixes]
+  );
+
+  const initialValues = React.useMemo<CreateRouteFormValues>(
+    () =>
+      isEdit
+        ? {
+            description: route.description,
+            destination: route.destination,
+            label: route.label,
+            nexthop: route.nexthop,
+            nexthop_type: route.nexthop_type,
+          }
+        : {
+            description: '',
+            destination: '',
+            label: '',
+            nexthop: null,
+            nexthop_type: null,
+          },
+    [isEdit, route]
   );
 
   const form = useForm<CreateRouteFormValues>({
@@ -114,7 +137,6 @@ export const CreateRouteDrawer = (props: Props) => {
   });
 
   const {
-    control,
     formState: { isDirty, isSubmitting },
     handleSubmit,
     reset: resetForm,
@@ -122,8 +144,16 @@ export const CreateRouteDrawer = (props: Props) => {
   } = form;
 
   const [nexthopType, nexthop] = watch(['nexthop_type', 'nexthop']);
+  // Keeping the route's current Nexthop doesn't add a route to that interface,
+  // so it shouldn't count against the quota. Compare against initialValues
+  // (the form's starting state) rather than `route`, so the check follows the
+  // form's own values and stays correct in create mode.
+  const isNexthopUnchanged =
+    nexthopType === initialValues.nexthop_type &&
+    nexthop === initialValues.nexthop;
   // TODO: UIE-13588 - Include VPN Gateways in quota validation.
-  const shouldValidateQuota = open && nexthopType === 'interface_id';
+  const shouldValidateQuota =
+    open && nexthopType === 'interface_id' && !isNexthopUnchanged;
   // TODO: UIE-13606 - Use the API results count once filtering by Nexthop ID is supported.
   const {
     data: quotaRoutes,
@@ -146,7 +176,7 @@ export const CreateRouteDrawer = (props: Props) => {
 
   // TODO: UIE-13588 - Extend quota validation to VPN Gateways when supported in the UI.
   const isNexthopAtQuota =
-    nexthopType === 'interface_id' &&
+    shouldValidateQuota &&
     nexthop !== null &&
     getRouteCount(quotaRoutes ?? [], nexthopType, nexthop) >=
       MAX_ROUTES_PER_NEXTHOP;
@@ -156,7 +186,7 @@ export const CreateRouteDrawer = (props: Props) => {
       return;
     }
     resetForm(initialValues);
-    resetRequest();
+    resetFn();
     onClose();
   };
 
@@ -167,14 +197,21 @@ export const CreateRouteDrawer = (props: Props) => {
       isNexthopAtQuota ||
       isQuotaUnavailable ||
       isNexthopLoading ||
-      isPending
+      isMutating
     ) {
       return;
     }
     try {
-      await createRoute(getCreateRoutePayload({ ...rest, nexthop_type }));
+      const payload = getCreateRoutePayload({ ...rest, nexthop_type });
+      // The update API only changes fields that are sent,
+      // so an empty description must be sent to clear it.
+      await mutateFn(
+        isEdit ? { ...payload, description: rest.description } : payload
+      );
       toast.open({
-        text: 'Route added successfully.',
+        text: isEdit
+          ? 'Route updated successfully.'
+          : 'Route added successfully.',
         type: 'success',
       });
       handleClose();
@@ -185,12 +222,12 @@ export const CreateRouteDrawer = (props: Props) => {
 
   return (
     <Drawer
-      aria-label="Add route"
-      data-testid="create-route-drawer"
+      aria-label={title}
+      data-testid={`${isEdit ? 'edit' : 'create'}-route-drawer`}
       onClose={handleClose}
       open={open}
     >
-      <div slot="header">Add route</div>
+      <div slot="header">{title}</div>
       <FormProvider {...form}>
         <form noValidate onSubmit={handleSubmit(onSubmit)} slot="body">
           <div
@@ -200,73 +237,9 @@ export const CreateRouteDrawer = (props: Props) => {
               gap: Spacing.S16,
             }}
           >
-            <Controller
-              control={control}
-              name="label"
-              render={({ field, fieldState }) => (
-                <RouteFormField
-                  annotation="1–64 characters. Letters, numbers, and hyphens only. No consecutive dashes."
-                  error={fieldState.error?.message}
-                  id="route-label"
-                  label="Label"
-                >
-                  <TextField
-                    data-qa-route-label
-                    error={Boolean(fieldState.error)}
-                    id="route-label"
-                    onBlurred={() => field.onBlur()}
-                    onChange={(e) => field.onChange(String(e.detail ?? ''))}
-                    placeholder="e.g. rt-web-01"
-                    value={field.value}
-                  />
-                </RouteFormField>
-              )}
-            />
-            <Controller
-              control={control}
-              name="description"
-              render={({ field, fieldState }) => (
-                <RouteFormField
-                  annotation="Optional"
-                  error={fieldState.error?.message}
-                  id="route-description"
-                  label="Description"
-                >
-                  <TextArea
-                    data-qa-route-description
-                    error={Boolean(fieldState.error)}
-                    id="route-description"
-                    onBlurred={() => field.onBlur()}
-                    onChange={(e) => field.onChange(String(e.detail ?? ''))}
-                    rows={3}
-                    value={field.value}
-                  />
-                </RouteFormField>
-              )}
-            />
-            <Controller
-              control={control}
-              name="destination"
-              render={({ field, fieldState }) => (
-                <RouteFormField
-                  annotation="Enter an IPv4 or IPv6 CIDR block"
-                  error={fieldState.error?.message}
-                  id="route-destination"
-                  label="Destination CIDR"
-                >
-                  <TextField
-                    data-qa-route-destination
-                    error={Boolean(fieldState.error)}
-                    id="route-destination"
-                    onBlurred={() => field.onBlur()}
-                    onChange={(e) => field.onChange(String(e.detail ?? ''))}
-                    placeholder="e.g. 10.2.0.0/24 or 2001:db8::/32"
-                    value={field.value}
-                  />
-                </RouteFormField>
-              )}
-            />
+            <RouteFormFields />
             <NexthopFields
+              isEdit={isEdit}
               isNexthopLoading={isNexthopLoading}
               nexthopError={isNexthopAtQuota ? NEXTHOP_QUOTA_ERROR : undefined}
               nexthopOptions={nexthopOptions}
@@ -282,11 +255,11 @@ export const CreateRouteDrawer = (props: Props) => {
               <Button
                 data-testid="create-route-drawer-button"
                 disabled={!isDirty || isNexthopAtQuota || isQuotaUnavailable}
-                processing={isPending || isSubmitting}
+                processing={isMutating || isSubmitting}
                 type="submit"
                 variant="primary"
               >
-                Add route
+                {isEdit ? 'Save' : 'Add route'}
               </Button>
             </DrawerInlineActions>
           </div>

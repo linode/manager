@@ -15,6 +15,11 @@ export type NexthopType =
 
 export type CreatableNexthopType = Exclude<NexthopType, 'local'>;
 
+export type EditableNexthopType = Exclude<
+  CreatableNexthopType,
+  'blackhole' | 'internet_gateway'
+>;
+
 export interface SubnetEntityEnvelope {
   id: number;
   label: string;

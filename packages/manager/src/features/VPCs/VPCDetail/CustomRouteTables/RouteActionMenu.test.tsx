@@ -41,12 +41,29 @@ describe('RouteActionMenu', () => {
     expect(screen.queryByTestId('route-action-menu')).not.toBeInTheDocument();
   });
 
+  it('shows a lock for managed routes even with an interface nexthop', () => {
+    renderMenu(routeFactory.build({ nexthop_is_managed: true }));
+
+    expect(screen.queryByTestId('route-action-menu')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Edit Route')).not.toBeInTheDocument();
+  });
+
+  it('allows actions for an unmanaged VPN Gateway route', () => {
+    const route = routeFactory.build({ nexthop_type: 'vpn_gateway_id' });
+    renderMenu(route);
+
+    fireEvent.click(screen.getByLabelText('Edit Route'));
+    fireEvent.click(screen.getByLabelText('Delete Route'));
+    expect(handleEditRoute).toHaveBeenCalledWith(route);
+    expect(handleDeleteRoute).toHaveBeenCalledWith(route);
+  });
+
   it('renders edit and delete buttons on larger screens', () => {
     renderMenu();
 
     expect(screen.getByLabelText('Edit Route')).toBeInTheDocument();
     expect(screen.getByLabelText('Delete Route')).toBeInTheDocument();
-    expect(screen.queryByTestId('route-action-menu')).toBeInTheDocument();
+    expect(screen.getByTestId('route-action-menu')).toBeInTheDocument();
   });
 
   it('calls the handlers with the route when buttons are clicked', () => {
