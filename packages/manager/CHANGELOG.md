@@ -54,6 +54,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - VPC Custom Route Tables scaffolding ([#972](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/972))
 - New legend disabling style for cloudpulse graphs, Model label mapping in legend rows ([#994](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/994))
 
+### Tech Stories:
+
+- Upgrade @akamai/compute-ui-core from 1.2.0 to 1.3.0 ([#1021](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/1021))
+
 ## [2026-10-27] - v2.3.1
 
 
