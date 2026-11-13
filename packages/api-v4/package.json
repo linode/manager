@@ -42,7 +42,7 @@
     "typecheck": "tsc --noEmit true --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@akamai/compute-ui-core": "^1.2.0",
+    "@akamai/compute-ui-core": "^1.3.0",
     "@linode/validation": "workspace:*",
     "axios": "^1.20.0",
     "ipaddr.js": "^2.0.0",
