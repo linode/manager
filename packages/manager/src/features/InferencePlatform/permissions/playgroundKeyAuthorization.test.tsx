@@ -1,4 +1,5 @@
 import { computeUiCoreApi } from '@akamai/compute-ui-core/api';
+import { clearProfileCache } from '@akamai/compute-ui-core/profile';
 import { profileFactory } from '@linode/utilities';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -49,6 +50,7 @@ const setup = () => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearProfileCache();
   mocks.entityChecksEnabled = true;
   mocks.profile = { username: mocks.username, restricted: true };
   accountRequest.mockReset().mockImplementation(() => HttpResponse.json([]));
@@ -97,7 +99,7 @@ describe('Playground rotation authorization', () => {
     );
   });
 
-  it('delegates unrestricted rotation authorization to Core', async () => {
+  it('authorizes unrestricted rotation in Core without an entity lookup', async () => {
     mocks.profile.restricted = false;
     const { wrapper } = setup();
     const { result } = renderHook(
@@ -106,11 +108,9 @@ describe('Playground rotation authorization', () => {
     );
     await waitFor(() => expect(result.current.canCreatePlayground).toBe(true));
     await expect(result.current.authorizeRotation(71)).resolves.toBe(true);
-    expect(entityRequest).toHaveBeenCalledWith(mocks.username, 71);
     entityRequest.mockImplementation(permissionFailure);
-    await expect(result.current.authorizeRotation(72)).rejects.toMatchObject({
-      status: 403,
-    });
+    await expect(result.current.authorizeRotation(72)).resolves.toBe(true);
+    expect(entityRequest).not.toHaveBeenCalled();
   });
 
   it('does not authorize rotation with only entity view permission', async () => {

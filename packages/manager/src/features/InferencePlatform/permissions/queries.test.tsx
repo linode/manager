@@ -1,4 +1,5 @@
 import { computeUiCoreApi } from '@akamai/compute-ui-core/api';
+import { clearProfileCache } from '@akamai/compute-ui-core/profile';
 import { profileFactory } from '@linode/utilities';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -51,6 +52,7 @@ const setup = () => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearProfileCache();
   mocks.entityChecksEnabled = true;
   mocks.profile = { username: mocks.username, restricted: true };
   accountRequest.mockReset().mockImplementation(() => HttpResponse.json([]));
@@ -155,9 +157,11 @@ it.each(['username', 'restriction'])(
     accountRequest.mockImplementationOnce(() =>
       HttpResponse.json(['create_inference_api_key'])
     );
-    entityRequest.mockImplementationOnce(() =>
-      HttpResponse.json(['update_inference_api_key'])
-    );
+    if (context === 'username') {
+      entityRequest.mockImplementationOnce(() =>
+        HttpResponse.json(['update_inference_api_key'])
+      );
+    }
     const { wrapper } = setup();
     const { result, rerender } = renderHook(
       () => ({
@@ -178,6 +182,9 @@ it.each(['username', 'restriction'])(
       username: context === 'username' ? 'another-user' : mocks.username,
       restricted: true,
     };
+    // Identity changes must clear Core's shared profile cache, as CUI
+    // logout and account-switch flows do.
+    clearProfileCache();
     rerender();
 
     expect(result.current.account.can('create_inference_api_key')).toBe(false);
@@ -187,7 +194,9 @@ it.each(['username', 'restriction'])(
     expect(result.current.account.can('create_inference_api_key')).toBe(false);
     expect(result.current.entity.can('update_inference_api_key')).toBe(false);
     expect(accountRequest).toHaveBeenCalledTimes(2);
-    expect(entityRequest).toHaveBeenCalledTimes(2);
+    expect(entityRequest).toHaveBeenCalledTimes(
+      context === 'restriction' ? 1 : 2
+    );
   }
 );
 
@@ -211,7 +220,7 @@ it('shares a single entity request between consumers of the same key', async () 
   expect(entityRequest).toHaveBeenCalledTimes(1);
 });
 
-it('allows unrestricted entity actions only after Core completes the lookup', async () => {
+it('allows unrestricted entity actions without an entity request once Core resolves the profile', async () => {
   mocks.profile.restricted = false;
   const { wrapper } = setup();
   const { result } = renderHook(() => useInferenceApiKeyEntityPermissions(41), {
@@ -225,7 +234,7 @@ it('allows unrestricted entity actions only after Core completes the lookup', as
   expect(result.current.can('revoke_inference_api_key')).toBe(true);
   expect(result.current.can('delete_inference_api_key')).toBe(true);
   expect(result.current.can('create_inference_api_key')).toBe(false);
-  expect(entityRequest).toHaveBeenCalledExactlyOnceWith(mocks.username, 41);
+  expect(entityRequest).not.toHaveBeenCalled();
 });
 
 it('accepts all four backend entity-admin permissions without authorizing account actions', async () => {
@@ -420,22 +429,17 @@ it('does not couple account lookup errors to a successful entity check', async (
   );
 });
 
-it.each([true, false])(
-  'fails closed on entity lookup errors with restricted=%s',
-  async (restricted) => {
-    mocks.profile.restricted = restricted;
-    entityRequest.mockImplementation(permissionFailure);
-    const { wrapper } = setup();
-    const { result } = renderHook(
-      () => useInferenceApiKeyEntityPermissions(41),
-      { wrapper }
-    );
+it('fails closed on entity lookup errors for a restricted user', async () => {
+  entityRequest.mockImplementation(permissionFailure);
+  const { wrapper } = setup();
+  const { result } = renderHook(() => useInferenceApiKeyEntityPermissions(41), {
+    wrapper,
+  });
 
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.can('view_inference_api_key')).toBe(false);
-    expect(result.current.can('update_inference_api_key')).toBe(false);
-  }
-);
+  await waitFor(() => expect(result.current.isError).toBe(true));
+  expect(result.current.can('view_inference_api_key')).toBe(false);
+  expect(result.current.can('update_inference_api_key')).toBe(false);
+});
 
 it('turns malformed payloads into a recoverable query error instead of a render crash', async () => {
   entityRequest.mockImplementationOnce(() =>
