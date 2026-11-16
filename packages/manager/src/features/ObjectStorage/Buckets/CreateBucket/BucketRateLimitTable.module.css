@@ -25,11 +25,5 @@
 
 .limitChoice {
   --token-global-spacing-s20: 16px;
-  --token-component-radio-button-active-read-only-border: var(
-    --token-component-radio-button-active-default-border
-  );
-  --token-component-radio-button-inactive-read-only-border: var(
-    --token-component-radio-button-inactive-default-border
-  );
   margin: 0;
 }
