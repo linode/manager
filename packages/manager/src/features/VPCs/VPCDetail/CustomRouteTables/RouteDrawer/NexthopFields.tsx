@@ -32,6 +32,7 @@ interface Props {
    */
   nexthopError?: string;
   nexthopOptions: NexthopOption[];
+  nexthopTypeError?: string;
 }
 
 /**
@@ -39,7 +40,13 @@ interface Props {
  * for types that need a target and resets any previous Nexthop.
  */
 export const NexthopFields = (props: Props) => {
-  const { isEdit, nexthopOptions, isNexthopLoading, nexthopError } = props;
+  const {
+    isEdit,
+    nexthopOptions,
+    isNexthopLoading,
+    nexthopError,
+    nexthopTypeError,
+  } = props;
   const nexthopTypeOptions = isEdit
     ? EDIT_NEXTHOP_TYPE_OPTIONS
     : NEXTHOP_TYPE_OPTIONS;
@@ -49,13 +56,23 @@ export const NexthopFields = (props: Props) => {
 
   const nexthopType = useWatch({ control, name: 'nexthop_type' });
 
+  const noNexthopOptionsMessage =
+    nexthopType === 'vpn_gateway_id'
+      ? 'No VPN Gateways available.'
+      : 'No active Linode interfaces in this VPC.';
+  // The select is disabled without options, so explain why instead of showing a "required" error.
+  const hasNoNexthopOptions =
+    isTargetedType(nexthopType) &&
+    !isNexthopLoading &&
+    nexthopOptions.length === 0;
+
   return (
     <>
       <Controller
         control={control}
         name="nexthop_type"
         render={({ field, fieldState }) => {
-          const error = fieldState.error?.message;
+          const error = nexthopTypeError ?? fieldState.error?.message;
           return (
             <RouteFormField
               annotation="Choose how traffic is forwarded to the destination."
@@ -72,9 +89,8 @@ export const NexthopFields = (props: Props) => {
                 onBlur={() => field.onBlur()}
                 onChange={(e) => {
                   field.onChange(e.detail?.value ?? null);
-                  setValue('nexthop', null);
-                  clearErrors('nexthop');
-                  clearErrors('nexthop_type');
+                  setValue('nexthop', null, { shouldDirty: true });
+                  clearErrors(['nexthop', 'nexthop_type']);
                 }}
                 placeholder="Select a Nexthop Type"
                 selected={
@@ -91,24 +107,40 @@ export const NexthopFields = (props: Props) => {
       <Controller
         control={control}
         name="nexthop"
-        render={({ field, fieldState }) => {
-          const error = fieldState.error?.message ?? nexthopError;
+        render={({ field, fieldState, formState }) => {
+          const error =
+            isTargetedType(nexthopType) && !hasNoNexthopOptions
+              ? (nexthopError ??
+                (fieldState.isTouched || formState.isSubmitted
+                  ? fieldState.error?.message
+                  : undefined))
+              : undefined;
           return (
-            <RouteFormField error={error} id="route-nexthop" label="Nexthop">
+            <RouteFormField
+              annotation={
+                hasNoNexthopOptions ? noNexthopOptionsMessage : undefined
+              }
+              error={error}
+              id="route-nexthop"
+              label="Nexthop"
+            >
               <Select
                 data-qa-route-nexthop
-                disabled={!isTargetedType(nexthopType)}
+                disabled={
+                  !isTargetedType(nexthopType) ||
+                  isNexthopLoading ||
+                  nexthopOptions.length === 0
+                }
                 error={Boolean(error)}
                 id="route-nexthop"
                 isLoading={isNexthopLoading}
                 items={nexthopOptions}
-                noItemsLabel={
-                  nexthopType === 'vpn_gateway_id'
-                    ? 'No VPN Gateways available.'
-                    : 'No active Linode interfaces in this VPC.'
-                }
+                noItemsLabel={noNexthopOptionsMessage}
                 onBlur={() => field.onBlur()}
-                onChange={(e) => field.onChange(e.detail?.value ?? null)}
+                onChange={(e) => {
+                  field.onChange(e.detail?.value ?? null);
+                  clearErrors('nexthop');
+                }}
                 placeholder={
                   nexthopType && !isTargetedType(nexthopType)
                     ? `Not applicable for ${getFormattedNextHopType(nexthopType)} routes`

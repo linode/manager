@@ -6,10 +6,14 @@ import { RouteFormField } from './RouteFormField';
 
 import type { CreateRouteFormValues } from './types';
 
+type Props = {
+  destinationError?: string;
+};
+
 /**
  * Label, description, and destination fields of the route form.
  */
-export const RouteFormFields = () => {
+export const RouteFormFields = ({ destinationError }: Props) => {
   const { control } = useFormContext<CreateRouteFormValues>();
 
   return (
@@ -61,24 +65,28 @@ export const RouteFormFields = () => {
       <Controller
         control={control}
         name="destination"
-        render={({ field, fieldState }) => (
-          <RouteFormField
-            annotation="Enter an IPv4 or IPv6 CIDR block"
-            error={fieldState.error?.message}
-            id="route-destination"
-            label="Destination CIDR"
-          >
-            <TextField
-              data-qa-route-destination
-              error={Boolean(fieldState.error)}
+        render={({ field, fieldState }) => {
+          const error = fieldState.error?.message ?? destinationError;
+
+          return (
+            <RouteFormField
+              annotation="Enter an IPv4 or IPv6 CIDR block"
+              error={error}
               id="route-destination"
-              onBlurred={() => field.onBlur()}
-              onChange={(e) => field.onChange(String(e.detail ?? ''))}
-              placeholder="e.g. 10.2.0.0/24 or 2001:db8::/32"
-              value={field.value}
-            />
-          </RouteFormField>
-        )}
+              label="Destination CIDR"
+            >
+              <TextField
+                data-qa-route-destination
+                error={Boolean(error)}
+                id="route-destination"
+                onBlurred={() => field.onBlur()}
+                onChange={(e) => field.onChange(String(e.detail ?? ''))}
+                placeholder="e.g. 10.2.0.0/24 or 2001:db8::/32"
+                value={field.value}
+              />
+            </RouteFormField>
+          );
+        }}
       />
     </>
   );

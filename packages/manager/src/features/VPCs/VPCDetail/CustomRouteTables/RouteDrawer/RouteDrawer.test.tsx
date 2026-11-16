@@ -1,8 +1,17 @@
 import { toast } from '@akamai/cds-components/notification-toast';
+import { getRoutes, getVPC } from '@linode/api-v4';
+import { useGetRoutesQuery } from '@linode/queries';
 import { act, fireEvent, waitFor } from '@testing-library/react';
 import * as React from 'react';
 
 import { platformRouteFactory, routeFactory, vpcFactory } from 'src/factories';
+import {
+  ECMP_DIFFERENT_NEXTHOP_TYPES,
+  ECMP_UNSUPPORTED_EXISTING_TYPE,
+  ECMP_UNSUPPORTED_INTERFACE,
+  OVERLAP_WARNING_PRECEDENCE,
+} from 'src/features/VPCs/constants';
+import { makeResourcePage } from 'src/mocks/serverHandlers';
 import { http, HttpResponse, server } from 'src/mocks/testServer';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
@@ -12,8 +21,15 @@ import type { EditableRoute } from '../utilities';
 
 const mocks = vi.hoisted(() => ({
   error: null as null | { reason: string }[],
+  isInterfacesLoading: false,
   mutate: vi.fn(),
   reset: vi.fn(),
+  useCreateRouteMutation: vi.fn(),
+  vpcIPs: [
+    { active: true, address: '10.0.0.2', interface_id: 100, linode_id: 1 },
+    { active: true, address: '10.0.0.3', interface_id: 200, linode_id: 2 },
+    { active: false, address: '10.0.0.4', interface_id: 300, linode_id: 2 },
+  ],
 }));
 
 vi.mock('@akamai/cds-components/notification-toast', () => ({
@@ -29,12 +45,7 @@ vi.mock('@linode/queries', async () => ({
     ],
     isLoading: false,
   }),
-  useCreateRouteMutation: () => ({
-    error: mocks.error,
-    isPending: false,
-    mutateAsync: mocks.mutate,
-    reset: mocks.reset,
-  }),
+  useCreateRouteMutation: mocks.useCreateRouteMutation,
   useUpdateRouteMutation: () => ({
     error: mocks.error,
     isPending: false,
@@ -42,12 +53,8 @@ vi.mock('@linode/queries', async () => ({
     reset: mocks.reset,
   }),
   useVPCIPsQuery: () => ({
-    data: [
-      { active: true, address: '10.0.0.2', interface_id: 100, linode_id: 1 },
-      { active: true, address: '10.0.0.3', interface_id: 200, linode_id: 2 },
-      { active: false, address: '10.0.0.4', interface_id: 300, linode_id: 2 },
-    ],
-    isLoading: false,
+    data: mocks.vpcIPs,
+    isLoading: mocks.isInterfacesLoading,
   }),
 }));
 
@@ -64,12 +71,14 @@ const props = {
   open: true,
   routeTableId: 5,
   routes,
-  vpc: vpcFactory.build({ id: 1 }),
+  vpc: vpcFactory.build({ id: 1, ipv6: [] }),
 };
 
 type CdsHost = HTMLElement & { disabled?: boolean; open?: boolean };
 type CdsSelect = CdsHost & {
   items: { label: string; value: number | string }[];
+  noItemsLabel: string;
+  selected: null | { label: string; value: number | string };
 };
 
 const getHost = (attribute: string) => {
@@ -104,6 +113,11 @@ const fillForm = async (nexthopType: string) => {
   await selectItem('data-qa-route-nexthop-type', nexthopType);
 };
 
+const fillValidForm = async () => {
+  await fillForm('Linode Interface');
+  await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+};
+
 const submit = async () => {
   await act(async () => {
     fireEvent.submit(document.querySelector('cds-drawer form')!);
@@ -117,23 +131,47 @@ const errors = () =>
   );
 
 const submitButton = () => getHost('data-testid="create-route-drawer-button"');
+const fieldError = (attribute: string) =>
+  getHost(attribute).parentElement?.querySelector('cds-form-error')
+    ?.textContent;
+const banner = () =>
+  document.querySelector<HTMLElement & { text: string; type: string }>(
+    'cds-notification-banner'
+  );
+const conflictRoutes = [
+  routeFactory.build({
+    destination: '11.0.0.0/8',
+    nexthop: 100,
+    nexthop_type: 'interface_id',
+  }),
+  ...[3215, 3216].map((nexthop, index) =>
+    routeFactory.build({
+      destination: '12.0.0.0/8',
+      nexthop,
+      nexthop_label: `vpn-gateway-${index + 1}`,
+      nexthop_type: 'vpn_gateway_id',
+    })
+  ),
+  routeFactory.build({
+    destination: '14.1.0.0/16',
+    nexthop: 200,
+    nexthop_type: 'interface_id',
+  }),
+];
 
 describe('RouteDrawer', () => {
   beforeEach(() => {
-    server.use(
-      http.get('*/networking/routetables/5/routes', () =>
-        HttpResponse.json({
-          data: routes.slice(1),
-          page: 1,
-          pages: 1,
-          results: 10,
-        })
-      )
-    );
     mocks.error = null;
+    mocks.isInterfacesLoading = false;
+    mocks.useCreateRouteMutation.mockReturnValue({
+      error: mocks.error,
+      isPending: false,
+      mutateAsync: mocks.mutate,
+      reset: mocks.reset,
+    });
     vi.mocked(toast.open).mockClear();
     mocks.mutate.mockReset();
-    mocks.mutate.mockResolvedValue(undefined);
+    mocks.mutate.mockResolvedValue({});
     mocks.reset.mockClear();
     onClose.mockClear();
   });
@@ -146,9 +184,8 @@ describe('RouteDrawer', () => {
 
     const typeSelect = getHost('data-qa-route-nexthop-type') as CdsSelect;
     expect(typeSelect.items.map((item) => item.value)).toEqual([
-      'blackhole',
       'interface_id',
-      'internet_gateway',
+      'vpn_gateway_id',
     ]);
   });
 
@@ -160,15 +197,52 @@ describe('RouteDrawer', () => {
 
     await waitFor(() => {
       expect(errors()).toContain('Destination is required.');
+      expect(errors()).toContain('Nexthop type is required.');
     });
-    expect(errors()).toContain('Nexthop type is required.');
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+
+  it('disables the interface select and submit while interfaces are loading', async () => {
+    mocks.isInterfacesLoading = true;
+    renderWithTheme(<RouteDrawer {...props} />);
+    await fillForm('Linode Interface');
+    expect(getHost('data-qa-route-nexthop').disabled).toBe(true);
+    expect(submitButton().disabled).toBe(true);
+    expect(fieldError('data-qa-route-nexthop')).toBeUndefined();
+    await submit();
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+
+  it('updates submit validity while typing without exposing untouched nexthop errors', async () => {
+    renderWithTheme(<RouteDrawer {...props} />);
+    await fillValidForm();
+    await waitFor(() => expect(submitButton().disabled).toBe(false));
+    await dispatch(getHost('data-qa-route-label'), 'change', '');
+    await waitFor(() => expect(submitButton().disabled).toBe(true));
+    await submit();
+    expect(mocks.mutate).not.toHaveBeenCalled();
+    await typeInto('data-qa-route-label', 'rt-web-01');
+    await selectItem('data-qa-route-nexthop-type', 'VPN Gateway');
+    expect(submitButton().disabled).toBe(true);
+  });
+
+  it('disables submit and prevents another mutation while a request is pending', async () => {
+    mocks.useCreateRouteMutation.mockReturnValue({
+      isPending: true,
+      mutateAsync: mocks.mutate,
+      reset: mocks.reset,
+    });
+    renderWithTheme(<RouteDrawer {...props} />);
+    await fillValidForm();
+    expect(submitButton().disabled).toBe(true);
+    await submit();
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
 
   it('clears the nexthop type error when a type is selected after clearing', async () => {
     renderWithTheme(<RouteDrawer {...props} />);
 
-    await selectItem('data-qa-route-nexthop-type', 'Blackhole');
+    await selectItem('data-qa-route-nexthop-type', 'Linode Interface');
     await dispatch(getHost('data-qa-route-nexthop-type'), 'change');
     await dispatch(getHost('data-qa-route-nexthop-type'), 'blur');
 
@@ -176,7 +250,7 @@ describe('RouteDrawer', () => {
       expect(errors()).toContain('Nexthop type is required.')
     );
 
-    await selectItem('data-qa-route-nexthop-type', 'Blackhole');
+    await selectItem('data-qa-route-nexthop-type', 'Linode Interface');
 
     await waitFor(() =>
       expect(errors()).not.toContain('Nexthop type is required.')
@@ -195,7 +269,43 @@ describe('RouteDrawer', () => {
     );
   });
 
+  it('rejects IPv6 destinations in IPv4-only VPCs', async () => {
+    renderWithTheme(<RouteDrawer {...props} />);
+    await fillValidForm();
+    await typeInto('data-qa-route-destination', '2001:db8::/32');
+
+    expect(fieldError('data-qa-route-destination')).toBe(
+      "IPv6 destinations aren't accepted in this VPC."
+    );
+    expect(banner()).toBeNull();
+    expect(submitButton().disabled).toBe(true);
+    await submit();
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+
+  it('accepts IPv6 destinations in dual-stack VPCs', async () => {
+    const dualStackVPC = vpcFactory.build({
+      id: 1,
+      ipv6: [{ range: 'fd00:1234::/48' }],
+    });
+    renderWithTheme(<RouteDrawer {...props} vpc={dualStackVPC} />);
+    await fillValidForm();
+    await typeInto('data-qa-route-destination', '2001:db8::/32');
+
+    expect(fieldError('data-qa-route-destination')).toBeUndefined();
+    await waitFor(() => expect(submitButton().disabled).toBe(false));
+    await submit();
+    expect(mocks.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ destination: '2001:db8::/32' })
+    );
+  });
+
   it('blocks an interface that already has 10 routes', async () => {
+    server.use(
+      http.get('*/networking/routetables/5/routes', () =>
+        HttpResponse.json(makeResourcePage(routes.slice(1)))
+      )
+    );
     renderWithTheme(<RouteDrawer {...props} />);
 
     await fillForm('Linode Interface');
@@ -205,6 +315,8 @@ describe('RouteDrawer', () => {
     expect(
       errors().some((error) => error.includes('Next-hop limit reached'))
     ).toBe(true);
+    await submit();
+    expect(mocks.mutate).not.toHaveBeenCalled();
 
     await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
     await waitFor(() => expect(submitButton().disabled).toBe(false));
@@ -227,6 +339,72 @@ describe('RouteDrawer', () => {
 
     await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
     await waitFor(() => expect(submitButton().disabled).toBe(false));
+  });
+
+  it('does not detect ECMP or overlap conflicts with the route being edited', async () => {
+    const route: EditableRoute = {
+      ...routeFactory.build({
+        destination: '14.1.0.0/16',
+        label: 'rt-existing',
+        nexthop: 200,
+        nexthop_type: 'interface_id',
+        ip_prefix_is_managed: false,
+      }),
+      nexthop_is_managed: false,
+      nexthop_type: 'interface_id',
+    };
+
+    renderWithTheme(
+      <RouteDrawer {...props} mode="edit" route={route} routes={[route]} />
+    );
+
+    // The current route must not conflict with its own original destination.
+    expect(fieldError('data-qa-route-destination')).toBeUndefined();
+    expect(banner()).toBeNull();
+
+    // Changing its destination to a subnet of the original route must not
+    // produce an overlap warning about the route being edited, either.
+    await typeInto('data-qa-route-destination', '14.1.1.0/24');
+    expect(fieldError('data-qa-route-destination')).toBeUndefined();
+    expect(banner()).toBeNull();
+    await waitFor(() => expect(submitButton().disabled).toBe(false));
+
+    await submit();
+    await waitFor(() =>
+      expect(mocks.mutate).toHaveBeenCalledWith(
+        expect.objectContaining({ destination: '14.1.1.0/24' })
+      )
+    );
+  });
+
+  it('clears the original nexthop when changing types in edit mode', async () => {
+    const route: EditableRoute = {
+      ...routeFactory.build({
+        destination: '16.0.0.0/8',
+        label: 'rt-existing',
+        nexthop: 200,
+        nexthop_type: 'interface_id',
+        ip_prefix_is_managed: false,
+      }),
+      nexthop_is_managed: false,
+      nexthop_type: 'interface_id',
+    };
+
+    renderWithTheme(<RouteDrawer {...props} mode="edit" route={route} />);
+
+    const nexthopSelect = getHost('data-qa-route-nexthop') as CdsSelect;
+    expect(nexthopSelect.selected?.value).toBe(200);
+
+    await selectItem('data-qa-route-nexthop-type', 'VPN Gateway');
+    expect(nexthopSelect.selected).toBeNull();
+
+    await selectItem('data-qa-route-nexthop-type', 'Linode Interface');
+    expect(nexthopSelect.selected).toBeNull();
+    expect(nexthopSelect.disabled).toBe(false);
+    expect(submitButton().disabled).toBe(true);
+
+    await submit();
+    expect(mocks.mutate).not.toHaveBeenCalled();
   });
 
   it('sends an empty description when clearing it in edit mode', async () => {
@@ -271,7 +449,6 @@ describe('RouteDrawer', () => {
 
     await fillForm('Linode Interface');
     await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
-    await waitFor(() => expect(submitButton().disabled).toBe(false));
     await submit();
 
     await waitFor(() =>
@@ -294,22 +471,348 @@ describe('RouteDrawer', () => {
     ).toBe('');
   });
 
-  it.each([
-    ['Blackhole', 'blackhole'],
-    ['Internet Gateway', 'internet_gateway'],
-  ])('creates a %s route without nexthop', async (label, type) => {
-    renderWithTheme(<RouteDrawer {...props} />);
+  it('shows ECMP information for an existing VPN Gateway destination', async () => {
+    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    await typeInto('data-qa-route-destination', '12.0.0.0/8');
 
-    await fillForm(label);
-    expect(getHost('data-qa-route-nexthop').disabled).toBe(true);
-    await submit();
-
-    await waitFor(() =>
-      expect(mocks.mutate).toHaveBeenCalledWith({
-        destination: '192.0.2.0/24',
-        label: 'rt-web-01',
-        nexthop_type: type,
-      })
+    expect(banner()?.type).toBe('info');
+    expect(banner()?.text).toContain(
+      '2 routes using VPN Gateway (vpn-gateway-1, vpn-gateway-2)'
     );
+    expect(errors()).toEqual([]);
+    expect(getHost('data-qa-route-nexthop').disabled).toBe(true);
+  });
+
+  it('shows a destination ECMP error before a nexthop type is selected', async () => {
+    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    await typeInto('data-qa-route-destination', '11.0.0.0/8');
+
+    expect(fieldError('data-qa-route-destination')).toBe(
+      ECMP_UNSUPPORTED_INTERFACE
+    );
+    expect(banner()).toBeNull();
+    expect(submitButton().disabled).toBe(true);
+  });
+
+  it('blocks a destination already routed through a Linode Interface', async () => {
+    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    await fillForm('Linode Interface');
+    await typeInto('data-qa-route-destination', '11.0.0.0/8');
+
+    expect(fieldError('data-qa-route-destination')).toBe(
+      ECMP_UNSUPPORTED_INTERFACE
+    );
+    expect(banner()).toBeNull();
+    expect(submitButton().disabled).toBe(true);
+
+    await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+    expect(fieldError('data-qa-route-destination')).toBe(
+      ECMP_UNSUPPORTED_INTERFACE
+    );
+    await submit();
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+
+  it('keeps type incompatibility visible and resets the instance on type changes', async () => {
+    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    await fillValidForm();
+    await typeInto('data-qa-route-destination', '12.0.0.0/8');
+    expect(fieldError('data-qa-route-nexthop-type')).toBe(
+      ECMP_DIFFERENT_NEXTHOP_TYPES
+    );
+    expect(fieldError('data-qa-route-nexthop')).toBeUndefined();
+    expect(submitButton().disabled).toBe(true);
+    await submit();
+    expect(mocks.mutate).not.toHaveBeenCalled();
+
+    await typeInto('data-qa-route-destination', '15.0.0.0/8');
+    expect(errors()).toEqual([]);
+    await selectItem('data-qa-route-nexthop-type', 'VPN Gateway');
+    await selectItem('data-qa-route-nexthop-type', 'Linode Interface');
+    const nexthopSelect = getHost('data-qa-route-nexthop') as CdsSelect;
+    expect(nexthopSelect.selected).toBeNull();
+    expect(nexthopSelect.disabled).toBe(false);
+    expect(errors()).toEqual([]);
+    await submit();
+    expect(fieldError('data-qa-route-nexthop')).toBe(
+      'Nexthop is required for this nexthop type.'
+    );
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+
+  it('clears an incompatible type error and explains unavailable VPN gateways', async () => {
+    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    await fillForm('Linode Interface');
+    await typeInto('data-qa-route-destination', '12.0.0.0/8');
+    expect(fieldError('data-qa-route-nexthop-type')).toBe(
+      ECMP_DIFFERENT_NEXTHOP_TYPES
+    );
+
+    await selectItem('data-qa-route-nexthop-type', 'VPN Gateway');
+    expect(errors()).toEqual([]);
+    const nexthopSelect = getHost('data-qa-route-nexthop') as CdsSelect;
+    expect(nexthopSelect.disabled).toBe(true);
+    expect(nexthopSelect.items).toEqual([]);
+    expect(
+      (
+        nexthopSelect.closest('cds-form-field') as HTMLElement & {
+          annotation?: string;
+        }
+      ).annotation
+    ).toBe('No VPN Gateways available.');
+    expect(submitButton().disabled).toBe(true);
+    await submit();
+    expect(fieldError('data-qa-route-nexthop')).toBeUndefined();
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+
+  // TODO: UIE-13588 - Test VPN instance selection, ECMP, and quotas when available.
+  it('resets the interface when switching to VPN Gateway and back', async () => {
+    renderWithTheme(<RouteDrawer {...props} />);
+    await fillValidForm();
+    await waitFor(() => expect(submitButton().disabled).toBe(false));
+
+    await selectItem('data-qa-route-nexthop-type', 'VPN Gateway');
+    const nexthopSelect = getHost('data-qa-route-nexthop') as CdsSelect;
+    expect(nexthopSelect.selected).toBeNull();
+    expect(nexthopSelect.disabled).toBe(true);
+    expect(submitButton().disabled).toBe(true);
+
+    await selectItem('data-qa-route-nexthop-type', 'Linode Interface');
+    expect(nexthopSelect.selected).toBeNull();
+    expect(nexthopSelect.disabled).toBe(false);
+    expect(submitButton().disabled).toBe(true);
+    await submit();
+    expect(fieldError('data-qa-route-nexthop')).toBe(
+      'Nexthop is required for this nexthop type.'
+    );
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['14.0.0.0/8', 'broader than 1 existing route'],
+    ['14.1.1.0/24', 'narrower than 1 existing route'],
+  ])(
+    'shows non-blocking overlap information for %s',
+    async (destination, relation) => {
+      renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+      await fillValidForm();
+      await typeInto('data-qa-route-destination', destination);
+      expect(banner()?.text).toBe(
+        `This destination is ${relation} already in the table. ${OVERLAP_WARNING_PRECEDENCE}`
+      );
+      expect(banner()?.type).toBe('info');
+      expect(errors()).toEqual([]);
+      await waitFor(() => expect(submitButton().disabled).toBe(false));
+      await submit();
+      expect(mocks.mutate).toHaveBeenCalledOnce();
+    }
+  );
+
+  it('does not warn for invalid CIDRs and never submits them', async () => {
+    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    await fillValidForm();
+    await typeInto('data-qa-route-destination', '11.0.0.1/8');
+    expect(banner()).toBeNull();
+    expect(fieldError('data-qa-route-destination')).toContain(
+      'no host bits set'
+    );
+    await submit();
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+
+  it('only warns about conflicts for destinations that pass validation', async () => {
+    renderWithTheme(
+      <RouteDrawer
+        {...props}
+        routes={[
+          platformRouteFactory.build({ destination: '10.0.0.0/16' }),
+          ...['10.0.0.0/8', '127.0.0.0/16'].map((destination) =>
+            routeFactory.build({ destination })
+          ),
+          routeFactory.build({
+            destination: '0.0.0.0/0',
+            nexthop: null,
+            nexthop_type: 'internet_gateway',
+          }),
+        ]}
+      />
+    );
+
+    for (const [destination, error] of [
+      ['10.0.1.0/24', 'VPC top-level prefix'],
+      ['127.0.0.0/8', 'reserved system range'],
+    ]) {
+      await typeInto('data-qa-route-destination', destination);
+      expect(fieldError('data-qa-route-destination')).toContain(error);
+      expect(banner()).toBeNull();
+    }
+
+    // The default route contains every address, so it isn't reported as an overlap.
+    await typeInto('data-qa-route-destination', '15.0.0.0/8');
+    expect(errors()).toEqual([]);
+    expect(banner()).toBeNull();
+
+    await typeInto('data-qa-route-destination', '0.0.0.0/0');
+    expect(fieldError('data-qa-route-destination')).toBe(
+      ECMP_UNSUPPORTED_EXISTING_TYPE('Internet Gateway')
+    );
+    expect(banner()).toBeNull();
+  });
+
+  it('clears a blurred required-instance error as soon as an instance is selected', async () => {
+    renderWithTheme(<RouteDrawer {...props} />);
+    await fillForm('Linode Interface');
+    await dispatch(getHost('data-qa-route-nexthop'), 'blur');
+    expect(fieldError('data-qa-route-nexthop')).toBe(
+      'Nexthop is required for this nexthop type.'
+    );
+    await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+    expect(fieldError('data-qa-route-nexthop')).toBeUndefined();
+    expect(submitButton().disabled).toBe(false);
+    await selectItem('data-qa-route-nexthop-type', 'VPN Gateway');
+    await selectItem('data-qa-route-nexthop-type', 'Linode Interface');
+    await dispatch(getHost('data-qa-route-nexthop-type'), 'blur');
+    expect(fieldError('data-qa-route-nexthop')).toBeUndefined();
+    expect(submitButton().disabled).toBe(true);
+    await dispatch(getHost('data-qa-route-nexthop'), 'blur');
+    expect(fieldError('data-qa-route-nexthop')).toBe(
+      'Nexthop is required for this nexthop type.'
+    );
+  });
+
+  it('explains an empty nexthop list instead of showing a required error', async () => {
+    const vpcIPs = mocks.vpcIPs;
+    mocks.vpcIPs = [];
+    try {
+      renderWithTheme(<RouteDrawer {...props} />);
+      await fillForm('Linode Interface');
+      const nexthopSelect = getHost('data-qa-route-nexthop');
+      expect(nexthopSelect.disabled).toBe(true);
+      await dispatch(nexthopSelect, 'blur');
+      await submit();
+      expect(fieldError('data-qa-route-nexthop')).toBeUndefined();
+      expect(
+        (
+          nexthopSelect.closest('cds-form-field') as HTMLElement & {
+            annotation?: string;
+          }
+        ).annotation
+      ).toBe('No active Linode interfaces in this VPC.');
+      expect(submitButton().disabled).toBe(true);
+      expect(mocks.mutate).not.toHaveBeenCalled();
+    } finally {
+      mocks.vpcIPs = vpcIPs;
+    }
+  });
+
+  it('updates conflict feedback while typing without waiting for blur', async () => {
+    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    await dispatch(
+      getHost('data-qa-route-destination'),
+      'change',
+      '11.0.0.0/8'
+    );
+    expect(fieldError('data-qa-route-destination')).toBe(
+      ECMP_UNSUPPORTED_INTERFACE
+    );
+    expect(banner()).toBeNull();
+
+    await dispatch(
+      getHost('data-qa-route-destination'),
+      'change',
+      '12.0.0.0/8'
+    );
+    expect(fieldError('data-qa-route-destination')).toBeUndefined();
+    expect(banner()?.text).toContain('VPN Gateway');
+
+    await dispatch(
+      getHost('data-qa-route-destination'),
+      'change',
+      '11.0.0.1/8'
+    );
+    expect(banner()).toBeNull();
+    await dispatch(
+      getHost('data-qa-route-destination'),
+      'change',
+      '15.0.0.0/8'
+    );
+    expect(banner()).toBeNull();
+  });
+
+  it('uses the existing MSW routes and refreshes the routes query after a valid POST', async () => {
+    const mockedVPC = await getVPC(props.vpc.id);
+    const actualQueries =
+      await vi.importActual<typeof import('@linode/queries')>(
+        '@linode/queries'
+      );
+    mocks.useCreateRouteMutation.mockImplementation(
+      actualQueries.useCreateRouteMutation
+    );
+    const postRequests = vi.fn();
+    const onRequest = ({ request }: { request: Request }) => {
+      if (request.method === 'POST' && request.url.includes('/routes')) {
+        postRequests();
+      }
+    };
+    server.events.on('request:start', onRequest);
+
+    const Routes = () => {
+      const { data } = useGetRoutesQuery(props.routeTableId);
+      return (
+        <>
+          <output>{data?.data.map((route) => route.label).join(',')}</output>
+          <RouteDrawer {...props} routes={data?.data ?? []} vpc={mockedVPC} />
+        </>
+      );
+    };
+    try {
+      const existing = await getRoutes(props.routeTableId);
+      expect(
+        existing.data.filter((route) => route.destination === '12.0.0.0/8')
+      ).toHaveLength(2);
+      expect(
+        existing.data
+          .filter((route) => route.destination === '12.0.0.0/8')
+          .map(({ nexthop }) => nexthop)
+      ).toEqual([3215, 3216]);
+      const { getByText } = renderWithTheme(<Routes />);
+      await waitFor(() =>
+        expect(getByText(/ecmp-interface-test/)).toBeVisible()
+      );
+      await fillForm('Linode Interface');
+      await typeInto('data-qa-route-destination', '12.0.0.0/8');
+      await submit();
+      expect(postRequests).not.toHaveBeenCalled();
+
+      await typeInto('data-qa-route-destination', '11.0.0.1/8');
+      await submit();
+      expect(postRequests).not.toHaveBeenCalled();
+
+      await typeInto('data-qa-route-destination', '12.0.0.0/8');
+      await selectItem('data-qa-route-nexthop-type', 'VPN Gateway');
+      expect(submitButton().disabled).toBe(true);
+      await submit();
+      expect(postRequests).not.toHaveBeenCalled();
+
+      await typeInto('data-qa-route-destination', '15.0.0.0/8');
+      await selectItem('data-qa-route-nexthop-type', 'Linode Interface');
+      await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+      await waitFor(() => expect(submitButton().disabled).toBe(false));
+      await submit();
+      await waitFor(() => expect(getByText(/rt-web-01/)).toBeVisible());
+      const updated = await getRoutes(props.routeTableId);
+      expect(updated.data).toContainEqual(
+        expect.objectContaining({
+          destination: '15.0.0.0/8',
+          nexthop: 200,
+          nexthop_type: 'interface_id',
+        })
+      );
+      expect(postRequests).toHaveBeenCalledOnce();
+      expect(onClose).toHaveBeenCalledOnce();
+    } finally {
+      server.events.removeListener('request:start', onRequest);
+    }
   });
 });

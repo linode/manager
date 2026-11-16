@@ -125,3 +125,19 @@ export const REMOVABLE_SELECTIONS_LINODES_TABLE_HEADERS = [
 // Error state text constants
 export const ERROR_STATE_TITLE = 'An unexpected error occurred.';
 export const ERROR_STATE_TEXT = 'Refresh the page or try again later.';
+
+// Custom Route drawer errors
+export const ECMP_DIFFERENT_NEXTHOP_TYPES =
+  'All routes to the same destination must use the same nexthop type. This destination already has a route using VPN Gateway.';
+
+export const ECMP_DUPLICATE_NEXTHOP =
+  'This destination already has a route using this VPN Gateway instance.';
+
+export const ECMP_UNSUPPORTED_INTERFACE =
+  'A route to this destination already exists. ECMP across Linode interfaces is not supported.';
+
+export const ECMP_UNSUPPORTED_EXISTING_TYPE = (nexthopType: string) =>
+  `A route to this destination already exists. ECMP across ${nexthopType} routes is not supported.`;
+
+export const OVERLAP_WARNING_PRECEDENCE =
+  'The narrower route will take precedence, if applicable. This may be intentional but worth verifying.';

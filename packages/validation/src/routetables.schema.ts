@@ -18,6 +18,10 @@ const DESTINATION_LOCAL_PREFIX = (prefix: string) =>
   `Destination overlaps the VPC top-level prefix (${prefix}). Custom routes must point to an address outside the VPC.`;
 const DESTINATION_RESERVED_RANGE = (range: string) =>
   `Destination is within a reserved system range (${range}) and cannot be routed.`;
+const DESTINATION_IPV6_NOT_ALLOWED = (ranges: string[]) =>
+  `IPv6 destination must be within one of: ${ranges.join(', ')}.`;
+const DESTINATION_IPV6_UNSUPPORTED =
+  "IPv6 destinations aren't accepted in this VPC.";
 
 const NEXTHOP_TYPE_REQUIRED = 'Nexthop type is required.';
 const NEXTHOP_TYPE_INVALID =
@@ -43,8 +47,33 @@ export const NEXTHOP_TYPES_REQUIRING_NEXTHOP = [
 
 export const NEXTHOP_TYPES_WITHOUT_NEXTHOP = ['blackhole', 'internet_gateway'];
 
-// eslint-disable-next-line sonarjs/no-hardcoded-ip
-const RESERVED_DESTINATION_RANGES = ['127.0.0.0/8', '169.254.0.0/16'];
+/* eslint-disable sonarjs/no-hardcoded-ip */
+/**
+ * Custom route destinations can't equal or be a subnet of these ranges.
+ */
+const RESERVED_DESTINATION_RANGES = [
+  // Self-identification ("this network") and broadcast
+  '0.0.0.0/8',
+  // IPv4 loopback
+  '127.0.0.0/8',
+  // IPv4 link-local, including the metadata proxy
+  '169.254.0.0/16',
+  // Limited IPv4 broadcast
+  '255.255.255.255/32',
+  // IPv6 metadata proxy, blocked even though it's inside the ULA space
+  'fd00:a9fe:a9fe::1/128',
+];
+
+/**
+ * IPv6 custom route destinations must be within one of these ranges.
+ */
+const ALLOWED_IPV6_DESTINATION_RANGES = [
+  '2000::/3',
+  'fc00::/7',
+  '64:ff9b::/96',
+  '64:ff9b:1::/48',
+];
+/* eslint-enable sonarjs/no-hardcoded-ip */
 
 const parseCIDR = (value: string) => {
   try {
@@ -70,7 +99,7 @@ const isCanonicalCIDR = (value: string) => {
 /**
  * Whether `inner` is equal to or a subnet of `outer`.
  */
-const isCIDRContainedIn = (inner: string, outer: string) => {
+export const isCIDRContainedIn = (inner: string, outer: string) => {
   const parsedInner = parseCIDR(inner);
   const parsedOuter = parseCIDR(outer);
   if (
@@ -161,14 +190,49 @@ interface CreateRouteFormSchemaOptions {
    * The VPC's top-level prefixes, which custom routes can't target.
    */
   localPrefixes: string[];
+  supportsIPv6: boolean;
 }
 
 /**
- * Schema for the Create Route form. Extends `createRouteSchema` to block destinations
- * within the VPC's top-level prefixes or reserved system ranges.
+ * Returns a validation error for destinations within VPC prefixes,
+ * reserved ranges, or unsupported IPv6 destinations.
+ */
+const getDestinationRangeError = (
+  destination: string,
+  localPrefixes: string[],
+  supportsIPv6: boolean,
+) => {
+  const isIPv6 = parseCIDR(destination)?.[0].kind() === 'ipv6';
+
+  if (isIPv6 && !supportsIPv6) {
+    return DESTINATION_IPV6_UNSUPPORTED;
+  }
+
+  const isWithin = (range: string) => isCIDRContainedIn(destination, range);
+
+  const localPrefix = localPrefixes.find(isWithin);
+  if (localPrefix) {
+    return DESTINATION_LOCAL_PREFIX(localPrefix);
+  }
+
+  const reservedRange = RESERVED_DESTINATION_RANGES.find(isWithin);
+  if (reservedRange) {
+    return DESTINATION_RESERVED_RANGE(reservedRange);
+  }
+
+  if (isIPv6 && !ALLOWED_IPV6_DESTINATION_RANGES.some(isWithin)) {
+    return DESTINATION_IPV6_NOT_ALLOWED(ALLOWED_IPV6_DESTINATION_RANGES);
+  }
+
+  return undefined;
+};
+
+/**
+ * Extends createRouteSchema with VPC-specific destination validation.
  */
 export const getCreateRouteFormSchema = ({
   localPrefixes,
+  supportsIPv6,
 }: CreateRouteFormSchemaOptions) =>
   createRouteSchema.shape({
     destination: destinationValidation
@@ -176,24 +240,9 @@ export const getCreateRouteFormSchema = ({
       .transform((value) => (value === '' ? undefined : value))
       .required(DESTINATION_REQUIRED)
       .test('destination-range', function (value) {
-        if (!value) {
-          return true;
-        }
-        const localPrefix = localPrefixes.find((prefix) =>
-          isCIDRContainedIn(value, prefix),
-        );
-        if (localPrefix) {
-          return this.createError({
-            message: DESTINATION_LOCAL_PREFIX(localPrefix),
-          });
-        }
-        const reservedRange = RESERVED_DESTINATION_RANGES.find((range) =>
-          isCIDRContainedIn(value, range),
-        );
-        return reservedRange
-          ? this.createError({
-              message: DESTINATION_RESERVED_RANGE(reservedRange),
-            })
-          : true;
+        const message =
+          value && getDestinationRangeError(value, localPrefixes, supportsIPv6);
+
+        return message ? this.createError({ message }) : true;
       }),
   });

@@ -704,6 +704,39 @@ const databases = [
 ];
 
 const addedRoutes: Route[] = [];
+
+// VPCs for testing IPv6 destination validation in Create Route Drawer.
+const ipv6ValidationVPCs = [
+  {
+    ...vpcFactory.build({
+      id: 50587,
+      label: 'vpc-ipv4-only',
+      ipv4: [{ range: '10.0.0.0/8' }],
+      route_tables: [
+        routeTableEntityEnvelopeFactory.build({
+          id: 100,
+          label: 'main',
+          url: '/networking/routetables/100',
+        }),
+      ],
+    }),
+    ipv6: null,
+  },
+  vpcFactory.build({
+    id: 50588,
+    label: 'vpc-dual-stack',
+    ipv4: [{ range: '10.0.0.0/8' }],
+    ipv6: [{ range: 'fd00:1234::/48' }],
+    route_tables: [
+      routeTableEntityEnvelopeFactory.build({
+        id: 100,
+        label: 'main',
+        url: '/networking/routetables/100',
+      }),
+    ],
+  }),
+];
+
 const vpc = [
   http.get('*/v4beta/vpcs', () => {
     const vpcsWithSubnet1 = vpcFactory.buildList(5, {
@@ -716,13 +749,21 @@ const vpc = [
     const vpcsWithoutSubnet = vpcFactory.buildList(20);
     return HttpResponse.json(
       makeResourcePage([
+        ...ipv6ValidationVPCs,
         ...vpcsWithSubnet1,
         ...vpcsWithSubnet2,
         ...vpcsWithoutSubnet,
       ])
     );
   }),
-  http.get('*/v4beta/vpcs/:vpcId', () => {
+  http.get('*/v4beta/vpcs/:vpcId', ({ params }) => {
+    const testVPC = ipv6ValidationVPCs.find(
+      (vpc) => vpc.id === Number(params.vpcId)
+    );
+    if (testVPC) {
+      return HttpResponse.json(testVPC);
+    }
+
     return HttpResponse.json(
       vpcFactory.build({
         description: `VPC for webserver and database. VPC for webserver and database. VPC for webserver and database. VPC for webserver and database. VPC for webserver VPC for webserver VPC for webserver VPC for webserver VPC for webserver.VPC for webserver and database!!! VPC`,
@@ -822,7 +863,40 @@ const vpc = [
           nexthop_type: 'interface_id',
         })
       ),
-
+      routeFactory.build({
+        destination: '11.0.0.0/8',
+        label: 'ecmp-interface-test',
+        nexthop: 124,
+        nexthop_type: 'interface_id',
+        ip_prefix_is_managed: false,
+        nexthop_is_managed: false,
+      }),
+      routeFactory.build({
+        destination: '12.0.0.0/8',
+        label: 'ecmp-vpn-1',
+        nexthop: 3215,
+        nexthop_label: 'vpn-gateway-1',
+        nexthop_type: 'vpn_gateway_id',
+        ip_prefix_is_managed: false,
+        nexthop_is_managed: false,
+      }),
+      routeFactory.build({
+        destination: '12.0.0.0/8',
+        label: 'ecmp-vpn-2',
+        nexthop: 3216,
+        nexthop_label: 'vpn-gateway-2',
+        nexthop_type: 'vpn_gateway_id',
+        ip_prefix_is_managed: false,
+        nexthop_is_managed: false,
+      }),
+      routeFactory.build({
+        destination: '14.1.0.0/16',
+        label: 'overlap-test',
+        nexthop: 125,
+        nexthop_type: 'interface_id',
+        ip_prefix_is_managed: false,
+        nexthop_is_managed: false,
+      }),
       routeFactory.build({
         description: 'Route to a VPN gateway',
         destination: '192.168.0.0/16',
@@ -885,7 +959,9 @@ const vpc = [
           : a.label.localeCompare(b.label)
       );
     }
-    return HttpResponse.json(makeResourcePage([...filteredRoutes, ...addedRoutes]));
+    return HttpResponse.json(
+      makeResourcePage([...filteredRoutes, ...addedRoutes])
+    );
   }),
   http.post(
     '*/v4beta/networking/routetables/:tableId/routes',
@@ -2991,6 +3067,7 @@ export const handlers = [
         action: 'account_update',
         percent_complete: 100,
         seen: true,
+        status: 'notification',
       });
       const eventWithSpecialCharacters = eventFactory.build({
         action: 'ticket_update',
