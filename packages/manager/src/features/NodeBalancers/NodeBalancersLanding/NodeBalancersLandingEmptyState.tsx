@@ -6,7 +6,7 @@ import NetworkIcon from 'src/assets/icons/entityIcons/networking.svg';
 import { DocumentTitleSegment } from 'src/components/DocumentTitle';
 import { ResourcesSection } from 'src/components/EmptyLandingPageResources/ResourcesSection';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useNodeBalancerPermissions } from 'src/features/NodeBalancers/permissions/useNodeBalancerPermissions';
 
 import {
   gettingStartedGuides,
@@ -18,9 +18,10 @@ import {
 export const NodeBalancerLandingEmptyState = () => {
   const navigate = useNavigate();
 
-  const { data: permissions } = usePermissions('account', [
-    'create_nodebalancer',
-  ]);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useNodeBalancerPermissions('account', ['create_nodebalancer']);
+  const createDenied =
+    !isPermissionsLoading && !permissions.create_nodebalancer;
 
   return (
     <React.Fragment>
@@ -29,7 +30,7 @@ export const NodeBalancerLandingEmptyState = () => {
         buttonProps={[
           {
             children: 'Create NodeBalancer',
-            disabled: !permissions.create_nodebalancer,
+            disabled: isPermissionsLoading || !permissions.create_nodebalancer,
             'data-pendo-id':
               'NodeBalancers Landing Empty-Create NodeBalancer Start Flow',
             onClick: () => {
@@ -42,11 +43,13 @@ export const NodeBalancerLandingEmptyState = () => {
                 to: '/nodebalancers/create',
               });
             },
-            tooltipText: getRestrictedResourceText({
-              action: 'create',
-              isSingular: false,
-              resourceType: 'NodeBalancers',
-            }),
+            tooltipText: createDenied
+              ? getRestrictedResourceText({
+                  action: 'create',
+                  isSingular: false,
+                  resourceType: 'NodeBalancers',
+                })
+              : undefined,
           },
         ]}
         gettingStartedGuidesData={gettingStartedGuides}

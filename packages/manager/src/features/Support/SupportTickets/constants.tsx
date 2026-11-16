@@ -142,6 +142,7 @@ export const SEVERITY_LABEL_MAP: Map<TicketSeverity, string> = new Map([
   [1, '1-Major Impact'],
   [2, '2-Moderate Impact'],
   [3, '3-Low Impact'],
+  [4, '4-No Impact'],
 ]);
 
 export const SEVERITY_OPTIONS: {
@@ -154,6 +155,12 @@ export const SEVERITY_OPTIONS: {
 
 export const TICKET_SEVERITY_TOOLTIP_TEXT = (
   <>
+    <Typography paragraph>
+      <Typography display="inline" sx={(theme) => ({ font: theme.font.bold })}>
+        4-No Impact:
+      </Typography>{' '}
+      No production service or application is currently impacted.
+    </Typography>
     <Typography paragraph>
       <Typography display="inline" sx={(theme) => ({ font: theme.font.bold })}>
         3-Low Impact:

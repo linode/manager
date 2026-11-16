@@ -7,19 +7,19 @@ import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import { BucketList } from './BucketList';
 
+import type { Region } from '@linode/api-v4';
+import type { useRegionLabelLookup } from 'src/features/ObjectStorage/shared/hooks/useRegionLabelLookup';
+
 const mocks = vi.hoisted(() => ({
-  useObjectStorageRegions: vi.fn(),
+  useRegionLabelLookup: vi.fn<typeof useRegionLabelLookup>(),
   useObjectStorageRegionsWithAssignedEndpoints: vi.fn(),
   useObjectStorageBuckets: vi.fn(),
   useBucketDrawers: vi.fn(),
 }));
 
-vi.mock(
-  'src/features/ObjectStorage/shared/hooks/useObjectStorageRegions',
-  () => ({
-    useObjectStorageRegions: mocks.useObjectStorageRegions,
-  })
-);
+vi.mock('src/features/ObjectStorage/shared/hooks/useRegionLabelLookup', () => ({
+  useRegionLabelLookup: mocks.useRegionLabelLookup,
+}));
 
 vi.mock(
   'src/features/ObjectStorage/shared/hooks/useObjectStorageRegionsWithAssignedEndpoints',
@@ -36,6 +36,21 @@ vi.mock('./hooks/useObjectStorageBuckets', () => ({
 vi.mock('./hooks/useBucketDrawers', () => ({
   useBucketDrawers: mocks.useBucketDrawers,
 }));
+
+const createRegionLabelLookupMock = (
+  regions: Pick<Region, 'id' | 'label'>[]
+): ReturnType<typeof useRegionLabelLookup> => {
+  const labelsById = new Map(regions.map(({ id, label }) => [id, label]));
+
+  return {
+    errors: null,
+    isError: false,
+    isLoading: false,
+    regionLabelLookup: {
+      get: (id) => labelsById.get(id) ?? id,
+    },
+  };
+};
 
 // Keep these children lightweight.
 vi.mock('./Filters/BucketFilters', () => ({
@@ -106,9 +121,9 @@ describe('BucketList', () => {
 
     const regions = regionFactory.buildList(2);
 
-    mocks.useObjectStorageRegions.mockReturnValue({
-      regionsByIdMap: Object.fromEntries(regions.map((r) => [r.id, r])),
-    });
+    mocks.useRegionLabelLookup.mockReturnValue(
+      createRegionLabelLookupMock(regions)
+    );
 
     mocks.useObjectStorageRegionsWithAssignedEndpoints.mockReturnValue({
       objectStorageEndpoints: [],
@@ -123,9 +138,9 @@ describe('BucketList', () => {
 
   it('renders buckets and total usage when more than one filtered bucket', async () => {
     const regions = regionFactory.buildList(1);
-    mocks.useObjectStorageRegions.mockReturnValue({
-      regionsByIdMap: Object.fromEntries(regions.map((r) => [r.id, r])),
-    });
+    mocks.useRegionLabelLookup.mockReturnValue(
+      createRegionLabelLookupMock(regions)
+    );
     mocks.useObjectStorageBuckets.mockReset();
     mocks.useObjectStorageBuckets.mockReturnValue({
       data: [
@@ -152,7 +167,7 @@ describe('BucketList', () => {
     expect(await screen.findByText(/Total storage used:/)).toBeVisible();
   });
 
-  it('shows an error state when regions/endpoints fail to load', async () => {
+  it('shows an error state when endpoints fail to load', async () => {
     // BucketList renders the error UI when bucket fetching failed for all regions.
     // It calls useObjectStorageBuckets twice (filtered + all), and will re-render after the filters emit.
     const errorReturn = {

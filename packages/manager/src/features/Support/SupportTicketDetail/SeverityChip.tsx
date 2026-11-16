@@ -10,6 +10,7 @@ const severityColorMap: Record<TicketSeverity, ChipProps['color']> = {
   1: 'error',
   2: 'warning',
   3: 'info',
+  4: 'success',
 };
 
 export const SeverityChip = ({ severity }: { severity: TicketSeverity }) => (

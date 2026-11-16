@@ -5,7 +5,7 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import * as React from 'react';
 import type { JSX } from 'react';
 
-import { useGetAllUserEntitiesByPermission } from '../IAM/hooks/useGetAllUserEntitiesByPermission';
+import { useNodeBalancerPermittedEntities } from './permissions/useNodeBalancerPermittedEntities';
 
 import type { APIError, NodeBalancer } from '@linode/api-v4';
 import type { SxProps, Theme } from '@mui/material/styles';
@@ -101,7 +101,7 @@ export const NodeBalancerSelect = (
     data: availableNodebalancers,
     error: availableNodebalancersError,
     isLoading: availableNodebalancersLoading,
-  } = useGetAllUserEntitiesByPermission<NodeBalancer>({
+  } = useNodeBalancerPermittedEntities({
     entityType: 'nodebalancer',
     permission: 'update_nodebalancer',
     enabled: Boolean(optionsFilter),

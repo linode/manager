@@ -6,6 +6,16 @@ import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import { RevokeApiKeyDialog } from './RevokeApiKeyDialog';
 
+vi.mock('../hooks/useInferenceApiKeyPermissions', () => ({
+  useInferenceApiKeyEntityPermissions: () => ({
+    can: () => true,
+    isChecking: false,
+    isError: false,
+    reason: '',
+    refetch: vi.fn(),
+  }),
+}));
+
 const API_KEY_LABEL = 'my-api-key';
 const mockApiKey = apiKeyFactory.build({ label: API_KEY_LABEL });
 

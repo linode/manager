@@ -1,3 +1,17 @@
+## [2026-11-16] - v0.168.0
+
+
+### Added:
+
+- Added support for the new endpoint: v4/object-storage/regions ([#871](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/871))
+- Key class property to the object storage key model ([#907](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/907))
+
+### Upcoming Features:
+
+- Update widget type in cloudpulse metrics with topN and include_others property ([#934](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/934))
+- Add severity 4 to support ticket API types ([#946](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/946))
+- VPC Custom Route Tables types & queries ([#972](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/972))
+
 ## [2026-10-26] - v0.167.0
 
 

@@ -12,6 +12,7 @@ import { formatParamLabel, PARAM_MAX, PARAM_MIN } from './ParametersFilter';
 import type { ModelFilterState } from '../modelLibrary.types';
 
 interface ActiveFiltersProps {
+  contextValues: number[];
   dividerXPadding?: number;
   inputModes: string[];
   isServerless: boolean;
@@ -22,12 +23,14 @@ interface ActiveFiltersProps {
   minParametersB: number;
   onFilterChange: (next: Partial<ModelFilterState>) => void;
   outputModes: string[];
+  parameterValues: number[];
   providerLabel: null | string;
   searchQuery: string;
   useCaseTags: string[];
 }
 
 export const ActiveFilters = ({
+  contextValues,
   dividerXPadding = 1.5,
   inputModes,
   isServerless,
@@ -38,10 +41,17 @@ export const ActiveFilters = ({
   minParametersB,
   onFilterChange,
   outputModes,
+  parameterValues,
   providerLabel,
   searchQuery,
   useCaseTags,
 }: ActiveFiltersProps) => {
+  // Data-driven slider bounds (fall back to the static constants when empty).
+  const paramMin = parameterValues[0] ?? PARAM_MIN;
+  const paramMax = parameterValues[parameterValues.length - 1] ?? PARAM_MAX;
+  const ctxMin = contextValues[0] ?? CTX_MIN;
+  const ctxMax = contextValues[contextValues.length - 1] ?? CTX_MAX;
+
   const hasActiveFilters =
     isServerless ||
     !!providerLabel ||
@@ -49,9 +59,9 @@ export const ActiveFilters = ({
     useCaseTags.length > 0 ||
     inputModes.length > 0 ||
     outputModes.length > 0 ||
-    minParametersB !== PARAM_MIN ||
+    minParametersB > paramMin ||
     maxParametersB !== null ||
-    minContextLengthK !== CTX_MIN ||
+    minContextLengthK > ctxMin ||
     maxContextLengthK !== null ||
     !!searchQuery;
 
@@ -140,11 +150,11 @@ export const ActiveFilters = ({
           />
         )}
 
-        {minParametersB !== PARAM_MIN || maxParametersB !== null ? (
+        {minParametersB > paramMin || maxParametersB !== null ? (
           <ActiveFilterChip
             label={`Parameters: ${formatParamLabel(
-              minParametersB,
-              maxParametersB ?? PARAM_MAX
+              Math.max(minParametersB, paramMin),
+              maxParametersB ?? paramMax
             )}`}
             onDelete={() =>
               onFilterChange({
@@ -156,11 +166,11 @@ export const ActiveFilters = ({
           />
         ) : null}
 
-        {minContextLengthK !== CTX_MIN || maxContextLengthK !== null ? (
+        {minContextLengthK > ctxMin || maxContextLengthK !== null ? (
           <ActiveFilterChip
             label={`Max Context: ${formatContextLabel(
-              minContextLengthK,
-              maxContextLengthK ?? CTX_MAX
+              Math.max(minContextLengthK, ctxMin),
+              maxContextLengthK ?? ctxMax
             )}`}
             onDelete={() =>
               onFilterChange({

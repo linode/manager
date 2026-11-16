@@ -38,11 +38,11 @@ describe('AppDetailDrawer', () => {
     expect(website).toHaveAttribute('href', 'https://wordpress.org/');
 
     // Verify guide renders with link
-    const guide = getByText('Deploy WordPress through the Linode Marketplace');
+    const guide = getByText('Deploy WordPress');
     expect(guide).toBeVisible();
     expect(guide).toHaveAttribute(
       'href',
-      'https://www.linode.com/docs/products/tools/marketplace/guides/wordpress/'
+      'https://techdocs.akamai.com/quick-deploy-apps/docs/wordpress'
     );
   });
 

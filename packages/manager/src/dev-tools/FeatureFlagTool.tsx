@@ -41,6 +41,10 @@ const options: { flag: keyof Flags; label: string }[] = [
   },
   { flag: 'gecko2', label: 'Gecko' },
   { flag: 'generationalPlansv2', label: 'Generational compute plans' },
+  {
+    flag: 'inferenceApiKeyEntityPermissions',
+    label: 'Inference API Key Entity Permissions',
+  },
   { flag: 'inferencePlatform', label: 'Inference Platform' },
   {
     flag: 'inferencePlatform2026Beta',
@@ -59,6 +63,7 @@ const options: { flag: keyof Flags; label: string }[] = [
   { flag: 'nodebalancerVpc', label: 'NodeBalancer-VPC Integration' },
   { flag: 'premiumNodebalancer', label: 'Premium Nodebalancer' },
   { flag: 'passwordlessLinodes', label: 'PasswordLess Linodes' },
+  { flag: 'patTokenExpiryChanges', label: 'PAT Token Expiry Changes' },
   {
     flag: 'placementGroupPolicyUpdate',
     label: 'Placement Group Policy Update',
@@ -122,12 +127,21 @@ const options: { flag: keyof Flags; label: string }[] = [
     flag: 'objectStorageContextualMetrics',
     label: 'Object Storage Contextual Metrics',
   },
+  {
+    flag: 'objectStorageInfrequentAccess',
+    label: 'Object Storage Infrequent Access',
+  },
+  {
+    flag: 'objectStorageRegionsApiEndpoint',
+    label: 'Object Storage Regions API Endpoint',
+  },
   { flag: 'objectStorageSummaryPageLinks', label: 'OBJ Summary Page Links' },
   {
     flag: 'objectStorageBucketTypeSelector',
     label: 'OBJ Bucket Type Selector',
   },
   { flag: 'vpcIpv6', label: 'VPC IPv6' },
+  { flag: 'vpcCustomRouting', label: 'VPC Custom Routing' },
   { flag: 'reserveIp', label: 'Reserve IP' },
   { flag: 'reserveIpNewBadge', label: 'Reserve IP New Badge' },
   { flag: 'marketplaceV2GlobalBanner', label: 'Marketplace V2 Global Banner' },

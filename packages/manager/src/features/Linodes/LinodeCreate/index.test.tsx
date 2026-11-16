@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { accountSettingsFactory } from 'src/factories';
+import { http, HttpResponse, server } from 'src/mocks/testServer';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import { LinodeCreate } from '.';
@@ -25,6 +27,29 @@ describe('Linode Create', () => {
     queryMocks.useNavigate.mockReturnValue(vi.fn());
     queryMocks.useSearch.mockReturnValue({});
     queryMocks.useParams.mockReturnValue({});
+  });
+
+  it('renders backups in its own paper between Linode Plan and Details', async () => {
+    server.use(
+      http.get('*/v4*/account/settings', () =>
+        HttpResponse.json(accountSettingsFactory.build())
+      ),
+      http.get('*/v4*/networking/firewalls/settings', () =>
+        HttpResponse.json({ default_firewall_ids: { linode: null } })
+      )
+    );
+
+    const { findByTestId } = renderWithTheme(<LinodeCreate />, {
+      initialRoute: '/linodes/create/os',
+      initialEntries: ['/linodes/create/os'],
+    });
+
+    const backups = await findByTestId('backups');
+    const paper = backups.closest('[data-qa-backups]');
+
+    expect(paper).toBeInTheDocument();
+    expect(paper?.previousElementSibling).toHaveTextContent('Linode Plan');
+    expect(paper?.nextElementSibling).toHaveTextContent('Details');
   });
 
   it('Should not render VLANs when cloning', () => {

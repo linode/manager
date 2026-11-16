@@ -1,8 +1,8 @@
 import { regions } from '@linode/utilities';
 import { http } from 'msw';
 
-import { objectStorageEndpointsFactory } from 'src/factories/objectStorage';
 import { linodeQuotaFactory, lkeQuotaFactory } from 'src/factories/quotas';
+import { mockObjectStorageEndpoints } from 'src/mocks/presets/crud/handlers/objectStorage';
 import {
   makeNotFoundResponse,
   makePaginatedResponse,
@@ -12,7 +12,6 @@ import {
 import type {
   LinodeQuota,
   LkeQuota,
-  ObjectStorageEndpoint,
   ObjectStorageEndpointQuota,
   Quota,
   QuotaServiceType,
@@ -24,24 +23,6 @@ import type {
   APIErrorResponse,
   APIPaginatedResponse,
 } from 'src/mocks/utilities/response';
-
-const mockS3Endpoints = [
-  objectStorageEndpointsFactory.build({
-    endpoint_type: 'E0',
-    region: 'us-east',
-    s3_endpoint: 'us-east-1.linodeobjects.com',
-  }),
-  objectStorageEndpointsFactory.build({
-    endpoint_type: 'E0',
-    region: 'us-west',
-    s3_endpoint: 'us-west-1.linodeobjects.com',
-  }),
-  objectStorageEndpointsFactory.build({
-    endpoint_type: 'E3',
-    region: 'br-gru',
-    s3_endpoint: 'br-gru-1.linodeobjects.com',
-  }),
-];
 
 const blockStorageRegions = regions.filter((region) =>
   region.capabilities.includes('Block Storage')
@@ -133,7 +114,7 @@ const mockQuotas: Record<QuotaServiceType, Record<string, Quota[]>> = {
       },
     ],
     quotas: [
-      ...mockS3Endpoints.map(
+      ...mockObjectStorageEndpoints.map(
         (obj_endpoint): ObjectStorageEndpointQuota => ({
           quota_id: `obj-bytes-${obj_endpoint.s3_endpoint}`,
           quota_type: 'obj-bytes',
@@ -149,7 +130,7 @@ const mockQuotas: Record<QuotaServiceType, Record<string, Quota[]>> = {
           has_usage: true,
         })
       ),
-      ...mockS3Endpoints.map(
+      ...mockObjectStorageEndpoints.map(
         (obj_endpoint): ObjectStorageEndpointQuota => ({
           quota_id: `obj-buckets-${obj_endpoint.s3_endpoint}`,
           quota_type: 'obj-buckets',
@@ -163,7 +144,7 @@ const mockQuotas: Record<QuotaServiceType, Record<string, Quota[]>> = {
           has_usage: true,
         })
       ),
-      ...mockS3Endpoints.map(
+      ...mockObjectStorageEndpoints.map(
         (obj_endpoint): ObjectStorageEndpointQuota => ({
           quota_id: `obj-objects-${obj_endpoint.s3_endpoint}`,
           quota_type: 'obj-objects',
@@ -240,24 +221,6 @@ const getMockQuotas = (
 ): Quota[] => {
   return mockQuotas[service as QuotaServiceType]?.[collection];
 };
-
-export const getS3Endpoint = () => [
-  http.get(
-    '*/v4*/object-storage/endpoints',
-    async ({
-      request,
-    }): Promise<
-      StrictResponse<
-        APIErrorResponse | APIPaginatedResponse<ObjectStorageEndpoint>
-      >
-    > => {
-      return makePaginatedResponse({
-        data: mockS3Endpoints,
-        request,
-      });
-    }
-  ),
-];
 
 export const getQuotas = () => [
   http.get(

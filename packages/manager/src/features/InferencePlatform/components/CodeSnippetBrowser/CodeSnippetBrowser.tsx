@@ -2,6 +2,10 @@ import { Box, Paper, Stack, Typography } from '@linode/ui';
 import React from 'react';
 
 import { CodeBlock } from 'src/components/CodeBlock/CodeBlock';
+import {
+  getInferenceBaseUrl,
+  INFERENCE_BASE_URL_PLACEHOLDER,
+} from 'src/features/InferencePlatform/inferenceService';
 
 import styles from './CodeSnippetBrowser.module.css';
 
@@ -118,16 +122,20 @@ export const CodeSnippetBrowser = ({
     if (!contentBoxRef.current) {
       return;
     }
-
     const fits = contentBoxRef.current.scrollHeight <= textAreaHeight;
     setShortSnippets((previous) => {
       if (previous[language] === fits) {
         return previous;
       }
-
       return { ...previous, [language]: fits };
     });
   }, [language, textAreaHeight]);
+
+  const baseUrl = getInferenceBaseUrl();
+  const code = snippets[language]?.replace(
+    new RegExp(INFERENCE_BASE_URL_PLACEHOLDER, 'g'),
+    baseUrl
+  );
 
   const alwaysExpanded = shortSnippets[language] ?? false;
   const effectivelyExpanded = !viewMoreEnabled || isExpanded || alwaysExpanded;
@@ -158,7 +166,7 @@ export const CodeSnippetBrowser = ({
           }}
         >
           <CodeBlock
-            code={snippets[language]}
+            code={code}
             language={syntaxHighlightingLanguageMap[language]}
             showLineNumbers={false}
           />

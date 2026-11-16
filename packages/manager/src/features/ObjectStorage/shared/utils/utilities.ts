@@ -1,6 +1,10 @@
 import { OBJECT_STORAGE_DELIMITER } from 'src/constants';
 
-import type { AccountSettings, ObjectStorageBucket } from '@linode/api-v4';
+import type {
+  AccountSettings,
+  ObjectStorageBucket,
+  ObjectStorageEndpointTypes,
+} from '@linode/api-v4';
 import type {
   ObjectStorageEndpoint,
   ObjectStorageObject,
@@ -151,16 +155,24 @@ export const confirmObjectStorage = async <T extends {}>(
   }
 };
 
-export const objectACLOptions: ACLType[] = [
-  { label: 'Private', value: 'private' },
-  { label: 'Authenticated Read', value: 'authenticated-read' },
-  { label: 'Public Read', value: 'public-read' },
-];
+export const getACLOptions = (
+  entityType: 'bucket' | 'object',
+  endpointType?: ObjectStorageEndpointTypes
+): ACLType[] => {
+  const options: ACLType[] = [{ label: 'Private', value: 'private' }];
 
-export const bucketACLOptions: ACLType[] = [
-  ...objectACLOptions,
-  { label: 'Public Read/Write', value: 'public-read-write' },
-];
+  if (endpointType && endpointType !== 'IA0') {
+    options.push({ label: 'Authenticated Read', value: 'authenticated-read' });
+  }
+
+  options.push({ label: 'Public Read', value: 'public-read' });
+
+  if (entityType === 'bucket' && endpointType !== 'IA0') {
+    options.push({ label: 'Public Read/Write', value: 'public-read-write' });
+  }
+
+  return options;
+};
 
 export const objectACLHelperText: Record<string, string> = {
   'authenticated-read': 'Authenticated Read ACL',

@@ -1,76 +1,51 @@
-import { splitAt, truncate } from '@akamai/compute-ui-core/formatting';
-import { useRegionsQuery, useVPCQuery } from '@linode/queries';
+import { Badge, Tab, Tabs } from '@akamai/cds-components/react';
+import { Spacing } from '@akamai/cds-tokens';
+import { useVPCQuery } from '@linode/queries';
 import {
   Box,
   CircleProgress,
   ErrorState,
-  LinkButton,
+  NotFound,
   Typography,
 } from '@linode/ui';
 import { useTheme } from '@mui/material/styles';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useMatchRoute, useNavigate, useParams } from '@tanstack/react-router';
 import * as React from 'react';
 
 import { DismissibleBanner } from 'src/components/DismissibleBanner/DismissibleBanner';
 import { DocumentTitleSegment } from 'src/components/DocumentTitle';
-import { EntityHeader } from 'src/components/EntityHeader/EntityHeader';
 import { LandingHeader } from 'src/components/LandingHeader';
-import { ShowMore } from 'src/components/ShowMore/ShowMore';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { LKE_ENTERPRISE_AUTOGEN_VPC_WARNING } from 'src/features/Kubernetes/constants';
-import { VPC_DOCS_LINK, VPC_LABEL } from 'src/features/VPCs/constants';
-import { useFlags } from 'src/hooks/useFlags';
+import {
+  VPC_DETAILS_ROUTE,
+  VPC_DOCS_LINK,
+  VPC_LABEL,
+  VPC_ROUTING_TABLE_ROUTE,
+} from 'src/features/VPCs/constants';
 
+import { useTabs } from '../hooks/useTabs';
 import {
   getIsVPCLKEEnterpriseCluster,
-  getUniqueResourcesFromSubnets,
+  useIsVPCCustomRoutingEnabled,
 } from '../utils';
 import { VPCDeleteDialog } from '../VPCLanding/VPCDeleteDialog';
 import { VPCEditDrawer } from '../VPCLanding/VPCEditDrawer';
-import {
-  StyledActionButton,
-  StyledBox,
-  StyledDescriptionBox,
-  StyledSummaryBox,
-  StyledSummaryTextTypography,
-} from './VPCDetail.styles';
+import { VPCRoutingTable } from './CustomRouteTables/VPCRoutingTable';
 import { VPCSubnetsTable } from './VPCSubnetsTable';
+import { VPCSummary } from './VPCSummary';
 
-import type { VPC, VPCIPv4Range } from '@linode/api-v4';
-
-/**
- * Displays up to 2 IPv4 ranges, with a "+N" ShowMore popover
- * for any overflow ranges.
- */
-const MAX_VISIBLE_IPV4_RANGES = 2;
-const VPCIPv4RangesList = ({ ipv4 }: { ipv4: VPCIPv4Range[] }) => {
-  const [visible, overflow] = splitAt(MAX_VISIBLE_IPV4_RANGES, ipv4);
-
-  return (
-    <>
-      {visible.map((r) => r.range).join(', ')}{' '}
-      {overflow.length > 0 && (
-        <ShowMore
-          ariaItemType="tags"
-          items={overflow}
-          render={(items) => (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {items.map((ipv4) => (
-                <span key={ipv4.range}>{ipv4.range}</span>
-              ))}
-            </div>
-          )}
-        />
-      )}
-    </>
-  );
-};
+import type { TabsElement } from '@akamai/cds-components/react';
 
 const VPCDetail = () => {
   const params = useParams({ strict: false });
   const { vpcId } = params;
   const navigate = useNavigate();
+  const matchRoute = useMatchRoute();
   const theme = useTheme();
+
+  const isRoutingTableRoute = Boolean(
+    matchRoute({ fuzzy: true, to: VPC_ROUTING_TABLE_ROUTE })
+  );
 
   const {
     data: vpc,
@@ -79,29 +54,25 @@ const VPCDetail = () => {
     isLoading,
   } = useVPCQuery(Number(vpcId) || -1, Boolean(vpcId));
 
-  const { data: regions } = useRegionsQuery();
+  const { isLoading: isVPCCustomRoutingLoading, isVPCCustomRoutingEnabled } =
+    useIsVPCCustomRoutingEnabled();
 
-  const { data: permissions } = usePermissions(
-    'vpc',
-    ['update_vpc', 'delete_vpc'],
-    vpcId
+  const tabsRef = React.useRef<TabsElement>(null);
+
+  const { tabs, tabIndex, handleTabChange } = useTabs(
+    [
+      {
+        title: `Subnets (${vpc?.subnets.length ?? 0})`,
+        to: VPC_DETAILS_ROUTE,
+      },
+      {
+        hide: !isVPCCustomRoutingEnabled,
+        title: 'VPC Route Table',
+        to: VPC_ROUTING_TABLE_ROUTE,
+      },
+    ],
+    tabsRef
   );
-
-  const flags = useFlags();
-
-  const handleEditVPC = (vpc: VPC) => {
-    navigate({
-      params: { action: 'edit', vpcId: vpc.id },
-      to: '/vpcs/$vpcId/detail/$action',
-    });
-  };
-
-  const handleDeleteVPC = (vpc: VPC) => {
-    navigate({
-      params: { action: 'delete', vpcId: vpc.id },
-      to: '/vpcs/$vpcId/detail/$action',
-    });
-  };
 
   const onCloseVPCDrawer = () => {
     navigate({
@@ -110,10 +81,12 @@ const VPCDetail = () => {
     });
   };
 
-  const [showFullDescription, setShowFullDescription] = React.useState(false);
-
-  if (isLoading) {
+  if (isLoading || (isRoutingTableRoute && isVPCCustomRoutingLoading)) {
     return <CircleProgress />;
+  }
+
+  if (isRoutingTableRoute && !isVPCCustomRoutingEnabled) {
+    return <NotFound />;
   }
 
   if (!vpc || error) {
@@ -121,71 +94,32 @@ const VPCDetail = () => {
       <ErrorState errorText="There was a problem retrieving your VPC. Please try again." />
     );
   }
-
-  const description =
-    vpc.description.length < 150 || showFullDescription
-      ? vpc.description
-      : truncate(vpc.description, 150);
-
   const isVPCLKEEnterpriseCluster = getIsVPCLKEEnterpriseCluster(vpc);
 
-  const regionLabel =
-    regions?.find((r) => r.id === vpc.region)?.label ?? vpc.region;
-
-  const numResources = getUniqueResourcesFromSubnets(vpc.subnets);
-
-  const summaryData = [
-    [
-      {
-        label: 'Subnets',
-        value: vpc.subnets.length,
-      },
-      {
-        label: 'Resources',
-        value: numResources,
-      },
-    ],
-    ...(flags.nitro?.enabled
-      ? [
-          [
-            {
-              label: 'VPC Type',
-              value: vpc.vpc_type === 'rdma' ? 'RDMA' : 'Regular',
+  const subnetsSection = (
+    <>
+      {!isVPCCustomRoutingEnabled && (
+        <Box
+          padding={`${theme.spacingFunction(16)} ${theme.spacingFunction(8)}`}
+          sx={(theme) => ({
+            [theme.breakpoints.up('lg')]: {
+              paddingLeft: 0,
             },
-            {
-              label: 'VPC IPv4 Ranges',
-              value:
-                vpc.ipv4 && vpc.ipv4.length > 0 ? (
-                  <VPCIPv4RangesList ipv4={vpc.ipv4} />
-                ) : (
-                  'RFC 1918 (default)'
-                ),
-            },
-          ],
-        ]
-      : []),
-    [
-      {
-        label: 'Region',
-        value: regionLabel,
-      },
-      {
-        label: 'VPC ID',
-        value: vpc.id,
-      },
-    ],
-    [
-      {
-        label: 'Created',
-        value: vpc.created,
-      },
-
-      {
-        label: 'Updated',
-        value: vpc.updated,
-      },
-    ],
-  ];
+          })}
+        >
+          <Typography sx={{ fontSize: '1rem' }} variant="h2">
+            Subnets ({vpc.subnets.length})
+          </Typography>
+        </Box>
+      )}
+      <VPCSubnetsTable
+        isVPCLKEEnterpriseCluster={isVPCLKEEnterpriseCluster}
+        vpcId={vpc.id}
+        vpcRegion={vpc.region}
+        vpcType={vpc.vpc_type}
+      />
+    </>
+  );
 
   return (
     <>
@@ -204,84 +138,11 @@ const VPCDetail = () => {
         docsLabel="Docs"
         docsLink={VPC_DOCS_LINK}
       />
-      <EntityHeader>
-        <Box>
-          <Typography
-            sx={(theme) => ({
-              color: theme.textColors.headlineStatic,
-              font: theme.font.bold,
-              fontSize: '1rem',
-              padding: '6px 16px',
-            })}
-          >
-            Summary
-          </Typography>
-        </Box>
-        <Box display="flex" justifyContent="end">
-          <StyledActionButton
-            disabled={!permissions.update_vpc}
-            onClick={() => handleEditVPC(vpc)}
-            tooltipText={
-              !permissions.update_vpc
-                ? 'You do not have permission to edit this VPC.'
-                : undefined
-            }
-          >
-            Edit
-          </StyledActionButton>
-          <StyledActionButton
-            disabled={!permissions.delete_vpc}
-            onClick={() => handleDeleteVPC(vpc)}
-            tooltipText={
-              !permissions.delete_vpc
-                ? 'You do not have permission to delete this VPC.'
-                : undefined
-            }
-          >
-            Delete
-          </StyledActionButton>
-        </Box>
-      </EntityHeader>
-      <StyledBox>
-        <StyledSummaryBox data-qa-vpc-summary display="flex" flex={1}>
-          {summaryData.map((col, index) => {
-            return (
-              <Box
-                key={col[0]?.label ?? `summary-col-${index}`}
-                paddingRight={6}
-              >
-                {col.map((item) => (
-                  <StyledSummaryTextTypography key={item.label}>
-                    <span style={{ font: theme.font.bold }}>{item.label}</span>{' '}
-                    {item.value}
-                  </StyledSummaryTextTypography>
-                ))}
-              </Box>
-            );
-          })}
-        </StyledSummaryBox>
-        {vpc.description.length > 0 && (
-          <StyledDescriptionBox display="flex" flex={1}>
-            <Typography>
-              <span style={{ font: theme.font.bold, paddingRight: 8 }}>
-                Description
-              </span>{' '}
-            </Typography>
-            <Typography sx={{ overflowWrap: 'anywhere', wordBreak: 'normal' }}>
-              {description}{' '}
-              {description.length > 150 && (
-                <LinkButton
-                  data-testid="show-description-button"
-                  onClick={() => setShowFullDescription((show) => !show)}
-                  sx={{ fontSize: '0.875rem' }}
-                >
-                  Read {showFullDescription ? 'Less' : 'More'}
-                </LinkButton>
-              )}
-            </Typography>
-          </StyledDescriptionBox>
-        )}
-      </StyledBox>
+      <VPCSummary
+        isVPCCustomRoutingEnabled={isVPCCustomRoutingEnabled}
+        vpc={vpc}
+      />
+
       <VPCDeleteDialog
         isFetching={isFetchingVPC}
         onClose={onCloseVPCDrawer}
@@ -307,24 +168,37 @@ const VPCDetail = () => {
           <Typography>{LKE_ENTERPRISE_AUTOGEN_VPC_WARNING}</Typography>
         </DismissibleBanner>
       )}
-      <Box
-        padding={`${theme.spacingFunction(16)} ${theme.spacingFunction(8)}`}
-        sx={(theme) => ({
-          [theme.breakpoints.up('lg')]: {
-            paddingLeft: 0,
-          },
-        })}
-      >
-        <Typography sx={{ fontSize: '1rem' }} variant="h2">
-          Subnets ({vpc.subnets.length})
-        </Typography>
-      </Box>
-      <VPCSubnetsTable
-        isVPCLKEEnterpriseCluster={isVPCLKEEnterpriseCluster}
-        vpcId={vpc.id}
-        vpcRegion={vpc.region}
-        vpcType={vpc.vpc_type}
-      />
+
+      {isVPCCustomRoutingEnabled && (
+        <Tabs
+          border={false}
+          onTabsChange={(e) => handleTabChange(e.detail.index)}
+          ref={tabsRef}
+          style={{ marginTop: Spacing.S20 }}
+          tabMaxWidth={250}
+        >
+          {tabs.map((tab, index) => (
+            <Tab
+              active={index === tabIndex || undefined}
+              key={String(tab.to)}
+              label={tab.title}
+            >
+              <span slot="tab-header">
+                {tab.title}
+                {tab.to === VPC_ROUTING_TABLE_ROUTE && (
+                  <Badge style={{ marginLeft: Spacing.S8 }} type="new" />
+                )}
+              </span>
+            </Tab>
+          ))}
+        </Tabs>
+      )}
+
+      {isRoutingTableRoute ? (
+        <VPCRoutingTable vpcId={vpc.id} />
+      ) : (
+        subnetsSection
+      )}
     </>
   );
 };

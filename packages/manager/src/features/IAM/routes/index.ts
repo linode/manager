@@ -108,11 +108,6 @@ const isComputeUiIamEnabled = (flags: RouterContext['flags'] | undefined) =>
   Boolean(flags?.['compute-ui-applications']?.['compute-ui-iam']?.enabled);
 
 const iamRoute = createRoute({
-  beforeLoad: ({ context }) => {
-    if (!context.isIAMEnabled) {
-      throw redirect({ to: '/users', replace: true });
-    }
-  },
   component: IAMRoute,
   getParentRoute: () => rootRoute,
   validateSearch: (search: IamUsersSearchParams) => search,

@@ -15,7 +15,7 @@ import { Controller, useForm } from 'react-hook-form';
 
 import Lock from 'src/assets/icons/lock.svg';
 import { TagsInput } from 'src/components/TagsInput/TagsInput';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useImagePermissions } from 'src/features/Images/permissions/useImagePermissions';
 
 import type { APIError, Image, UpdateImagePayload } from '@linode/api-v4';
 
@@ -29,17 +29,9 @@ interface Props {
 export const EditImageDrawer = (props: Props) => {
   const { image, imageError, isFetching, onClose, open } = props;
 
-  const { data: permissions } = usePermissions(
-    'image',
-    ['update_image'],
-    image?.id,
-    open
-  );
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useImagePermissions('image', ['update_image'], image?.id, open);
   const canUpdateImage = permissions?.update_image;
-
-  const { data: accountPermissions } = usePermissions('account', [
-    'is_account_admin',
-  ]);
 
   const defaultValues = {
     description: image?.description ?? undefined,
@@ -100,7 +92,7 @@ export const EditImageDrawer = (props: Props) => {
       open={open}
       title="Edit Image"
     >
-      {!canUpdateImage && (
+      {!canUpdateImage && !isPermissionsLoading && (
         <Notice
           text="You don't have permissions to edit images. Please contact an account administrator for details."
           variant="error"
@@ -172,7 +164,7 @@ export const EditImageDrawer = (props: Props) => {
           >
             <Box sx={{ flex: 1 }}>
               <TagsInput
-                disabled={!accountPermissions?.is_account_admin}
+                disabled={!permissions?.update_image}
                 label="Tags"
                 onChange={(tags) =>
                   field.onChange(tags.map((tag) => tag.value))
@@ -183,7 +175,7 @@ export const EditImageDrawer = (props: Props) => {
                 }
               />
             </Box>
-            {!accountPermissions?.is_account_admin && (
+            {!permissions?.update_image && !isPermissionsLoading && (
               <TooltipIcon
                 status="info"
                 sxTooltipIcon={{

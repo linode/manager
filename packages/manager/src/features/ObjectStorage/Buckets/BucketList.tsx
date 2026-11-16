@@ -4,9 +4,9 @@ import Grid from '@mui/material/Grid';
 import * as React from 'react';
 
 import { DocumentTitleSegment } from 'src/components/DocumentTitle';
+import { useRegionLabelLookup } from 'src/features/ObjectStorage/shared/hooks/useRegionLabelLookup';
 import { useOrderV2 } from 'src/hooks/useOrderV2';
 
-import { useObjectStorageRegions } from '../shared/hooks/useObjectStorageRegions';
 import { useObjectStorageRegionsWithAssignedEndpoints } from '../shared/hooks/useObjectStorageRegionsWithAssignedEndpoints';
 import {
   filterBucketsByEndpoints,
@@ -28,7 +28,7 @@ interface Props {
 }
 
 export const BucketList = ({ isCreateBucketDrawerOpen }: Props) => {
-  const { regionsByIdMap } = useObjectStorageRegions();
+  const { regionLabelLookup } = useRegionLabelLookup();
   const { objectStorageEndpoints, isLoading: areRegionsAndEndpointsLoading } =
     useObjectStorageRegionsWithAssignedEndpoints();
 
@@ -131,15 +131,13 @@ export const BucketList = ({ isCreateBucketDrawerOpen }: Props) => {
     // show all failed regions when all buckets have finished loading
     const regionIds =
       (areAllBucketsLoading ? failedRegionIds : allFailedRegionIds) ?? [];
-    return regionIds
-      .map((regionId) => regionsByIdMap?.[regionId]?.label)
-      .filter((label): label is string => Boolean(label));
+    return regionIds.map((regionId) => regionLabelLookup.get(regionId));
   }, [
     areBucketsLoading,
     areAllBucketsLoading,
     failedRegionIds,
     allFailedRegionIds,
-    regionsByIdMap,
+    regionLabelLookup,
   ]);
 
   const totalUsage = React.useMemo(

@@ -6,7 +6,7 @@ import { useSnackbar } from 'notistack';
 import React from 'react';
 
 import { Link } from 'src/components/Link';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVolumePermissions } from 'src/features/Volumes/permissions/useVolumePermissions';
 import { useEventsPollingActions } from 'src/queries/events/events';
 import {
   handleFieldErrors,
@@ -30,12 +30,14 @@ interface Props {
 export const ResizeVolumeDrawer = (props: Props) => {
   const { isFetching, onClose: _onClose, open, volume, volumeError } = props;
 
-  const { data: permissions } = usePermissions(
-    'volume',
-    ['resize_volume'],
-    volume?.id
-  );
-  const canResizeVolume = permissions?.resize_volume;
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVolumePermissions(
+      'volume',
+      ['resize_volume'],
+      volume?.id,
+      volume?.id !== undefined
+    );
+  const canResizeVolume = permissions.resize_volume;
   const isVolumeAttached = volume?.linode_id || volume?.linode_label;
 
   const { mutateAsync: resizeVolume } = useResizeVolumeMutation();
@@ -102,7 +104,7 @@ export const ResizeVolumeDrawer = (props: Props) => {
       title="Resize Volume"
     >
       <form onSubmit={handleSubmit}>
-        {!canResizeVolume && (
+        {!isPermissionsLoading && !canResizeVolume && (
           <Notice
             spacingBottom={0}
             text="You don't have permission to resize this volume."

@@ -40,6 +40,15 @@ import type {
   VolumeRequestPayload,
 } from '@linode/api-v4';
 
+/**
+ * Restricted-user entity ids for the Volumes UI.
+ * Invalidate the `volume` segment after create or clone so the new volume is
+ * included. Linode ids are unchanged by those mutations.
+ */
+export const volumePermittedEntityIdsQueryKey = [
+  'volume-permitted-entity-ids',
+] as const;
+
 export const volumeQueries = createQueryKeys('volumes', {
   linode: (linodeId: number) => ({
     contextQueries: {
@@ -173,6 +182,14 @@ export const useCloneVolumeMutation = () => {
       queryClient.invalidateQueries({
         queryKey: volumeQueries.lists.queryKey,
       });
+      // A clone is a new volume. Restricted users receive a grant on it, so
+      // the cached attachable volume ids must be refreshed.
+      queryClient.invalidateQueries({
+        queryKey: [...volumePermittedEntityIdsQueryKey, 'volume'],
+      });
+      queryClient.invalidateQueries({
+        queryKey: profileQueries.grants.queryKey,
+      });
     },
   });
 };
@@ -210,6 +227,9 @@ export const useCreateVolumeMutation = () => {
       // If a restricted user creates an entity, we must make sure grants are up to date.
       queryClient.invalidateQueries({
         queryKey: profileQueries.grants.queryKey,
+      });
+      queryClient.invalidateQueries({
+        queryKey: [...volumePermittedEntityIdsQueryKey, 'volume'],
       });
     },
   });

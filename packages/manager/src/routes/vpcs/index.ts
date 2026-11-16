@@ -142,6 +142,15 @@ const subnetCreateRoute = createRoute({
   )
 );
 
+const vpcDetailRoutingTableRoute = createRoute({
+  getParentRoute: () => vpcsDetailRoute,
+  path: 'routing-table',
+}).lazy(() =>
+  import('src/features/VPCs/VPCDetail/VPCDetailLazyRoute').then(
+    (m) => m.vpcDetailLazyRoute
+  )
+);
+
 const subnetDetailRoute = createRoute({
   getParentRoute: () => vpcsDetailRoute,
   parseParams: (params) => ({
@@ -237,6 +246,7 @@ export const vpcsRouteTree = vpcsRoute.addChildren([
   vpcsDetailRoute.addChildren([
     vpcDetailActionRoute,
     subnetCreateRoute,
+    vpcDetailRoutingTableRoute,
     subnetDetailRoute.addChildren([subnetActionRoute, subnetLinodeActionRoute]),
   ]),
 ]);

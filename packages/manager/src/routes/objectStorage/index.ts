@@ -36,6 +36,15 @@ const objectStorageSummaryLandingRoute = createRoute({
   )
 );
 
+const objectStorageSummaryCreateBucketRoute = createRoute({
+  getParentRoute: () => objectStorageSummaryLandingRoute,
+  path: 'create-bucket',
+}).lazy(() =>
+  import('src/features/ObjectStorage/objectStorageLandingLazyRoute').then(
+    (m) => m.objectStorageLandingLazyRoute
+  )
+);
+
 const objectStorageBucketsRoute = createRoute({
   getParentRoute: () => objectStorageRoute,
   path: 'buckets',
@@ -55,7 +64,7 @@ const objectStorageBucketsLandingRoute = createRoute({
   )
 );
 
-const objectStorageBucketCreateRoute = createRoute({
+const objectStorageBucketsCreateBucketRoute = createRoute({
   getParentRoute: () => objectStorageBucketsRoute,
   path: 'create',
 }).lazy(() =>
@@ -175,10 +184,12 @@ const objectStorageBucketMetricsRoute = createRoute({
 
 export const objectStorageRouteTree = objectStorageRoute.addChildren([
   objectStorageIndexRoute.addChildren([
-    objectStorageSummaryLandingRoute,
+    objectStorageSummaryLandingRoute.addChildren([
+      objectStorageSummaryCreateBucketRoute,
+    ]),
     objectStorageBucketsRoute.addChildren([
       objectStorageBucketsLandingRoute,
-      objectStorageBucketCreateRoute,
+      objectStorageBucketsCreateBucketRoute,
       objectStorageBucketDetailsRoute,
     ]),
     objectStorageAccessKeysLandingRoute,

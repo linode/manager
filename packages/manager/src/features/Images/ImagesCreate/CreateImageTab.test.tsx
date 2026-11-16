@@ -39,13 +39,12 @@ vi.mock('@tanstack/react-router', async () => {
   };
 });
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.usePermissions,
+vi.mock('src/features/Images/permissions/useImagePermissions', () => ({
+  useImagePermissions: queryMocks.usePermissions,
 }));
 
-vi.mock('src/features/IAM/hooks/useGetAllUserEntitiesByPermission', () => ({
-  useGetAllUserEntitiesByPermission:
-    queryMocks.useGetAllUserEntitiesByPermission,
+vi.mock('src/features/Images/permissions/useImagePermittedEntities', () => ({
+  useImagePermittedEntities: queryMocks.useGetAllUserEntitiesByPermission,
 }));
 
 describe('CreateImageTab', () => {

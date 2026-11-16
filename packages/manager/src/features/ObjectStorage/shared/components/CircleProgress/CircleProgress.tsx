@@ -20,6 +20,10 @@ export interface Props {
    * @default "loading"
    */
   state?: 'failure' | 'loading' | 'success';
+  /**
+   * The optional styles for the spinner's container
+   */
+  style?: React.CSSProperties;
 }
 
 export const CircleProgress = ({
@@ -27,6 +31,7 @@ export const CircleProgress = ({
   size = 'extra-large',
   spinnerId,
   state = 'loading',
+  style,
 }: Props) => {
   return (
     <div
@@ -39,6 +44,7 @@ export const CircleProgress = ({
         flex: 1,
         height: 300,
         width: '100%',
+        ...style,
       }}
     >
       <LoadingSpinner

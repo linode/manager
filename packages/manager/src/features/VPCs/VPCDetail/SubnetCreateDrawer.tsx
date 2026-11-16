@@ -16,8 +16,8 @@ import {
 import * as React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { NATGatewaySelect } from 'src/features/VPCs/components/NATGatewaySelect';
+import { useVPCPermissions } from 'src/features/VPCs/permissions/useVPCPermissions';
 import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
 import { useVPCDualStack } from 'src/hooks/useVPCDualStack';
 import {
@@ -42,13 +42,10 @@ export const SubnetCreateDrawer = (props: Props) => {
 
   const { data: vpc } = useVPCQuery(vpcId, open);
 
-  const { data: permissions } = usePermissions(
-    'vpc',
-    ['create_vpc_subnet'],
-    vpcId
-  );
-
-  const canCreateSubnet = permissions?.create_vpc_subnet;
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVPCPermissions('vpc', ['create_vpc_subnet'], vpcId);
+  const canCreateSubnet = permissions.create_vpc_subnet;
+  const showCreateDenied = !isPermissionsLoading && !canCreateSubnet;
   const recommendedIPv4 = getRecommendedSubnetIPv4(
     DEFAULT_SUBNET_IPV4_VALUE,
     vpc?.subnets?.map((subnet: Subnet) => subnet.ipv4 ?? '') ?? []
@@ -112,7 +109,7 @@ export const SubnetCreateDrawer = (props: Props) => {
       {errors.root?.message && (
         <Notice spacingBottom={8} text={errors.root.message} variant="error" />
       )}
-      {!canCreateSubnet && (
+      {showCreateDenied && (
         <Notice
           spacingBottom={8}
           spacingTop={16}

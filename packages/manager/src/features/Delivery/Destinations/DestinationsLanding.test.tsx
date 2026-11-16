@@ -259,4 +259,32 @@ describe('Destinations Landing Table', () => {
       });
     });
   });
+
+  it('should render an error state with no access message when user does not have admin permission', () => {
+    queryMocks.useDestinationsQuery.mockReturnValue({
+      error: [{ reason: 'Unauthorized' }],
+    });
+
+    renderComponent();
+
+    // search text input
+    const errorMessage = screen.getByText(
+      "You don't have permission to view destinations. Contact your account administrator to request access."
+    );
+    expect(errorMessage).toBeInTheDocument();
+  });
+
+  it('should render an error state with default message when request for destinations fails', () => {
+    queryMocks.useDestinationsQuery.mockReturnValue({
+      error: [{ reason: 'An unexpected error occurred.' }],
+    });
+
+    renderComponent();
+
+    // search text input
+    const errorMessage = screen.getByText(
+      'There was an error retrieving your destinations. Please reload and try again.'
+    );
+    expect(errorMessage).toBeInTheDocument();
+  });
 });

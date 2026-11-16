@@ -3,10 +3,15 @@ import React from 'react';
 import { TableRowEmpty } from 'src/components/TableRowEmpty/TableRowEmpty';
 import { TableRowError } from 'src/components/TableRowError/TableRowError';
 import { TableRowLoading } from 'src/components/TableRowLoading/TableRowLoading';
+import { useRegionLabelLookup } from 'src/features/ObjectStorage/shared/hooks/useRegionLabelLookup';
 
 import { AccessKeyTableRow } from './AccessKeyTableRow';
 
-import type { APIError, ObjectStorageKey } from '@linode/api-v4';
+import type {
+  APIError,
+  ObjectStorageKey,
+  ObjectStorageKeyRegions,
+} from '@linode/api-v4';
 
 interface Props {
   data: ObjectStorageKey[] | undefined;
@@ -21,11 +26,19 @@ export const AccessKeyTableBody = (props: Props) => {
 
   const cols = 4;
 
+  const { regionLabelLookup, isLoading: isRegionsLookupLoading } =
+    useRegionLabelLookup();
+
+  const formatEndpoint = (region: ObjectStorageKeyRegions) => {
+    const regionLabel = regionLabelLookup.get(region.id);
+    return `${regionLabel} (${region.endpoint_type}): ${region.s3_endpoint}`;
+  };
+
   if (isRestrictedUser) {
     return <TableRowEmpty colSpan={cols} />;
   }
 
-  if (isLoading) {
+  if (isLoading || isRegionsLookupLoading) {
     return (
       <TableRowLoading columns={cols} responsive={{ 2: { smDown: true } }} />
     );
@@ -46,6 +59,7 @@ export const AccessKeyTableBody = (props: Props) => {
 
   return data?.map((key) => (
     <AccessKeyTableRow
+      formatEndpoint={formatEndpoint}
       key={key.id}
       openRevokeDialog={openRevokeDialog}
       storageKeyData={key}

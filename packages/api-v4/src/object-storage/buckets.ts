@@ -4,7 +4,7 @@ import {
   UploadCertificateSchema,
 } from '@linode/validation/lib/buckets.schema';
 
-import { API_ROOT } from '../constants';
+import { API_ROOT, BETA_API_ROOT } from '../constants';
 import Request, {
   setData,
   setMethod,
@@ -29,6 +29,7 @@ import type {
   ObjectStorageBucketSSL,
   ObjectStorageEndpoint,
   ObjectStorageObjectList,
+  ObjectStorageRegion,
   UpdateObjectStorageBucketAccessPayload,
 } from './types';
 
@@ -216,6 +217,19 @@ export const updateBucketAccess = (
       )}/${encodeURIComponent(bucketName)}/access`,
     ),
     setData(params, UpdateBucketAccessSchema),
+  );
+
+/**
+ * getObjectStorageRegions
+ *
+ * Returns a list of Object Storage Regions.
+ */
+export const getObjectStorageRegions = ({ filter, params }: RequestOptions) =>
+  Request<Page<ObjectStorageRegion>>(
+    setMethod('GET'),
+    setURL(`${BETA_API_ROOT}/object-storage/regions`),
+    setParams(params),
+    setXFilter(filter),
   );
 
 /**

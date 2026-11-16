@@ -1,4 +1,8 @@
-import { Button, NotificationBanner } from '@akamai/cds-components/react';
+import {
+  Button,
+  NotificationBanner,
+  Tooltip,
+} from '@akamai/cds-components/react';
 import { useRevokeInferenceApiKeyMutation } from '@linode/queries';
 import { Box } from '@linode/ui';
 import * as React from 'react';
@@ -6,6 +10,8 @@ import * as React from 'react';
 import { ConfirmationDialog } from 'src/components/ConfirmationDialog/ConfirmationDialog';
 import { CopyTooltip } from 'src/components/CopyTooltip/CopyTooltip';
 import { TypeToConfirm } from 'src/components/TypeToConfirm/TypeToConfirm';
+
+import { useInferenceApiKeyEntityPermissions } from '../hooks/useInferenceApiKeyPermissions';
 
 import type { ApiKey } from '@linode/api-v4';
 
@@ -20,21 +26,29 @@ export const RevokeApiKeyDialog = ({
   onClose,
   open,
 }: RevokeApiKeyDialogProps) => {
+  const { can, reason } = useInferenceApiKeyEntityPermissions(apiKey?.id, open);
+  const canRevoke = can('revoke_inference_api_key');
   const [confirmationText, setConfirmationText] = React.useState('');
 
-  const {
-    error,
-    isPending: isRevoking,
-    mutateAsync: revokeApiKey,
-    reset,
-  } = useRevokeInferenceApiKeyMutation();
+  const { error, isPending, mutateAsync, reset } =
+    useRevokeInferenceApiKeyMutation();
 
-  const handleRevoke = () => {
-    if (!apiKey) return;
+  const canConfirm =
+    canRevoke &&
+    apiKey?.status !== 'revoked' &&
+    confirmationText === apiKey?.label;
 
-    revokeApiKey(apiKey.id).then(() => {
-      onClose();
-    });
+  const handleConfirm = async () => {
+    if (!apiKey || !canConfirm || isPending) {
+      return;
+    }
+
+    try {
+      await mutateAsync(apiKey.id);
+      handleClose();
+    } catch {
+      return;
+    }
   };
 
   const handleClose = () => {
@@ -42,8 +56,6 @@ export const RevokeApiKeyDialog = ({
     setConfirmationText('');
     onClose();
   };
-
-  const isConfirmationValid = confirmationText === apiKey?.label;
 
   const actions = (
     <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
@@ -54,15 +66,19 @@ export const RevokeApiKeyDialog = ({
       >
         Cancel
       </Button>
-      <Button
-        data-testid="revoke-api-key-confirm"
-        disabled={!isConfirmationValid}
-        onClick={handleRevoke}
-        processing={isRevoking}
-        variant="danger"
-      >
-        Revoke API key
-      </Button>
+      <Tooltip disabled={canRevoke} tooltipText={reason}>
+        <span tabIndex={!canRevoke ? 0 : undefined}>
+          <Button
+            data-testid="revoke-api-key-confirm"
+            disabled={!canConfirm}
+            onClick={handleConfirm}
+            processing={isPending}
+            variant="danger"
+          >
+            Revoke API key
+          </Button>
+        </span>
+      </Tooltip>
     </div>
   );
 

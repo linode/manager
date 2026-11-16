@@ -81,7 +81,7 @@ export const ObjectStorageLanding = () => {
     ? 'Create Access Key'
     : 'Create Bucket';
 
-  const createButtonAction = () => {
+  const createAction = () => {
     if (isAccessKeysTab) {
       openAccessKeyDrawer('create-access-key');
     } else {
@@ -91,7 +91,6 @@ export const ObjectStorageLanding = () => {
 
   const isObjectStorageEnabled = accountSettings?.object_storage === 'active';
   const isAtObjectStorageRoot = routeId === '/object-storage/';
-  const isSummaryOpened = routeId === '/object-storage/summary';
   const isCreateBucketOpen = routeId === '/object-storage/buckets/create';
   const isOnboardingViewShown = !isObjectStorageEnabled || isRestrictedUser;
 
@@ -145,7 +144,7 @@ export const ObjectStorageLanding = () => {
           disabledCreateButton={isRestrictedUser}
           docsLink="https://www.linode.com/docs/platform/object-storage/"
           entity="Object Storage"
-          onButtonClick={isSummaryOpened ? undefined : createButtonAction}
+          onButtonClick={createAction}
           removeCrumbX={1}
           spacingBottom={4}
           title="Object Storage"

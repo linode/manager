@@ -50,8 +50,10 @@ import type {
   Service,
   ServiceTypesList,
   TimeDuration,
+  Widgets,
 } from '@linode/api-v4';
 import type { UseQueryResult } from '@tanstack/react-query';
+import type { DataPlot } from 'src/components/chartTypes';
 import type { AclpServices } from 'src/featureFlags';
 import type {
   StatWithDummyPoint,
@@ -841,4 +843,48 @@ export const formatObjectStorageUrl = (url: string): string => {
 
   // Combine prefix and region in brackets
   return `${prefix}[${region}]`;
+};
+
+/**
+ * @param array The dataplot containing the areas to be plotted
+ * @returns The array with others dimension first, if it exists
+ */
+export const moveOthersToFirst = (array: DataPlot[]): DataPlot[] => {
+  const othersIndex = array.findIndex((item) => item.dataKey === 'Others');
+  if (othersIndex === -1) return array;
+
+  const othersItem = array.splice(othersIndex, 1)[0];
+  array.unshift(othersItem);
+  return array;
+};
+
+/**
+ * @param array The dataplot containing the areas to be plotted
+ * @returns The array with others dimension last, if it exists
+ */
+export const moveOthersToLast = (array: DataPlot[]): DataPlot[] => {
+  const othersIndex = array.findIndex((item) => item.dataKey === 'Others');
+  if (othersIndex === -1) return array;
+
+  const othersItem = array.splice(othersIndex, 1)[0];
+  array.push(othersItem);
+  return array;
+};
+
+/**
+ * @param chartType The chart type of the widget
+ * @param areas The dataplot containing the areas to be plotted
+ * @returns The areas reordered so the 'Others' dimension sits at the bottom of the stack for the given chart type
+ */
+export const getOrderedAreas = (
+  chartType: Widgets['chart_type'],
+  areas: DataPlot[]
+): DataPlot[] => {
+  if (chartType === 'stacked-bar') {
+    return moveOthersToFirst(areas); // moving to first position, places the others at the bottom for stacked bar
+  }
+  if (chartType === 'bar') {
+    return moveOthersToLast(areas); // for normal bar chart, we need place others at the end
+  }
+  return areas; // for area and line charts this is not a problem
 };

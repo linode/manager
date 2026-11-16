@@ -32,8 +32,8 @@ import { TableHead } from 'src/components/TableHead';
 import { TableRow } from 'src/components/TableRow';
 import { TableRowEmpty } from 'src/components/TableRowEmpty/TableRowEmpty';
 import { TableSortCell } from 'src/components/TableSortCell';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { PowerActionsDialog } from 'src/features/Linodes/PowerActionsDialogOrDrawer';
+import { useVPCPermissions } from 'src/features/VPCs/permissions/useVPCPermissions';
 import { SubnetActionMenu } from 'src/features/VPCs/VPCDetail/SubnetActionMenu';
 import { useIsGpuRdmaPlanEnabled } from 'src/hooks/useIsGpuRdmaPlanEnabled';
 import { useIsNATGatewaysEnabled } from 'src/hooks/useIsNATGatewaysEnabled';
@@ -112,11 +112,10 @@ export const VPCSubnetsTable = (props: Props) => {
   const { isNATGatewaysEnabled } = useIsNATGatewaysEnabled();
   const NAT_INFO_TOOLTIP_TEXT = `The NAT Gateway assigned to this subnet. The numbers in parentheses show the gateway's currently allocated ports out of its maximum capacity.`;
 
-  const { data: permissions } = usePermissions(
-    'vpc',
-    ['create_vpc_subnet'],
-    vpcId
-  );
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVPCPermissions('vpc', ['create_vpc_subnet'], vpcId, vpcId !== undefined);
+  const canCreateSubnet = permissions.create_vpc_subnet;
+  const showCreateSubnetDenied = !isPermissionsLoading && !canCreateSubnet;
 
   const pagination = usePaginationV2({
     currentRoute: VPC_DETAILS_ROUTE,
@@ -520,13 +519,13 @@ export const VPCSubnetsTable = (props: Props) => {
         />
         <Button
           buttonType="primary"
-          disabled={!permissions.create_vpc_subnet}
+          disabled={isPermissionsLoading || !canCreateSubnet}
           onClick={handleSubnetCreate}
           sx={{
             marginBottom: theme.spacingFunction(16),
           }}
           tooltipText={
-            !permissions.create_vpc_subnet
+            showCreateSubnetDenied
               ? 'You do not have permission to create a VPC subnet.'
               : undefined
           }

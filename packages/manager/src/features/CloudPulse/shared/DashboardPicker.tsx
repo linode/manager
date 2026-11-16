@@ -6,9 +6,9 @@ import {
   LinkButton,
   Typography,
 } from '@linode/ui';
-import { useNavigate } from '@tanstack/react-router';
 import React, { useState } from 'react';
 
+import { shellNavigate } from '../Utils/shellNavigate';
 import { StyledTriggerButton } from './DashboardPicker.styles';
 import { DashboardPickerPanel } from './DashboardPickerPanel';
 
@@ -62,7 +62,6 @@ export const DashboardPicker = ({
   isContextualView,
 }: DashboardPickerProps) => {
   const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
 
   const handleClose = () => {
     setOpen(false);
@@ -137,7 +136,7 @@ export const DashboardPicker = ({
           {isContextualView && (
             <LinkButton
               data-pendo-id="cloudpulse-dashboard-picker-monitor-all-services"
-              onClick={() => navigate({ to: '/metrics' })}
+              onClick={() => shellNavigate({ url: '/metrics' })}
               sx={(theme) => ({
                 marginLeft: theme.spacingFunction(8),
               })}

@@ -6,7 +6,7 @@ import React from 'react';
 
 import { TypeToConfirmDialog } from 'src/components/TypeToConfirmDialog/TypeToConfirmDialog';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useImagePermissions } from 'src/features/Images/permissions/useImagePermissions';
 
 interface Props {
   imageId: string | undefined;
@@ -24,12 +24,8 @@ export const DeleteImageDialog = (props: Props) => {
     error,
   } = useImageQuery(imageId ?? '', Boolean(imageId));
 
-  const { data: permissions } = usePermissions(
-    'image',
-    ['delete_image'],
-    imageId,
-    open
-  );
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useImagePermissions('image', ['delete_image'], imageId, open);
 
   const { mutateAsync: deleteImage, isPending } = useDeleteImageMutation({
     onSuccess() {
@@ -57,7 +53,9 @@ export const DeleteImageDialog = (props: Props) => {
 
   return (
     <TypeToConfirmDialog
-      disableTypeToConfirmInput={!permissions.delete_image}
+      disableTypeToConfirmInput={
+        isPermissionsLoading || !permissions.delete_image
+      }
       entity={{
         type: 'Image',
         primaryBtnText: isPendingUpload ? 'Cancel Upload' : 'Delete',
@@ -80,7 +78,7 @@ export const DeleteImageDialog = (props: Props) => {
           : `Delete Image ${image?.label ?? imageId}`
       }
     >
-      {!permissions.delete_image && (
+      {!permissions.delete_image && !isPermissionsLoading && (
         <Notice
           text={getRestrictedResourceText({
             resourceType: 'Images',

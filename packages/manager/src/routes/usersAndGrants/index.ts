@@ -1,32 +1,13 @@
-import { createRoute, redirect } from '@tanstack/react-router';
+import { createRoute } from '@tanstack/react-router';
+
+import { redirectLegacyUsersToIam } from 'src/features/IAM/iamAccessGuard';
 
 import { rootRoute } from '../root';
 import { UsersAndGrantsRoute } from './UsersAndGrantsRoute';
 
 const usersAndGrantsRoute = createRoute({
-  beforeLoad: ({ context, location }) => {
-    if (!context.isIAMEnabled) {
-      return;
-    }
-
-    const { pathname } = location;
-
-    if (pathname === '/users' || pathname === '/users/') {
-      throw redirect({ to: '/iam/users', replace: true });
-    }
-
-    const match = pathname.match(/^\/users\/([^/]+)/);
-
-    if (match) {
-      throw redirect({
-        to: pathname.endsWith('/permissions')
-          ? '/iam/users/$username/roles'
-          : '/iam/users/$username/details',
-        params: { username: match[1] },
-        replace: true,
-      });
-    }
-  },
+  beforeLoad: ({ context, location }) =>
+    redirectLegacyUsersToIam(context, location.pathname),
   component: UsersAndGrantsRoute,
   getParentRoute: () => rootRoute,
   path: 'users',

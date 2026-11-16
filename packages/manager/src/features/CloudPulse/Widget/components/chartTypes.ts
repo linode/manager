@@ -162,6 +162,7 @@ export interface CloudPulseGraphPickerProps extends BaseChartProps {
   aggregationFunction?: Exclude<MetricAggregationType, 'count'>;
   data: DataSet[];
   error?: string;
+  isHumanizationNeeded?: boolean;
   loading?: boolean;
   onHiddenDataPlotChanges?: (hiddenKeys: string[]) => void;
   onZoomChange?: (

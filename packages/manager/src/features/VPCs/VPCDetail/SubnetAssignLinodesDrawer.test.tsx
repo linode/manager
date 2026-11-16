@@ -18,11 +18,12 @@ const queryMocks = vi.hoisted(() => ({
 }));
 
 const iamMocks = vi.hoisted(() => ({
-  usePermissions: vi.fn().mockReturnValue({ data: { update_vpc: true } }),
-  useGetAllUserEntitiesByPermission: vi.fn().mockReturnValue({
+  useVPCPermittedEntities: vi.fn().mockReturnValue({
     data: [],
     isLoading: false,
     error: null,
+    filter: {},
+    refetch: vi.fn(),
   }),
 }));
 
@@ -34,12 +35,8 @@ vi.mock('@linode/queries', async () => {
   };
 });
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: iamMocks.usePermissions,
-}));
-
-vi.mock('src/features/IAM/hooks/useGetAllUserEntitiesByPermission', () => ({
-  useGetAllUserEntitiesByPermission: iamMocks.useGetAllUserEntitiesByPermission,
+vi.mock('src/features/VPCs/permissions/useVPCPermittedEntities', () => ({
+  useVPCPermittedEntities: iamMocks.useVPCPermittedEntities,
 }));
 
 const props = {
@@ -68,10 +65,11 @@ describe('Subnet Assign Linodes Drawer', () => {
 
   beforeEach(() => {
     // Set up the default mock to return the linode
-    iamMocks.useGetAllUserEntitiesByPermission.mockReturnValue({
+    iamMocks.useVPCPermittedEntities.mockReturnValue({
       data: [linode],
-      isLoading: false,
       error: null,
+      filter: {},
+      isLoading: false,
     });
   });
 

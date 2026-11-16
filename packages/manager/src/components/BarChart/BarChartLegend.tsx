@@ -8,6 +8,7 @@ import type { BaseChartProps } from '../chartTypes';
 interface BarChartLegendProps {
   activeSeries: string[];
   handleLegendClick: (dataKey: string) => void;
+  isNewlegendDisableNeeded?: boolean;
   legendHeight?: string;
   legendRows: NonNullable<BaseChartProps['legendRows']>;
 }
@@ -15,6 +16,7 @@ interface BarChartLegendProps {
 export const BarChartLegend = ({
   activeSeries,
   handleLegendClick,
+  isNewlegendDisableNeeded = false,
   legendHeight,
   legendRows,
 }: BarChartLegendProps) => {
@@ -27,6 +29,7 @@ export const BarChartLegend = ({
     <StyledBottomLegend legendHeight={legendHeight}>
       <MetricsDisplay
         hiddenRows={activeSeries}
+        isNewlegendDisableNeeded={isNewlegendDisableNeeded}
         rows={legendRowsWithClickHandler}
       />
     </StyledBottomLegend>

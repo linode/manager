@@ -4,7 +4,7 @@ import * as React from 'react';
 
 import { InlineMenuAction } from 'src/components/InlineMenuAction/InlineMenuAction';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVolumePermissions } from 'src/features/Volumes/permissions/useVolumePermissions';
 
 import type { Volume } from '@linode/api-v4';
 
@@ -43,30 +43,37 @@ export const VolumeActionMenu = (props: Props) => {
 
   const isAttached = volume.linode_id !== null;
 
-  const { data: accountPermissions } = usePermissions('account', [
-    'is_account_admin',
-  ]);
-  const { data: volumePermissions, isLoading } = usePermissions(
-    'volume',
-    [
-      'delete_volume',
-      'view_volume',
-      'resize_volume',
-      'clone_volume',
-      'attach_volume',
-      'detach_volume',
-      'update_volume',
-    ],
-    volume.id,
-    isOpen
-  );
+  const { data: volumePermissions, isLoading: isVolumePermissionsLoading } =
+    useVolumePermissions(
+      'volume',
+      [
+        'delete_volume',
+        'view_volume',
+        'resize_volume',
+        'clone_volume',
+        'attach_volume',
+        'detach_volume',
+        'update_volume',
+      ],
+      volume.id,
+      Boolean(isVolumeDetails) || isOpen
+    );
 
-  const { data: linodePermissions } = usePermissions(
-    'linode',
-    ['update_linode'],
-    volume.linode_id!,
-    isOpen && isAttached
-  );
+  const { data: linodePermissions, isLoading: isLinodePermissionsLoading } =
+    useVolumePermissions(
+      'linode',
+      ['update_linode'],
+      volume.linode_id ?? undefined,
+      isOpen && isAttached
+    );
+
+  const volumeDeniedTooltip = (denied: boolean, text: string) =>
+    !isVolumePermissionsLoading && denied ? text : undefined;
+
+  const canDetach =
+    volumePermissions.detach_volume && linodePermissions.update_linode;
+  const detachCheckLoading =
+    isVolumePermissionsLoading || (isAttached && isLinodePermissionsLoading);
 
   const ACTIONS = {
     SHOW_CONFIG: {
@@ -74,87 +81,91 @@ export const VolumeActionMenu = (props: Props) => {
       title: 'Show Config',
     },
     EDIT: {
-      disabled: !volumePermissions?.update_volume,
+      disabled: !volumePermissions.update_volume,
       onClick: handlers.handleEdit,
       title: 'Edit',
-      tooltip: !volumePermissions?.update_volume
-        ? getRestrictedResourceText({
-            action: 'edit',
-            isSingular: true,
-            resourceType: 'Volumes',
-          })
-        : undefined,
+      tooltip: volumeDeniedTooltip(
+        !volumePermissions.update_volume,
+        getRestrictedResourceText({
+          action: 'edit',
+          isSingular: true,
+          resourceType: 'Volumes',
+        })
+      ),
     },
     MANAGE_TAGS: {
-      disabled: !accountPermissions?.is_account_admin,
+      disabled: !volumePermissions.update_volume,
       onClick: handlers.handleManageTags,
       title: 'Manage Tags',
-      tooltip: !accountPermissions?.is_account_admin
+      tooltip: !volumePermissions.update_volume
         ? "You don't have permissions to manage tags. Please contact an account administrator for details."
         : undefined,
     },
     RESIZE: {
-      disabled: !volumePermissions?.resize_volume,
+      disabled: !volumePermissions.resize_volume,
       onClick: handlers.handleResize,
       title: 'Resize',
-      tooltip: !volumePermissions?.resize_volume
-        ? getRestrictedResourceText({
-            action: 'resize',
-            isSingular: true,
-            resourceType: 'Volumes',
-          })
-        : undefined,
+      tooltip: volumeDeniedTooltip(
+        !volumePermissions.resize_volume,
+        getRestrictedResourceText({
+          action: 'resize',
+          isSingular: true,
+          resourceType: 'Volumes',
+        })
+      ),
     },
     CLONE: {
-      disabled: !volumePermissions?.clone_volume,
+      disabled: !volumePermissions.clone_volume,
       onClick: handlers.handleClone,
       title: 'Clone',
-      tooltip: !volumePermissions?.clone_volume
-        ? getRestrictedResourceText({
-            action: 'clone',
-            isSingular: true,
-            resourceType: 'Volumes',
-          })
-        : undefined,
+      tooltip: volumeDeniedTooltip(
+        !volumePermissions.clone_volume,
+        getRestrictedResourceText({
+          action: 'clone',
+          isSingular: true,
+          resourceType: 'Volumes',
+        })
+      ),
     },
     ATTACH: {
-      disabled: !volumePermissions?.attach_volume,
+      disabled: !volumePermissions.attach_volume,
       onClick: handlers.handleAttach,
       title: 'Attach',
-      tooltip: !volumePermissions?.attach_volume
-        ? getRestrictedResourceText({
-            action: 'attach',
-            isSingular: true,
-            resourceType: 'Volumes',
-          })
-        : undefined,
+      tooltip: volumeDeniedTooltip(
+        !volumePermissions.attach_volume,
+        getRestrictedResourceText({
+          action: 'attach',
+          isSingular: true,
+          resourceType: 'Volumes',
+        })
+      ),
     },
     DETACH: {
-      disabled: !(
-        volumePermissions?.detach_volume && linodePermissions?.update_linode
-      ),
+      disabled: !canDetach,
       onClick: handlers.handleDetach,
       title: 'Detach',
-      tooltip: !(
-        volumePermissions?.detach_volume && linodePermissions?.update_linode
-      )
-        ? getRestrictedResourceText({
-            action: 'detach',
-            isSingular: true,
-            resourceType: 'Volumes',
-          })
-        : undefined,
+      tooltip:
+        !detachCheckLoading && !canDetach
+          ? getRestrictedResourceText({
+              action: 'detach',
+              isSingular: true,
+              resourceType: 'Volumes',
+            })
+          : undefined,
     },
     DELETE: {
-      disabled: !volumePermissions?.delete_volume || isAttached,
+      disabled: !volumePermissions.delete_volume || isAttached,
       onClick: handlers.handleDelete,
       title: 'Delete',
-      tooltip: !volumePermissions?.delete_volume
-        ? getRestrictedResourceText({
-            action: 'delete',
-            isSingular: true,
-            resourceType: 'Volumes',
-          })
+      tooltip: !volumePermissions.delete_volume
+        ? volumeDeniedTooltip(
+            true,
+            getRestrictedResourceText({
+              action: 'delete',
+              isSingular: true,
+              resourceType: 'Volumes',
+            })
+          )
         : isAttached
           ? 'Your volume must be detached before it can be deleted.'
           : undefined,
@@ -193,6 +204,7 @@ export const VolumeActionMenu = (props: Props) => {
               actionText={action.title}
               disabled={action.disabled}
               key={action.title}
+              loading={action.title === 'Resize' && isVolumePermissionsLoading}
               onClick={action.onClick}
               tooltip={action.tooltip}
             />
@@ -201,15 +213,15 @@ export const VolumeActionMenu = (props: Props) => {
 
       <Menu
         aria-label={`Action menu for Volume ${volume.label}`}
-        icon={isLoading ? 'pending' : 'actions'}
+        icon={isOpen && isVolumePermissionsLoading ? 'pending' : 'actions'}
         onClick={() => setIsOpen(!isOpen)}
         position="bottom-right"
       >
-        {actions.map((action, index) => (
+        {actions.map((action) => (
           <MenuItem
             data-testid={action.title}
             disabled={action.disabled}
-            key={index}
+            key={`action-${action.title}`}
             onSelected={action.onClick}
             style={{
               minWidth: '210px',

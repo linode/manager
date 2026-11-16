@@ -1,46 +1,66 @@
-import { Badge } from '@akamai/cds-components/react';
+import { Badge, FormField, FormLabel } from '@akamai/cds-components/react';
 import React from 'react';
 
 import {
   RadioCard,
   RadioCardGroup,
 } from '../../shared/components/RadioCardSelect';
+import classes from './StorageTypeSelector.module.css';
+
+import type { ObjectStorageKeyClass } from '@linode/api-v4';
 
 interface Props {
-  onChange: (newValue: string) => void;
-  value: string;
+  onChange: (newValue: ObjectStorageKeyClass) => void;
+  value: ObjectStorageKeyClass;
 }
 
 export const StorageTypeSelector = ({ value, onChange }: Props) => {
   return (
-    <RadioCardGroup
-      onChange={(newValue) => onChange(newValue)}
-      selected={value}
+    <FormField
+      labelPosition="top"
+      style={{
+        padding: 0,
+        paddingTop: 'var(--token-global-spacing-s12)',
+        paddingBottom: 'var(--token-global-spacing-s12)',
+      }}
     >
-      <RadioCard label="Standard (E)" value="E">
-        <b> High-throughput</b> storage ideal for:
-        <ul style={{ paddingLeft: '1.5rem' }}>
-          <li>Streaming & VOD</li>
-          <li>Software & content delivery</li>
-          <li>Real-time analytics & logs</li>
-          <li>AI artifacts </li>
-        </ul>
-      </RadioCard>
-
-      <RadioCard
-        label="Infrequent access (IA)"
-        tag={<Badge variant="subtle">NEW</Badge>}
-        value="IA"
+      <FormLabel>Select storage type</FormLabel>
+      <RadioCardGroup
+        onChange={(newValue) => onChange(newValue as ObjectStorageKeyClass)}
+        selected={value}
       >
-        <b> Cost-effective</b> storage ideal for:
-        <ul style={{ paddingLeft: '1.5rem' }}>
-          <li>Backups & disaster recovery</li>
-          <li>Inactive logs & telemetry</li>
-          <li>Digital asset repositories</li>
-          <li>Secondary analytics data</li>
-          <li>AI artifacts</li>
-        </ul>
-      </RadioCard>
-    </RadioCardGroup>
+        <RadioCard label="Standard" value="E">
+          Standard endpoints offer the highest performance and scale. Best
+          suited for frequently accessed content requiring high RPS and
+          throughput rates.
+          <div className={classes.useCasesSection}>
+            Ideal use cases:
+            <ul className={classes.useCases}>
+              <li>AI artifacts</li>
+              <li>Media Transcoding</li>
+              <li>Software & VOD content delivery</li>
+              <li>Analytics and log data</li>
+            </ul>
+          </div>
+        </RadioCard>
+
+        <RadioCard
+          label="Infrequent access"
+          tag={<Badge variant="subtle">NEW</Badge>}
+          value="IA"
+        >
+          Infrequent access endpoints provide cost-effective storage for content
+          that has a life cycle over 30 days and is accessed infrequently.
+          <div className={classes.useCasesSection}>
+            Ideal use cases:
+            <ul className={classes.useCases}>
+              <li>Backups</li>
+              <li>Secondary copies of data for DR</li>
+              <li>Delivery origins with high offload</li>
+            </ul>
+          </div>
+        </RadioCard>
+      </RadioCardGroup>
+    </FormField>
   );
 };

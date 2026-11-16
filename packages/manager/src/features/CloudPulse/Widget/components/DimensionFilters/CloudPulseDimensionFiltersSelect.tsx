@@ -95,7 +95,7 @@ export const CloudPulseDimensionFiltersSelect = React.memo(
             onClick={() => setOpen(true)}
             size="small"
             sx={(theme) => ({
-              marginBlockEnd: 'auto',
+              alignSelf: 'center',
               color: selectionCount
                 ? theme.color.buttonPrimaryHover
                 : 'inherit',

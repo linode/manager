@@ -1,9 +1,13 @@
-import { Autocomplete, Box, TextField, Typography } from '@linode/ui';
+import { Autocomplete, Box, Notice, TextField, Typography } from '@linode/ui';
 import { GridLegacy } from '@mui/material';
 import * as React from 'react';
-import { Controller, useFormContext } from 'react-hook-form';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import type { FieldPathByValue } from 'react-hook-form';
 
+import {
+  NETWORK_QUOTA_USAGE_BANNER_TEXT,
+  NETWORK_QUOTA_USAGE_METRIC,
+} from '../../constants';
 import { convertSecondsToOptions, getAlertBoxStyles } from '../../Utils/utils';
 
 import type { CreateAlertDefinitionForm } from '../types';
@@ -47,6 +51,19 @@ export const TriggerConditions = (props: TriggerConditionProps) => {
   } = props;
 
   const { control } = useFormContext<CreateAlertDefinitionForm>();
+
+  const serviceTypeWatcher = useWatch({ control, name: 'serviceType' });
+  const ruleCriteriaWatcher = useWatch({
+    control,
+    name: 'rule_criteria.rules',
+  });
+
+  const showNetworkQuotaUsageBanner =
+    serviceTypeWatcher === 'linode' &&
+    (ruleCriteriaWatcher ?? []).some(
+      (rule) => rule.metric === NETWORK_QUOTA_USAGE_METRIC
+    );
+
   const getPollingIntervalOptions = React.useMemo(() => {
     const options = serviceMetadata?.polling_interval_seconds ?? [];
     return options
@@ -77,6 +94,14 @@ export const TriggerConditions = (props: TriggerConditionProps) => {
       })}
     >
       <Typography variant="h3"> Trigger Conditions</Typography>
+      {showNetworkQuotaUsageBanner && (
+        <Notice
+          dataTestId="network-quota-usage-banner"
+          sx={{ marginTop: 2 }}
+          text={NETWORK_QUOTA_USAGE_BANNER_TEXT}
+          variant="info"
+        />
+      )}
       <GridLegacy
         container
         spacing={2}

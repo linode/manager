@@ -21,9 +21,11 @@ import type {
 
 const queryMocks = vi.hoisted(() => ({
   useAccount: vi.fn().mockReturnValue({}),
-  useGrants: vi.fn().mockReturnValue({}),
   useAccountBetaQuery: vi.fn().mockReturnValue({}),
   useKubernetesTieredVersionsQuery: vi.fn().mockReturnValue({}),
+  usePermissions: vi.fn().mockReturnValue({
+    data: { view_account: false },
+  }),
 }));
 
 vi.mock('@linode/queries', async () => {
@@ -31,10 +33,13 @@ vi.mock('@linode/queries', async () => {
   return {
     ...actual,
     useAccount: queryMocks.useAccount,
-    useGrants: queryMocks.useGrants,
     useAccountBetaQuery: queryMocks.useAccountBetaQuery,
   };
 });
+
+vi.mock('src/features/IAM/hooks/usePermissions', () => ({
+  usePermissions: queryMocks.usePermissions,
+}));
 
 vi.mock('src/queries/kubernetes', () => {
   const actual = vi.importActual('src/queries/kubernetes');

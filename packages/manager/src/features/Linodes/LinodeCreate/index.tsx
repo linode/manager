@@ -50,6 +50,7 @@ import { sanitizeHTML } from 'src/utilities/sanitizeHTML';
 import { Actions } from './Actions';
 import { AdditionalOptions } from './AdditionalOptions/AdditionalOptions';
 import { Addons } from './Addons/Addons';
+import { Backups } from './Backups/Backups';
 import { Details } from './Details/Details';
 import { LinodeCreateError } from './Error';
 import { EUAgreement } from './EUAgreement';
@@ -325,6 +326,7 @@ export const LinodeCreate = () => {
             </TabPanels>
           </Tabs>
           <Plan />
+          <Backups />
           <Details />
           {linodeCreateType !== 'Clone Linode' && <Security />}
           <UserData />

@@ -2,10 +2,9 @@ import {
   FormError,
   FormField,
   FormLabel,
-  Icon,
-  Popover,
-  Select,
+  TextField,
 } from '@akamai/cds-components/react';
+import { Billing, InfoOutline } from '@akamai/cds-icons/react';
 import { getGDPRDetails } from '@akamai/compute-ui-core/api';
 import { yupResolver } from '@hookform/resolvers/yup';
 import {
@@ -15,13 +14,14 @@ import {
   useNetworkTransferPricesQuery,
   useProfile,
 } from '@linode/queries';
-import { ActionsPanel, Drawer, Notice, TextField } from '@linode/ui';
-import { CreateBucketSchema } from '@linode/validation';
+import { ActionsPanel, Drawer, Notice } from '@linode/ui';
+import { CreateBucketFormSchema } from '@linode/validation';
 import * as React from 'react';
+import type { SubmitEvent } from 'react';
+import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
-import { Link } from 'src/components/Link';
-import { useFlags } from 'src/hooks/useFlags';
+import { useIsInfrequentAccessStorageSupported } from 'src/features/ObjectStorage/shared/hooks/useIsInfrequentAccessStorageSupported';
 import {
   useCreateBucketMutation,
   useObjectStorageEndpointsQuery,
@@ -33,60 +33,60 @@ import { reportAgreementSigningError } from 'src/utilities/reportAgreementSignin
 
 import { CircleProgress } from '../../shared/components/CircleProgress/CircleProgress';
 import { EnableObjectStorageModal } from '../../shared/components/Modal/EnableObjectStorageModal';
-import { QuotasInfoNotice } from '../../shared/components/Notice/QuotasInfoNotice';
 import { ObjectStorageRegionSelect } from '../../shared/components/RegionSelect/ObjectStorageRegionSelect';
-import { getEndpointCapabilities } from '../../shared/endpointCapabilities';
 import { useObjectStorageRegions } from '../../shared/hooks/useObjectStorageRegions';
 import { useObjectStorageBuckets } from '../hooks/useObjectStorageBuckets';
 import { BucketRateLimitTable } from './BucketRateLimitTable';
+import classes from './CreateBucketDrawer.module.css';
 import { StyledEUAgreementCheckbox } from './CreateBucketDrawer.styles';
-import { OveragePricing } from './OveragePricing';
+import { EndpointTypeSelect } from './EndpointTypeSelect';
 import { StorageTypeSelector } from './StorageTypeSelector';
 
 import type {
   CreateObjectStorageBucketPayload,
   ObjectStorageEndpoint,
   ObjectStorageEndpointTypes,
+  ObjectStorageKeyClass,
 } from '@linode/api-v4';
+
+type CreateBucketFormValues = Omit<
+  CreateObjectStorageBucketPayload,
+  'acl' | 'cors_enabled' | 'endpoint_type'
+> & {
+  endpoint_type: ObjectStorageEndpointTypes;
+};
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-}
-
-interface EndpointCount {
-  [key: string]: number;
-}
-
-interface EndpointOption {
-  /**
-   * The type of endpoint.
-   */
-  endpoint_type: ObjectStorageEndpointTypes;
-  /**
-   * The label to display in the dropdown.
-   */
-  label: string;
-  /**
-   * The hostname of the endpoint. This is only necessary when multiple endpoints of the same type are assigned to a region.
-   */
-  s3_endpoint?: string;
+  onCreate: () => void;
 }
 
 export const CreateBucketDrawer = (props: Props) => {
   const { data: profile } = useProfile();
-  const { isOpen, onClose } = props;
+  const { isOpen, onClose, onCreate } = props;
   const isRestrictedUser = profile?.restricted;
-  const { objectStorageBucketTypeSelector } = useFlags();
+
+  const {
+    isInfrequentAccessStorageSupported,
+    isLoading: isLoadingInfrequentAccessFlag,
+  } = useIsInfrequentAccessStorageSupported();
+  const [supportedKeyClass, setSupportedKeyClass] =
+    React.useState<null | ObjectStorageKeyClass>(null);
+
+  useEffect(() => {
+    if (isInfrequentAccessStorageSupported) {
+      setSupportedKeyClass('E');
+    }
+  }, [isInfrequentAccessStorageSupported]);
 
   const { objectStorageRegions, isLoading: isLoadingObjectStorageRegions } =
-    useObjectStorageRegions();
+    useObjectStorageRegions({ supportedKeyClass });
+
   const {
     data: objectStorageEndpoints,
     isLoading: isLoadingObjectStorageEndpoints,
   } = useObjectStorageEndpointsQuery();
-  const { data: buckets, isLoading: isLoadingBuckets } =
-    useObjectStorageBuckets();
   const { data: agreements, isLoading: isLoadingAgreements } =
     useAccountAgreements();
   const { data: accountSettings, isLoading: isLoadingAccountSettings } =
@@ -94,19 +94,19 @@ export const CreateBucketDrawer = (props: Props) => {
   const {
     data: objTypes,
     isError: isErrorObjTypes,
-    isInitialLoading: isLoadingObjTypes,
+    isLoading: isLoadingObjTypes,
   } = useObjectStorageTypesQuery(isOpen);
 
   const {
     data: transferTypes,
     isError: isErrorTransferTypes,
-    isInitialLoading: isLoadingTransferTypes,
+    isLoading: isLoadingTransferTypes,
   } = useNetworkTransferPricesQuery(isOpen);
 
   const isDataLoading =
+    isLoadingInfrequentAccessFlag ||
     isLoadingObjectStorageRegions ||
     isLoadingObjectStorageEndpoints ||
-    isLoadingBuckets ||
     isLoadingAgreements ||
     isLoadingAccountSettings ||
     isLoadingObjTypes ||
@@ -125,34 +125,45 @@ export const CreateBucketDrawer = (props: Props) => {
     isEnableObjDialogOpen: false,
   });
 
-  const [storageType, setStorageType] = React.useState<string>('E');
-
   const {
     control,
     formState: { errors },
-    getValues,
     handleSubmit,
     reset,
     resetField,
     setError,
     setValue,
     watch,
-  } = useForm<CreateObjectStorageBucketPayload>({
-    context: { buckets: buckets ?? [] },
+  } = useForm<CreateBucketFormValues>({
     defaultValues: {
-      cors_enabled: true,
       endpoint_type: undefined,
       label: '',
       region: '',
       s3_endpoint: undefined,
     },
     mode: 'onBlur',
-    resolver: yupResolver(CreateBucketSchema),
+    resolver: (values, context, options) =>
+      yupResolver(CreateBucketFormSchema)(
+        values,
+        { ...context, buckets: buckets ?? [] },
+        options
+      ),
   });
 
-  const watchRegion = watch('region');
+  const selectedRegionId = watch('region');
 
-  const onSubmit = async (data: CreateObjectStorageBucketPayload) => {
+  const regionIds = React.useMemo(
+    () => new Set(selectedRegionId ? [selectedRegionId] : []),
+    [selectedRegionId]
+  );
+
+  const { data: buckets, isLoading: isLoadingBuckets } =
+    useObjectStorageBuckets({
+      enabled: Boolean(selectedRegionId),
+      regionIds,
+    });
+
+  const onSubmit = async (data: CreateBucketFormValues) => {
     try {
       await createBucket(data);
 
@@ -168,7 +179,7 @@ export const CreateBucketDrawer = (props: Props) => {
         }
       }
 
-      handleClose();
+      handleClose('create');
     } catch (errors) {
       for (const error of errors) {
         setError(error?.field ?? 'root', { message: error.reason });
@@ -176,28 +187,17 @@ export const CreateBucketDrawer = (props: Props) => {
     }
   };
 
-  const handleClose = () => {
+  const handleClose = (action: 'close' | 'create') => {
     reset();
-    onClose();
+    if (action === 'close') {
+      onClose();
+    } else {
+      onCreate();
+    }
   };
 
-  const handleBucketFormSubmit = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
+  const handleBucketFormSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-
-    const formValues = getValues();
-
-    // Custom validation in the handleBucketFormSubmit function
-    // to catch missing endpoint_type values before form submission
-    // since this is optional in the schema.
-    if (Boolean(objectStorageEndpoints) && !formValues.endpoint_type) {
-      setError('endpoint_type', {
-        message: 'Endpoint Type is required.',
-        type: 'manual',
-      });
-      return;
-    }
 
     if (accountSettings?.object_storage !== 'active') {
       setState((prev) => ({ ...prev, isEnableObjDialogOpen: true }));
@@ -206,108 +206,45 @@ export const CreateBucketDrawer = (props: Props) => {
     }
   };
 
-  const selectedRegion = watchRegion
-    ? objectStorageRegions?.find((region) => watchRegion === region.id)
-    : undefined;
-
   const filteredEndpoints = objectStorageEndpoints?.filter(
-    (endpoint) => selectedRegion?.id === endpoint.region
+    (endpoint) => selectedRegionId === endpoint.region
   );
 
-  // In rare cases, the dropdown must display a specific endpoint hostname (s3_endpoint) along with
-  // the endpoint type to distinguish between two assigned endpoints of the same type.
-  // This is necessary for multiple gen1 (E1) assignments in the same region.
-  const endpointCounts = filteredEndpoints?.reduce(
-    (acc: EndpointCount, { endpoint_type }) => {
-      acc[endpoint_type] = (acc[endpoint_type] || 0) + 1;
-      return acc;
-    },
-    {}
+  const selectedEndpointType = watch('endpoint_type');
+  const selectedS3Endpoint = watch('s3_endpoint');
+  const selectedEndpoint = filteredEndpoints?.find(
+    (endpoint) =>
+      endpoint.endpoint_type === selectedEndpointType &&
+      (endpoint.s3_endpoint ?? undefined) === selectedS3Endpoint
   );
-
-  const createEndpointOption = (
-    endpoint: ObjectStorageEndpoint
-  ): EndpointOption => {
-    const { endpoint_type, s3_endpoint } = endpoint;
-    const isLegacy = endpoint_type === 'E0';
-    const typeLabel = isLegacy ? 'Legacy' : 'Standard';
-    const shouldShowHostname =
-      endpointCounts && endpointCounts[endpoint_type] > 1;
-    const label =
-      shouldShowHostname && s3_endpoint !== null
-        ? `${typeLabel} (${endpoint_type}) ${s3_endpoint}`
-        : `${typeLabel} (${endpoint_type})`;
-
-    return {
-      endpoint_type,
-      label,
-      s3_endpoint: s3_endpoint ?? undefined,
-    };
-  };
-
-  const filteredEndpointOptions: EndpointOption[] | undefined =
-    filteredEndpoints?.map(createEndpointOption);
-
-  const hasSingleEndpointType = filteredEndpointOptions?.length === 1;
-
-  const selectedEndpointOption = React.useMemo(() => {
-    const currentEndpointType = watch('endpoint_type');
-    const currentS3Endpoint = watch('s3_endpoint');
-    return (
-      filteredEndpointOptions?.find(
-        (endpoint) =>
-          endpoint.endpoint_type === currentEndpointType &&
-          endpoint.s3_endpoint === currentS3Endpoint
-      ) || null
-    );
-  }, [filteredEndpointOptions, watch]);
 
   const { showGDPRCheckbox } = getGDPRDetails({
     agreements,
     profile,
     regions: objectStorageRegions,
-    selectedRegionId: selectedRegion?.id ?? '',
+    selectedRegionId: selectedRegionId ?? '',
   });
 
-  const resetSpecificFormFields = () => {
+  const resetEndpointTypeDependentFields = () => {
     resetField('endpoint_type');
-    setValue('s3_endpoint', undefined);
-    setValue('cors_enabled', true);
+    resetField('s3_endpoint');
+    resetField('label');
   };
 
-  const updateEndpointType = (endpointOption: EndpointOption | null) => {
+  const updateEndpointType = (endpointOption: null | ObjectStorageEndpoint) => {
     if (endpointOption) {
       const { endpoint_type, s3_endpoint } = endpointOption;
-      const endpointCapabilities = getEndpointCapabilities(endpoint_type);
-
-      if (!endpointCapabilities.cors) {
-        setValue('cors_enabled', false);
-      }
 
       setValue('endpoint_type', endpoint_type, { shouldValidate: true });
-      setValue('s3_endpoint', s3_endpoint);
+      setValue('s3_endpoint', s3_endpoint ?? undefined);
     } else {
-      resetSpecificFormFields();
+      resetEndpointTypeDependentFields();
     }
   };
-
-  // Both of these are side effects that should only run when the region changes
-  React.useEffect(() => {
-    // Auto-select an endpoint option if there's only one
-    if (filteredEndpointOptions && filteredEndpointOptions.length === 1) {
-      updateEndpointType(filteredEndpointOptions[0]);
-    } else {
-      // When region changes, reset values
-      resetSpecificFormFields();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [watchRegion]);
 
   const renderForm = () => {
     return (
       <form onSubmit={handleBucketFormSubmit}>
-        <QuotasInfoNotice action="creating a bucket" />
-
         {isRestrictedUser && (
           <Notice
             data-qa-permissions-notice
@@ -320,33 +257,38 @@ export const CreateBucketDrawer = (props: Props) => {
           <Notice text={errors.root?.message} variant="error" />
         )}
 
-        {objectStorageBucketTypeSelector && (
+        {isInfrequentAccessStorageSupported && (
           <StorageTypeSelector
             onChange={(value) => {
-              setStorageType(value);
+              setSupportedKeyClass(value);
+              resetField('region');
             }}
-            value={storageType}
+            value={supportedKeyClass ?? 'E'}
           />
         )}
 
-        <Controller
-          control={control}
-          name="label"
-          render={({ field }) => (
-            <TextField
-              data-qa-bucket-label
-              data-testid="label"
-              disabled={isRestrictedUser}
-              errorText={errors.label?.message}
-              expand={true}
-              label="Bucket Name"
-              onBlur={field.onBlur}
-              onChange={field.onChange}
-              required
-              value={field.value ?? ''}
-            />
+        <div className={classes.storageLinks}>
+          <a
+            className={classes.storageLink}
+            href="https://www.akamai.com/cloud/pricing"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <Billing aria-hidden height={16} width={16} />
+            Pricing information
+          </a>
+          {isInfrequentAccessStorageSupported && (
+            <a
+              className={classes.storageLink}
+              href="https://techdocs.akamai.com/cloud-computing/docs/endpoint-types"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <InfoOutline aria-hidden height={16} width={16} />
+              About storage types
+            </a>
           )}
-        />
+        </div>
 
         <Controller
           control={control}
@@ -357,92 +299,88 @@ export const CreateBucketDrawer = (props: Props) => {
               error={errors.region?.message}
               onBlur={field.onBlur}
               onChange={(value) => {
+                resetEndpointTypeDependentFields();
                 field.onChange(value);
               }}
-              required
               selectedRegion={field.value}
+              supportedKeyClass={supportedKeyClass}
               sx={{
                 maxWidth: '100% !important',
                 width: '100% !important',
+                marginBottom: 'var(--token-global-spacing-s12)',
               }}
               textFieldProps={{ expand: true }}
             />
           )}
         />
 
-        {selectedRegion?.id && <OveragePricing regionId={selectedRegion.id} />}
-
-        {Boolean(objectStorageEndpoints) && selectedRegion && (
-          <Controller
-            control={control}
-            name="endpoint_type"
-            render={({ field }) => (
-              <FormField
-                error={!!errors.endpoint_type?.message}
-                labelPosition="top"
-                style={{
-                  padding: 0,
-                  marginTop: 'var(--token-global-spacing-s16)',
-                }}
+        {selectedRegionId && (
+          <>
+            <Controller
+              control={control}
+              name="endpoint_type"
+              render={({ field }) => (
+                <EndpointTypeSelect
+                  error={errors.endpoint_type?.message}
+                  onBlur={field.onBlur}
+                  onChange={updateEndpointType}
+                  options={filteredEndpoints ?? []}
+                  selected={selectedEndpoint}
+                />
+              )}
+            />
+            <div className={classes.quotaInfoLinks}>
+              Understand{' '}
+              <a
+                href="https://techdocs.akamai.com/cloud-computing/docs/object-storage-product-limits"
+                rel="noopener noreferrer"
+                target="_blank"
               >
-                <FormLabel>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 'var(--token-global-spacing-s4)',
-                    }}
-                  >
-                    Endpoint Type
-                    <Icon
-                      icon="info-outline"
-                      id="endpoint-type-info"
-                      size="s"
-                    />
-                    <Popover
-                      for="endpoint-type-info"
-                      placement="bottom-left"
-                      showArrow={false}
-                      size="small"
-                    >
-                      Endpoint types impact the performance, capacity, and rate
-                      limits for your bucket. Understand{' '}
-                      <Link to="https://techdocs.akamai.com/cloud-computing/docs/object-storage">
-                        endpoint types
-                      </Link>
-                      .
-                    </Popover>
-                  </div>
-                </FormLabel>
-
-                {hasSingleEndpointType ? (
-                  <p>{selectedEndpointOption?.label ?? 'n/a'}</p>
-                ) : (
-                  <Select
-                    clearable={!hasSingleEndpointType}
-                    items={filteredEndpointOptions ?? []}
-                    onBlur={field.onBlur}
-                    onChange={(event) => updateEndpointType(event.detail)}
-                    placeholder="Endpoint Type"
-                    selected={selectedEndpointOption}
-                    valueFn={(item) => item.label}
-                  />
-                )}
-
-                <FormError>{errors.endpoint_type?.message}</FormError>
-              </FormField>
-            )}
-          />
+                limits and quotas
+              </a>
+              . Check your{' '}
+              <a
+                href="/quotas?service=object-storage"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                usage and quotas
+              </a>
+              .
+            </div>
+          </>
         )}
 
-        {Boolean(objectStorageEndpoints) && selectedEndpointOption && (
-          <BucketRateLimitTable
-            endpointType={selectedEndpointOption?.endpoint_type}
-            typographyProps={{
-              marginTop: 1,
-              variant: 'inherit',
-            }}
-          />
+        {selectedEndpoint && (
+          <>
+            <BucketRateLimitTable
+              endpointType={selectedEndpoint.endpoint_type}
+            />
+            <Controller
+              control={control}
+              name="label"
+              render={({ field, fieldState }) => (
+                <FormField
+                  disabled={isRestrictedUser}
+                  error={!!fieldState.error}
+                  labelPosition="top"
+                >
+                  <FormLabel>Bucket Name</FormLabel>
+                  <TextField
+                    data-qa-bucket-label
+                    data-testid="label"
+                    disabled={isRestrictedUser}
+                    onBlurred={field.onBlur}
+                    onChange={(event) => field.onChange(event.detail)}
+                    ref={field.ref}
+                    style={{ width: '100%' }}
+                    value={field.value ?? ''}
+                  />
+                  <FormError>{fieldState.error?.message}</FormError>
+                </FormField>
+              )}
+            />
+          </>
         )}
 
         {showGDPRCheckbox ? (
@@ -464,15 +402,21 @@ export const CreateBucketDrawer = (props: Props) => {
               (showGDPRCheckbox && !state.hasSignedAgreement) ||
               isErrorTypes ||
               isRestrictedUser,
-            label: 'Create Bucket',
-            loading: isPending || Boolean(selectedRegion?.id && isLoadingTypes),
+            label: 'Create bucket',
+            loading:
+              isPending ||
+              isLoadingBuckets ||
+              Boolean(selectedRegionId && isLoadingTypes),
             tooltipText:
               !isLoadingTypes && isInvalidPrice
                 ? PRICES_RELOAD_ERROR_NOTICE_TEXT
                 : '',
             type: 'submit',
           }}
-          secondaryButtonProps={{ label: 'Cancel', onClick: handleClose }}
+          secondaryButtonProps={{
+            label: 'Cancel',
+            onClick: () => handleClose('close'),
+          }}
         />
 
         <EnableObjectStorageModal
@@ -484,7 +428,7 @@ export const CreateBucketDrawer = (props: Props) => {
             }))
           }
           open={state.isEnableObjDialogOpen}
-          regionId={selectedRegion?.id}
+          regionId={selectedRegionId}
         />
       </form>
     );
@@ -492,10 +436,10 @@ export const CreateBucketDrawer = (props: Props) => {
 
   return (
     <Drawer
-      onClose={handleClose}
+      onClose={() => handleClose('close')}
       open={isOpen}
-      title="Create Bucket"
-      wide={objectStorageBucketTypeSelector}
+      title="Create bucket"
+      wide={true}
     >
       {isDataLoading ? <CircleProgress /> : renderForm()}
     </Drawer>

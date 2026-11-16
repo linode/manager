@@ -12,6 +12,7 @@ export const createObjectStorageKeysSchema = object({
     .of(string())
     .min(1, 'Select at least one region to continue')
     .notRequired(),
+  key_class: string().required('Key class is required'),
 });
 
 export const updateObjectStorageKeysSchema = object({

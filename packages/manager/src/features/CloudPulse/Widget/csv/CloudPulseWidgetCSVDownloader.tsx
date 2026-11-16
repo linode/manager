@@ -1,3 +1,4 @@
+import { Download } from '@akamai/cds-icons/react';
 import { useSnackbar } from 'notistack';
 import React from 'react';
 import type { CSVLink } from 'react-csv';
@@ -44,13 +45,14 @@ export const CloudPulseWidgetCSVDownloader = React.memo(
         disabled={!enableDownloadIcon}
         filename={`${widget.label ?? 'widget'}.csv`}
         headers={[]}
-        iconStyles={{
-          height: '24px',
-          width: '24px',
-        }}
+        icon={<Download height={20} width={20} />}
         onClick={handleDownloadClick}
         sx={(theme) => ({
+          alignItems: 'center',
           color: theme.tokens.alias.Content.Icon.Primary.Default, // consistent icon with other icons in the widget header
+          display: 'flex',
+          justifyContent: 'center',
+          padding: 0,
         })}
         text=""
       />

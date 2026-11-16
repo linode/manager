@@ -15,8 +15,8 @@ const queryMocks = vi.hoisted(() => ({
     },
   })),
 }));
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
+vi.mock('src/features/VPCs/permissions/useVPCPermissions', () => ({
+  useVPCPermissions: queryMocks.userPermissions,
 }));
 afterEach(() => {
   vi.clearAllMocks();

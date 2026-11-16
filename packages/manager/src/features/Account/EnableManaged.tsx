@@ -115,7 +115,7 @@ export const EnableManaged = (props: Props) => {
 
   return (
     <>
-      <Paper>
+      <Paper id="linode-managed">
         <Typography marginBottom={1} variant="h2">
           Linode Managed
         </Typography>

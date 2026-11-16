@@ -8,6 +8,7 @@ import { Box } from '../components';
 import { useInferencePlatform } from '../InferencePlatformContext';
 import styles from './InputBox.module.css';
 import {
+  ModelPlaygroundAccessContext,
   ModelPlaygroundInputContext,
   ModelPlaygroundModelContext,
   ModelPlaygroundOutputContext,
@@ -25,6 +26,7 @@ const resizeTextarea = (textarea: HTMLTextAreaElement) => {
 };
 
 export const InputBox = () => {
+  const { canUsePlayground } = useContext(ModelPlaygroundAccessContext);
   const { inputValue, isLoading, onCancel, onInputChange, onSend } = useContext(
     ModelPlaygroundInputContext
   );
@@ -37,7 +39,11 @@ export const InputBox = () => {
   const inputRef = useRef<React.ComponentRef<typeof TextArea>>(null);
 
   const isDisabled =
-    isLoading || isModelsLoading || isModelDetailsLoading || !selectedModel;
+    !canUsePlayground ||
+    isLoading ||
+    isModelsLoading ||
+    isModelDetailsLoading ||
+    !selectedModel;
   const hasInput = Boolean(inputValue.trim());
   const canSend = hasInput && !isDisabled;
 

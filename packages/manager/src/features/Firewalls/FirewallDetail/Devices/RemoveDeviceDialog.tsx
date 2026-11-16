@@ -60,12 +60,18 @@ export const RemoveDeviceDialog = React.memo((props: Props) => {
       firewallId !== -1
     );
 
+  // For linode_interface devices, entity.id is the interface ID; the Linode ID lives on parent_entity
+  const linodeId =
+    deviceType === 'linode_interface'
+      ? device?.entity.parent_entity?.id
+      : device?.entity.id;
+
   const { data: linodePermissions, isLoading: isLinodePermissionsLoading } =
     useFirewallPermissions(
       'linode',
       ['update_linode'],
-      device?.entity.id,
-      Boolean(device?.entity.id)
+      linodeId,
+      deviceType !== 'nodebalancer' && Boolean(linodeId)
     );
 
   const isPermissionsLoading =

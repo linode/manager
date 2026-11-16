@@ -5,6 +5,10 @@ import {
   makeResponse,
 } from 'src/mocks/utilities/response';
 
+import {
+  mockInferenceApiKeyPermissionCases,
+  mockInferenceEntityAdminPermissions,
+} from './mockInferenceApiKeyPermissions';
 import { getInferenceParameters, mockModels } from './mockInferenceModels';
 
 import type {
@@ -23,6 +27,7 @@ import type { MockState } from 'src/mocks/types';
 // Note: The `key` field is always '[REDACTED]' after creation.
 // The full key is only returned on POST (create) requests.
 const mockApiKeys: ApiKey[] = [
+  ...mockInferenceApiKeyPermissionCases.map(({ apiKey }) => apiKey),
   {
     id: 1,
     key: '[REDACTED]',
@@ -265,6 +270,32 @@ export const getUsageCreditsSummary = (_mockState: MockState) => [
 
     return makeResponse(credits);
   }),
+];
+
+/**
+ * GET /v4beta/iam/users/:username/permissions/inference_api_key/:keyId
+ * Returns the mocked entity permissions assigned to an API key.
+ */
+export const getApiKeyEntityPermissions = (_mockState: MockState) => [
+  http.get(
+    '*/v4beta/iam/users/:username/permissions/inference_api_key/:keyId',
+    ({ params }) => {
+      const keyId = Number(params.keyId);
+      if (!mockApiKeys.some((apiKey) => apiKey.id === keyId)) {
+        return new Response(
+          JSON.stringify({ errors: [{ reason: 'Not found' }] }),
+          { status: 404 }
+        );
+      }
+
+      const permissionCase = mockInferenceApiKeyPermissionCases.find(
+        ({ apiKey }) => apiKey.id === keyId
+      );
+      return makeResponse(
+        permissionCase?.permissions ?? mockInferenceEntityAdminPermissions
+      );
+    }
+  ),
 ];
 
 /**

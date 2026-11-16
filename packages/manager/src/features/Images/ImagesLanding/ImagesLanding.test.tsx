@@ -13,8 +13,8 @@ const queryMocks = vi.hoisted(() => ({
   usePermissions: vi.fn().mockReturnValue({ data: { create_image: false } }),
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.usePermissions,
+vi.mock('src/features/Images/permissions/useImagePermissions', () => ({
+  useImagePermissions: queryMocks.usePermissions,
 }));
 
 beforeAll(() => mockMatchMedia());

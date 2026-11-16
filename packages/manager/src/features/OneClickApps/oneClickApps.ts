@@ -19,8 +19,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'wordpress.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/wordpress/',
-        title: 'Deploy WordPress through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/wordpress',
+        title: 'Deploy WordPress',
       },
     ],
     summary:
@@ -39,8 +39,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'drupal.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/drupal/',
-        title: 'Deploy Drupal through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/drupal',
+        title: 'Deploy Drupal',
       },
     ],
     summary: `Powerful content management system built on PHP and supported by a database engine.`,
@@ -59,8 +59,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'lamp.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/lamp-stack/',
-        title: 'Deploy a LAMP Stack through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/lamp-stack',
+        title: 'Deploy a LAMP Stack',
       },
     ],
     summary: `Build PHP-based applications with the LAMP software stack: Linux, Apache, MySQL, and PHP.`,
@@ -79,8 +79,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'mern.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/mern-stack/',
-        title: 'Deploy a MERN Stack through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/mern-stack',
+        title: 'Deploy a MERN Stack',
       },
     ],
     summary: `Build production-ready apps with the MERN stack: MongoDB, Express, React, and Node.js.`,
@@ -97,8 +97,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'wireguard.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/wireguard/',
-        title: 'Deploy WireGuard Server through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/wireguard',
+        title: 'Deploy WireGuard Server',
       },
     ],
     summary: `Modern VPN server which acts as a central hub for secure client connections using state-of-the-art cryptography.`,
@@ -117,8 +117,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'gitlab.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/gitlab/',
-        title: 'Deploy GitLab through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/gitlab',
+        title: 'Deploy GitLab',
       },
     ],
     summary:
@@ -137,8 +137,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'woocommerce.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/woocommerce/',
-        title: 'Deploy WooCommerce through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/woocommerce',
+        title: 'Deploy WooCommerce',
       },
     ],
     summary: `Highly customizable, secure, open source eCommerce platform built to integrate with Wordpress.`,
@@ -158,8 +158,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'minecraft.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/minecraft/',
-        title: 'Deploy a Minecraft Server through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/minecraft-game-server-java-edition',
+        title: 'Deploy a Minecraft Server',
       },
     ],
     summary: `Build, explore, and adventure in your own 3D generated world.`,
@@ -177,8 +177,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'openvpn.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/openvpn/',
-        title: 'Deploy OpenVPN through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/openvpn',
+        title: 'Deploy OpenVPN',
       },
     ],
     summary: `Open-source virtual private network (VPN) application. OpenVPN securely connects your computer to your servers, or to the public Internet.`,
@@ -196,8 +196,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'plesk.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/plesk/',
-        title: 'Deploy Plesk through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/plesk',
+        title: 'Deploy Plesk',
       },
     ],
     summary:
@@ -213,12 +213,12 @@ export const oneClickApps: Record<number, OCA> = {
       end: '141d25',
       start: 'ff6c2c',
     },
-    description: `The cPanel &amp; WHM&reg; Marketplace App streamlines publishing and managing a website on your Linode. cPanel 	&amp; WHM is a Linux&reg; based web hosting control panel and platform that helps you create and manage websites, servers, databases and more with a suite of hosting automation and optimization tools.`,
+    description: `The cPanel &amp; WHM&reg; Quick Deploy App streamlines publishing and managing a website on your Linode. cPanel 	&amp; WHM is a Linux&reg; based web hosting control panel and platform that helps you create and manage websites, servers, databases and more with a suite of hosting automation and optimization tools.`,
     logo_url: 'cpanel.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/cpanel/',
-        title: 'Deploy cPanel through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/cpanel',
+        title: 'Deploy cPanel',
       },
     ],
     summary:
@@ -238,12 +238,12 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'shadowsocks.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/shadowsocks/',
-        title: 'Deploy Shadowsocks through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/shadowsocks',
+        title: 'Deploy Shadowsocks',
       },
     ],
     summary:
-      'A secure socks5 proxy, designed to protect your Internet traffic.',
+      'A secure SOCKS5 proxy, designed to protect your Internet traffic.',
     website: 'https://shadowsocks.org/',
   },
   606691: {
@@ -258,8 +258,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'lemp.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/lemp-stack/',
-        title: 'Deploy a LEMP Stack through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/lemp-stack',
+        title: 'Deploy a LEMP Stack',
       },
     ],
     summary: `The LEMP stack replaces the Apache web server component with NGINX (“Engine-X”), providing the E in the acronym: Linux, NGINX, MySQL/MariaDB, PHP.`,
@@ -276,8 +276,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'mysql.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/mysql/',
-        title: 'Deploy MySQL/MariaDB through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/mysql-mariadb',
+        title: 'Deploy MySQL/MariaDB',
       },
     ],
     summary: `World's most popular open source database.`,
@@ -295,8 +295,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'jenkins.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/jenkins/',
-        title: 'Deploy Jenkins through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/jenkins',
+        title: 'Deploy Jenkins',
       },
     ],
     summary: `A tool that gives you access to a massive library of plugins to support automation in your project's lifecycle.`,
@@ -315,8 +315,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'docker.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/docker/',
-        title: 'Deploy Docker through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/docker',
+        title: 'Deploy Docker',
       },
     ],
     summary: `Securely build, share and run modern applications anywhere.`,
@@ -334,8 +334,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'redis.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/redis/',
-        title: 'Deploy Redis&reg; through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/redis',
+        title: 'Deploy Redis&reg;',
       },
     ],
     summary:
@@ -354,8 +354,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'rubyonrails.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/ruby-on-rails/',
-        title: 'Deploy Ruby on Rails through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/ruby-on-rails',
+        title: 'Deploy Ruby on Rails',
       },
     ],
     summary: `Ruby on Rails is a web framework that allows web designers and developers to implement dynamic, fully featured web applications.`,
@@ -373,8 +373,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'django.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/django/',
-        title: 'Deploy Django through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/django',
+        title: 'Deploy Django',
       },
     ],
     summary: `A framework for simplifying the process of building your web applications more quickly and with less code.`,
@@ -392,8 +392,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'flask.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/flask/',
-        title: 'Deploy Flask through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/flask',
+        title: 'Deploy Flask',
       },
     ],
     summary: `A quick light-weight web framework for Python that includes several utilities and libraries you can use to create a web application.`,
@@ -411,8 +411,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'postgresql.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/postgresql/',
-        title: 'Deploy PostgreSQL through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/postgresql',
+        title: 'Deploy PostgreSQL',
       },
     ],
     summary: `The PostgreSQL relational database system is a powerful, scalable, and standards-compliant open-source database platform.`,
@@ -430,8 +430,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'mean.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/mean-stack/',
-        title: 'Deploy a MEAN Stack through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/mean-stack',
+        title: 'Deploy a MEAN Stack',
       },
     ],
     summary: `A MEAN (MongoDB, Express, Angular, Node.js) stack is a free and open-source web software bundle used to build modern web applications.`,
@@ -450,8 +450,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'nextcloud.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/nextcloud/',
-        title: 'Deploy Nextcloud through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/nextcloud',
+        title: 'Deploy Nextcloud',
       },
     ],
     summary: `A safe home for all your data.`,
@@ -468,8 +468,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'azuracast.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/azuracast/',
-        title: 'Deploy AzuraCast through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/azuracast',
+        title: 'Deploy AzuraCast',
       },
     ],
     summary: 'Open source, self-hosted web radio tool.',
@@ -488,8 +488,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'plex.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/plex/',
-        title: 'Deploy Plex Media Server through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/plex-media-server',
+        title: 'Deploy Plex Media Server',
       },
     ],
     summary:
@@ -508,8 +508,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'jitsi.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/jitsi/',
-        title: 'Deploy Jitsi through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/jitsi',
+        title: 'Deploy Jitsi',
       },
     ],
     summary: 'Free, open source video conferencing and communication platform.',
@@ -527,8 +527,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'rabbitmq.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/rabbitmq/',
-        title: 'Deploy RabbitMQ through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/rabbitmq',
+        title: 'Deploy RabbitMQ',
       },
     ],
     summary: 'Most popular open source message broker.',
@@ -546,8 +546,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'discourse.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/discourse/',
-        title: 'Deploy Discourse through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/discourse',
+        title: 'Deploy Discourse',
       },
     ],
     summary:
@@ -566,11 +566,11 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'vscodeserver.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/vscode/',
-        title: 'Deploy VS Code through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/vscode-server',
+        title: 'Deploy VS Code',
       },
     ],
-    summary: 'Run VS code in the cloud, right from your browser.',
+    summary: 'Run VS Code in the cloud, right from your browser.',
     website: 'https://github.com/cdr/code-server',
   },
   688911: {
@@ -585,8 +585,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'gitea.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/gitea/',
-        title: 'Deploy Gitea through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/gitea',
+        title: 'Deploy Gitea',
       },
     ],
     summary: 'Git with a cup of tea - A painless self-hosted Git service.',
@@ -604,8 +604,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'guacamole.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/guacamole/',
-        title: 'Deploy Apache Guacamole through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/apache-guacamole',
+        title: 'Deploy Apache Guacamole',
       },
     ],
     summary: 'Free open source clientless remote desktop gateway.',
@@ -624,8 +624,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'cloudron.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/cloudron/',
-        title: 'Deploy Cloudron through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/cloudron',
+        title: 'Deploy Cloudron',
       },
     ],
     summary:
@@ -644,8 +644,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'openlitespeedwordpress.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/openlitespeed-wordpress/',
-        title: 'Deploy OpenLiteSpeed Wordpress through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/openlitespeed-wordpress',
+        title: 'Deploy OpenLiteSpeed Wordpress',
       },
     ],
     summary: 'Blazing fast, open source alternative to LiteSpeed Web Server.',
@@ -663,8 +663,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'secureyourserver.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/secure-your-server/',
-        title: 'Secure Your Server through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/secure-your-server',
+        title: 'Secure Your Server',
       },
     ],
     summary: `Harden your Linode before you deploy with the Secure Your Server One-Click App.`,
@@ -682,15 +682,15 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'cyberpanel.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/cyberpanel/',
-        title: 'Deploy CyberPanel through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/cyberpanel',
+        title: 'Deploy CyberPanel',
       },
     ],
     summary: 'Next-generation hosting control panel by OpenLiteSpeed.',
     website: 'https://docs.litespeedtech.com/cloud/images/cyberpanel/',
   },
   741208: {
-    alt_description: 'Enterprise infrastructure and IT resource montioring.',
+    alt_description: 'Enterprise infrastructure and IT resource monitoring.',
     alt_name: 'Infrastructure monitoring',
     categories: ['Monitoring'],
     colors: {
@@ -701,8 +701,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'zabbix.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/zabbix/',
-        title: 'Deploy Zabbix through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/zabbix',
+        title: 'Deploy Zabbix',
       },
     ],
     summary: 'Enterprise-class open source distributed monitoring solution.',
@@ -720,8 +720,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'peppermint.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/peppermint/',
-        title: 'Deploy Peppermint through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/peppermint',
+        title: 'Deploy Peppermint',
       },
     ],
     summary: 'Simple yet scalable open source ticket management.',
@@ -740,8 +740,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'antmediaserver.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/antmediaserver/',
-        title: 'Deploy Ant Media Server through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/ant-media-community-edition',
+        title: 'Deploy Ant Media Server',
       },
     ],
     summary: 'A reliable, flexible and scalable video streaming solution.',
@@ -759,8 +759,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'owncast.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/owncast/',
-        title: 'Deploy Owncast through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/owncast',
+        title: 'Deploy Owncast',
       },
     ],
     summary:
@@ -779,8 +779,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'moodle.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/moodle/',
-        title: 'Deploy Moodle through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/moodle',
+        title: 'Deploy Moodle',
       },
     ],
     summary:
@@ -799,8 +799,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'aapanel.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/aapanel/',
-        title: 'Deploy aaPanel through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/aapanel',
+        title: 'Deploy aaPanel',
       },
     ],
     summary:
@@ -819,8 +819,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'splunk.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/splunk/',
-        title: 'Deploy Splunk through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/splunk',
+        title: 'Deploy Splunk',
       },
     ],
     summary:
@@ -839,8 +839,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'harbor.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/harbor/',
-        title: 'Deploy Harbor through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/harbor',
+        title: 'Deploy Harbor',
       },
     ],
     summary: 'Cloud native container registry for Kubernetes and more.',
@@ -858,8 +858,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'rocketchat.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/rocketchat/',
-        title: 'Deploy Rocket.Chat through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/rocket-chat',
+        title: 'Deploy Rocket.Chat',
       },
     ],
     summary: 'Feature-rich self-hosted chat and collaboration platform.',
@@ -878,8 +878,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'wazuh.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/wazuh/',
-        title: 'Deploy Wazuh through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/wazuh',
+        title: 'Deploy Wazuh',
       },
     ],
     summary: 'Free open source security monitoring solution.',
@@ -897,8 +897,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'beef.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/beef/',
-        title: 'Deploy BeEF through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/beef',
+        title: 'Deploy BeEF',
       },
     ],
     summary:
@@ -917,8 +917,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'openlitespeeddjango.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/openlitespeed-django/',
-        title: 'Deploy OpenLiteSpeed Django through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/openlitespeed-django',
+        title: 'Deploy OpenLiteSpeed Django',
       },
     ],
     summary: 'OLS web server with Django development framework.',
@@ -937,8 +937,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'openlitespeednodejs.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/openlitespeed-nodejs/',
-        title: 'Deploy OpenLiteSpeed Node.js through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/openlitespeed-nodejs',
+        title: 'Deploy OpenLiteSpeed Node.js',
       },
     ],
     summary: 'OLS web server with Node.js JavaScript runtime environment.',
@@ -956,8 +956,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'litespeedcpanel.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/litespeed-cpanel/',
-        title: 'Deploy LiteSpeed cPanel through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/litespeed-cpanel',
+        title: 'Deploy LiteSpeed cPanel',
       },
     ],
     summary: 'Next-generation web server with cPanel and WHM.',
@@ -976,8 +976,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'akaunting.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/akaunting/',
-        title: 'Deploy Akaunting through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/akaunting',
+        title: 'Deploy Akaunting',
       },
     ],
     summary:
@@ -996,8 +996,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'pritunl.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/pritunl/',
-        title: 'Deploy Pritunl through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/pritunl',
+        title: 'Deploy Pritunl',
       },
     ],
     summary: 'Enterprise open source VPN.',
@@ -1015,8 +1015,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'pihole.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/pihole/',
-        title: 'Deploy Pi-hole through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/pi-hole',
+        title: 'Deploy Pi-hole',
       },
     ],
     summary: 'Free, open source, and highly scalable DNS sinkhole.',
@@ -1024,7 +1024,7 @@ export const oneClickApps: Record<number, OCA> = {
   },
   970523: {
     alt_description:
-      'Infrastructure monitoring and aler alternative to Uptime Robot.',
+      'Infrastructure monitoring and alert alternative to Uptime Robot.',
     alt_name: 'Infrastructure monitoring',
     categories: ['Monitoring'],
     colors: {
@@ -1035,8 +1035,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'uptimekuma.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/uptime-kuma/',
-        title: 'Deploy Uptime Kuma through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/uptime-kuma',
+        title: 'Deploy Uptime Kuma',
       },
     ],
     summary: 'Free, comprehensive, and “fancy” monitoring solution.',
@@ -1054,8 +1054,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'grav.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/grav/',
-        title: 'Deploy Grav through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/grav',
+        title: 'Deploy Grav',
       },
     ],
     summary: 'Modern and open source flat-file content management system.',
@@ -1074,8 +1074,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'nodejs.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/nodejs/',
-        title: 'Deploy Node.js through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/nodejs',
+        title: 'Deploy Node.js',
       },
     ],
     summary:
@@ -1094,8 +1094,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'saltcorn.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/saltcorn/',
-        title: 'Deploy Saltcorn through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/saltcorn',
+        title: 'Deploy Saltcorn',
       },
     ],
     summary: 'Open source, no-code database application builder.',
@@ -1114,8 +1114,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'odoo.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/odoo/',
-        title: 'Deploy Odoo through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/odoo',
+        title: 'Deploy Odoo',
       },
     ],
     summary:
@@ -1134,8 +1134,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'prometheusgrafana.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/prometheus-grafana/',
-        title: 'Deploy Prometheus & Grafana through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/prometheus-grafana',
+        title: 'Deploy Prometheus & Grafana',
       },
     ],
     summary: 'Open source metrics and monitoring for real-time insights.',
@@ -1153,8 +1153,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'joomla.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/joomla/',
-        title: 'Deploy Joomla through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/joomla',
+        title: 'Deploy Joomla',
       },
     ],
     summary: 'Flexible and security-focused content management system.',
@@ -1173,9 +1173,9 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'antmediaserver.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/antmediaenterpriseserver/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/ant-media-enterprise-edition',
         title:
-          'Deploy Ant Media Enterprise Edition through the Linode Marketplace',
+          'Deploy Ant Media Enterprise Edition',
       },
     ],
     summary: 'Highly scalable and feature-rich live video streaming platform.',
@@ -1194,8 +1194,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'joplin.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/joplin/',
-        title: 'Deploy Joplin through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/joplin',
+        title: 'Deploy Joplin',
       },
     ],
     summary: 'Open source multimedia note-taking app.',
@@ -1213,8 +1213,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'liveswitch.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/liveswitch/',
-        title: 'Deploy LiveSwitch through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/liveswitch',
+        title: 'Deploy LiveSwitch',
       },
     ],
     summary: 'High quality and reliable interactive live streaming.',
@@ -1233,8 +1233,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'easypanel.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/easypanel/',
-        title: 'Deploy Easypanel through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/easypanel',
+        title: 'Deploy Easypanel',
       },
     ],
     summary: 'Modern server control panel based on Docker.',
@@ -1253,8 +1253,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'kalilinux.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/kali-linux/',
-        title: 'Deploy Kali Linux through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/kali-linux',
+        title: 'Deploy Kali Linux',
       },
     ],
     summary:
@@ -1275,8 +1275,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'nomad.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/hashicorp-nomad',
-        title: 'Deploy HashiCorp Nomad through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/hashicorp-nomad',
+        title: 'Deploy HashiCorp Nomad',
       },
     ],
     summary: 'Flexible scheduling and orchestration for diverse workloads.',
@@ -1295,8 +1295,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'vault.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/hashicorp-vault',
-        title: 'Deploy HashiCorp Vault through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/hashicorp-vault',
+        title: 'Deploy HashiCorp Vault',
       },
     ],
     summary: 'An open source, centralized secrets management system.',
@@ -1314,8 +1314,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'microweber.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/microweber/',
-        title: 'Deploy Microweber through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/microweber',
+        title: 'Deploy Microweber',
       },
     ],
     summary: `Drag and drop CMS and website builder.`,
@@ -1333,8 +1333,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'postgresql.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/postgresql-cluster/',
-        title: 'Deploy PostgreSQL Cluster through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/postgresql-cluster',
+        title: 'Deploy PostgreSQL Cluster',
       },
     ],
     summary: `The PostgreSQL relational database system is a powerful, scalable, and standards-compliant open-source database platform.`,
@@ -1352,8 +1352,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'galeramarketplaceocc.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/galera-cluster/',
-        title: 'Deploy Galera Cluster through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/galera-cluster',
+        title: 'Deploy Galera Cluster',
       },
     ],
     summary: `Multi-master MariaDB database cluster.`,
@@ -1371,8 +1371,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'mastodon.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/mastodon/',
-        title: 'Deploy Mastodon through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/mastodon',
+        title: 'Deploy Mastodon',
       },
     ],
     summary:
@@ -1392,8 +1392,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'apacheairflow.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/apache-airflow/',
-        title: 'Deploy Apache Airflow through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/apache-airflow',
+        title: 'Deploy Apache Airflow',
       },
     ],
     summary:
@@ -1412,8 +1412,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'haltdos.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/haltdos-community-waf/',
-        title: 'Deploy Haltdos Community WAF through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/haltdos-community-waf',
+        title: 'Deploy Haltdos Community WAF',
       },
     ],
     summary: 'User-friendly web application firewall.',
@@ -1431,8 +1431,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'onlyoffice.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/onlyoffice/',
-        title: 'Deploy ONLYOFFICE Docs through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/onlyoffice',
+        title: 'Deploy ONLYOFFICE Docs',
       },
     ],
     summary: 'Open source comprehensive office suite.',
@@ -1450,8 +1450,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'redis.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/redis-cluster/',
-        title: 'Deploy Redis® Sentinel Cluster through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/redis-sentinel-cluster',
+        title: 'Deploy Redis® Sentinel Cluster',
       },
     ],
     summary:
@@ -1471,8 +1471,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'appwrite.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/appwrite/',
-        title: 'Deploy Appwrite through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/appwrite',
+        title: 'Deploy Appwrite',
       },
     ],
     summary:
@@ -1493,8 +1493,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'nomad.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/hashicorp-nomad-cluster',
-        title: 'Deploy HashiCorp Nomad Cluster through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/hashicorp-nomad-cluster',
+        title: 'Deploy HashiCorp Nomad Cluster',
       },
     ],
     summary: 'Flexible scheduling and orchestration for diverse workloads.',
@@ -1514,9 +1514,9 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'nomad.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/hashicorp-nomad-clients-cluster',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/hashicorp-nomad-clients-cluster',
         title:
-          'Deploy HashiCorp Nomad Clients Cluster through the Linode Marketplace',
+          'Deploy HashiCorp Nomad Clients Cluster',
       },
     ],
     summary: 'Flexible scheduling and orchestration for diverse workloads.',
@@ -1530,12 +1530,12 @@ export const oneClickApps: Record<number, OCA> = {
       end: '70f0f9',
       start: '11182f',
     },
-    description: `SimpleX Chat - The first messaging platform that has no user identifiers of any kind - 100% private by design. SMP server is the relay server used to pass messages in SimpleX network. XFTP is a new file transfer protocol focussed on meta-data protection. This One-Click APP will deploy both SMP and XFTP servers.`,
+    description: `SimpleX Chat - The first messaging platform that has no user identifiers of any kind - 100% private by design. SMP server is the relay server used to pass messages in SimpleX network. XFTP is a new file transfer protocol focused on meta-data protection. This One-Click APP will deploy both SMP and XFTP servers.`,
     logo_url: 'simplexchat.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/simplex/',
-        title: 'Deploy SimpleX chat through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/simplex-chat',
+        title: 'Deploy SimpleX chat',
       },
     ],
     summary: 'Private by design messaging server.',
@@ -1554,15 +1554,15 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'jupyter.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/jupyterlab/',
-        title: 'Deploy JupyterLab through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/jupyterlab',
+        title: 'Deploy JupyterLab',
       },
     ],
     summary: 'Data science development environment.',
     website: 'https://jupyter.org',
   },
   1308539: {
-    alt_description: `Microservice centeric stream processing.`,
+    alt_description: `Microservice centric stream processing.`,
     alt_name: 'Microservice messaging bus',
     categories: ['Development'],
     colors: {
@@ -1574,8 +1574,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'nats.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/nats-single-node/',
-        title: 'Deploy NATS single node through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/nats',
+        title: 'Deploy NATS single node',
       },
     ],
     summary: 'Cloud native application messaging service.',
@@ -1594,8 +1594,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'linuxgsm.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/linuxgsm/',
-        title: 'Deploy LinuxGSM through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/linuxgsm',
+        title: 'Deploy LinuxGSM',
       },
     ],
     summary: 'Simple command line multiplayer game servers.',
@@ -1614,8 +1614,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'jitsi.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/jitsi-cluster/',
-        title: 'Deploy Jitsi Cluster through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/jitsi-cluster',
+        title: 'Deploy Jitsi Cluster',
       },
     ],
     summary: 'Free, open source video conferencing and communication platform.',
@@ -1634,8 +1634,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'glusterfs.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/glusterfs-cluster/',
-        title: 'Deploy GlusterFS Cluster through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/glusterfs-cluster',
+        title: 'Deploy GlusterFS Cluster',
       },
     ],
     summary: 'Open source network filesystem.',
@@ -1654,8 +1654,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'apachecassandra.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/apache-cassandra-cluster/',
-        title: 'Deploy Apache Cassandra Cluster through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/apache-cassandra-cluster',
+        title: 'Deploy Apache Cassandra Cluster',
       },
     ],
     summary: 'Open source NoSQL database cluster.',
@@ -1674,9 +1674,9 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'couchbase.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/couchbase-cluster/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/couchbase-cluster',
         title:
-          'Deploy a Couchbase Enterprise Server cluster through the Linode Marketplace',
+          'Deploy a Couchbase Enterprise Server cluster',
       },
     ],
     summary: 'NoSQL production database cluster.',
@@ -1694,8 +1694,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'apachekafka.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/apache-kafka-cluster/',
-        title: 'Deploy an Apache Kafka cluster through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/apache-kafka-cluster',
+        title: 'Deploy an Apache Kafka cluster',
       },
     ],
     summary: 'Open source data streaming.',
@@ -1713,8 +1713,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'valkey.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/valkey/',
-        title: 'Deploy Valkey through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/valkey',
+        title: 'Deploy Valkey',
       },
     ],
     summary: 'Open Source key/value database',
@@ -1722,7 +1722,7 @@ export const oneClickApps: Record<number, OCA> = {
   },
   1403816: {
     alt_description: 'Open Source secrets management platform.',
-    alt_name: 'Linux Foundation supported password mangement.',
+    alt_name: 'Linux Foundation supported password management.',
     categories: ['Security'],
     colors: {
       end: '336D5C',
@@ -1732,8 +1732,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'openbao.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/openbao/',
-        title: 'Deploy OpenBao through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/openbao',
+        title: 'Deploy OpenBao',
       },
     ],
     summary: 'Open source password and credentials security.',
@@ -1751,8 +1751,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'influxdb.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/influxdb/',
-        title: 'Deploy InfluxDB through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/influxdb',
+        title: 'Deploy InfluxDB',
       },
     ],
     summary: 'High-performance database for analytics, monitoring and IoT.',
@@ -1771,8 +1771,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'apachespark.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/apache-spark-cluster/',
-        title: 'Deploy Apache Spark through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/apache-spark-cluster',
+        title: 'Deploy Apache Spark',
       },
     ],
     summary: 'Unified analytics engine for big data processing.',
@@ -1790,9 +1790,9 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'passbolt.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/passbolt/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/passbolt-community-edition',
         title:
-          'Deploy Passbolt Community Edition through the Linode Marketplace',
+          'Deploy Passbolt Community Edition',
       },
     ],
     summary: 'Open-source password manager for teams and businesses.',
@@ -1811,8 +1811,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'backstage.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/backstage/',
-        title: 'Deploy Backstage through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/backstage',
+        title: 'Deploy Backstage',
       },
     ],
     summary: 'Developer portal for managing services and infrastructure.',
@@ -1831,8 +1831,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'netfoundry.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/netfoundry/',
-        title: 'Deploy Netfoundry through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/netfoundry-edge-router',
+        title: 'Deploy Netfoundry',
       },
     ],
     summary: 'Software gateway solution at the edge.',
@@ -1852,8 +1852,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'arangodb.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/arangodb/',
-        title: 'Deploy ArangoDB through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/arangodb',
+        title: 'Deploy ArangoDB',
       },
     ],
     summary:
@@ -1874,8 +1874,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'memgraph.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/memgraph/',
-        title: 'Deploy Memgraph through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/memgraph',
+        title: 'Deploy Memgraph',
       },
     ],
     summary:
@@ -1896,8 +1896,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'neo4j.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/neo4j/',
-        title: 'Deploy Neo4j through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/neo4j',
+        title: 'Deploy Neo4j',
       },
     ],
     summary: 'Leading graph database for connected data applications.',
@@ -1915,8 +1915,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'wireguard.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/wireguard/',
-        title: 'Deploy WireGuard Client through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/wireguard',
+        title: 'Deploy WireGuard Client',
       },
     ],
     summary: `Modern VPN client that connects to a remote WireGuard server for secure network access using state-of-the-art cryptography.`,
@@ -1934,8 +1934,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'cribl.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/cribl/',
-        title: 'Deploy Cribl through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/cribl',
+        title: 'Deploy Cribl',
       },
     ],
     summary: `Observability pipeline for collecting, reducing, enriching, and routing telemetry data in real-time across 80+ sources and destinations.`,
@@ -1953,8 +1953,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'jaeger.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/jaeger/',
-        title: 'Deploy Jaeger through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/jaeger',
+        title: 'Deploy Jaeger',
       },
     ],
     summary: `All-in-one distributed tracing platform with integrated UI, collector, and storage for monitoring microservices.`,
@@ -1975,8 +1975,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'elasticstack.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/elastic-stack/',
-        title: 'Deploy An Elastic Stack through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/elastic-stack-cluster',
+        title: 'Deploy An Elastic Stack',
       },
     ],
     summary:
@@ -1998,8 +1998,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'weaviate.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/weaviate/',
-        title: 'Deploy Weaviate through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/weaviate',
+        title: 'Deploy Weaviate',
       },
     ],
     summary:
@@ -2021,8 +2021,8 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'chroma.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/chromadb/',
-        title: 'Deploy ChromaDB through the Linode Marketplace',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/chroma',
+        title: 'Deploy ChromaDB',
       },
     ],
     summary: 'Vector database designed for building advanced AI applications.',
@@ -2043,9 +2043,9 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'mistral.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/products/tools/marketplace/guides/mistral7b-instruct-with-openwebui/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/mistral',
         title:
-          'Deploy Mistral-7B Instruct with Open WebUI through the Linode Marketplace',
+          'Deploy Mistral-7B Instruct with Open WebUI',
       },
     ],
     summary: 'Open-source AI web and chat interface.',
@@ -2066,7 +2066,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'pgvector.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/pgvector',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/pgvector',
         title: 'Deploy pgvector',
       },
     ],
@@ -2089,7 +2089,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'milvus.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/milvus',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/milvus',
         title: 'Deploy Milvus',
       },
     ],
@@ -2112,7 +2112,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'gptoss.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/gpt-oss-with-openwebui',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/gpt-oss',
         title: 'Deploy GPT-OSS',
       },
     ],
@@ -2134,7 +2134,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'gemma3.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/gemma3',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/gemma3',
         title: 'Deploy Gemma 3',
       },
     ],
@@ -2157,7 +2157,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'qwen.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/qwen/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/qwen',
         title: 'Deploy Qwen with Open WebUI',
       },
     ],
@@ -2180,7 +2180,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'deepseek.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/deepseek-with-openwebui/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/deepseek',
         title: 'Deploy DeepSeek-R1 with Open WebUI',
       },
     ],
@@ -2203,7 +2203,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'openclaw.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/openclaw/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/openclaw',
         title: 'Deploy OpenClaw',
       },
     ],
@@ -2225,7 +2225,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'ollama.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/ollama/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/ollama',
         title: 'Deploy Ollama',
       },
     ],
@@ -2246,7 +2246,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'akamai.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/akamai-mcp-client/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/akamai-mcp',
         title: 'Deploy Akamai MCP Gateway Client',
       },
     ],
@@ -2267,7 +2267,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'crewai.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/crewai/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/crewai',
         title: 'Deploy CrewAI',
       },
     ],
@@ -2289,7 +2289,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'hermes.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/hermes/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/hermes',
         title: 'Deploy Hermes',
       },
     ],
@@ -2311,7 +2311,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'langflow.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/langflow/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/langflow',
         title: 'Deploy Langflow',
       },
     ],
@@ -2333,7 +2333,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'nemoclaw.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/nemoclaw/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/nemoclaw',
         title: 'Deploy NemoClaw',
       },
     ],
@@ -2355,7 +2355,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'haystack.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/haystack/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/haystack',
         title: 'Deploy Haystack',
       },
     ],
@@ -2377,7 +2377,7 @@ export const oneClickApps: Record<number, OCA> = {
     logo_url: 'agentframework.svg',
     related_guides: [
       {
-        href: 'https://www.linode.com/docs/marketplace-docs/guides/microsoft-agent-framework/',
+        href: 'https://techdocs.akamai.com/quick-deploy-apps/docs/microsoft-agent-framework',
         title: 'Deploy Microsoft Agent Framework',
       },
     ],
@@ -2415,7 +2415,7 @@ export const oneClickApps: Record<number, OCA> = {
       start: '1E90FF',
     },
     description:
-      'OpenFang runs autonomous agents with support for dozens of LLM providers and channel adapters, exposing an OpenAI-compatible REST/WebSocket API.',
+      'Open-source infrastructure for running autonomous AI agents, integrating multiple LLM providers and messaging platforms, and exposing OpenAI-compatible REST and WebSocket APIs.',
     isNew: true,
     logo_url: 'openfang.svg',
     related_guides: [
@@ -2424,7 +2424,7 @@ export const oneClickApps: Record<number, OCA> = {
         title: 'Deploy OpenFang',
       },
     ],
-    summary: 'Open-Source App Framework',
+    summary: 'AI Agent Operating System',
     website: 'https://www.openfang.org/',
   },
 };

@@ -1,9 +1,11 @@
+import { Alias } from '@akamai/cds-tokens';
 import { useTheme } from '@mui/material/styles';
 import React from 'react';
 import {
   AreaChart as _AreaChart,
   Area,
   CartesianGrid,
+  DefaultLegendContent,
   Legend,
   ReferenceArea,
   ResponsiveContainer,
@@ -24,7 +26,11 @@ import {
   getHideAxis,
 } from '../chartUtils';
 import { CustomChartTooltip } from '../CustomChartTooltip';
-import { generate12HourTicks, humanizeLargeData } from './utils';
+import {
+  generate12HourTicks,
+  humanizeLargeData,
+  legendItemSorter,
+} from './utils';
 
 import type { BaseChartProps } from '../chartTypes';
 import type { MouseHandlerDataParam } from 'recharts';
@@ -44,6 +50,7 @@ export const AreaChart = (props: BaseChartProps) => {
     dotRadius = 3,
     fillOpacity,
     height = '100%',
+    isNewlegendDisableNeeded = false,
     legendHeight,
     legendRows,
     margin = { bottom: 0, left: -20, right: 30, top: 0 },
@@ -116,6 +123,7 @@ export const AreaChart = (props: BaseChartProps) => {
         <StyledBottomLegend legendHeight={legendHeight}>
           <MetricsDisplay
             hiddenRows={activeSeries}
+            isNewlegendDisableNeeded={isNewlegendDisableNeeded}
             rows={legendRowsWithClickHandler}
           />
         </StyledBottomLegend>
@@ -222,10 +230,26 @@ export const AreaChart = (props: BaseChartProps) => {
           />
           {showLegend && !legendRows && (
             <Legend
+              content={
+                isNewlegendDisableNeeded
+                  ? (contentProps) => (
+                      <DefaultLegendContent
+                        {...contentProps}
+                        payload={contentProps.payload?.map((entry) => ({
+                          ...entry,
+                          inactive: false,
+                        }))}
+                      />
+                    )
+                  : undefined
+              }
               formatter={(value) => (
                 <span
                   style={{
-                    color: theme.color.label,
+                    color:
+                      isNewlegendDisableNeeded && activeSeries.includes(value)
+                        ? Alias.Content.Text.Primary.Disabled
+                        : theme.color.label,
                     ...CHART_LEGEND_ROW_STYLES,
                   }}
                 >
@@ -233,6 +257,9 @@ export const AreaChart = (props: BaseChartProps) => {
                 </span>
               )}
               iconType="square"
+              itemSorter={
+                ({ value }) => legendItemSorter(value) // legend item with title 'others' should be placed last
+              }
               onClick={({ dataKey }) => {
                 if (dataKey) {
                   handleLegendClick(dataKey as string);

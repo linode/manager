@@ -7,7 +7,7 @@ import { Link } from 'src/components/Link';
 import { TableCell } from 'src/components/TableCell';
 import { TableRow } from 'src/components/TableRow';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVPCPermissions } from 'src/features/VPCs/permissions/useVPCPermissions';
 import { useIsGpuRdmaPlanEnabled } from 'src/hooks/useIsGpuRdmaPlanEnabled';
 
 import { getUniqueResourcesFromSubnets } from '../utils';
@@ -30,7 +30,7 @@ export const VPCRow = ({ handleDeleteVPC, handleEditVPC, vpc }: Props) => {
   const numResources = getUniqueResourcesFromSubnets(vpc.subnets);
   const { isGpuRdmaPlanEnabled } = useIsGpuRdmaPlanEnabled();
 
-  const { data: permissions, isLoading } = usePermissions(
+  const { data: permissions, isLoading } = useVPCPermissions(
     'vpc',
     ['update_vpc', 'delete_vpc'],
     vpc.id,
@@ -42,25 +42,27 @@ export const VPCRow = ({ handleDeleteVPC, handleEditVPC, vpc }: Props) => {
       disabled: !permissions.update_vpc,
       onClick: handleEditVPC,
       title: 'Edit',
-      tooltip: !permissions.update_vpc
-        ? getRestrictedResourceText({
-            action: 'edit',
-            isSingular: true,
-            resourceType: 'VPCs',
-          })
-        : undefined,
+      tooltip:
+        !isLoading && !permissions.update_vpc
+          ? getRestrictedResourceText({
+              action: 'edit',
+              isSingular: true,
+              resourceType: 'VPCs',
+            })
+          : undefined,
     },
     {
       disabled: !permissions.delete_vpc,
       onClick: handleDeleteVPC,
       title: 'Delete',
-      tooltip: !permissions.delete_vpc
-        ? getRestrictedResourceText({
-            action: 'delete',
-            isSingular: true,
-            resourceType: 'VPCs',
-          })
-        : undefined,
+      tooltip:
+        !isLoading && !permissions.delete_vpc
+          ? getRestrictedResourceText({
+              action: 'delete',
+              isSingular: true,
+              resourceType: 'VPCs',
+            })
+          : undefined,
     },
   ];
 

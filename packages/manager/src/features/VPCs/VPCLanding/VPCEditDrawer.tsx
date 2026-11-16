@@ -6,7 +6,7 @@ import { updateVPCSchema } from '@linode/validation';
 import * as React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVPCPermissions } from 'src/features/VPCs/permissions/useVPCPermissions';
 
 import { VPCIPv4Ranges } from '../components/VPCIPv4Ranges';
 import { useIsCustomVPCIPv4RangesEnabled } from '../utils';
@@ -24,7 +24,10 @@ interface Props {
 export const VPCEditDrawer = (props: Props) => {
   const { isFetching, onClose, open, vpc, vpcError } = props;
 
-  const { data: permissions } = usePermissions('vpc', ['update_vpc'], vpc?.id);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVPCPermissions('vpc', ['update_vpc'], vpc?.id, vpc?.id !== undefined);
+  const canUpdateVPC = permissions.update_vpc;
+  const showUpdateDenied = !isPermissionsLoading && !canUpdateVPC;
 
   const {
     isPending,
@@ -78,7 +81,7 @@ export const VPCEditDrawer = (props: Props) => {
       {errors.root?.message && (
         <Notice text={errors.root.message} variant="error" />
       )}
-      {!permissions.update_vpc && (
+      {showUpdateDenied && (
         <Notice
           text={`You don't have permissions to edit ${vpc?.label}. Please contact an account administrator for details.`}
           variant="error"
@@ -91,7 +94,7 @@ export const VPCEditDrawer = (props: Props) => {
           render={({ field, fieldState }) => (
             <TextField
               data-testid="label"
-              disabled={!permissions.update_vpc}
+              disabled={!canUpdateVPC}
               errorText={fieldState.error?.message}
               label="Label"
               name="label"
@@ -107,7 +110,7 @@ export const VPCEditDrawer = (props: Props) => {
           render={({ field, fieldState }) => (
             <TextField
               data-testid="description"
-              disabled={!permissions.update_vpc}
+              disabled={!canUpdateVPC}
               errorText={fieldState.error?.message}
               label="Description"
               multiline
@@ -132,7 +135,7 @@ export const VPCEditDrawer = (props: Props) => {
               name="ipv4"
               render={({ field, fieldState }) => (
                 <VPCIPv4Ranges
-                  disabled={!permissions.update_vpc}
+                  disabled={!canUpdateVPC}
                   error={
                     typeof fieldState.error?.message === 'string'
                       ? fieldState.error.message
@@ -156,7 +159,7 @@ export const VPCEditDrawer = (props: Props) => {
         <ActionsPanel
           primaryButtonProps={{
             'data-testid': 'save-button',
-            disabled: !isDirty || !permissions.update_vpc,
+            disabled: !isDirty || !canUpdateVPC,
             label: 'Save',
             loading: isPending || isSubmitting,
             type: 'submit',

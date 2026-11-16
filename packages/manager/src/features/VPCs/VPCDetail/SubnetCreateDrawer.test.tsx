@@ -10,6 +10,13 @@ import {
 
 import { SubnetCreateDrawer } from './SubnetCreateDrawer';
 
+vi.mock('src/features/VPCs/permissions/useVPCPermissions', () => ({
+  useVPCPermissions: () => ({
+    data: { create_vpc_subnet: true },
+    isLoading: false,
+  }),
+}));
+
 const queryMocks = vi.hoisted(() => ({
   useAccount: vi.fn().mockReturnValue({}),
   useVPCQuery: vi.fn().mockReturnValue({}),

@@ -1,8 +1,10 @@
 import { readableBytes } from '@akamai/compute-ui-core/api';
 import { formatDate } from '@akamai/compute-ui-core/datetime';
 import { pluralize, truncateMiddle } from '@akamai/compute-ui-core/formatting';
-import { useProfile, useRegionQuery } from '@linode/queries';
+import { useProfile } from '@linode/queries';
 import * as React from 'react';
+
+import { useObjectStorageRegions } from 'src/features/ObjectStorage/shared/hooks/useObjectStorageRegions';
 
 import { AccessControls } from '../../shared/components/AccessControls/AccessControls';
 import { CircleProgress } from '../../shared/components/CircleProgress/CircleProgress';
@@ -51,31 +53,39 @@ const BucketDetailsDrawerContent = ({
   regionId,
 }: BucketDetailsDrawerContentProps) => {
   const {
-    data: region,
+    objectStorageRegions,
     isLoading: regionIsLoading,
-    error: regionError,
-  } = useRegionQuery(regionId ?? '');
+    errors: regionErrors,
+  } = useObjectStorageRegions({ enabled: Boolean(regionId) });
   const {
     data: profile,
     isLoading: profileIsLoading,
-    error: profileError,
+    error: profileErrors,
   } = useProfile();
   const {
     bucket,
     isLoading: bucketIsLoading,
-    error: bucketError,
+    error: bucketErrors,
   } = useObjectStorageBucket({
     bucketName: bucketName ?? '',
     regionId: regionId ?? '',
     enabled: Boolean(bucketName && regionId),
   });
 
+  const region = React.useMemo(() => {
+    if (!regionId || !objectStorageRegions) {
+      return undefined;
+    }
+
+    return objectStorageRegions.find((r) => r.id === regionId);
+  }, [objectStorageRegions, regionId]);
+
   if (bucketIsLoading || regionIsLoading || profileIsLoading) {
     return <CircleProgress />;
   }
 
-  if (bucketError || regionError || profileError) {
-    const error = bucketError ?? regionError ?? profileError!;
+  if (bucketErrors || regionErrors || profileErrors) {
+    const error = bucketErrors ?? regionErrors ?? profileErrors!;
 
     return <ErrorState errorText={error[0].reason} />;
   }

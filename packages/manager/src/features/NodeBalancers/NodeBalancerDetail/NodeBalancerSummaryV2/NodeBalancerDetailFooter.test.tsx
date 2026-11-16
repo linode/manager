@@ -15,30 +15,25 @@ type MockTagCellProps = {
 };
 
 const queryMocks = vi.hoisted(() => ({
+  isAccountAdmin: vi.fn(() => false),
   mockTagCell: vi.fn(),
   updateNodeBalancer: vi.fn().mockResolvedValue({}),
+  useNodeBalancerPermissions: vi.fn(),
   useNodebalancerUpdateMutation: vi.fn(),
-  usePermissions: vi.fn(),
 }));
 
 // Mirrors the real TagCell: the "Add a tag" button is gated by the account-wide
-// is_account_admin permission, while `disabled` (tag editing/deleting) is
-// whatever the consumer passes in.
+// admin check, while `disabled` (tag editing/deleting) is whatever the consumer
+// passes in.
 vi.mock('src/components/TagCell/TagCell', () => ({
   TagCell: (props: MockTagCellProps) => {
     queryMocks.mockTagCell(props);
-
-    const { data: accountPermissions } = queryMocks.usePermissions('account', [
-      'is_account_admin',
-    ]);
 
     return (
       <div>
         <div>{props.entity}</div>
         <button
-          aria-disabled={
-            !accountPermissions?.is_account_admin ? 'true' : undefined
-          }
+          aria-disabled={!queryMocks.isAccountAdmin() ? 'true' : undefined}
         >
           Add a tag
         </button>
@@ -55,9 +50,12 @@ vi.mock('src/components/TagCell/TagCell', () => ({
   },
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.usePermissions,
-}));
+vi.mock(
+  'src/features/NodeBalancers/permissions/useNodeBalancerPermissions',
+  () => ({
+    useNodeBalancerPermissions: queryMocks.useNodeBalancerPermissions,
+  })
+);
 
 vi.mock('@linode/queries', async () => {
   const actual = await vi.importActual('@linode/queries');
@@ -77,15 +75,14 @@ describe('NodeBalancerDetailFooter', () => {
     is_account_admin?: boolean;
     update_nodebalancer?: boolean;
   }) => {
-    queryMocks.usePermissions.mockImplementation((resource: string) =>
-      resource === 'account'
-        ? { data: { is_account_admin: permissions.is_account_admin ?? false } }
-        : {
-            data: {
-              update_nodebalancer: permissions.update_nodebalancer ?? false,
-            },
-          }
+    queryMocks.isAccountAdmin.mockReturnValue(
+      permissions.is_account_admin ?? false
     );
+    queryMocks.useNodeBalancerPermissions.mockReturnValue({
+      data: {
+        update_nodebalancer: permissions.update_nodebalancer ?? false,
+      },
+    });
   };
 
   beforeEach(() => {

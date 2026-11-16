@@ -9,7 +9,7 @@ import type { Resolver } from 'react-hook-form';
 import { Link } from 'src/components/Link';
 import { RegionMultiSelect } from 'src/components/RegionSelect/RegionMultiSelect';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useImagePermissions } from 'src/features/Images/permissions/useImagePermissions';
 import { useFlags } from 'src/hooks/useFlags';
 
 import { useRegionsThatSupportImageStorage } from '../../utils';
@@ -47,11 +47,8 @@ export const ManageImageReplicasForm = (props: Props) => {
   const { regions } = useRegionsThatSupportImageStorage();
   const { mutateAsync } = useUpdateImageRegionsMutation(image?.id ?? '');
 
-  const { data: permissions } = usePermissions(
-    'image',
-    ['replicate_image'],
-    image?.id
-  );
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useImagePermissions('image', ['replicate_image'], image?.id);
 
   const {
     formState: { errors, isDirty, isSubmitting },
@@ -111,7 +108,7 @@ export const ManageImageReplicasForm = (props: Props) => {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      {!permissions.replicate_image && (
+      {!permissions.replicate_image && !isPermissionsLoading && (
         <Notice
           text={getRestrictedResourceText({
             resourceType: 'Images',

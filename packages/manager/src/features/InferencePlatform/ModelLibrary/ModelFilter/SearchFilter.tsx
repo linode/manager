@@ -14,7 +14,7 @@ export const SearchFilter = ({
   searchQuery,
 }: SearchFilterProps) => {
   return (
-    <Box sx={{ flex: '1 1 30%', minWidth: 0 }}>
+    <Box sx={{ flex: '1 1 25.4%', minWidth: 0 }}>
       <Typography
         sx={(theme) => ({
           display: 'block',

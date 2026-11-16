@@ -11,13 +11,14 @@ export const BucketDrawerOutlet = () => {
     <>
       <CreateBucketDrawer
         isOpen={drawer?.type === 'create-bucket'}
-        onClose={closeDrawer}
+        onClose={() => closeDrawer()}
+        onCreate={() => closeDrawer('/object-storage/buckets')}
       />
 
       <BucketDetailsDrawer
         bucketName={drawer?.bucketName}
         isOpen={drawer?.type === 'bucket-details'}
-        onClose={closeDrawer}
+        onClose={() => closeDrawer()}
         regionId={drawer?.regionId}
       />
     </>

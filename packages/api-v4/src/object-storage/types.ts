@@ -1,12 +1,15 @@
 import type { Params } from '../types';
+import type { Country } from '@akamai/compute-ui-core/api';
 
 export type ObjectStorageEndpointTypes = 'E0' | 'E1' | 'E2' | 'E3' | 'IA0';
+
+export type ObjectStorageKeyClass = 'E' | 'IA';
 
 export interface ObjectStorageKeyRegions {
   /**
    * The type specifying which generation of endpoint this is.
    */
-  endpoint_type?: ObjectStorageEndpointTypes;
+  endpoint_type: ObjectStorageEndpointTypes;
   /**
    * Region ID (e.g. 'us-east')
    */
@@ -30,6 +33,10 @@ export interface ObjectStorageKey {
    * This Object Storage key's unique ID.
    */
   id: number;
+  /**
+   * The key class is used to differentiate between the infrequent access and the standard storage types.
+   */
+  key_class: ObjectStorageKeyClass;
   /**
    * The label given to this key. For display purposes only.
    */
@@ -62,6 +69,7 @@ export interface ObjectStorageKeyBucketAccess {
 
 export interface CreateObjectStorageKeyPayload {
   bucket_access: null | ObjectStorageKeyBucketAccess[];
+  key_class: ObjectStorageKeyClass;
   label: string;
   regions?: string[];
 }
@@ -117,9 +125,20 @@ export interface ObjectStorageObjectURL {
 }
 
 export interface ObjectStorageEndpoint {
+  country?: Country;
   endpoint_type: ObjectStorageEndpointTypes;
   region: string;
+  region_label?: string;
   s3_endpoint: null | string;
+  supported_key_classes?: ObjectStorageKeyClass[];
+}
+
+export interface ObjectStorageRegion {
+  country: Country;
+  id: string;
+  label: string;
+  supported_endpoint_types: ObjectStorageEndpointTypes[];
+  supported_key_classes: ObjectStorageKeyClass[];
 }
 
 export type ACLType =

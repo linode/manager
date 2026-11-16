@@ -4,6 +4,60 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+
+## [2026-11-16] - v2.4.0
+
+
+### Added:
+
+- Added a right-aligned link to the Linode API getting-started guide on the Personal Access Tokens page ([#13543](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/13543))
+- Key class supports for access key creation workflow ([#907](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/907))
+- Access control support for IA0 endpoint type ([#935](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/935))
+- Add a No Impact option to support ticket severity selection ([#946](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/946))
+- IA Endpoint tab on the summary page ([#955](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/955))
+- Create bucket button to the OBJ summary page ([#965](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/965))
+- Add account and entity permission enforcement for Inference API key management and the Model Playground ([#993](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/993))
+
+### Changed:
+
+- Refresh the Linodes landing page with a product banner, plan cards, and interactive, permission-aware resource sections ([#13151](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/13151))
+- Move VM Backups below Linode Plan, enable backups by default, and update pricing, descriptions, and warnings ([#13158](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/13158))
+- Scroll to the element matching the URL hash on any page, including content that renders after load ([#13479](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/13479))
+- Changed Object Storage to use v4/object-storage/regions endpoint to fetch regions ([#871](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/871))
+- Updated Create Bucket Drawer with a new workflow and Infrequent Access support ([#909](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/909))
+- Update Inference Platform Model Library parameter and context length filters with data-driven slider ranges, responsive tick marks, and support for models with unknown values ([#924](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/924))
+- Custom unauthorized message for Streams/Destiantions Landing error state when 403 is returned from API ([#948](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/948))
+- Update techdocs links & minor cleanup ([#966](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/966))
+- Tag Cell component - allow to add tags for users with an update permission ([#980](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/980))
+- Namespace the inference Model Playground API key in session storage by username to prevent cross-account credential reuse ([#989](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/989))
+- Update expiry for PAT tokens only for akamai internal accounts ([#995](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/995))
+
+### Fixed:
+
+- Inference Model Library showing the Google logo for z.ai (Zhipu) models ([#1001](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/1001))
+- Legacy-to-IAM deep-link redirects ([#976](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/976))
+- Firewall Device ID permission lookup for updating parent entity ([#983](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/983))
+- Export router create function to reinitialize tanstack router on MFE mount ([#986](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/986))
+- Fix Inference Platform Dashboard and Model Details code snippets to use the configured inference API base URL instead of a hardcoded endpoint ([#1007](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/1007))
+
+### Removed:
+
+- UIE-13633 - Pendo client initialization ([#1012](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/1012))
+
+### Upcoming Features:
+
+- Replace Autocomplete with CDS borderless select in ACLP Metrics widgets ([#1000](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/1000))
+- Replace Tanstack navigate with custom shellNavigate util that fires the Cui-navigate event for proper resolution ([#1003](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/1003))
+- Pass topN and include_others in cloudpulse metrics call inside widgets ([#934](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/934))
+- Support display of delta percentage changes in single kpi charts in cloudpulse metrics ([#936](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/936))
+- Conditionally render a informative notice when Percentage of Quota metric is selected in ACLP Alert flows for Compute service ([#967](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/967))
+- VPC Custom Route Tables scaffolding ([#972](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/972))
+- New legend disabling style for cloudpulse graphs, Model label mapping in legend rows ([#994](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/994))
+
+### Tech Stories:
+
+- Upgrade @akamai/compute-ui-core from 1.2.0 to 1.3.0 ([#1021](https://git.source.akamai.com/projects/FEE/repos/cloud-manager/pull-requests/1021))
+
 ## [2026-10-27] - v2.3.1
 
 

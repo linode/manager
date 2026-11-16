@@ -14,7 +14,7 @@ import * as React from 'react';
 
 import { BLOCK_STORAGE_CLONING_INHERITANCE_CAVEAT } from 'src/components/Encryption/constants';
 import { useIsBlockStorageEncryptionFeatureEnabled } from 'src/components/Encryption/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVolumePermissions } from 'src/features/Volumes/permissions/useVolumePermissions';
 import { useEventsPollingActions } from 'src/queries/events/events';
 import {
   handleFieldErrors,
@@ -39,11 +39,13 @@ const initialValues = { label: '' };
 export const CloneVolumeDrawer = (props: Props) => {
   const { isFetching, onClose: _onClose, open, volume, volumeError } = props;
 
-  const { data: volumePermissions } = usePermissions(
-    'volume',
-    ['clone_volume'],
-    volume?.id
-  );
+  const { data: volumePermissions, isLoading: isPermissionsLoading } =
+    useVolumePermissions(
+      'volume',
+      ['clone_volume'],
+      volume?.id,
+      volume?.id !== undefined
+    );
 
   const { mutateAsync: cloneVolume } = useCloneVolumeMutation();
 
@@ -99,7 +101,7 @@ export const CloneVolumeDrawer = (props: Props) => {
       title="Clone Volume"
     >
       <form onSubmit={handleSubmit}>
-        {!volumePermissions?.clone_volume && (
+        {!isPermissionsLoading && !volumePermissions.clone_volume && (
           <Notice
             spacingBottom={12}
             text="You don't have permission to clone this volume."

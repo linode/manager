@@ -53,6 +53,7 @@ import { TagsInput } from 'src/components/TagsInput/TagsInput';
 import { MAX_VOLUME_SIZE } from 'src/constants';
 import { EUAgreementCheckbox } from 'src/features/Account/Agreements/EUAgreementCheckbox';
 import { getRestrictedResourceText } from 'src/features/Account/utils';
+import { useVolumePermissions } from 'src/features/Volumes/permissions/useVolumePermissions';
 import { useFlags } from 'src/hooks/useFlags';
 import { sendCreateVolumeEvent } from 'src/utilities/analytics/customEventAnalytics';
 import {
@@ -62,7 +63,6 @@ import {
 import { PRICES_RELOAD_ERROR_NOTICE_TEXT } from 'src/utilities/pricing/constants';
 import { reportAgreementSigningError } from 'src/utilities/reportAgreementSigningError';
 
-import { usePermissions } from '../../IAM/hooks/usePermissions';
 import { ConfigSelect } from '../shared/components/ConfigSelect';
 import { SizeField } from '../shared/components/SizeField';
 import { SIZE_FIELD_WIDTH } from '../shared/constants';
@@ -136,7 +136,8 @@ export const VolumeCreate = () => {
 
   const { data: profile } = useProfile();
 
-  const { data: permissions } = usePermissions('account', ['create_volume']);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVolumePermissions('account', ['create_volume']);
 
   const { data: regions } = useRegionsQuery();
   const { isGeckoLAEnabled } = useIsGeckoEnabled(
@@ -267,7 +268,7 @@ export const VolumeCreate = () => {
 
   const isInvalidPrice = !types || isError;
 
-  const canCreateVolume = permissions?.create_volume;
+  const canCreateVolume = permissions.create_volume;
 
   const disabled = Boolean(
     !canCreateVolume ||
@@ -333,7 +334,7 @@ export const VolumeCreate = () => {
         }}
         title="Create"
       />
-      {!canCreateVolume && (
+      {!isPermissionsLoading && !canCreateVolume && (
         <Notice
           spacingTop={16}
           text={getRestrictedResourceText({

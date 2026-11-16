@@ -4,7 +4,7 @@ import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { TagsInput } from 'src/components/TagsInput/TagsInput';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVolumePermissions } from 'src/features/Volumes/permissions/useVolumePermissions';
 
 import type { APIError, Volume } from '@linode/api-v4';
 
@@ -19,16 +19,15 @@ interface Props {
 export const ManageTagsDrawer = (props: Props) => {
   const { isFetching, onClose: _onClose, open, volume, volumeError } = props;
 
-  const { data: accountPermissions } = usePermissions('account', [
-    'is_account_admin',
-  ]);
-
-  const { data: permissions } = usePermissions(
-    'volume',
-    ['update_volume'],
-    volume?.id
-  );
-  const canUpdateVolume = permissions?.update_volume;
+  const { data: permissions, isLoading: isVolumePermissionsLoading } =
+    useVolumePermissions(
+      'volume',
+      ['update_volume'],
+      volume?.id,
+      volume?.id !== undefined
+    );
+  const canUpdateVolume = permissions.update_volume;
+  const showUpdateDenied = !isVolumePermissionsLoading && !canUpdateVolume;
 
   const { mutateAsync: updateVolume } = useVolumeUpdateMutation(
     volume?.id ?? -1
@@ -79,7 +78,7 @@ export const ManageTagsDrawer = (props: Props) => {
       title="Manage Volume Tags"
     >
       <form onSubmit={onSubmit}>
-        {!canUpdateVolume && (
+        {showUpdateDenied && (
           <Notice
             spacingBottom={0}
             text="You don't have permission to edit this volume."
@@ -93,7 +92,7 @@ export const ManageTagsDrawer = (props: Props) => {
           name="tags"
           render={({ field, fieldState }) => (
             <TagsInput
-              disabled={!accountPermissions?.is_account_admin}
+              disabled={isVolumePermissionsLoading || !canUpdateVolume}
               label="Tags"
               name="tags"
               onChange={(selected) =>

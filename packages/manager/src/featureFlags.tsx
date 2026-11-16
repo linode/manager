@@ -141,6 +141,11 @@ interface AclpFlag {
    * This property indicates whether to show widget dimension filters or not
    */
   showWidgetDimensionFilters?: boolean;
+
+  /**
+   * Enables CDS Select components in CloudPulse widget headers.
+   */
+  useCdsSelect?: boolean;
 }
 
 interface AclpFlagPerServiceType extends Pick<AclpFlag, 'beta' | 'enabled'> {
@@ -224,6 +229,12 @@ interface LimitsEvolution {
   enabled: boolean;
   requestForIncreaseDisabledForAll: boolean;
   requestForIncreaseDisabledForInternalAccountsOnly: boolean;
+}
+
+interface PATTokenExpiryChanges {
+  enabled: boolean;
+  message: string;
+  showNotification: boolean;
 }
 
 interface MTC {
@@ -321,6 +332,7 @@ export interface Flags {
   iamNewBadge: boolean;
   iamQuotas: boolean;
   iamTfaEnforcement: boolean;
+  inferenceApiKeyEntityPermissions: boolean;
   inferencePlatform: boolean;
   inferencePlatform2026Beta: boolean;
   ipv6Sharing: boolean;
@@ -345,8 +357,11 @@ export interface Flags {
   nodebalancerVpc: boolean;
   objectStorageBucketTypeSelector: boolean;
   objectStorageContextualMetrics: boolean;
+  objectStorageInfrequentAccess: boolean;
+  objectStorageRegionsApiEndpoint: boolean;
   objectStorageSummaryPageLinks: boolean;
   passwordlessLinodes: boolean;
+  patTokenExpiryChanges: PATTokenExpiryChanges;
   placementGroupPolicyUpdate: boolean;
   premiumNodebalancer: boolean;
   privateImageSharing: boolean;
@@ -368,6 +383,7 @@ export interface Flags {
   tpaProviders: Provider[];
   udp: boolean;
   vmHostMaintenance: VMHostMaintenanceFlag;
+  vpcCustomRouting: boolean;
   vpcIpv6: boolean;
 }
 

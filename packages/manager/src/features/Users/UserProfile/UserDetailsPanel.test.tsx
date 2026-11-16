@@ -48,7 +48,7 @@ describe('UserDetailsPanel', () => {
 
     const { getByText } = renderWithTheme(<UserDetailsPanel user={user} />);
 
-    expect(getByText('2FA')).toBeVisible();
+    expect(getByText('MFA')).toBeVisible();
     expect(getByText('Enabled')).toBeVisible();
   });
 });

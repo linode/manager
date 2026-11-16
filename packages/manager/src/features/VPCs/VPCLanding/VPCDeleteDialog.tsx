@@ -5,7 +5,7 @@ import { useSnackbar } from 'notistack';
 import * as React from 'react';
 
 import { TypeToConfirmDialog } from 'src/components/TypeToConfirmDialog/TypeToConfirmDialog';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVPCPermissions } from 'src/features/VPCs/permissions/useVPCPermissions';
 
 import type { APIError, VPC } from '@linode/api-v4';
 
@@ -29,7 +29,15 @@ export const VPCDeleteDialog = (props: Props) => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { data: permissions } = usePermissions('vpc', ['delete_vpc'], vpc?.id);
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVPCPermissions(
+      'vpc',
+      ['delete_vpc'],
+      vpc?.id,
+      open && vpc?.id !== undefined
+    );
+  const canDeleteVPC = permissions.delete_vpc;
+  const showDeleteDenied = !isPermissionsLoading && !canDeleteVPC;
 
   React.useEffect(() => {
     if (open) {
@@ -51,7 +59,7 @@ export const VPCDeleteDialog = (props: Props) => {
 
   return (
     <TypeToConfirmDialog
-      disableTypeToConfirmInput={!permissions.delete_vpc}
+      disableTypeToConfirmInput={isPermissionsLoading || !canDeleteVPC}
       entity={{
         action: 'deletion',
         name: vpc?.label,
@@ -63,13 +71,13 @@ export const VPCDeleteDialog = (props: Props) => {
       expand
       isFetching={isFetching}
       label="VPC Label"
-      loading={isPending}
+      loading={isPending || isPermissionsLoading}
       onClick={onDeleteVPC}
       onClose={onClose}
       open={open}
       title={`Delete VPC${vpc ? ` ${vpc.label}` : ''}`}
     >
-      {!permissions.delete_vpc && (
+      {showDeleteDenied && (
         <Notice
           text={`You don't have permissions to delete ${vpc?.label}. Please contact an account administrator for details.`}
           variant="error"

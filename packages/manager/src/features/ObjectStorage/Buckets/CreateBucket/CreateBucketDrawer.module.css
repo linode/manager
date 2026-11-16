@@ -1,0 +1,32 @@
+.storageLinks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--token-global-spacing-s24);
+  row-gap: var(--token-global-spacing-s16);
+  padding-top: var(--token-global-spacing-s8);
+  padding-bottom: var(--token-global-spacing-s4);
+}
+
+.storageLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-global-spacing-s4);
+  color: var(--token-alias-content-text-link-default);
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.storageLink:hover,
+.storageLink:focus-visible {
+  color: var(--token-alias-content-text-link-hover);
+  text-decoration: underline;
+}
+
+.quotaInfoLinks {
+  padding-top: var(--token-global-spacing-s8);
+  padding-bottom: var(--token-global-spacing-s12);
+}
+
+.storageLink svg {
+  flex-shrink: 0;
+}

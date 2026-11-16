@@ -13,7 +13,7 @@ import React from 'react';
 
 import { BLOCK_STORAGE_ENCRYPTION_SETTING_IMMUTABLE_COPY } from 'src/components/Encryption/constants';
 import { useIsBlockStorageEncryptionFeatureEnabled } from 'src/components/Encryption/utils';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
+import { useVolumePermissions } from 'src/features/Volumes/permissions/useVolumePermissions';
 import {
   handleFieldErrors,
   handleGeneralErrors,
@@ -32,12 +32,14 @@ interface Props {
 export const EditVolumeDrawer = (props: Props) => {
   const { isFetching, onClose: _onClose, open, volume, volumeError } = props;
 
-  const { data: permissions } = usePermissions(
-    'volume',
-    ['update_volume'],
-    volume?.id
-  );
-  const canUpdateVolume = permissions?.update_volume;
+  const { data: permissions, isLoading: isPermissionsLoading } =
+    useVolumePermissions(
+      'volume',
+      ['update_volume'],
+      volume?.id,
+      volume?.id !== undefined
+    );
+  const canUpdateVolume = permissions.update_volume;
 
   const { mutateAsync: updateVolume } = useVolumeUpdateMutation(
     volume?.id ?? -1
@@ -93,7 +95,7 @@ export const EditVolumeDrawer = (props: Props) => {
       title="Edit Volume"
     >
       <form onSubmit={handleSubmit}>
-        {!canUpdateVolume && (
+        {!isPermissionsLoading && !canUpdateVolume && (
           <Notice
             spacingBottom={0}
             text="You don't have permission to edit this volume."

@@ -98,7 +98,7 @@ export const NetworkInterfaceType = () => {
   };
 
   return (
-    <Paper data-testid="network-interface-type">
+    <Paper data-testid="network-interface-type" id="network-interface-type">
       <Typography id="interface-type" variant="h2">
         Network Interface Type
       </Typography>

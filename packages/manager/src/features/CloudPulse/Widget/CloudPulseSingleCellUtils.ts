@@ -1,3 +1,7 @@
+import { DateTimeRangePicker } from '@linode/ui';
+import { DateTime } from 'luxon';
+
+import { PRESET_TO_DURATION_MAP } from '../Utils/constants';
 import {
   convertValueToUnit,
   generateCurrentUnit,
@@ -35,6 +39,79 @@ export interface GetMetricResponseAggregateValueOptions {
    */
   metricsResponse?: CloudPulseMetricsResponse;
 }
+
+const toAbsoluteTimeString = (dateTime: DateTime): string =>
+  dateTime.toUTC().toFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
+
+/**
+ * @param duration The current duration for which the data is shown
+ */
+export const getPreviousDuration = (
+  duration: DateTimeWithPreset
+): DateTimeWithPreset | undefined => {
+  const now = DateTime.now();
+  const timeZone = duration.timeZone ?? now.zoneName;
+
+  if (duration.preset === DateTimeRangePicker.PRESET_LABELS.RESET) {
+    const start = DateTime.fromISO(duration.start, { setZone: true });
+    const end = DateTime.fromISO(duration.end, { setZone: true });
+    const durationMilliseconds = end.diff(start).milliseconds;
+
+    if (!start.isValid || !end.isValid || durationMilliseconds <= 0) {
+      return undefined;
+    }
+
+    return {
+      end: toAbsoluteTimeString(start),
+      start: toAbsoluteTimeString(
+        start.minus({ milliseconds: durationMilliseconds })
+      ),
+      timeZone: duration.timeZone,
+    };
+  }
+
+  const presetDuration = duration.preset
+    ? PRESET_TO_DURATION_MAP[duration.preset]
+    : undefined;
+
+  if (presetDuration) {
+    const currentStart = now.setZone(timeZone).minus(presetDuration);
+    return {
+      end: toAbsoluteTimeString(currentStart),
+      start: toAbsoluteTimeString(currentStart.minus(presetDuration)),
+      timeZone,
+    };
+  }
+
+  if (duration.preset === DateTimeRangePicker.PRESET_LABELS.LAST_MONTH) {
+    const currentMonthStart = now
+      .setZone(timeZone)
+      .minus({ months: 1 })
+      .startOf('month');
+    return {
+      end: toAbsoluteTimeString(currentMonthStart.minus({ milliseconds: 1 })),
+      start: toAbsoluteTimeString(
+        currentMonthStart.minus({ months: 1 }).startOf('month')
+      ),
+      timeZone,
+    };
+  }
+
+  if (duration.preset === DateTimeRangePicker.PRESET_LABELS.THIS_MONTH) {
+    const currentMonthStart = now.setZone(timeZone).startOf('month');
+    const currentRangeDuration = now.diff(currentMonthStart).milliseconds;
+    const previousEnd = currentMonthStart;
+    return {
+      end: toAbsoluteTimeString(previousEnd),
+      start: toAbsoluteTimeString(
+        previousEnd.minus({ milliseconds: currentRangeDuration })
+      ),
+      timeZone,
+    };
+  }
+
+  return undefined;
+};
 
 /**
  * @param value The aggregated value used to select the display unit
@@ -131,6 +208,25 @@ export const getMetricResponseAggregateValue = ({
   }
 
   return calculateAggregatedValue(data, aggFunction);
+};
+
+/**
+ * @param currentValueDelta The current aggregated value
+ * @param previousValue The previous aggregated value
+ */
+export const getPercentageChange = (
+  currentValueDelta: number | undefined,
+  previousValue: number | undefined
+): number | undefined => {
+  if (currentValueDelta === undefined || previousValue === undefined) {
+    return undefined;
+  }
+
+  if (previousValue === 0) {
+    return currentValueDelta === 0 ? 0 : currentValueDelta > 0 ? 100 : -100;
+  }
+
+  return (currentValueDelta / Math.abs(previousValue)) * 100;
 };
 
 /**

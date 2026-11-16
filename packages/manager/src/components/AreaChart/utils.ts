@@ -712,3 +712,8 @@ export const customLegendData = [
   [1704196800000, 8.08084],
   [1704204000000, 5.6375],
 ];
+
+export const legendItemSorter = (value: string | undefined) => {
+  if (value && value.toLowerCase() === 'others') return 1;
+  return 0;
+};

@@ -43,7 +43,7 @@ export const UserRow = ({ onDelete, user }: Props) => {
           />
           <MaskableText isToggleable text={user.username} />
           <Box display="flex" flexGrow={1} />
-          {user.tfa_enabled && <Chip color="success" label="2FA" />}
+          {user.tfa_enabled && <Chip color="success" label="MFA" />}
         </Stack>
       </TableCell>
       <Hidden smDown>

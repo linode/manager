@@ -70,6 +70,17 @@ export interface ObjectStorageGlobalQuota
   quota_type: 'keys';
 }
 
+export type ObjectStorageQuotaType =
+  | 'obj-buckets'
+  | 'obj-bytes'
+  | 'obj-objects'
+  | 'obj-per-ip-concurrent-requests'
+  | 'obj-per-ip-egress-throughput'
+  | 'obj-per-ip-ingress-throughput'
+  | 'obj-total-concurrent-requests'
+  | 'obj-total-egress-throughput'
+  | 'obj-total-ingress-throughput';
+
 export interface ObjectStorageEndpointQuota
   extends QuotaCommonWithUsage<ObjectStorageEndpointQuotaResourceMetric> {
   /**
@@ -81,16 +92,7 @@ export interface ObjectStorageEndpointQuota
   /**
    * Represents the quota type.
    */
-  quota_type:
-    | 'obj-buckets'
-    | 'obj-bytes'
-    | 'obj-objects'
-    | 'obj-per-ip-concurrent-requests'
-    | 'obj-per-ip-egress-throughput'
-    | 'obj-per-ip-ingress-throughput'
-    | 'obj-total-concurrent-requests'
-    | 'obj-total-egress-throughput'
-    | 'obj-total-ingress-throughput';
+  quota_type: ObjectStorageQuotaType;
 
   /**
    * The S3 endpoint URL to which this limit applies.
