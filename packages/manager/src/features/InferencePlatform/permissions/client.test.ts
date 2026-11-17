@@ -1,4 +1,5 @@
 import { computeUiCoreApi } from '@akamai/compute-ui-core/api';
+import { clearProfileCache } from '@akamai/compute-ui-core/profile';
 import { profileFactory } from '@linode/utilities';
 import { http, HttpResponse } from 'msw';
 
@@ -28,6 +29,7 @@ const entityPermissionEndpoint =
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearProfileCache();
   restricted = true;
   accountPermissions = [];
   entityPermissions = [];
@@ -123,7 +125,7 @@ it('uses exact effective entity permissions for a restricted user', async () => 
   expect(probeRequest).not.toHaveBeenCalled();
 });
 
-it('still requests the entity before allowing an unrestricted user', async () => {
+it('grants entity permissions to an unrestricted user without an entity request', async () => {
   restricted = false;
 
   const result = await inferencePermissions.checkPermissions(
@@ -134,13 +136,12 @@ it('still requests the entity before allowing an unrestricted user', async () =>
   );
 
   expect(Object.values(result.allowed)).toEqual([true, true, true, true]);
-  expect(entityRequest).toHaveBeenCalledTimes(1);
+  expect(entityRequest).not.toHaveBeenCalled();
 });
 
 it.each([403, 404])(
-  'propagates an entity HTTP %s even for an unrestricted user without retrying',
+  'propagates an entity HTTP %s for a restricted user without retrying',
   async (httpStatus) => {
-    restricted = false;
     server.use(
       http.get(entityPermissionEndpoint, () => {
         entityRequest();
