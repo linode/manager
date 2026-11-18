@@ -22,6 +22,8 @@ import type { EditableRoute } from '../utilities';
 const mocks = vi.hoisted(() => ({
   error: null as null | { reason: string }[],
   isInterfacesLoading: false,
+  isVPCIPsError: false,
+  isLinodesError: false,
   mutate: vi.fn(),
   reset: vi.fn(),
   useCreateRouteMutation: vi.fn(),
@@ -44,6 +46,7 @@ vi.mock('@linode/queries', async () => ({
       { id: 2, label: 'linode-db-01' },
     ],
     isLoading: false,
+    isError: mocks.isLinodesError,
   }),
   useCreateRouteMutation: mocks.useCreateRouteMutation,
   useUpdateRouteMutation: () => ({
@@ -55,6 +58,7 @@ vi.mock('@linode/queries', async () => ({
   useVPCIPsQuery: () => ({
     data: mocks.vpcIPs,
     isLoading: mocks.isInterfacesLoading,
+    isError: mocks.isVPCIPsError,
   }),
 }));
 
@@ -138,6 +142,8 @@ const banner = () =>
   document.querySelector<HTMLElement & { text: string; type: string }>(
     'cds-notification-banner'
   );
+const genericQueryError = 'Something went wrong. Please try again later.';
+
 const conflictRoutes = [
   routeFactory.build({
     destination: '11.0.0.0/8',
@@ -163,6 +169,9 @@ describe('RouteDrawer', () => {
   beforeEach(() => {
     mocks.error = null;
     mocks.isInterfacesLoading = false;
+    mocks.isVPCIPsError = false;
+    mocks.isLinodesError = false;
+    mocks.useCreateRouteMutation.mockReset();
     mocks.useCreateRouteMutation.mockReturnValue({
       error: mocks.error,
       isPending: false,
@@ -187,6 +196,287 @@ describe('RouteDrawer', () => {
       'interface_id',
       'vpn_gateway_id',
     ]);
+  });
+
+  it.each([
+    ['VPC IPs', 'isVPCIPsError'],
+    ['Linodes', 'isLinodesError'],
+  ] as const)(
+    'replaces the form with a generic error when the %s query fails',
+    (_query, errorFlag) => {
+      mocks[errorFlag] = true;
+      renderWithTheme(<RouteDrawer {...props} />);
+
+      expect(banner()?.text).toBe(genericQueryError);
+      expect(banner()?.type).toBe('error');
+      expect(banner()?.closest('[slot="body"]')).not.toBeNull();
+      expect(document.querySelector('cds-drawer form')).toBeNull();
+      expect(getHost('data-testid="create-route-drawer"').open).toBe(true);
+      expect(
+        document.querySelector('cds-drawer [slot="body"] button')
+      ).toBeNull();
+      expect(onClose).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([400, 409, 500])(
+    'preserves the form after HTTP %s and allows retry without changing values',
+    async (status) => {
+      const actualQueries =
+        await vi.importActual<typeof import('@linode/queries')>(
+          '@linode/queries'
+        );
+      mocks.useCreateRouteMutation.mockImplementation(
+        actualQueries.useCreateRouteMutation
+      );
+      const reason = `Unable to create route (${status}).`;
+      const post = vi.fn();
+      server.use(
+        http.post('*/networking/routetables/5/routes', async ({ request }) => {
+          post(await request.json());
+          return post.mock.calls.length === 1
+            ? HttpResponse.json({ errors: [{ reason }] }, { status })
+            : HttpResponse.json(routeFactory.build());
+        })
+      );
+      renderWithTheme(<RouteDrawer {...props} />);
+      await fillValidForm();
+      await typeInto('data-qa-route-description', 'Keep this description');
+      await waitFor(() => expect(submitButton().disabled).toBe(false));
+      await submit();
+
+      await waitFor(() => expect(banner()?.text).toBe(reason));
+      expect(banner()?.type).toBe('error');
+      expect(banner()?.closest('[slot="body"]')).not.toBeNull();
+      expect(getHost('data-testid="create-route-drawer"').open).toBe(true);
+      expect(onClose).not.toHaveBeenCalled();
+      expect(toast.open).not.toHaveBeenCalled();
+      for (const [field, value] of [
+        ['label', 'rt-web-01'],
+        ['description', 'Keep this description'],
+        ['destination', '192.0.2.0/24'],
+      ]) {
+        expect(
+          (getHost(`data-qa-route-${field}`) as CdsHost & { value: string })
+            .value
+        ).toBe(value);
+      }
+      expect(
+        (getHost('data-qa-route-nexthop-type') as CdsSelect).selected?.value
+      ).toBe('interface_id');
+      expect(
+        (getHost('data-qa-route-nexthop') as CdsSelect).selected?.value
+      ).toBe(200);
+      await waitFor(() => expect(submitButton().disabled).toBe(false));
+      await submit();
+
+      await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+      expect(post).toHaveBeenCalledTimes(2);
+      expect(post.mock.calls[1]).toEqual(post.mock.calls[0]);
+      expect(banner()).toBeNull();
+      expect(
+        (getHost('data-qa-route-label') as CdsHost & { value: string }).value
+      ).toBe('');
+    }
+  );
+
+  it('maps HTTP 400 field errors to inputs and resubmits corrected values', async () => {
+    const actualQueries =
+      await vi.importActual<typeof import('@linode/queries')>(
+        '@linode/queries'
+      );
+    mocks.useCreateRouteMutation.mockImplementation(
+      actualQueries.useCreateRouteMutation
+    );
+
+    const apiErrors = [
+      { field: 'label', reason: 'Label already exists.' },
+      { field: 'description', reason: 'Description is not allowed.' },
+      { field: 'destination', reason: 'Destination is unavailable.' },
+      { field: 'nexthop_type', reason: 'Nexthop type is unavailable.' },
+      { field: 'nexthop', reason: 'Interface is unavailable.' },
+    ];
+    const post = vi.fn();
+    server.use(
+      http.post('*/networking/routetables/5/routes', async ({ request }) => {
+        post(await request.json());
+        return post.mock.calls.length === 1
+          ? HttpResponse.json({ errors: apiErrors }, { status: 400 })
+          : HttpResponse.json(routeFactory.build());
+      })
+    );
+
+    renderWithTheme(<RouteDrawer {...props} />);
+    await fillValidForm();
+    await waitFor(() => expect(submitButton().disabled).toBe(false));
+    await submit();
+
+    await waitFor(() =>
+      expect(banner()?.text).toBe(
+        apiErrors.map(({ reason }) => reason).join(' ')
+      )
+    );
+    expect(banner()?.closest('[slot="body"]')).not.toBeNull();
+    for (const { field, reason } of apiErrors) {
+      expect(fieldError(`data-qa-route-${field.replace('_', '-')}`)).toBe(
+        reason
+      );
+    }
+    expect(onClose).not.toHaveBeenCalled();
+    expect(toast.open).not.toHaveBeenCalled();
+
+    await typeInto('data-qa-route-label', 'rt-corrected');
+    await typeInto('data-qa-route-description', 'Corrected description');
+    await typeInto('data-qa-route-destination', '198.51.100.0/24');
+    await selectItem('data-qa-route-nexthop-type', 'Linode Interface');
+    await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+    await waitFor(() => expect(errors()).toEqual([]));
+    await submit();
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(post).toHaveBeenLastCalledWith({
+      description: 'Corrected description',
+      destination: '198.51.100.0/24',
+      label: 'rt-corrected',
+      nexthop: 200,
+      nexthop_type: 'interface_id',
+    });
+    expect(banner()).toBeNull();
+  });
+
+  it('keeps API nexthop errors visible ahead of local errors and with no options', async () => {
+    mocks.mutate.mockRejectedValueOnce([
+      { field: 'nexthop', reason: 'API nexthop error.' },
+      { field: 'nexthop_type', reason: 'API type error.' },
+    ]);
+    const Drawer = () => {
+      const [showConflicts, setShowConflicts] = React.useState(false);
+      const [, refresh] = React.useReducer((value: number) => value + 1, 0);
+      return (
+        <>
+          <button onClick={() => setShowConflicts(true)}>Add conflict</button>
+          <button onClick={refresh}>Refresh interfaces</button>
+          <RouteDrawer
+            {...props}
+            routes={
+              showConflicts
+                ? [
+                    routeFactory.build({
+                      destination: '192.0.2.0/24',
+                      nexthop: 3215,
+                      nexthop_type: 'vpn_gateway_id',
+                    }),
+                  ]
+                : props.routes
+            }
+          />
+        </>
+      );
+    };
+    const { getByText } = renderWithTheme(<Drawer />);
+    await fillValidForm();
+    await waitFor(() => expect(submitButton().disabled).toBe(false));
+    await submit();
+
+    fireEvent.click(getByText('Add conflict'));
+    expect(fieldError('data-qa-route-nexthop-type')).toBe('API type error.');
+    expect(fieldError('data-qa-route-nexthop')).toBe('API nexthop error.');
+
+    const originalIPs = mocks.vpcIPs;
+    try {
+      mocks.vpcIPs = [];
+      fireEvent.click(getByText('Refresh interfaces'));
+      expect(getHost('data-qa-route-nexthop').disabled).toBe(true);
+      expect(fieldError('data-qa-route-nexthop')).toBe('API nexthop error.');
+
+      await selectItem('data-qa-route-nexthop-type', 'VPN Gateway');
+      expect(errors()).toEqual([]);
+    } finally {
+      mocks.vpcIPs = originalIPs;
+    }
+  });
+
+  it('shows unknown-field errors in the body and clears them after cancel', async () => {
+    const reason = 'Route table is unavailable.';
+    mocks.mutate.mockRejectedValueOnce([{ field: 'route_table_id', reason }]);
+    const Drawer = () => {
+      const [open, setOpen] = React.useState(true);
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Open route drawer</button>
+          <RouteDrawer
+            {...props}
+            onClose={() => {
+              onClose();
+              setOpen(false);
+            }}
+            open={open}
+          />
+        </>
+      );
+    };
+    const { getByText } = renderWithTheme(<Drawer />);
+    await fillValidForm();
+    await waitFor(() => expect(submitButton().disabled).toBe(false));
+    await submit();
+
+    expect(banner()?.text).toBe(reason);
+    expect(errors()).toEqual([]);
+    await dispatch(
+      getHost('data-testid="create-route-cancel-button"'),
+      'click'
+    );
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(mocks.reset).toHaveBeenCalledOnce();
+    expect(getHost('data-testid="create-route-drawer"').open).toBe(false);
+    fireEvent.click(getByText('Open route drawer'));
+    expect(getHost('data-testid="create-route-drawer"').open).toBe(true);
+    expect(banner()).toBeNull();
+    expect(errors()).toEqual([]);
+    expect(
+      (getHost('data-qa-route-label') as CdsHost & { value: string }).value
+    ).toBe('');
+  });
+
+  it('preserves edits on update failure and retries successfully', async () => {
+    const route: EditableRoute = {
+      ...routeFactory.build({
+        destination: '192.0.2.0/24',
+        label: 'rt-existing',
+        nexthop: 200,
+        nexthop_type: 'interface_id',
+      }),
+      nexthop_is_managed: false,
+      nexthop_type: 'interface_id',
+    };
+    mocks.mutate.mockRejectedValueOnce([{ reason: 'Unable to save edits.' }]);
+    renderWithTheme(<RouteDrawer {...props} mode="edit" route={route} />);
+    await typeInto('data-qa-route-description', 'Edited description');
+    await submit();
+
+    expect(banner()?.text).toBe('Unable to save edits.');
+    expect(getHost('data-testid="edit-route-drawer"').open).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(mocks.reset).not.toHaveBeenCalled();
+    expect(toast.open).not.toHaveBeenCalled();
+    await waitFor(() => expect(submitButton().disabled).toBe(false));
+    await submit();
+
+    expect(mocks.mutate).toHaveBeenCalledTimes(2);
+    expect(mocks.mutate).toHaveBeenLastCalledWith({
+      description: 'Edited description',
+      destination: '192.0.2.0/24',
+      label: 'rt-existing',
+      nexthop: 200,
+      nexthop_type: 'interface_id',
+    });
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(toast.open).toHaveBeenCalledWith({
+      text: 'Route updated successfully.',
+      type: 'success',
+    });
+    expect(banner()).toBeNull();
   });
 
   it('validates required fields', async () => {

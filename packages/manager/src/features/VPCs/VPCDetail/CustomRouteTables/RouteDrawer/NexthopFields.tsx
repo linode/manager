@@ -72,7 +72,10 @@ export const NexthopFields = (props: Props) => {
         control={control}
         name="nexthop_type"
         render={({ field, fieldState }) => {
-          const error = nexthopTypeError ?? fieldState.error?.message;
+          const error =
+            fieldState.error?.type === 'server'
+              ? fieldState.error.message
+              : (nexthopTypeError ?? fieldState.error?.message);
           return (
             <RouteFormField
               annotation="Choose how traffic is forwarded to the destination."
@@ -107,14 +110,13 @@ export const NexthopFields = (props: Props) => {
       <Controller
         control={control}
         name="nexthop"
-        render={({ field, fieldState, formState }) => {
+        render={({ field, fieldState }) => {
           const error =
-            isTargetedType(nexthopType) && !hasNoNexthopOptions
-              ? (nexthopError ??
-                (fieldState.isTouched || formState.isSubmitted
-                  ? fieldState.error?.message
-                  : undefined))
-              : undefined;
+            fieldState.error?.type === 'server'
+              ? fieldState.error.message
+              : isTargetedType(nexthopType) && !hasNoNexthopOptions
+                ? (nexthopError ?? fieldState.error?.message)
+                : undefined;
           return (
             <RouteFormField
               annotation={

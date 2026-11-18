@@ -1,6 +1,7 @@
 import { toast } from '@akamai/cds-components/notification-toast';
 import { Button, NotificationBanner } from '@akamai/cds-components/react';
 import { Spacing } from '@akamai/cds-tokens';
+import { getAPIErrorOrDefault } from '@akamai/compute-ui-core/api';
 import { yupResolver } from '@hookform/resolvers/yup';
 import {
   useAllLinodesQuery,
@@ -14,6 +15,7 @@ import * as React from 'react';
 import type { Resolver } from 'react-hook-form';
 import { FormProvider, useForm } from 'react-hook-form';
 
+import { Box } from 'src/features/VPCs/components/Box/Box';
 import {
   Drawer,
   DrawerInlineActions,
@@ -60,11 +62,11 @@ export const RouteDrawer = (props: Props) => {
   const isEdit = mode === 'edit';
   const title = isEdit ? 'Edit Route' : 'Add route';
 
-  const { data: vpcIPs, isLoading: isInterfacesLoading } = useVPCIPsQuery(
-    vpc.id,
-    {},
-    open
-  );
+  const {
+    data: vpcIPs,
+    isLoading: isInterfacesLoading,
+    isError: isVPCIPsError,
+  } = useVPCIPsQuery(vpc.id, {}, open);
 
   const linodeIds = React.useMemo(
     () => [
@@ -78,7 +80,11 @@ export const RouteDrawer = (props: Props) => {
     [vpcIPs]
   );
 
-  const { data: linodes, isLoading: isLinodesLoading } = useAllLinodesQuery(
+  const {
+    data: linodes,
+    isLoading: isLinodesLoading,
+    isError: isLinodesError,
+  } = useAllLinodesQuery(
     {},
     { '+or': linodeIds.map((id) => ({ id })) },
     open && linodeIds.length > 0
@@ -153,9 +159,10 @@ export const RouteDrawer = (props: Props) => {
   });
 
   const {
-    formState: { isDirty, isSubmitting },
+    formState: { errors, isDirty, isSubmitting },
     handleSubmit,
     reset: resetForm,
+    setError,
     watch,
   } = form;
 
@@ -207,16 +214,12 @@ export const RouteDrawer = (props: Props) => {
   // TODO: UIE-13588 - Include VPN Gateways in quota validation.
   const shouldValidateQuota =
     open && nexthopType === 'interface_id' && !isNexthopUnchanged;
-  // TODO: UIE-13606 - Use the API results count once filtering by Nexthop ID is supported.
+  // TODO: UIE-13606 - Use the API results count once filtering by Nexthop ID and nexthop_type is supported.
   const {
     data: quotaRoutes,
     isPending: isQuotaPending,
     isError: isQuotaError,
-  } = useAllRoutesQuery(
-    routeTableId,
-    { nexthop_type: 'interface_id' },
-    shouldValidateQuota
-  );
+  } = useAllRoutesQuery(routeTableId, {}, shouldValidateQuota);
   const isQuotaUnavailable =
     shouldValidateQuota && (isQuotaPending || isQuotaError);
 
@@ -277,10 +280,30 @@ export const RouteDrawer = (props: Props) => {
         type: 'success',
       });
       handleClose();
-    } catch {
-      // map API errors to fields / show a general error here
+    } catch (error) {
+      const apiErrors = getAPIErrorOrDefault(error);
+      setError('root', {
+        message: apiErrors.map(({ reason }) => reason).join(' '),
+      });
+      for (const { field, reason } of apiErrors) {
+        if (
+          field === 'label' ||
+          field === 'description' ||
+          field === 'destination' ||
+          field === 'nexthop_type' ||
+          field === 'nexthop'
+        ) {
+          setError(field, { message: reason, type: 'server' });
+        }
+      }
     }
   };
+
+  const hasQueryError =
+    open &&
+    (isVPCIPsError ||
+      (linodeIds.length > 0 && isLinodesError) ||
+      (shouldValidateQuota && isQuotaError));
 
   return (
     <Drawer
@@ -290,65 +313,77 @@ export const RouteDrawer = (props: Props) => {
       open={open}
     >
       <div slot="header">{title}</div>
-      <FormProvider {...form}>
-        <form noValidate onSubmit={handleSubmit(onSubmit)} slot="body">
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: Spacing.S16,
-            }}
-          >
-            <RouteFormFields
-              destinationError={
-                ecmpValidationError?.field === 'destination'
-                  ? ecmpValidationError.message
-                  : undefined
-              }
-            />
-            {warningMessage && (
-              <NotificationBanner text={warningMessage} type="info" />
+      <div slot="body">
+        {hasQueryError ? (
+          <NotificationBanner
+            text="Something went wrong. Please try again later."
+            type="error"
+          />
+        ) : (
+          <>
+            {errors.root?.message && (
+              <NotificationBanner
+                style={{ marginBottom: Spacing.S12 }}
+                text={errors.root.message}
+                type="error"
+              />
             )}
-            <NexthopFields
-              isEdit={isEdit}
-              isNexthopLoading={isNexthopLoading}
-              nexthopError={
-                isNexthopAtQuota
-                  ? nexthopQuotaError
-                  : ecmpValidationError?.field === 'nexthop'
-                    ? ecmpValidationError.message
-                    : undefined
-              }
-              nexthopOptions={nexthopOptions}
-              nexthopTypeError={
-                ecmpValidationError?.field === 'nexthop_type'
-                  ? ecmpValidationError.message
-                  : undefined
-              }
-            />
-            <DrawerInlineActions>
-              <Button
-                data-testid="create-route-cancel-button"
-                onClick={handleClose}
-                variant="secondary"
-              >
-                Cancel
-              </Button>
-              <Button
-                data-testid="create-route-drawer-button"
-                disabled={
-                  !isDirty || !isValid || isSubmitting || isSubmitBlocked
-                }
-                processing={isMutating || isSubmitting}
-                type="submit"
-                variant="primary"
-              >
-                {isEdit ? 'Save' : 'Add route'}
-              </Button>
-            </DrawerInlineActions>
-          </div>
-        </form>
-      </FormProvider>
+            <FormProvider {...form}>
+              <form noValidate onSubmit={handleSubmit(onSubmit)}>
+                <Box spacing={Spacing.S16}>
+                  <RouteFormFields
+                    destinationError={
+                      ecmpValidationError?.field === 'destination'
+                        ? ecmpValidationError.message
+                        : undefined
+                    }
+                  />
+                  {warningMessage && (
+                    <NotificationBanner text={warningMessage} type="info" />
+                  )}
+                  <NexthopFields
+                    isEdit={isEdit}
+                    isNexthopLoading={isNexthopLoading}
+                    nexthopError={
+                      isNexthopAtQuota
+                        ? nexthopQuotaError
+                        : ecmpValidationError?.field === 'nexthop'
+                          ? ecmpValidationError.message
+                          : undefined
+                    }
+                    nexthopOptions={nexthopOptions}
+                    nexthopTypeError={
+                      ecmpValidationError?.field === 'nexthop_type'
+                        ? ecmpValidationError.message
+                        : undefined
+                    }
+                  />
+                  <DrawerInlineActions>
+                    <Button
+                      data-testid="create-route-cancel-button"
+                      onClick={handleClose}
+                      variant="secondary"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      data-testid="create-route-drawer-button"
+                      disabled={
+                        !isDirty || !isValid || isSubmitting || isSubmitBlocked
+                      }
+                      processing={isMutating || isSubmitting}
+                      type="submit"
+                      variant="primary"
+                    >
+                      {isEdit ? 'Save' : 'Add route'}
+                    </Button>
+                  </DrawerInlineActions>
+                </Box>
+              </form>
+            </FormProvider>
+          </>
+        )}
+      </div>
     </Drawer>
   );
 };
