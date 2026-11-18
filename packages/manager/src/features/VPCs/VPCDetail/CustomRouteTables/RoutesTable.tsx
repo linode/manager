@@ -224,6 +224,7 @@ export const RoutesTable = ({ routeTableId, vpcId }: Props) => {
             hasNoCustomRoutes={hasNoCustomRoutes}
             hasNoMatchingRoutes={hasNoMatchingRoutes}
             loading={isRoutesLoading}
+            onCreateRoute={() => setIsCreateRouteDrawerOpen(true)}
             onDeleteRoute={handleDeleteRoute}
             onEditRoute={handleEditRoute}
             routes={routes?.data ?? []}
@@ -255,9 +256,8 @@ export const RoutesTable = ({ routeTableId, vpcId }: Props) => {
           style={{ borderBottom: 0 }}
         />
       )}
-      {vpc && selectedRoute && (
+      {vpc && (
         <RouteDrawer
-          key={selectedRoute.id}
           mode="edit"
           onClose={() => setIsEditRouteDrawerOpen(false)}
           open={isEditRouteDrawerOpen}

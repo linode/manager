@@ -15,14 +15,14 @@ vi.mock('src/features/VPCs/hooks/useBreakpoint', async () => ({
   useBreakpoint: queryMocks.useBreakpoint,
 }));
 
-const handleDeleteRoute = vi.fn();
-const handleEditRoute = vi.fn();
+const onDeleteRoute = vi.fn();
+const onEditRoute = vi.fn();
 
 const renderMenu = (route = routeFactory.build({ label: 'custom-route' })) =>
   renderWithTheme(
     <RouteActionMenu
-      handleDeleteRoute={handleDeleteRoute}
-      handleEditRoute={handleEditRoute}
+      onDeleteRoute={onDeleteRoute}
+      onEditRoute={onEditRoute}
       route={route}
     />
   );
@@ -54,8 +54,8 @@ describe('RouteActionMenu', () => {
 
     fireEvent.click(screen.getByLabelText('Edit Route'));
     fireEvent.click(screen.getByLabelText('Delete Route'));
-    expect(handleEditRoute).toHaveBeenCalledWith(route);
-    expect(handleDeleteRoute).toHaveBeenCalledWith(route);
+    expect(onEditRoute).toHaveBeenCalledWith(route);
+    expect(onDeleteRoute).toHaveBeenCalledWith(route);
   });
 
   it('renders edit and delete buttons on larger screens', () => {
@@ -73,8 +73,8 @@ describe('RouteActionMenu', () => {
     fireEvent.click(screen.getByLabelText('Edit Route'));
     fireEvent.click(screen.getByLabelText('Delete Route'));
 
-    expect(handleEditRoute).toHaveBeenCalledWith(route);
-    expect(handleDeleteRoute).toHaveBeenCalledWith(route);
+    expect(onEditRoute).toHaveBeenCalledWith(route);
+    expect(onDeleteRoute).toHaveBeenCalledWith(route);
   });
 
   it('renders an action menu on small screens', () => {
@@ -100,7 +100,7 @@ describe('RouteActionMenu', () => {
     fireEvent(screen.getByTestId('Edit Route'), new CustomEvent('selected'));
     fireEvent(screen.getByTestId('Delete Route'), new CustomEvent('selected'));
 
-    expect(handleEditRoute).toHaveBeenCalledWith(route);
-    expect(handleDeleteRoute).toHaveBeenCalledWith(route);
+    expect(onEditRoute).toHaveBeenCalledWith(route);
+    expect(onDeleteRoute).toHaveBeenCalledWith(route);
   });
 });

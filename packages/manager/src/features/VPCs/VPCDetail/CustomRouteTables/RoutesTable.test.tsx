@@ -1,7 +1,7 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import * as React from 'react';
 
-import { platformRouteFactory, routeFactory } from 'src/factories/routeTables';
+import { platformRouteFactory, routeFactory, vpcFactory } from 'src/factories';
 import { mockMatchMedia, renderWithTheme } from 'src/utilities/testHelpers';
 
 import { RoutesTable } from './RoutesTable';
@@ -17,6 +17,7 @@ const queryMocks = vi.hoisted(() => ({
   handleOrderChange: vi.fn(),
   handlePageChange: vi.fn(),
   useGetRoutesQuery: vi.fn().mockReturnValue({}),
+  useVPCQuery: vi.fn(),
 }));
 
 vi.mock('@linode/queries', async () => {
@@ -24,6 +25,7 @@ vi.mock('@linode/queries', async () => {
   return {
     ...actual,
     useGetRoutesQuery: queryMocks.useGetRoutesQuery,
+    useVPCQuery: queryMocks.useVPCQuery,
   };
 });
 
@@ -42,6 +44,16 @@ vi.mock('src/hooks/useOrderV2', () => ({
     order: 'asc',
     orderBy: 'label',
   }),
+}));
+
+vi.mock('./RouteDrawer/RouteDrawer', () => ({
+  RouteDrawer: ({
+    mode = 'create',
+    open,
+  }: {
+    mode?: 'create' | 'edit';
+    open: boolean;
+  }) => (open ? <div data-testid={`route-drawer-${mode}`} /> : null),
 }));
 
 beforeAll(() => mockMatchMedia());
@@ -67,6 +79,9 @@ describe('RoutesTable', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockRoutesResponse([]);
+    queryMocks.useVPCQuery.mockReturnValue({
+      data: vpcFactory.build({ id: VPC_ID }),
+    });
   });
 
   it('renders the routes returned by the API', () => {
@@ -170,6 +185,12 @@ describe('RoutesTable', () => {
       screen.getByTestId('table-row-no-custom-routes')
     ).toBeInTheDocument();
     expect(container.querySelector('cds-pagination')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Add your first route'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('route-drawer-create')).toBeVisible()
+    );
   });
 
   it('does not show the custom routes zero state when the switch is off', () => {

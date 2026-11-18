@@ -11,14 +11,15 @@ import React from 'react';
 import { Box } from 'src/features/VPCs/components/Box/Box';
 import { useBreakpoint } from 'src/features/VPCs/hooks/useBreakpoint';
 
+import styles from './RouteActionMenu.module.css';
 import { isEditableRoute } from './utilities';
 
 import type { EditableRoute } from './utilities';
 import type { Route } from '@linode/api-v4';
 
 interface Props {
-  handleDeleteRoute: (route: EditableRoute) => void;
-  handleEditRoute: (route: EditableRoute) => void;
+  onDeleteRoute: (route: EditableRoute) => void;
+  onEditRoute: (route: EditableRoute) => void;
   route: Route;
 }
 
@@ -34,8 +35,8 @@ interface Action {
 }
 
 export const RouteActionMenu = ({
-  handleDeleteRoute,
-  handleEditRoute,
+  onDeleteRoute,
+  onEditRoute,
   route,
 }: Props) => {
   const isSMUp = useBreakpoint('up', 'sm');
@@ -48,7 +49,7 @@ export const RouteActionMenu = ({
           "This route is managed by the platform and can't be edited or deleted."
         }
       >
-        <Icon disabled icon="lock" size="s" />
+        <Icon disabled icon="lock" size="m" />
       </Tooltip>
     );
   }
@@ -56,12 +57,12 @@ export const RouteActionMenu = ({
   const actions: Action[] = [
     {
       icon: 'edit',
-      onClick: () => handleEditRoute(route),
+      onClick: () => onEditRoute(route),
       title: 'Edit Route',
     },
     {
       icon: 'delete',
-      onClick: () => handleDeleteRoute(route),
+      onClick: () => onDeleteRoute(route),
       title: 'Delete Route',
     },
   ];
@@ -73,17 +74,19 @@ export const RouteActionMenu = ({
         data-testid="route-action-menu"
         direction="row"
         spacing={2}
+        style={{ height: 20 }}
         wrap="nowrap"
       >
         {actions.map((action) => (
           <Button
             aria-label={action.title}
+            className={styles.iconButton}
             disabled={action.disabled}
             key={action.title}
             onClick={action.onClick}
             variant="icon"
           >
-            <Icon icon={action.icon} size="s" />
+            <Icon icon={action.icon} size="m" />
           </Button>
         ))}
       </Box>

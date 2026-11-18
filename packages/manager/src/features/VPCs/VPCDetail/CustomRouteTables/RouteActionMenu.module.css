@@ -1,0 +1,4 @@
+.iconButton::part(button) {
+  height: 20px;
+  width: 20px;
+}

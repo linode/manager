@@ -50,7 +50,7 @@ type Props = {
   routeTableId: number;
   vpc: VPC;
 } & (
-  | { mode: 'edit'; route: EditableRoute }
+  | { mode: 'edit'; route?: EditableRoute }
   | { mode?: 'create'; route?: never }
 );
 
@@ -122,7 +122,7 @@ export const RouteDrawer = (props: Props) => {
 
   const initialValues = React.useMemo<CreateRouteFormValues>(
     () =>
-      isEdit
+      isEdit && route
         ? {
             description: route.description,
             destination: route.destination,
@@ -146,6 +146,8 @@ export const RouteDrawer = (props: Props) => {
 
   const form = useForm<CreateRouteFormValues>({
     defaultValues: initialValues,
+    // The drawer stays mounted, so the form follows the route when it changes.
+    values: initialValues,
     mode: 'onBlur',
     resolver: yupResolver(schema) as Resolver<CreateRouteFormValues>,
   });

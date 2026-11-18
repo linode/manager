@@ -32,6 +32,7 @@ interface Props {
   hasNoCustomRoutes: boolean;
   hasNoMatchingRoutes: boolean;
   loading: boolean;
+  onCreateRoute: () => void;
   onDeleteRoute: (route: EditableRoute) => void;
   onEditRoute: (route: EditableRoute) => void;
   routes: Route[];
@@ -43,20 +44,13 @@ export const RoutesTableBody = ({
   hasNoMatchingRoutes,
   loading,
   routes,
+  onCreateRoute,
   onDeleteRoute,
   onEditRoute,
 }: Props) => {
   const { columnWidths, showDestination, showNexthop, showNexthopType } =
     useRoutesTableColumns();
   const hasTableStripingEnabled = useHasTableStripingEnabled();
-
-  const handleEditRoute = (route: EditableRoute) => {
-    onEditRoute(route);
-  };
-
-  const handleDeleteRoute = (route: EditableRoute) => {
-    onDeleteRoute(route);
-  };
 
   const fullWidthCellStyle = getRoutesTableCellStyle('100%');
 
@@ -106,9 +100,7 @@ export const RoutesTableBody = ({
               Add a static route to control how traffic flows within this VPC.
             </ZeroErrorDescription>
             <Button
-              onClick={() => {
-                // Handle add route click
-              }}
+              onClick={onCreateRoute}
               style={{ marginTop: Spacing.S24 }}
               variant="primary"
             >
@@ -157,8 +149,8 @@ export const RoutesTableBody = ({
             style={getRoutesTableCellStyle(columnWidths.actions)}
           >
             <RouteActionMenu
-              handleDeleteRoute={handleDeleteRoute}
-              handleEditRoute={handleEditRoute}
+              onDeleteRoute={onDeleteRoute}
+              onEditRoute={onEditRoute}
               route={route}
             />
           </TableCell>
