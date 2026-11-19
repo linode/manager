@@ -1,6 +1,6 @@
 {
   "name": "@linode/cloud-manager-distributed",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "private": false,
   "description": "The Linode Manager website",
   "bugs": {
