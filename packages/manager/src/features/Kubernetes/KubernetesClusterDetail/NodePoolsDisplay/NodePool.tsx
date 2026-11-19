@@ -4,7 +4,6 @@ import React from 'react';
 
 import { ActionMenu } from 'src/components/ActionMenu/ActionMenu';
 import { useLkePermissions } from 'src/features/IAM/hooks/useLkePermissions';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 
 import { useIsLkeEnterpriseEnabled } from '../../kubeUtils';
 import { NodePoolFooter } from './NodePoolFooter';
@@ -77,10 +76,6 @@ export const NodePool = (props: Props) => {
 
   const { isLkeEnterprisePostLAFeatureEnabled } = useIsLkeEnterpriseEnabled();
   const nodePoolLabel = useNodePoolDisplayLabel({ label, type });
-
-  const { data: accountPermissions } = usePermissions('account', [
-    'is_account_admin',
-  ]);
 
   const { data: permissions } = useLkePermissions(
     'lkecluster',
@@ -210,7 +205,7 @@ export const NodePool = (props: Props) => {
         clusterId={clusterId}
         clusterTier={clusterTier}
         encryptionStatus={encryptionStatus}
-        isLkeClusterRestricted={!accountPermissions?.is_account_admin}
+        isLkeClusterRestricted={!permissions?.update_lkecluster}
         poolFirewallId={poolFirewallId}
         poolId={poolId}
         poolVersion={poolVersion}

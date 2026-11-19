@@ -12,7 +12,6 @@ import { CopyTooltip } from 'src/components/CopyTooltip/CopyTooltip';
 import { Link } from 'src/components/Link';
 import { TagCell } from 'src/components/TagCell/TagCell';
 import { useLkePermissions } from 'src/features/IAM/hooks/useLkePermissions';
-import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import {
   StyledLabelBox,
   StyledListItem,
@@ -57,13 +56,9 @@ export const KubeEntityDetailFooter = React.memo((props: FooterProps) => {
   const { isLkeEnterprisePhase2BYOVPCFeatureEnabled } =
     useIsLkeEnterpriseEnabled();
 
-  const { data: accountPermissions } = usePermissions('account', [
-    'is_account_admin',
-  ]);
-
   const { data: permissions } = useLkePermissions(
     'lkecluster',
-    ['update_lkecluster_control_plane_acl'],
+    ['update_lkecluster_control_plane_acl', 'update_lkecluster'],
     clusterId
   );
 
@@ -225,7 +220,7 @@ export const KubeEntityDetailFooter = React.memo((props: FooterProps) => {
         }}
       >
         <TagCell
-          disabled={!accountPermissions?.is_account_admin}
+          disabled={!permissions?.update_lkecluster}
           entity="Kubernetes Cluster"
           entityLabel={clusterLabel}
           sx={{
