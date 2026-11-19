@@ -290,7 +290,7 @@ export interface BaseChartProps {
   /**
    * Variant of the chart. For AreaChart, it can be 'area' or 'line'. For BarChart, it can be 'normal' or 'stacked'.
    */
-  variant?: 'area' | 'bar' | 'line' | 'stacked-bar';
+  variant?: 'area' | 'bar' | 'donut' | 'line' | 'pie' | 'stacked-bar';
 
   /**
    * The width of chart container.
