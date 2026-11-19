@@ -187,12 +187,11 @@ export const RenderWidgets = React.memo(
         <Box
           sx={{
             display: singleKpiWidgets.length ? 'grid' : 'none',
-            // 100% width single column on mobile (xs); 300px fixed columns on tablet/desktop (sm+)
             gridTemplateColumns: {
               xs: '1fr',
-              sm: 'repeat(auto-fill, 249.5px)',
+              sm: `repeat(auto-fit, minmax(min(100%, 243px), 1fr))`,
             },
-            gap: 1,
+            gap: 2,
             marginTop: 3,
           }}
         >
