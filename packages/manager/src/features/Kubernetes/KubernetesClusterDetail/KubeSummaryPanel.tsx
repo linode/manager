@@ -100,10 +100,11 @@ export const KubeSummaryPanel = React.memo((props: Props) => {
             direction="row"
             flexWrap="wrap"
             gap={2}
+            position="relative"
             sx={(theme) => ({
-              padding: theme.spacing(2),
+              padding: theme.spacingFunction(16),
               [theme.breakpoints.down('sm')]: {
-                padding: theme.spacing(1),
+                padding: theme.spacingFunction(8),
               },
             })}
           >
@@ -119,7 +120,7 @@ export const KubeSummaryPanel = React.memo((props: Props) => {
               cluster={cluster}
               sx={(theme) => ({
                 position: 'absolute',
-                right: theme.spacing(3),
+                right: theme.spacingFunction(24),
                 [theme.breakpoints.down('sm')]: {
                   '& .MuiChip-root': {
                     marginRight: 0,
@@ -147,12 +148,12 @@ export const KubeSummaryPanel = React.memo((props: Props) => {
           <EntityHeader>
             <Box
               sx={(theme) => ({
-                paddingBottom: theme.spacing(),
-                paddingLeft: theme.spacing(3),
-                paddingRight: theme.spacing(1),
-                paddingTop: theme.spacing(),
+                paddingBottom: theme.spacingFunction(),
+                paddingLeft: theme.spacingFunction(24),
+                paddingRight: theme.spacingFunction(8),
+                paddingTop: theme.spacingFunction(),
                 [theme.breakpoints.down('sm')]: {
-                  paddingLeft: theme.spacing(2),
+                  paddingLeft: theme.spacingFunction(16),
                 },
               })}
             >
