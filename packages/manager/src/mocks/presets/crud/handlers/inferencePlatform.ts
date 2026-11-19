@@ -16,6 +16,8 @@ import type {
   ApiKeyType,
   ChatResponseBody,
   InferenceModel,
+  InferenceQuota,
+  InferenceQuotaUsage,
   InferenceUsage,
   InferenceUsageCredits,
   InferenceUsageTimeSeries,
@@ -269,6 +271,109 @@ export const getUsageCreditsSummary = (_mockState: MockState) => [
     };
 
     return makeResponse(credits);
+  }),
+];
+
+const mockQuotas: InferenceQuota[] = [
+  {
+    description: 'Current total limits quota per account',
+    has_usage: true,
+    id: 'inference-limits-total',
+    limit: 51200,
+    name: 'Total Inference Quota',
+    resource_metric: 'inference unit',
+    type: 'total',
+  },
+  {
+    description: 'Current input tokens quota per account',
+    has_usage: true,
+    id: 'inference-limits-input',
+    limit: 1024000,
+    name: 'Input Tokens Quota',
+    resource_metric: 'tokens',
+    type: 'input',
+  },
+  {
+    description: 'Current requests quota per account',
+    has_usage: false,
+    id: 'inference-limits-requests',
+    limit: 10000,
+    name: 'Requests Quota',
+    resource_metric: 'request',
+    type: 'requests',
+  },
+];
+
+/**
+ * GET /v4beta/inference/quotas
+ * Returns a paginated list of inference quotas.
+ */
+export const getQuotas = (_mockState: MockState) => [
+  http.get('*/v4beta/inference/quotas', async ({ request }) => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    if (!mockQuotas.length) {
+      // Per API spec, no quotas returns a 404 with an error payload so the
+      // request client correctly treats this as an error state rather than
+      // a successful response containing an `errors` array as data.
+      return new Response(
+        JSON.stringify({ errors: [{ reason: 'Not found' }] }),
+        { status: 404 }
+      );
+    }
+
+    return makePaginatedResponse({
+      data: mockQuotas,
+      request,
+    });
+  }),
+];
+
+/**
+ * GET /v4beta/inference/quotas/:quotaId
+ * Returns the details for a single inference quota.
+ */
+export const getQuotaDetail = (_mockState: MockState) => [
+  http.get('*/v4beta/inference/quotas/:quotaId', async ({ params }) => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    const quota = mockQuotas.find((q) => q.id === params.quotaId);
+
+    if (!quota) {
+      return new Response(
+        JSON.stringify({ errors: [{ reason: 'Not found' }] }),
+        { status: 404 }
+      );
+    }
+
+    return makeResponse(quota);
+  }),
+];
+
+/**
+ * GET /v4beta/inference/quotas/:quotaId/usage
+ * Returns the current usage against a single inference quota.
+ */
+export const getQuotaUsage = (_mockState: MockState) => [
+  http.get('*/v4beta/inference/quotas/:quotaId/usage', async ({ params }) => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    const quota = mockQuotas.find((q) => q.id === params.quotaId);
+
+    if (!quota) {
+      return new Response(
+        JSON.stringify({ errors: [{ reason: 'Not found' }] }),
+        { status: 404 }
+      );
+    }
+
+    // Use a deterministic 25% of the limit for the mocked usage value.
+    const usage: InferenceQuotaUsage = {
+      limit: quota.limit,
+      usage: Math.round(quota.limit * 0.25),
+    };
+
+    return makeResponse(usage);
   }),
 ];
 

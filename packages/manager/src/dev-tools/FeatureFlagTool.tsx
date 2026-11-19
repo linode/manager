@@ -50,6 +50,7 @@ const options: { flag: keyof Flags; label: string }[] = [
     flag: 'inferencePlatform2026Beta',
     label: 'Inference Platform — 2026 Beta Features',
   },
+  { flag: 'inferenceQuota', label: 'Inference Quota' },
   { flag: 'kubernetesBlackwellPlans', label: 'Kubernetes Blackwell Plans' },
   { flag: 'limitsEvolution', label: 'Limits Evolution' },
   { flag: 'linodeDiskEncryption', label: 'Linode Disk Encryption (LDE)' },

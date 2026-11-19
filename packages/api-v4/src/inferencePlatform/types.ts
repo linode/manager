@@ -277,3 +277,19 @@ export interface InferenceUsageCredits {
   max_credits: number;
   used_credits: number;
 }
+
+// Inference Quota types
+export interface InferenceQuota {
+  description: string;
+  has_usage: boolean;
+  id: string;
+  limit: number;
+  name: string;
+  resource_metric: string;
+  type: string;
+}
+
+export interface InferenceQuotaUsage {
+  limit: number;
+  usage: number;
+}

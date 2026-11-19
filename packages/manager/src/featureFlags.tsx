@@ -335,6 +335,7 @@ export interface Flags {
   inferenceApiKeyEntityPermissions: boolean;
   inferencePlatform: boolean;
   inferencePlatform2026Beta: boolean;
+  inferenceQuota: boolean;
   ipv6Sharing: boolean;
   kubernetesBlackwellPlans: boolean;
   limitsEvolution: LimitsEvolution;

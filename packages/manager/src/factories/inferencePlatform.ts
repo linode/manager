@@ -2,6 +2,7 @@ import { Factory } from '@linode/utilities';
 
 import type {
   ApiKey,
+  InferenceQuota,
   InferenceUsage,
   InferenceUsageBreakdown,
   InferenceUsageSummary,
@@ -249,6 +250,15 @@ export const createUsageDataWithOther = (
   return createUsageData(allGroups, buckets);
 };
 
+export const inferenceQuotaFactory = Factory.Sync.makeFactory<InferenceQuota>({
+  description: 'Current total limits quota per account',
+  has_usage: true,
+  id: Factory.each((i) => `inference-limits-${i}`),
+  limit: 51200,
+  name: Factory.each((i) => `Inference Quota ${i}`),
+  resource_metric: 'inference unit',
+  type: 'total',
+});
 /**
  * Helper to create usage data where `resource_metric` is set, so the UI reads
  * the newer `input`/`output`/`cached`/`total` fields instead of the token

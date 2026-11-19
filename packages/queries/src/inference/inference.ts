@@ -4,6 +4,9 @@ import {
   getApiKeys,
   getInferenceModelDetail,
   getInferenceModels,
+  getInferenceQuotaDetail,
+  getInferenceQuotas,
+  getInferenceQuotaUsage,
   getInferenceUsage,
   getInferenceUsageCredits,
   revokeApiKey,
@@ -27,6 +30,8 @@ import type {
   Filter,
   InferenceModel,
   InferenceModelsResponse,
+  InferenceQuota,
+  InferenceQuotaUsage,
   InferenceUsage,
   InferenceUsageCredits,
   InferenceUsageRequest,
@@ -74,6 +79,18 @@ export const inferenceQueries = createQueryKeys('inference', {
     queryFn: getInferenceModels,
     queryKey: null,
   },
+  quotaDetail: (quotaId: string) => ({
+    queryFn: () => getInferenceQuotaDetail(quotaId),
+    queryKey: [quotaId],
+  }),
+  quotas: (params: Params = {}, filter: Filter = {}) => ({
+    queryFn: () => getInferenceQuotas(params, filter),
+    queryKey: [params, filter],
+  }),
+  quotaUsage: (quotaId: string) => ({
+    queryFn: () => getInferenceQuotaUsage(quotaId),
+    queryKey: [quotaId],
+  }),
   usage: (data?: InferenceUsageRequest) => ({
     queryFn: () => getInferenceUsage(data),
     queryKey: [data],
@@ -131,6 +148,38 @@ export const useInferenceModelDetailQuery = (modelId: string, enabled = true) =>
     ...inferenceQueries.modelDetail(modelId),
     enabled: enabled && Boolean(modelId),
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+/**
+ * Hook to fetch a single page of inference quotas for the Inference Platform.
+ */
+export const useInferenceQuotasQuery = (
+  params: Params = {},
+  filter: Filter = {},
+  enabled = true,
+) =>
+  useQuery<ResourcePage<InferenceQuota>, APIError[]>({
+    ...inferenceQueries.quotas(params, filter),
+    enabled,
+    placeholderData: keepPreviousData,
+  });
+
+/**
+ * Hook to fetch the details for a single inference quota.
+ */
+export const useInferenceQuotaDetailQuery = (quotaId: string, enabled = true) =>
+  useQuery<InferenceQuota, APIError[]>({
+    ...inferenceQueries.quotaDetail(quotaId),
+    enabled: enabled && Boolean(quotaId),
+  });
+
+/**
+ * Hook to fetch the current usage against a single inference quota.
+ */
+export const useInferenceQuotaUsageQuery = (quotaId: string, enabled = true) =>
+  useQuery<InferenceQuotaUsage, APIError[]>({
+    ...inferenceQueries.quotaUsage(quotaId),
+    enabled: enabled && Boolean(quotaId),
   });
 
 /**

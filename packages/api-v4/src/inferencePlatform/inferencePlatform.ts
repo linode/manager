@@ -16,6 +16,8 @@ import type {
   CreateApiKeyResponse,
   InferenceModel,
   InferenceModelsResponse,
+  InferenceQuota,
+  InferenceQuotaUsage,
   InferenceUsage,
   InferenceUsageCredits,
   InferenceUsageRequest,
@@ -162,5 +164,43 @@ export const getInferenceUsage = (data?: InferenceUsageRequest) =>
 export const getInferenceUsageCredits = () =>
   Request<InferenceUsageCredits>(
     setURL(`${BETA_API_ROOT}/inference/usage/limits`),
+    setMethod('GET'),
+  );
+
+/**
+ * getInferenceQuotas
+ *
+ * Returns a paginated list of inference quotas for the authenticated account.
+ * Supports pagination (page, page_size) and filtering by type via X-Filter.
+ */
+export const getInferenceQuotas = (params?: Params, filter?: Filter) =>
+  Request<ResourcePage<InferenceQuota>>(
+    setURL(`${BETA_API_ROOT}/inference/quotas`),
+    setMethod('GET'),
+    setParams(params),
+    setXFilter(filter),
+  );
+
+/**
+ * getInferenceQuotaDetail
+ *
+ * Returns the details for a single inference quota by its ID.
+ */
+export const getInferenceQuotaDetail = (quotaId: string) =>
+  Request<InferenceQuota>(
+    setURL(`${BETA_API_ROOT}/inference/quotas/${encodeURIComponent(quotaId)}`),
+    setMethod('GET'),
+  );
+
+/**
+ * getInferenceQuotaUsage
+ *
+ * Returns the current usage against a single inference quota by its ID.
+ */
+export const getInferenceQuotaUsage = (quotaId: string) =>
+  Request<InferenceQuotaUsage>(
+    setURL(
+      `${BETA_API_ROOT}/inference/quotas/${encodeURIComponent(quotaId)}/usage`,
+    ),
     setMethod('GET'),
   );
