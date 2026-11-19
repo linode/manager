@@ -53,9 +53,15 @@ type GroupEntry = {
 /**
  * Parses raw time_series entries into per-group buckets and sorts
  * each group chronologically.
+ *
+ * @param useResourceMetrics - When true (the summary's `resource_metric` is
+ * not null), the new `input`/`output`/`total` fields are used. When false
+ * (legacy response, `resource_metric` is null), the token-based
+ * `input_tokens`/`output_tokens`/`total_tokens` fields are used instead.
  */
 const buildGroupMap = (
   timeSeries: InferenceUsage['time_series'],
+  useResourceMetrics: boolean,
   timeZone?: string
 ): GroupEntry[] => {
   const map = new Map<string, GroupEntry>();
@@ -110,12 +116,18 @@ const buildGroupMap = (
       // the clock time on the X-axis tick; it is also included in the tooltip
       // label via the date field.
       date: spansMultipleDays ? compactDate : fullDate,
-      input: entry.input_tokens,
-      output: entry.output_tokens,
+      input: useResourceMetrics
+        ? (entry.input ?? 0)
+        : (entry.input_tokens ?? 0),
+      output: useResourceMetrics
+        ? (entry.output ?? 0)
+        : (entry.output_tokens ?? 0),
       request: entry.request_count,
       // time is used as the X-axis dataKey for bucketing - must be unique per bucket
       time: spansMultipleDays ? `${compactDate}\n${clockTime}` : clockTime,
-      total: entry.total_tokens,
+      total: useResourceMetrics
+        ? (entry.total ?? 0)
+        : (entry.total_tokens ?? 0),
       xAxisDate: spansMultipleDays ? compactDate : undefined,
     });
   }
@@ -236,7 +248,14 @@ export const transformAllUsageData = (
     };
   }
 
-  const rawGroups = buildGroupMap(apiData.time_series, timeZone);
+  const useResourceMetrics =
+    apiData.summary?.resource_metric !== null &&
+    apiData.summary?.resource_metric !== undefined;
+  const rawGroups = buildGroupMap(
+    apiData.time_series,
+    useResourceMetrics,
+    timeZone
+  );
 
   // Determine which groups to use for charts
   let chartGroups: GroupEntry[];
@@ -280,7 +299,14 @@ export const transformApiDataToChartPayload = (
     return noDataPayload();
   }
 
-  const rawGroups = buildGroupMap(apiData.time_series, timeZone);
+  const useResourceMetrics =
+    apiData.summary?.resource_metric !== null &&
+    apiData.summary?.resource_metric !== undefined;
+  const rawGroups = buildGroupMap(
+    apiData.time_series,
+    useResourceMetrics,
+    timeZone
+  );
   const groups = aggregateTopNWithOther(rawGroups, groupType);
 
   return toChartPayload(groups, dataType);

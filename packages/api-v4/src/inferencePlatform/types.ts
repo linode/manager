@@ -218,31 +218,40 @@ export interface InferenceModelsResponse {
 export interface InferenceUsageSummary {
   avg_latency_ms: number;
   failed_requests: number;
-  input_tokens: number;
-  output_tokens: number;
+  input_tokens?: number;
+  output_tokens?: number;
+  resource_metric?: null | string;
   successful_requests: number;
   total_requests: number;
-  total_tokens: number;
+  total_tokens?: number;
 }
 
 export interface InferenceUsageTimeSeries {
   bucket: string;
+  cached?: number;
   group_id: string;
   group_label: string;
-  input_tokens: number;
-  output_tokens: number;
+  input?: number;
+  input_tokens?: number;
+  output?: number;
+  output_tokens?: number;
   request_count: number;
-  total_tokens: number;
+  total?: number;
+  total_tokens?: number;
 }
 
 export interface InferenceUsageBreakdown {
+  cached?: number;
   id: string;
-  input_tokens: number;
+  input?: number;
+  input_tokens?: number;
   label: string;
-  output_tokens: number;
+  output?: number;
+  output_tokens?: number;
   percentage: number;
   request_count: number;
-  total_tokens: number;
+  total?: number;
+  total_tokens?: number;
 }
 
 export interface InferenceUsage {
@@ -259,6 +268,7 @@ export interface InferenceUsageRequest {
   include_breakdown?: boolean;
   include_time_series?: boolean;
   model_id?: string;
+  resource_metric?: string;
   start_date?: string;
   top_n?: number;
 }

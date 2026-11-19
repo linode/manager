@@ -1,6 +1,8 @@
 import {
+  createMetricUsageData,
   createUsageData,
   inferenceUsageFactory,
+  inferenceUsageSummaryFactory,
   inferenceUsageTimeSeriesFactory,
 } from 'src/factories/inferencePlatform';
 
@@ -104,7 +106,7 @@ describe('usageUtils', () => {
 
       const model1Series = result.input.series.find((s) => s.id === MODEL_1.id);
 
-      // Factory creates: inputTokens = scale * 0.4
+      // Legacy (resource_metric null): input_tokens = scale * 0.4
       const expectedInput = Math.floor(MODEL_1.scale * 0.4);
       expect(model1Series?.values[0].value).toBe(expectedInput);
       expect(model1Series?.values[1].value).toBe(expectedInput);
@@ -118,7 +120,7 @@ describe('usageUtils', () => {
         (s) => s.id === MODEL_2.id
       );
 
-      // Factory creates: outputTokens = scale * 0.6
+      // Legacy (resource_metric null): output_tokens = scale * 0.6
       const expectedOutput = Math.floor(MODEL_2.scale * 0.6);
       expect(model2Series?.values[0].value).toBe(expectedOutput);
       expect(model2Series?.values[1].value).toBe(expectedOutput);
@@ -318,5 +320,81 @@ describe('usageUtils', () => {
 
       expect(model1?.label).toBe(MODEL_1.label);
     });
+  });
+});
+
+describe('usageUtils resource_metric handling', () => {
+  const buildData = (resourceMetric: null | string) =>
+    inferenceUsageFactory.build({
+      summary: inferenceUsageSummaryFactory.build({
+        resource_metric: resourceMetric,
+      }),
+      time_series: [
+        inferenceUsageTimeSeriesFactory.build({
+          bucket: BUCKET_1,
+          cached: 11,
+          group_id: MODEL_1.id,
+          group_label: MODEL_1.label,
+          input: 10,
+          input_tokens: 1000,
+          output: 20,
+          output_tokens: 2000,
+          total: 30,
+          total_tokens: 3000,
+        }),
+      ],
+    });
+
+  it('uses token fields when resource_metric is null (legacy)', () => {
+    const result = transformAllUsageData(buildData(null));
+
+    const firstInput = result.input.series[0].values[0];
+    const firstOutput = result.output.series[0].values[0];
+    const firstTotal = result.total.series[0].values[0];
+
+    expect(firstInput.value).toBe(1000);
+    expect(firstOutput.value).toBe(2000);
+    expect(firstTotal.value).toBe(3000);
+  });
+
+  // Any non-null resource_metric (e.g. 'tokens', 'inference unit') uses the new
+  // input/output/cached/total fields.
+  it.each(['tokens', 'inference unit'])(
+    'uses the new metric fields when resource_metric is "%s"',
+    (resourceMetric) => {
+      const result = transformAllUsageData(buildData(resourceMetric));
+
+      const firstInput = result.input.series[0].values[0];
+      const firstOutput = result.output.series[0].values[0];
+      const firstTotal = result.total.series[0].values[0];
+
+      expect(firstInput.value).toBe(10);
+      expect(firstOutput.value).toBe(20);
+      expect(firstTotal.value).toBe(30);
+    }
+  );
+
+  it('createUsageData defaults to token-based data (resource_metric null)', () => {
+    const legacy = createUsageData([MODEL_1]);
+
+    expect(legacy.summary.resource_metric).toBeNull();
+
+    const result = transformAllUsageData(legacy);
+    const firstInput = result.input.series[0].values[0];
+
+    // Legacy path reads input_tokens = scale * 0.4
+    expect(firstInput.value).toBe(Math.floor(MODEL_1.scale * 0.4));
+  });
+
+  it('createMetricUsageData produces metric-based data (resource_metric set)', () => {
+    const metric = createMetricUsageData([MODEL_1]);
+
+    expect(metric.summary.resource_metric).toBe('tokens');
+
+    const result = transformAllUsageData(metric);
+    const firstInput = result.input.series[0].values[0];
+
+    // Metric path reads input = scale * 0.3
+    expect(firstInput.value).toBe(Math.floor(MODEL_1.scale * 0.3));
   });
 });

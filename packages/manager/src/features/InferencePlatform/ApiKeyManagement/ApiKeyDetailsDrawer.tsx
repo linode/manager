@@ -140,6 +140,13 @@ export const ApiKeyDetailsDrawer = ({
       return buckets; // Return 24 zeros if no data
     }
 
+    // New-format responses (summary.resource_metric set) omit total_tokens
+    // and report the metric total in `total` instead. Mirror the Usage
+    // chart transformers' fallback logic so real usage isn't shown as zero.
+    const useResourceMetrics =
+      usageData.summary?.resource_metric !== null &&
+      usageData.summary?.resource_metric !== undefined;
+
     // Map data to the correct hour slots, summing tokens for same-bucket entries
     for (const entry of usageData.time_series) {
       const hoursAgo = Math.floor(
@@ -147,12 +154,14 @@ export const ApiKeyDetailsDrawer = ({
       );
       const index = 23 - hoursAgo;
       if (index >= 0 && index < 24) {
-        buckets[index] += entry.total_tokens;
+        buckets[index] += useResourceMetrics
+          ? (entry.total ?? 0)
+          : (entry.total_tokens ?? 0);
       }
     }
 
     return buckets;
-  }, [usageData?.time_series]);
+  }, [usageData?.time_series, usageData?.summary?.resource_metric]);
 
   // Memoize model IDs to prevent unnecessary re-renders
   const allModelIds = useMemo(() => models.map((model) => model.id), [models]);

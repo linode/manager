@@ -524,9 +524,24 @@ export const updateApiKey = (_mockState: MockState) => [
   }),
 ];
 
+/**
+ * Controls the `resource_metric` value returned by the mocked
+ * `/inference/usage` endpoint.
+ *
+ * - `null` (default): the response uses the legacy `*_tokens` fields and the
+ *   UI reads those token counts.
+ * - any string (e.g. `'tokens'`): the response uses the new
+ *   `input`/`output`/`cached`/`total` metric fields and the UI reads those.
+ *
+ * Change this single value to switch all mocked usage data between the two
+ * modes.
+ */
+const MOCK_RESOURCE_METRIC: null | string = null;
+
 const generateMockUsage = (
   groupBy: 'api-key' | 'model' = 'model',
-  apiKeyId?: number
+  apiKeyId?: number,
+  resourceMetric: null | string = MOCK_RESOURCE_METRIC
 ): InferenceUsage => {
   // Usage scale mapping for API keys based on their characteristics
   const getApiKeyScale = (apiKey: ApiKey): number => {
@@ -608,6 +623,15 @@ const generateMockUsage = (
       const outputTokens = Math.floor(
         (Math.random() * 1.5 + 0.5) * group.scale
       );
+      // Resource-metric values (input/output/cached) are generated
+      // independently from the token counts.
+      const inputMetric = Math.floor((Math.random() * 0.5 + 0.2) * group.scale);
+      const outputMetric = Math.floor(
+        (Math.random() * 1.5 + 0.5) * group.scale
+      );
+      const cachedMetric = Math.floor(
+        (Math.random() * 0.3 + 0.1) * group.scale
+      );
       // Request count scales with token usage - in similar magnitude to tokens
       const requestCount = Math.max(
         1,
@@ -615,11 +639,15 @@ const generateMockUsage = (
       );
       timeSeries.push({
         bucket: bucket.toISOString(),
+        cached: cachedMetric,
         group_id: group.id,
         group_label: group.label,
+        input: inputMetric,
         input_tokens: inputTokens,
+        output: outputMetric,
         output_tokens: outputTokens,
         request_count: requestCount,
+        total: inputMetric + outputMetric + cachedMetric,
         total_tokens: inputTokens + outputTokens,
       });
     }
@@ -627,11 +655,11 @@ const generateMockUsage = (
 
   // Calculate totals from time series
   const totalInputTokens = timeSeries.reduce(
-    (sum, t) => sum + t.input_tokens,
+    (sum, t) => sum + (t.input_tokens ?? 0),
     0
   );
   const totalOutputTokens = timeSeries.reduce(
-    (sum, t) => sum + t.output_tokens,
+    (sum, t) => sum + (t.output_tokens ?? 0),
     0
   );
   const totalTokens = totalInputTokens + totalOutputTokens;
@@ -641,16 +669,29 @@ const generateMockUsage = (
   // Generate breakdown by group
   const breakdown = groups.map((group) => {
     const groupData = timeSeries.filter((t) => t.group_id === group.id);
-    const inputTokens = groupData.reduce((sum, t) => sum + t.input_tokens, 0);
-    const outputTokens = groupData.reduce((sum, t) => sum + t.output_tokens, 0);
+    const inputTokens = groupData.reduce(
+      (sum, t) => sum + (t.input_tokens ?? 0),
+      0
+    );
+    const outputTokens = groupData.reduce(
+      (sum, t) => sum + (t.output_tokens ?? 0),
+      0
+    );
+    const inputMetric = groupData.reduce((sum, t) => sum + (t.input ?? 0), 0);
+    const outputMetric = groupData.reduce((sum, t) => sum + (t.output ?? 0), 0);
+    const cachedMetric = groupData.reduce((sum, t) => sum + (t.cached ?? 0), 0);
     const groupTotalTokens = inputTokens + outputTokens;
     return {
+      cached: cachedMetric,
       id: group.id,
+      input: inputMetric,
       input_tokens: inputTokens,
       label: group.label,
+      output: outputMetric,
       output_tokens: outputTokens,
       percentage: Math.round((groupTotalTokens / totalTokens) * 1000) / 10,
       request_count: groupData.reduce((sum, t) => sum + t.request_count, 0),
+      total: inputMetric + outputMetric + cachedMetric,
       total_tokens: groupTotalTokens,
     };
   });
@@ -662,6 +703,7 @@ const generateMockUsage = (
       failed_requests: failedRequests,
       input_tokens: totalInputTokens,
       output_tokens: totalOutputTokens,
+      resource_metric: resourceMetric,
       successful_requests: totalRequests - failedRequests,
       total_requests: totalRequests,
       total_tokens: totalTokens,
@@ -683,6 +725,9 @@ const generateMockUsage = (
  * - end_date: string (ISO date, for future use)
  * - include_breakdown: boolean (defaults to true)
  * - include_time_series: boolean (defaults to true)
+ * - resource_metric: string (optional, when set the response echoes it so the
+ *   UI uses the new input/output/cached/total fields; otherwise defaults to
+ *   MOCK_RESOURCE_METRIC)
  * - top_n: number (for future use, limits breakdown results)
  */
 export const getUsage = (_mockState: MockState) => [
@@ -706,11 +751,21 @@ export const getUsage = (_mockState: MockState) => [
       typeof body?.api_key_id === 'number' ? body.api_key_id : undefined;
     const modelId =
       typeof body?.model_id === 'string' ? body.model_id : undefined;
+    // Two scenarios:
+    // 1. The query specifies `resource_metric` -> reflect it in the response so
+    //    the UI uses the new input/output/cached/total fields.
+    // 2. The query omits it -> fall back to `MOCK_RESOURCE_METRIC` (the
+    //    configurable default), which may be null (legacy `*_tokens`) or a
+    //    string (new fields).
+    const resourceMetric =
+      typeof body?.resource_metric === 'string'
+        ? body.resource_metric
+        : MOCK_RESOURCE_METRIC;
     // Note: granularity, start_date, end_date, top_n parsed but not yet used
     const includeBreakdown = body?.include_breakdown !== false;
     const includeTimeSeries = body?.include_time_series !== false;
 
-    let usage = generateMockUsage(groupBy, apiKeyId);
+    let usage = generateMockUsage(groupBy, apiKeyId, resourceMetric);
 
     // Apply optional model_id filter when grouping by model
     if (modelId && groupBy === 'model') {
@@ -758,6 +813,7 @@ export const getUsageEmpty = (_mockState: MockState) => [
         failed_requests: 0,
         input_tokens: 0,
         output_tokens: 0,
+        resource_metric: MOCK_RESOURCE_METRIC,
         successful_requests: 0,
         total_requests: 0,
         total_tokens: 0,
