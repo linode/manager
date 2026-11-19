@@ -911,6 +911,33 @@ describe('RouteDrawer', () => {
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
 
+  it('rejects abbreviated IPv4 CIDRs', async () => {
+    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    await fillValidForm();
+    await typeInto('data-qa-route-destination', '10.0/8');
+    expect(banner()).toBeNull();
+    expect(fieldError('data-qa-route-destination')).toBe(
+      'Destination must be a valid IPv4 or IPv6 CIDR (e.g., 10.0.0.0/8).'
+    );
+    await submit();
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+
+  it.each(['0x0b.0.0.0/8', '011.0.0.0/8'])(
+    'rejects unusual IPv4 CIDR format %s',
+    async (destination) => {
+      renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+      await fillValidForm();
+      await typeInto('data-qa-route-destination', destination);
+      expect(banner()).toBeNull();
+      expect(fieldError('data-qa-route-destination')).toBe(
+        'Destination must be a valid IPv4 or IPv6 CIDR (e.g., 10.0.0.0/8).'
+      );
+      await submit();
+      expect(mocks.mutate).not.toHaveBeenCalled();
+    }
+  );
+
   it('only warns about conflicts for destinations that pass validation', async () => {
     renderWithTheme(
       <RouteDrawer

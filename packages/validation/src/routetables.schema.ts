@@ -75,9 +75,37 @@ const ALLOWED_IPV6_DESTINATION_RANGES = [
 ];
 /* eslint-enable sonarjs/no-hardcoded-ip */
 
+// ipaddr.js accepts abbreviated and unusual IPv4 addresses,
+// so enforce strict decimal CIDR syntax before parsing.
 const parseCIDR = (value: string) => {
+  const cidr = value.trim();
+  const parts = cidr.split('/');
+
+  if (parts.length !== 2) {
+    return undefined;
+  }
+
+  const [address, prefix] = parts;
+  if (!/^\d+$/.test(prefix)) {
+    return undefined;
+  }
+
+  if (ipaddr.IPv4.isValidFourPartDecimal(address)) {
+    const prefixLength = Number(prefix);
+    if (prefixLength > 32) {
+      return undefined;
+    }
+  } else if (ipaddr.IPv6.isValid(address)) {
+    const prefixLength = Number(prefix);
+    if (prefixLength > 128) {
+      return undefined;
+    }
+  } else {
+    return undefined;
+  }
+
   try {
-    return ipaddr.parseCIDR(value.trim());
+    return ipaddr.parseCIDR(cidr);
   } catch {
     return undefined;
   }
