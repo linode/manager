@@ -820,20 +820,37 @@ const vpc = [
         {
           active: true,
           address: '10.0.0.2',
+          config_id: null,
           interface_id: 123,
           linode_id: 1,
         },
         {
           active: true,
           address: '10.0.0.3',
+          config_id: null,
           interface_id: 124,
           linode_id: 2,
         },
         {
           active: true,
           address: '10.0.0.4',
+          config_id: null,
           interface_id: 125,
           linode_id: 3,
+        },
+        {
+          active: true,
+          address: '10.0.0.5',
+          config_id: null,
+          interface_id: 126,
+          linode_id: 1,
+        },
+        {
+          active: true,
+          address: '10.0.0.6',
+          config_id: 456,
+          interface_id: 127,
+          linode_id: 4,
         },
       ])
     )

@@ -114,6 +114,7 @@ export const getInterfaceOptions = (
   for (const ip of vpcIPs) {
     if (
       !ip.active ||
+      ip.config_id !== null ||
       ip.linode_id === null ||
       interfaceIds.has(ip.interface_id)
     ) {
@@ -124,9 +125,7 @@ export const getInterfaceOptions = (
       linodes.find((linode) => linode.id === ip.linode_id)?.label ??
       `Linode ${ip.linode_id}`;
     options.push({
-      label: ip.address
-        ? `${linodeLabel} (${ip.address})`
-        : `${linodeLabel} (interface ${ip.interface_id})`,
+      label: `${linodeLabel} (${ip.interface_id})`,
       value: ip.interface_id,
     });
   }

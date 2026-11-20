@@ -60,6 +60,11 @@ export const NexthopFields = (props: Props) => {
     nexthopType === 'vpn_gateway_id'
       ? 'No VPN Gateways available.'
       : 'No active Linode interfaces in this VPC.';
+
+  const onlyLinodeInterfacesMessage =
+    nexthopType === 'interface_id'
+      ? 'Only Linodes with Linode interfaces are supported.'
+      : undefined;
   // The select is disabled without options, so explain why instead of showing a "required" error.
   const hasNoNexthopOptions =
     isTargetedType(nexthopType) &&
@@ -120,7 +125,9 @@ export const NexthopFields = (props: Props) => {
           return (
             <RouteFormField
               annotation={
-                hasNoNexthopOptions ? noNexthopOptionsMessage : undefined
+                hasNoNexthopOptions
+                  ? noNexthopOptionsMessage
+                  : onlyLinodeInterfacesMessage
               }
               error={error}
               id="route-nexthop"

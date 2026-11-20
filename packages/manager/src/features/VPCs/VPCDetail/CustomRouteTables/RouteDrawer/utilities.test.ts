@@ -226,18 +226,102 @@ describe('hasReachedNexthopQuota', () => {
 describe('getInterfaceOptions', () => {
   it('returns one option per active Linode interface', () => {
     const ips = [
-      { active: true, address: '10.0.0.2', interface_id: 1, linode_id: 10 },
-      { active: true, address: null, interface_id: 1, linode_id: 10 },
-      { active: true, address: null, interface_id: 2, linode_id: 20 },
-      { active: false, address: '10.0.0.4', interface_id: 3, linode_id: 10 },
-      { active: true, address: '10.0.0.5', interface_id: 4, linode_id: null },
+      {
+        active: true,
+        address: '10.0.0.2',
+        config_id: null,
+        interface_id: 1,
+        linode_id: 10,
+      },
+      {
+        active: true,
+        address: null,
+        config_id: null,
+        interface_id: 1,
+        linode_id: 10,
+      },
+      {
+        active: true,
+        address: null,
+        config_id: null,
+        interface_id: 2,
+        linode_id: 20,
+      },
+      {
+        active: false,
+        address: '10.0.0.4',
+        config_id: null,
+        interface_id: 3,
+        linode_id: 10,
+      },
+      {
+        active: true,
+        address: '10.0.0.5',
+        config_id: null,
+        interface_id: 4,
+        linode_id: null,
+      },
     ] as VPCIP[];
 
     const linodes = [{ id: 10, label: 'web-01' }] as Linode[];
 
     expect(getInterfaceOptions(ips, linodes)).toEqual([
-      { label: 'web-01 (10.0.0.2)', value: 1 },
-      { label: 'Linode 20 (interface 2)', value: 2 },
+      { label: 'web-01 (1)', value: 1 },
+      { label: 'Linode 20 (2)', value: 2 },
+    ]);
+  });
+
+  it('excludes legacy config interfaces', () => {
+    const ips = [
+      {
+        active: true,
+        address: '10.0.0.2',
+        config_id: null,
+        interface_id: 1,
+        linode_id: 10,
+      },
+      {
+        active: true,
+        address: '10.0.0.3',
+        config_id: 123,
+        interface_id: 2,
+        linode_id: 20,
+      },
+    ] as VPCIP[];
+
+    const linodes = [
+      { id: 10, label: 'web-01' },
+      { id: 20, label: 'legacy-01' },
+    ] as Linode[];
+
+    expect(getInterfaceOptions(ips, linodes)).toEqual([
+      { label: 'web-01 (1)', value: 1 },
+    ]);
+  });
+
+  it('distinguishes multiple interfaces on the same Linode by interface ID', () => {
+    const ips = [
+      {
+        active: true,
+        address: '10.0.0.2',
+        config_id: null,
+        interface_id: 1,
+        linode_id: 10,
+      },
+      {
+        active: true,
+        address: '10.0.0.3',
+        config_id: null,
+        interface_id: 2,
+        linode_id: 10,
+      },
+    ] as VPCIP[];
+
+    const linodes = [{ id: 10, label: 'web-01' }] as Linode[];
+
+    expect(getInterfaceOptions(ips, linodes)).toEqual([
+      { label: 'web-01 (1)', value: 1 },
+      { label: 'web-01 (2)', value: 2 },
     ]);
   });
 });

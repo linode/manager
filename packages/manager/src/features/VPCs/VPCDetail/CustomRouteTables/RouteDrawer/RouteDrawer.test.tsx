@@ -28,9 +28,41 @@ const mocks = vi.hoisted(() => ({
   reset: vi.fn(),
   useCreateRouteMutation: vi.fn(),
   vpcIPs: [
-    { active: true, address: '10.0.0.2', interface_id: 100, linode_id: 1 },
-    { active: true, address: '10.0.0.3', interface_id: 200, linode_id: 2 },
-    { active: false, address: '10.0.0.4', interface_id: 300, linode_id: 2 },
+    {
+      active: true,
+      address: '10.0.0.2',
+      config_id: null,
+      interface_id: 100,
+      linode_id: 1,
+    },
+    {
+      active: true,
+      address: '10.0.0.5',
+      config_id: null,
+      interface_id: 101,
+      linode_id: 1,
+    },
+    {
+      active: true,
+      address: '10.0.0.3',
+      config_id: null,
+      interface_id: 200,
+      linode_id: 2,
+    },
+    {
+      active: false,
+      address: '10.0.0.4',
+      config_id: null,
+      interface_id: 300,
+      linode_id: 2,
+    },
+    {
+      active: true,
+      address: '10.0.0.6',
+      config_id: 456,
+      interface_id: 400,
+      linode_id: 1,
+    },
   ],
 }));
 
@@ -119,7 +151,7 @@ const fillForm = async (nexthopType: string) => {
 
 const fillValidForm = async () => {
   await fillForm('Linode Interface');
-  await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+  await selectItem('data-qa-route-nexthop', 'linode-db-01 (200)');
 };
 
 const submit = async () => {
@@ -195,6 +227,18 @@ describe('RouteDrawer', () => {
     expect(typeSelect.items.map((item) => item.value)).toEqual([
       'interface_id',
       'vpn_gateway_id',
+    ]);
+  });
+
+  it('shows supported Linode Interfaces with distinct interface IDs and excludes legacy config interfaces', async () => {
+    renderWithTheme(<RouteDrawer {...props} />);
+    await selectItem('data-qa-route-nexthop-type', 'Linode Interface');
+
+    const nexthopSelect = getHost('data-qa-route-nexthop') as CdsSelect;
+    expect(nexthopSelect.items).toEqual([
+      { label: 'linode-web-01 (100)', value: 100 },
+      { label: 'linode-web-01 (101)', value: 101 },
+      { label: 'linode-db-01 (200)', value: 200 },
     ]);
   });
 
@@ -329,7 +373,7 @@ describe('RouteDrawer', () => {
     await typeInto('data-qa-route-description', 'Corrected description');
     await typeInto('data-qa-route-destination', '198.51.100.0/24');
     await selectItem('data-qa-route-nexthop-type', 'Linode Interface');
-    await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+    await selectItem('data-qa-route-nexthop', 'linode-db-01 (200)');
     await waitFor(() => expect(errors()).toEqual([]));
     await submit();
 
@@ -599,7 +643,7 @@ describe('RouteDrawer', () => {
     renderWithTheme(<RouteDrawer {...props} />);
 
     await fillForm('Linode Interface');
-    await selectItem('data-qa-route-nexthop', 'linode-web-01 (10.0.0.2)');
+    await selectItem('data-qa-route-nexthop', 'linode-web-01 (100)');
 
     await waitFor(() => expect(submitButton().disabled).toBe(true));
     expect(
@@ -608,7 +652,7 @@ describe('RouteDrawer', () => {
     await submit();
     expect(mocks.mutate).not.toHaveBeenCalled();
 
-    await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+    await selectItem('data-qa-route-nexthop', 'linode-db-01 (200)');
     await waitFor(() => expect(submitButton().disabled).toBe(false));
   });
 
@@ -627,7 +671,7 @@ describe('RouteDrawer', () => {
       errors().some((error) => error.includes('Next-hop limit reached'))
     ).toBe(false);
 
-    await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+    await selectItem('data-qa-route-nexthop', 'linode-db-01 (200)');
     await waitFor(() => expect(submitButton().disabled).toBe(false));
   });
 
@@ -738,7 +782,7 @@ describe('RouteDrawer', () => {
     renderWithTheme(<Drawer />);
 
     await fillForm('Linode Interface');
-    await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+    await selectItem('data-qa-route-nexthop', 'linode-db-01 (200)');
     await submit();
 
     await waitFor(() =>
@@ -795,7 +839,7 @@ describe('RouteDrawer', () => {
     expect(banner()).toBeNull();
     expect(submitButton().disabled).toBe(true);
 
-    await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+    await selectItem('data-qa-route-nexthop', 'linode-db-01 (200)');
     expect(fieldError('data-qa-route-destination')).toBe(
       ECMP_UNSUPPORTED_INTERFACE
     );
@@ -984,7 +1028,7 @@ describe('RouteDrawer', () => {
     expect(fieldError('data-qa-route-nexthop')).toBe(
       'Nexthop is required for this nexthop type.'
     );
-    await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+    await selectItem('data-qa-route-nexthop', 'linode-db-01 (200)');
     expect(fieldError('data-qa-route-nexthop')).toBeUndefined();
     expect(submitButton().disabled).toBe(false);
     await selectItem('data-qa-route-nexthop-type', 'VPN Gateway');
@@ -1114,7 +1158,7 @@ describe('RouteDrawer', () => {
 
       await typeInto('data-qa-route-destination', '15.0.0.0/8');
       await selectItem('data-qa-route-nexthop-type', 'Linode Interface');
-      await selectItem('data-qa-route-nexthop', 'linode-db-01 (10.0.0.3)');
+      await selectItem('data-qa-route-nexthop', 'linode-db-01 (200)');
       await waitFor(() => expect(submitButton().disabled).toBe(false));
       await submit();
       await waitFor(() => expect(getByText(/rt-web-01/)).toBeVisible());
