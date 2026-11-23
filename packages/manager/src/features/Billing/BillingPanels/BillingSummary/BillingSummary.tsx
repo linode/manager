@@ -51,6 +51,10 @@ export const BillingSummary = (props: BillingSummaryProps) => {
 
   const { balance, balanceUninvoiced, paymentMethods, promotions } = props;
 
+  // Promotional credits are not shown to "Pays by Akamai" customers.
+  const isAkamaiBilling = account?.billing_source === 'akamai';
+  const showPromotions = !isAkamaiBilling && (promotions?.length ?? 0) > 0;
+
   const navigate = useNavigate();
   const search = useSearch({
     from: url,
@@ -134,8 +138,7 @@ export const BillingSummary = (props: BillingSummaryProps) => {
   };
 
   // The layout changes if there are promotions.
-  const gridDimensions =
-    promotions && promotions.length > 0 ? { md: 4, xs: 12 } : { sm: 6, xs: 12 };
+  const gridDimensions = showPromotions ? { md: 4, xs: 12 } : { sm: 6, xs: 12 };
 
   const balanceJSX =
     balance > 0 ? (
@@ -232,7 +235,7 @@ export const BillingSummary = (props: BillingSummaryProps) => {
             ) : null}
           </BillingPaper>
         </Grid>
-        {promotions && promotions?.length > 0 ? (
+        {showPromotions ? (
           <Grid
             size={{
               md: 4,
@@ -241,17 +244,12 @@ export const BillingSummary = (props: BillingSummaryProps) => {
             }}
           >
             <BillingPaper variant="outlined">
-              <Typography variant="h3">Promotions</Typography>
-
-              <Divider />
-              <div style={{ maxHeight: 300, overflowY: 'auto' }}>
-                {promotions?.map((promo) => (
-                  <PromoDisplay
-                    key={`${promo.summary}-${promo.expire_dt}`}
-                    {...promo}
-                  />
-                ))}
-              </div>
+              {promotions?.map((promo) => (
+                <PromoDisplay
+                  key={`${promo.summary}-${promo.expire_dt}`}
+                  {...promo}
+                />
+              ))}
             </BillingPaper>
           </Grid>
         ) : null}

@@ -7,19 +7,22 @@ import type {
 } from '@linode/api-v4/lib/account/types';
 
 export const promoFactory = Factory.Sync.makeFactory<ActivePromotion>({
-  credit_monthly_cap: '20.00',
-  credit_remaining: '20.00',
-  description: 'Signed up via Ubuntu 20.04 announcement $20/60 days',
-  expire_dt: '2025-05-01T03:59:59',
-  image_url: '',
+  credit_amount: '100.00',
+  credit_monthly_cap: '10.00',
+  credit_remaining: '10.00',
+  description:
+    'Receive up to $10 off your services every month for 6 months! Unused credits will expire once this promotion period ends.',
+  expire_dt: '2026-11-25T23:59:59',
+  image_url: 'https://linode.com/10_a_month_promotion.svg',
   service_type: 'all',
-  summary: 'UBUNTU20',
-  this_month_credit_remaining: '20.00',
+  summary: '$10 off your Linode a month!',
+  this_month_credit_remaining: '10.00',
 });
 
 export const accountFactory = Factory.Sync.makeFactory<Account>({
   active_promotions: [
     {
+      credit_amount: '100.00',
       credit_monthly_cap: '20.00',
       credit_remaining: '20.00',
       description: 'Signed up via Ubuntu 20.04 announcement $20/60 days',

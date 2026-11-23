@@ -2672,6 +2672,7 @@ export const handlers = [
       active_since: '2022-11-30',
       balance: 50,
       company: 'Mock Company',
+      billing_source: 'linode',
     });
     return HttpResponse.json(account);
   }),

@@ -1,4 +1,10 @@
-import { Box, TooltipIcon, Typography } from '@linode/ui';
+import {
+  Badge,
+  Icon,
+  ProgressBar,
+  Tooltip,
+} from '@akamai/cds-components/react';
+import { Box, Divider, Typography } from '@linode/ui';
 import { useTheme } from '@mui/material/styles';
 import * as React from 'react';
 
@@ -28,69 +34,159 @@ export const SERVICE_TYPES: Partial<Record<PromotionServiceType, string>> = {
   transfer_tx: 'Transfer Overages',
 };
 
+export const PROMO_TOOLTIP_TEXT =
+  'Credits apply automatically to your next invoice.';
+
+export const EXPIRING_SOON_THRESHOLD_DAYS = 7;
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * Returns true when the promotion expires within the threshold (in days) from now.
+ * A null expire_dt means there is no expiry, so the promotion is never "expiring soon".
+ */
+export const isPromoExpiringSoon = (
+  expireDt: null | string,
+  now: Date = new Date()
+): boolean => {
+  if (!expireDt) {
+    return false;
+  }
+  // API datetimes are UTC without a timezone suffix.
+  const normalized = /(?:Z|[+-]\d{2}:?\d{2})$/.test(expireDt)
+    ? expireDt
+    : `${expireDt}Z`;
+  const expiresAt = new Date(normalized).getTime();
+  if (Number.isNaN(expiresAt)) {
+    return false;
+  }
+  const diff = expiresAt - now.getTime();
+  return diff <= EXPIRING_SOON_THRESHOLD_DAYS * MS_PER_DAY;
+};
+
 const PromoDisplay = React.memo(
   ({
+    credit_amount,
     credit_monthly_cap,
     credit_remaining,
-    description,
     expire_dt,
     service_type,
-    summary,
   }: PromoDisplayProps) => {
     const theme = useTheme();
     const parsedCreditRemaining = Number.parseFloat(credit_remaining);
+    const parsedCreditAmount = Number.parseFloat(credit_amount);
     const parsedCreditMonthlyCap = Number.parseFloat(credit_monthly_cap);
 
+    const expiringSoon = isPromoExpiringSoon(expire_dt);
+
     return (
-      <Box marginTop="12px">
+      <Box>
         <Box
-          alignItems="flex-start"
+          alignItems="center"
           display="flex"
           flexWrap="wrap"
           justifyContent="space-between"
         >
           <Box alignItems="center" display="flex">
-            <Typography
-              sx={{
-                color: theme.palette.text.primary,
-                wordBreak: 'break-word',
-              }}
-              variant="h3"
-            >
-              {summary}
-            </Typography>
-            <TooltipIcon
-              status="info"
-              sxTooltipIcon={{
-                padding: `0px 8px`,
-              }}
-              text={description}
-            />
+            <Typography variant="h3">Promotional Credits</Typography>
+            <Tooltip tooltipText={PROMO_TOOLTIP_TEXT}>
+              <Box
+                aria-label={PROMO_TOOLTIP_TEXT}
+                component="span"
+                sx={{
+                  alignItems: 'center',
+                  display: 'flex',
+                  padding: '0px 4px',
+                }}
+              >
+                <Icon icon="info-outline" size="s" />
+              </Box>
+            </Tooltip>
           </Box>
-          {!Number.isNaN(parsedCreditRemaining) && (
-            <Typography
+          <Badge
+            color={expiringSoon ? 'amber' : 'green'}
+            data-testid="promo-status-badge"
+            variant="subtle"
+          >
+            {expiringSoon ? 'Expiring soon' : 'Active'}
+          </Badge>
+        </Box>
+        <Divider />
+        {!Number.isNaN(parsedCreditRemaining) && (
+          <Typography
+            data-testid="promo-available"
+            sx={{ marginTop: theme.spacingFunction(12) }}
+            variant="h3"
+          >
+            <Currency quantity={parsedCreditRemaining} /> available
+          </Typography>
+        )}
+        {!Number.isNaN(parsedCreditAmount) && (
+          <Typography
+            data-testid="promo-original-amount"
+            sx={{ color: theme.palette.text.secondary }}
+          >
+            of <Currency quantity={parsedCreditAmount} /> original credit amount
+          </Typography>
+        )}
+        {!Number.isNaN(parsedCreditRemaining) &&
+          !Number.isNaN(parsedCreditAmount) &&
+          parsedCreditAmount > 0 && (
+            <Box
               sx={{
-                color: theme.color.green,
-                marginBottom: '4px',
+                marginBottom: theme.spacingFunction(12),
+                marginTop: theme.spacingFunction(12),
               }}
-              variant="h3"
             >
-              <Currency quantity={parsedCreditRemaining} /> remaining
+              <ProgressBar
+                aria-label="Promotional credit remaining"
+                data-testid="promo-progress"
+                max={parsedCreditAmount}
+                size="small"
+                value={Math.min(
+                  Math.max(parsedCreditRemaining, 0),
+                  parsedCreditAmount
+                )}
+              />
+            </Box>
+          )}
+        <Box
+          alignItems="center"
+          display="flex"
+          flexWrap="wrap"
+          justifyContent="space-between"
+        >
+          {expire_dt && (
+            <Typography
+              data-testid="promo-expires"
+              sx={{ color: theme.palette.text.secondary }}
+            >
+              Expires:{' '}
+              <DateTimeDisplay
+                displayTime={false}
+                format="yyyy.MM.dd"
+                sx={{
+                  font: theme.font.semibold,
+                  color: theme.palette.text.secondary,
+                }}
+                value={expire_dt}
+              />
+            </Typography>
+          )}
+          {parsedCreditMonthlyCap > 0 && (
+            <Typography
+              data-testid="promo-monthly-limit"
+              sx={{ color: theme.palette.text.secondary }}
+            >
+              Monthly limit:{' '}
+              <Box component="span" sx={{ font: theme.font.semibold }}>
+                <Currency quantity={parsedCreditMonthlyCap} />
+              </Box>
             </Typography>
           )}
         </Box>
-        {expire_dt && (
-          <Typography>
-            Expires: <DateTimeDisplay displayTime={false} value={expire_dt} />
-          </Typography>
-        )}
         {service_type !== 'all' && SERVICE_TYPES[service_type] && (
           <Typography>Applies to: {SERVICE_TYPES[service_type]}</Typography>
-        )}
-        {parsedCreditMonthlyCap > 0 && (
-          <Typography>
-            Monthly cap: <Currency quantity={parsedCreditMonthlyCap} />
-          </Typography>
         )}
       </Box>
     );

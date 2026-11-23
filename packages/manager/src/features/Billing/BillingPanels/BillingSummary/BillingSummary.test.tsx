@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 
 import { PAYPAL_CLIENT_ID } from 'src/constants';
-import { promoFactory } from 'src/factories';
+import { accountFactory, promoFactory } from 'src/factories';
 import { renderWithTheme, withMarkup } from 'src/utilities/testHelpers';
 
 import BillingSummary from './BillingSummary';
@@ -13,6 +13,7 @@ const accountBalanceText = 'account-balance-text';
 const accountBalanceValue = 'account-balance-value';
 
 const queryMocks = vi.hoisted(() => ({
+  useAccount: vi.fn().mockReturnValue({ data: undefined }),
   userPermissions: vi.fn(() => ({
     data: {
       create_promo_code: false,
@@ -20,6 +21,14 @@ const queryMocks = vi.hoisted(() => ({
     isLoading: false,
   })),
 }));
+
+vi.mock('@linode/queries', async () => {
+  const actual = await vi.importActual('@linode/queries');
+  return {
+    ...actual,
+    useAccount: queryMocks.useAccount,
+  };
+});
 
 vi.mock('src/features/Billing/permissions/useBillingPermissions', () => ({
   useBillingPermissions: queryMocks.userPermissions,
@@ -90,7 +99,7 @@ describe('BillingSummary', () => {
         initialRoute: '/billing',
       }
     );
-    expect(screen.queryByText('Promotions')).not.toBeInTheDocument();
+    expect(screen.queryByText('Promotional Credits')).not.toBeInTheDocument();
     rerender(
       <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID }}>
         <BillingSummary
@@ -101,10 +110,10 @@ describe('BillingSummary', () => {
         />
       </PayPalScriptProvider>
     );
-    expect(screen.getByText('Promotions'));
+    expect(screen.getByText('Promotional Credits'));
   });
 
-  it('renders promo summary, expiry, and credit remaining', async () => {
+  it('renders available, original amount, expiry, and monthly limit', async () => {
     renderWithTheme(
       <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID }}>
         <BillingSummary
@@ -112,6 +121,7 @@ describe('BillingSummary', () => {
           balanceUninvoiced={5}
           paymentMethods={[]}
           promotions={promoFactory.buildList(1, {
+            credit_amount: '100.00',
             credit_monthly_cap: '20.00',
             credit_remaining: '15.50',
             expire_dt: '2020-01-01T12:00:00',
@@ -124,10 +134,45 @@ describe('BillingSummary', () => {
       }
     );
     const getByTextWithMarkup = withMarkup(screen.getByText);
-    screen.getByText('MY_PROMO_CODE');
-    getByTextWithMarkup('$15.50 remaining');
-    getByTextWithMarkup('Expires: 2020-01-01');
-    getByTextWithMarkup('Monthly cap: $20.00');
+    expect(screen.queryByText('MY_PROMO_CODE')).not.toBeInTheDocument();
+    getByTextWithMarkup('$15.50 available');
+    getByTextWithMarkup('of $100.00 original credit amount');
+    getByTextWithMarkup('Expires: 2020.01.01');
+    getByTextWithMarkup('Monthly limit: $20.00');
+  });
+
+  it('hides the promotional credits widget for Pays by Akamai customers', async () => {
+    queryMocks.useAccount.mockReturnValue({
+      data: accountFactory.build({ billing_source: 'akamai' }),
+    });
+    renderWithTheme(
+      <BillingSummary
+        balance={0}
+        balanceUninvoiced={5}
+        paymentMethods={[]}
+        promotions={promoFactory.buildList(1)}
+      />,
+      { initialRoute: '/billing' }
+    );
+    expect(screen.queryByText('Promotional Credits')).not.toBeInTheDocument();
+    queryMocks.useAccount.mockReturnValue({ data: undefined });
+  });
+
+  it('shows the promotional credits widget for linode billing customers', async () => {
+    queryMocks.useAccount.mockReturnValue({
+      data: accountFactory.build({ billing_source: 'linode' }),
+    });
+    renderWithTheme(
+      <BillingSummary
+        balance={0}
+        balanceUninvoiced={5}
+        paymentMethods={[]}
+        promotions={promoFactory.buildList(1)}
+      />,
+      { initialRoute: '/billing' }
+    );
+    expect(screen.getByText('Promotional Credits')).toBeVisible();
+    queryMocks.useAccount.mockReturnValue({ data: undefined });
   });
 
   it('displays promo service type unless the service type is all', async () => {

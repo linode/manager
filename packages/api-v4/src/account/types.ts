@@ -150,6 +150,8 @@ export interface UpdateTfaOptionalUsersResponse {
 }
 
 export interface ActivePromotion {
+  /** The original value credited to the account upon applying the promo code. */
+  credit_amount: string;
   credit_monthly_cap: string;
   credit_remaining: string;
   description: string;

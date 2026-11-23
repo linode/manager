@@ -41,7 +41,7 @@ describe('Billing Detail', () => {
     });
     await findByTestId('billing-detail');
     await findByText('Account Balance');
-    await findByText('Promotions');
+    await findByText('Promotional Credits');
     await findByText('Accrued Charges');
     await findByText('Billing Contact');
     await findByText('Payment Methods');
