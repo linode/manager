@@ -1,4 +1,10 @@
-import { Icon, Menu, MenuItem, Tooltip } from '@akamai/cds-components/react';
+import {
+  Icon,
+  LoadingSpinner,
+  Menu,
+  MenuItem,
+  Tooltip,
+} from '@akamai/cds-components/react';
 import { Spacing } from '@linode/design-language-system';
 import * as React from 'react';
 
@@ -12,6 +18,7 @@ interface Action {
   disabled?: boolean;
   hidden?: boolean;
   id?: string;
+  loading?: boolean;
   onClick: () => void;
   pendoId?: string;
   title: string;
@@ -82,6 +89,7 @@ export const VolumeActionMenu = (props: Props) => {
     },
     EDIT: {
       disabled: !volumePermissions.update_volume,
+      loading: isVolumePermissionsLoading,
       onClick: handlers.handleEdit,
       title: 'Edit',
       tooltip: volumeDeniedTooltip(
@@ -95,6 +103,7 @@ export const VolumeActionMenu = (props: Props) => {
     },
     MANAGE_TAGS: {
       disabled: !volumePermissions.update_volume,
+      loading: isVolumePermissionsLoading,
       onClick: handlers.handleManageTags,
       title: 'Manage Tags',
       tooltip: !volumePermissions.update_volume
@@ -103,6 +112,7 @@ export const VolumeActionMenu = (props: Props) => {
     },
     RESIZE: {
       disabled: !volumePermissions.resize_volume,
+      loading: isVolumePermissionsLoading,
       onClick: handlers.handleResize,
       title: 'Resize',
       tooltip: volumeDeniedTooltip(
@@ -116,6 +126,7 @@ export const VolumeActionMenu = (props: Props) => {
     },
     CLONE: {
       disabled: !volumePermissions.clone_volume,
+      loading: isVolumePermissionsLoading,
       onClick: handlers.handleClone,
       title: 'Clone',
       tooltip: volumeDeniedTooltip(
@@ -129,6 +140,7 @@ export const VolumeActionMenu = (props: Props) => {
     },
     ATTACH: {
       disabled: !volumePermissions.attach_volume,
+      loading: isVolumePermissionsLoading,
       onClick: handlers.handleAttach,
       title: 'Attach',
       tooltip: volumeDeniedTooltip(
@@ -142,6 +154,7 @@ export const VolumeActionMenu = (props: Props) => {
     },
     DETACH: {
       disabled: !canDetach,
+      loading: detachCheckLoading,
       onClick: handlers.handleDetach,
       title: 'Detach',
       tooltip:
@@ -155,6 +168,7 @@ export const VolumeActionMenu = (props: Props) => {
     },
     DELETE: {
       disabled: !volumePermissions.delete_volume || isAttached,
+      loading: isVolumePermissionsLoading,
       onClick: handlers.handleDelete,
       title: 'Delete',
       tooltip: !volumePermissions.delete_volume
@@ -204,7 +218,7 @@ export const VolumeActionMenu = (props: Props) => {
               actionText={action.title}
               disabled={action.disabled}
               key={action.title}
-              loading={action.title === 'Resize' && isVolumePermissionsLoading}
+              loading={action.loading}
               onClick={action.onClick}
               tooltip={action.tooltip}
             />
@@ -213,14 +227,14 @@ export const VolumeActionMenu = (props: Props) => {
 
       <Menu
         aria-label={`Action menu for Volume ${volume.label}`}
-        icon={isOpen && isVolumePermissionsLoading ? 'pending' : 'actions'}
+        icon={'actions'}
         onClick={() => setIsOpen(!isOpen)}
         position="bottom-right"
       >
         {actions.map((action) => (
           <MenuItem
             data-testid={action.title}
-            disabled={action.disabled}
+            disabled={action.disabled || action.loading}
             key={`action-${action.title}`}
             onSelected={action.onClick}
             style={{
@@ -239,7 +253,13 @@ export const VolumeActionMenu = (props: Props) => {
               }}
             >
               {action.title}
-              {action.disabled && action.tooltip ? (
+              {action.loading ? (
+                <LoadingSpinner
+                  data-testid="permissions-loading"
+                  size="small"
+                  style={{ height: '26px' }}
+                />
+              ) : action.disabled && action.tooltip ? (
                 <Tooltip
                   disabled={!action.disabled}
                   key={action.title}

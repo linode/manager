@@ -103,6 +103,87 @@ describe('Volume action menu', () => {
     expect(queryByText('Attach')).toBeNull();
   });
 
+  describe('permissions loading', () => {
+    const grantedPermissions = {
+      attach_volume: true,
+      clone_volume: true,
+      delete_volume: true,
+      detach_volume: true,
+      is_account_admin: true,
+      resize_volume: true,
+      update_linode: true,
+      update_volume: true,
+    };
+
+    it('shows a loading indicator on each permission-gated action', async () => {
+      queryMocks.usePermissions.mockReturnValue({
+        data: grantedPermissions,
+        isLoading: true,
+      });
+
+      const { getAllByTestId, getByLabelText, getByTestId, getByText } =
+        renderWithTheme(<VolumeActionMenu {...props} />);
+
+      await userEvent.click(
+        getByLabelText(`Action menu for Volume ${volume.label}`)
+      );
+
+      for (const action of [
+        'Show Config',
+        'Edit',
+        'Manage Tags',
+        'Resize',
+        'Clone',
+        'Attach',
+        'Delete',
+      ]) {
+        expect(getByText(action)).toBeVisible();
+      }
+
+      expect(getAllByTestId('permissions-loading')).toHaveLength(6);
+      expect(
+        within(getByTestId('Show Config')).queryByTestId('permissions-loading')
+      ).not.toBeInTheDocument();
+    });
+
+    it('keeps the Detach indicator until Linode permissions resolve', async () => {
+      const attachedVolume = volumeFactory.build({
+        linode_id: 2,
+        linode_label: 'linode-2',
+      });
+
+      queryMocks.usePermissions.mockImplementation((accessType: string) => {
+        if (accessType === 'linode') {
+          return {
+            data: { update_linode: false },
+            isLoading: true,
+          };
+        }
+
+        return {
+          data: grantedPermissions,
+          isLoading: false,
+        };
+      });
+
+      const { getAllByTestId, getByLabelText, getByTestId } = renderWithTheme(
+        <VolumeActionMenu {...props} volume={attachedVolume} />
+      );
+
+      await userEvent.click(
+        getByLabelText(`Action menu for Volume ${attachedVolume.label}`)
+      );
+
+      expect(getAllByTestId('permissions-loading')).toHaveLength(1);
+      expect(
+        within(getByTestId('Detach')).getByTestId('permissions-loading')
+      ).toBeInTheDocument();
+      expect(
+        within(getByTestId('Edit')).queryByTestId('permissions-loading')
+      ).not.toBeInTheDocument();
+    });
+  });
+
   it('should include Delete', async () => {
     const { getByLabelText, getByText } = renderWithTheme(
       <VolumeActionMenu {...props} />
