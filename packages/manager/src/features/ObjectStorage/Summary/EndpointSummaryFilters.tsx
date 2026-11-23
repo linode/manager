@@ -32,7 +32,7 @@ export const EndpointSummaryFilters = ({
       >
         Select one or more endpoints to view usage summary information. View
         quotas and request increases on the {''}
-        <Link to="/quotas?service=object-storage">Quotas</Link> page.
+        <Link to="/quotas?service=object-storage">Quotas page</Link>.
       </p>
 
       <div style={{ maxWidth: '630px' }}>
