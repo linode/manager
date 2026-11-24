@@ -72,4 +72,5 @@ export const regionVPCAvailabilityFactory =
     available: true,
     available_ipv6_prefix_lengths: [52],
     region: 'us-east',
+    available_vpc_types: ['regular', 'rdma'],
   });

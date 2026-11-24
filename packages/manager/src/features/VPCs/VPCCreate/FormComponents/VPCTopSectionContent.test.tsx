@@ -404,3 +404,87 @@ describe('VPC Top Section form content', () => {
     });
   });
 });
+
+describe('VPC type availability', () => {
+  it.each<{
+    showsRDMA: boolean;
+    showsRegular: boolean;
+    showsVPCType: boolean;
+    vpcTypes: ('rdma' | 'regular')[];
+  }>([
+    {
+      showsRDMA: true,
+      showsRegular: true,
+      showsVPCType: true,
+      vpcTypes: ['regular', 'rdma'],
+    },
+    {
+      showsRDMA: false,
+      showsRegular: true,
+      showsVPCType: true,
+      vpcTypes: ['regular'],
+    },
+    {
+      showsRDMA: true,
+      showsRegular: false,
+      showsVPCType: true,
+      vpcTypes: ['rdma'],
+    },
+    {
+      showsRDMA: false,
+      showsRegular: false,
+      showsVPCType: false,
+      vpcTypes: [],
+    },
+  ])(
+    'renders the VPC type options for available_vpc_types: $vpcTypes',
+    async ({ showsRDMA, showsRegular, showsVPCType, vpcTypes }) => {
+      const account = accountFactory.build({
+        capabilities: ['GPUDirect RDMA'],
+      });
+
+      server.use(
+        http.get('*/account', () => HttpResponse.json(account)),
+        http.get('*/regions/vpc-availability*', () =>
+          HttpResponse.json(
+            makeResourcePage([
+              regionVPCAvailabilityFactory.build({
+                available_vpc_types: vpcTypes,
+                region: 'us-east',
+              }),
+            ])
+          )
+        )
+      );
+
+      renderWithThemeAndHookFormContext({
+        component: <VPCTopSectionContent {...props} />,
+        options: {
+          flags: {
+            nitro: { enabled: true },
+          },
+        },
+        useFormOptions: {
+          defaultValues: {
+            description: '',
+            label: '',
+            region: 'us-east',
+            subnets: [],
+          },
+        },
+      });
+
+      if (showsVPCType) {
+        await screen.findByText('VPC Type');
+        expect(screen.queryByText('Regular') !== null).toBe(showsRegular);
+        expect(screen.queryByText('RDMA') !== null).toBe(showsRDMA);
+      } else {
+        // Wait for the availability response to be handled before asserting absence.
+        await waitFor(() =>
+          expect(screen.queryByText('VPC Type')).not.toBeInTheDocument()
+        );
+        expect(screen.queryByText('VPC Type')).not.toBeInTheDocument();
+      }
+    }
+  );
+});

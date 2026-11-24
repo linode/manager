@@ -135,12 +135,52 @@ export const VPCTopSectionContent = (props: Props) => {
 
   const { isCustomVPCIPv4RangesEnabled } = useIsCustomVPCIPv4RangesEnabled();
 
-  const { data: regionsVPCAvailabilities } =
-    useRegionsVPCAvailabilitiesQuery(isDualStackEnabled);
+  const { data: regionsVPCAvailabilities } = useRegionsVPCAvailabilitiesQuery(
+    isDualStackEnabled || isGpuRdmaPlanEnabled
+  );
 
-  const availableRegionIPv6PrefixLengths = regionsVPCAvailabilities?.find(
+  const selectedRegionVPCAvailability = regionsVPCAvailabilities?.find(
     (region) => region.region === regionId
-  )?.available_ipv6_prefix_lengths;
+  );
+  const availableRegionIPv6PrefixLengths =
+    selectedRegionVPCAvailability?.available_ipv6_prefix_lengths;
+  const availableVPCTypes =
+    selectedRegionVPCAvailability?.available_vpc_types ?? [];
+  const isRegularVPCTypeAvailable = availableVPCTypes.includes('regular');
+  const isRDMAVPCTypeAvailable = availableVPCTypes.includes('rdma');
+  const hasAvailableVPCType =
+    isRegularVPCTypeAvailable || isRDMAVPCTypeAvailable;
+
+  // Automatically set the VPC type based on availability when GPU RDMA plan is enabled.
+  React.useEffect(() => {
+    if (!isGpuRdmaPlanEnabled || !regionsVPCAvailabilities) {
+      return;
+    }
+
+    if (isRegularVPCTypeAvailable && isRDMAVPCTypeAvailable) {
+      return;
+    }
+
+    const nextVPCType = isRegularVPCTypeAvailable
+      ? 'regular'
+      : isRDMAVPCTypeAvailable
+        ? 'rdma'
+        : undefined;
+
+    if (vpcType !== nextVPCType) {
+      setValue('vpc_type', nextVPCType, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    }
+  }, [
+    isGpuRdmaPlanEnabled,
+    isRDMAVPCTypeAvailable,
+    isRegularVPCTypeAvailable,
+    regionsVPCAvailabilities,
+    setValue,
+    vpcType,
+  ]);
 
   React.useEffect(() => {
     if (!isRDMAVPCTypeSelected || !isDualStackSelected) {
@@ -272,7 +312,7 @@ export const VPCTopSectionContent = (props: Props) => {
           </FormField>
         )}
       />
-      {isGpuRdmaPlanEnabled && (
+      {isGpuRdmaPlanEnabled && hasAvailableVPCType && (
         <div
           style={{
             display: 'flex',
@@ -300,22 +340,26 @@ export const VPCTopSectionContent = (props: Props) => {
                 >
                   VPC Type
                 </FormLabel>
-                <RadioButtonContainer
-                  checked={(field.value ?? 'regular') === 'regular'}
-                  disabled={disabled}
-                  label="Regular"
-                  testId="vpc-type-regular-radio"
-                  toolTipText="Standard VPC environment for traditional network interfaces and general application traffic."
-                  value="regular"
-                />
-                <RadioButtonContainer
-                  checked={field.value === 'rdma'}
-                  disabled={disabled}
-                  label="RDMA"
-                  testId="vpc-type-rdma-radio"
-                  toolTipText="Specialized VPC for RDMA interfaces, optimized for direct device-to-device communication using RDMA."
-                  value="rdma"
-                />
+                {isRegularVPCTypeAvailable && (
+                  <RadioButtonContainer
+                    checked={(field.value ?? 'regular') === 'regular'}
+                    disabled={disabled}
+                    label="Regular"
+                    testId="vpc-type-regular-radio"
+                    toolTipText="Standard VPC environment for traditional network interfaces and general application traffic."
+                    value="regular"
+                  />
+                )}
+                {isRDMAVPCTypeAvailable && (
+                  <RadioButtonContainer
+                    checked={field.value === 'rdma'}
+                    disabled={disabled}
+                    label="RDMA"
+                    testId="vpc-type-rdma-radio"
+                    toolTipText="Specialized VPC for RDMA interfaces, optimized for direct device-to-device communication using RDMA."
+                    value="rdma"
+                  />
+                )}
               </RadioGroup>
             )}
           />

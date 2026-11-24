@@ -42,6 +42,8 @@ export type RegionStatus = 'ok' | 'outage';
 
 export type RegionSite = 'core' | 'distributed';
 
+export type RegionVPCTypeAvailability = ('rdma' | 'regular')[];
+
 export interface RegionAvailability {
   available: boolean;
   plan: string;
@@ -51,6 +53,7 @@ export interface RegionAvailability {
 export interface RegionVPCAvailability {
   available: boolean; // True if Region has VPC capabilities
   available_ipv6_prefix_lengths: number[];
+  available_vpc_types: RegionVPCTypeAvailability;
   region: string;
 }
 

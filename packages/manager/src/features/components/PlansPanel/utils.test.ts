@@ -208,7 +208,11 @@ describe('getIsLimitedAvailability', () => {
     const result = getIsLimitedAvailability({
       plan: mockPlan,
       regionAvailabilities: [
-        { available: true, plan: 'fakeplan', region: 'us-east-1' },
+        {
+          available: true,
+          plan: 'fakeplan',
+          region: 'us-east-1',
+        },
       ],
       selectedRegionId: mockSelectedRegionId,
     });
@@ -220,7 +224,11 @@ describe('getIsLimitedAvailability', () => {
     const result = getIsLimitedAvailability({
       plan: mockPlan,
       regionAvailabilities: [
-        { available: false, plan: mockPlan.id, region: 'us-east-1' },
+        {
+          available: false,
+          plan: mockPlan.id,
+          region: 'us-east-1',
+        },
       ],
       selectedRegionId: undefined,
     });
@@ -232,7 +240,11 @@ describe('getIsLimitedAvailability', () => {
     const result = getIsLimitedAvailability({
       plan: mockPlan,
       regionAvailabilities: [
-        { available: false, plan: mockPlan.id, region: 'us-west-2' },
+        {
+          available: false,
+          plan: mockPlan.id,
+          region: 'us-west-2',
+        },
       ],
       selectedRegionId: mockSelectedRegionId,
     });
@@ -244,7 +256,11 @@ describe('getIsLimitedAvailability', () => {
     const result = getIsLimitedAvailability({
       plan: mockPlan,
       regionAvailabilities: [
-        { available: false, plan: mockPlan.id, region: 'us-east-1' },
+        {
+          available: false,
+          plan: mockPlan.id,
+          region: 'us-east-1',
+        },
       ],
       selectedRegionId: mockSelectedRegionId,
     });
@@ -256,7 +272,11 @@ describe('getIsLimitedAvailability', () => {
     const result = getIsLimitedAvailability({
       plan: mockPlan,
       regionAvailabilities: [
-        { available: true, plan: mockPlan.id, region: 'us-east-1' },
+        {
+          available: true,
+          plan: mockPlan.id,
+          region: 'us-east-1',
+        },
       ],
       selectedRegionId: mockSelectedRegionId,
     });
