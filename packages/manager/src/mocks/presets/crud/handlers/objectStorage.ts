@@ -114,6 +114,24 @@ const mockObjectStorageRegions = [
     supported_endpoint_types: ['IA0'],
     supported_key_classes: ['IA'],
   }),
+  objectStorageRegionFactory.build({
+    id: 'us-iad-3',
+    label: 'Washington 3, DC',
+    supported_endpoint_types: ['IA0'],
+    supported_key_classes: ['IA'],
+  }),
+  objectStorageRegionFactory.build({
+    id: 'us-ord-1',
+    label: 'Chicago 1, IL',
+    supported_endpoint_types: ['IA0'],
+    supported_key_classes: ['IA'],
+  }),
+  objectStorageRegionFactory.build({
+    id: 'br-gru-1',
+    label: 'Sao Paulo 1, BR',
+    supported_endpoint_types: ['IA0'],
+    supported_key_classes: ['IA'],
+  }),
 ];
 
 export const mockObjectStorageEndpoints = mockObjectStorageRegions.flatMap(

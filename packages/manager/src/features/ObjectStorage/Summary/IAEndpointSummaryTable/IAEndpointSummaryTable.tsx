@@ -1,4 +1,5 @@
 import {
+  TableBody,
   TableHead,
   TableHeaderCell,
   TableRow,
@@ -67,18 +68,20 @@ export const IAEndpointSummaryTable = ({ endpoints }: Props) => {
           </TableRow>
         </TableHead>
 
-        {!isEmptyTable ? (
-          paginatedEndpoints.map((endpoint) => {
-            return (
-              <IAEndpointSummaryRow
-                endpoint={endpoint}
-                key={endpoint.s3_endpoint}
-              />
-            );
-          })
-        ) : (
-          <EmptyState message="No endpoints to display" />
-        )}
+        <TableBody>
+          {!isEmptyTable ? (
+            paginatedEndpoints.map((endpoint) => {
+              return (
+                <IAEndpointSummaryRow
+                  endpoint={endpoint}
+                  key={endpoint.s3_endpoint}
+                />
+              );
+            })
+          ) : (
+            <EmptyState message="No endpoints to display" />
+          )}
+        </TableBody>
       </Table>
 
       {isPaginationShown && (
