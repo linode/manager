@@ -1,10 +1,14 @@
 import {
+  LoadingSpinner,
   Table,
   TableBody,
   TableHead,
   TableHeaderCell,
   TableRow,
-} from '@akamai/cds-components/react/Table';
+  ZeroErrorIcon,
+  ZeroErrorState,
+  ZeroErrorTitle,
+} from '@akamai/cds-components/react';
 import {
   useLinodeQuery,
   useLinodeVolumesQuery,
@@ -17,9 +21,6 @@ import * as React from 'react';
 
 import { useIsBlockStorageEncryptionFeatureEnabled } from 'src/components/Encryption/utils';
 import { PaginationFooter } from 'src/components/PaginationFooter/PaginationFooter';
-import { TableRowEmpty } from 'src/components/TableRowEmpty/TableRowEmpty';
-import { TableRowError } from 'src/components/TableRowError/TableRowError';
-import { TableRowLoading } from 'src/components/TableRowLoading/TableRowLoading';
 import { usePermissions } from 'src/features/IAM/hooks/usePermissions';
 import { LinodeVolumeAddDrawer } from 'src/features/Volumes/LinodeVolumeAttachment/LinodeVolumeAddDrawer';
 import { CloneVolumeDrawer } from 'src/features/Volumes/VolumeActions/CloneVolumeDrawer/CloneVolumeDrawer';
@@ -145,24 +146,26 @@ export const LinodeVolumes = () => {
     return null;
   }
 
-  const numColumns = isBlockStorageEncryptionFeatureEnabled ? 6 : 5; // @TODO BSE: set colSpan for <TableRowEmpty /> to 6 once BSE is fully rolled out
-
   const renderTableContent = () => {
     if (isLoading) {
       return (
-        <TableRowLoading
-          columns={numColumns}
-          responsive={{
-            3: { xsDown: true },
-          }}
-          rows={1}
-        />
+        <ZeroErrorState>
+          <LoadingSpinner />
+        </ZeroErrorState>
       );
     } else if (error) {
-      return <TableRowError colSpan={6} message={error[0].reason} />;
+      return (
+        <ZeroErrorState>
+          <ZeroErrorIcon icon="error-cloud" />
+          <ZeroErrorTitle>{error[0].reason}</ZeroErrorTitle>
+        </ZeroErrorState>
+      );
     } else if (data?.results === 0) {
       return (
-        <TableRowEmpty colSpan={numColumns} message="No Volumes to display." />
+        <ZeroErrorState>
+          <ZeroErrorIcon icon="notif-zero-state" />
+          <ZeroErrorTitle>No Volumes to display.</ZeroErrorTitle>
+        </ZeroErrorState>
       );
     } else if (data) {
       return data.data.map((volume) => {
