@@ -183,26 +183,35 @@ export const constructPdfDashboardData = async (
           imgW = (svgW / svgH) * imgH;
           // Center the image if it's narrower than extended width
           const imgX = MARGIN + (contentWidth - imgW) / 2;
+          const isCircularChart =
+            data.chartType === 'pie' || data.chartType === 'donut';
           pdf.addImage(
             dataUrl,
             'JPEG',
-            imgX - GRAPH_IMAGE_HORIZONTAL_EXTENSION,
+            isCircularChart ? imgX : imgX - GRAPH_IMAGE_HORIZONTAL_EXTENSION,
             currentY,
-            imgW + GRAPH_IMAGE_WIDTH_BONUS,
+            isCircularChart ? imgW : imgW + GRAPH_IMAGE_WIDTH_BONUS,
             imgH
           );
         } else {
           pdf.addImage(dataUrl, 'JPEG', MARGIN, currentY, imgW, imgH);
         }
 
-        if (data.legendRowData.length === 0) {
+        if (data.legendRowData.length === 0 || data.allLegendRowsHidden) {
           // add no data to display at the center of graph if there is no legend data to display
           pdf.setFont(PDF_FONT, 'normal');
           pdf.setFontSize(10);
           pdf.setTextColor(...hexToRgb(Alias.Content.Text.Secondary.Default));
-          pdf.text('No data to display', pageWidth / 2, currentY + imgH / 2, {
-            align: 'center',
-          });
+          pdf.text(
+            data.allLegendRowsHidden
+              ? 'Select a legend item to show'
+              : 'No data to display',
+            pageWidth / 2,
+            currentY + imgH / 2,
+            {
+              align: 'center',
+            }
+          );
         }
 
         currentY += imgH + GRAPH_LEGEND_GAP;

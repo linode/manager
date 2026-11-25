@@ -24,7 +24,7 @@ export const PieOrDonutChartLegend = React.memo(
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'center',
-          gap: Spacing.S8,
+          gap: Spacing.S16,
           width: '100%',
         }}
       >

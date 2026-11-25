@@ -2,8 +2,6 @@ import React from 'react';
 
 import MetricsDisplay from 'src/components/LineGraph/MetricsDisplay';
 
-import { legendItemSorter } from '../AreaChart/utils';
-
 import type { PieOrDonutChartTableLegendProps } from './types';
 import type { MetricsDisplayRow } from 'src/components/LineGraph/MetricsDisplay';
 
@@ -16,9 +14,8 @@ export const PieOrDonutChartTableLegend = React.memo(
     valueFormatter,
   }: PieOrDonutChartTableLegendProps) => {
     const rows: MetricsDisplayRow[] = [...legendRows]
-      .sort(
-        (first, second) =>
-          legendItemSorter(first.name) - legendItemSorter(second.name)
+      .sort((first, _second) =>
+        first.name.toLowerCase() === 'others' ? 1 : -1
       ) // keep others at last
       .map((row) => ({
         data: {

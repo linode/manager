@@ -1,3 +1,4 @@
+import { Alias } from '@akamai/cds-tokens';
 import React from 'react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 
@@ -62,24 +63,12 @@ export const PieOrDonutChart = (props: PieOrDonutChartProps) => {
         width,
       }}
     >
-      {hasNoDataToDisplay && (
-        <div
-          style={{
-            alignItems: 'center',
-            display: 'flex',
-            height: '100%',
-            justifyContent: 'center',
-            position: 'absolute',
-            width: '100%',
-          }}
-        >
-          No Data to display.
-        </div>
-      )}
-      <div style={{ flex: '1 1 0', minHeight: 0 }}>
+      <div style={{ flex: '1 1 0', minHeight: 0, position: 'relative' }}>
         <ResponsiveContainer
           height="100%"
           initialDimension={{ width: 1, height: 1 }}
+          minHeight={undefined}
+          minWidth={undefined}
           width="100%"
         >
           <PieChart aria-label={ariaLabel}>
@@ -108,6 +97,24 @@ export const PieOrDonutChart = (props: PieOrDonutChartProps) => {
             />
           </PieChart>
         </ResponsiveContainer>
+        {hasNoDataToDisplay && (
+          <div
+            style={{
+              alignItems: 'center',
+              color: `var(--token-alias-content-text-primary-default, ${Alias.Content.Text.Primary.Default})`,
+              display: 'flex',
+              inset: 0,
+              justifyContent: 'center',
+              pointerEvents: 'none',
+              position: 'absolute',
+              textAlign: 'center',
+            }}
+          >
+            {legendRows.length > 0
+              ? 'Select a legend item to show'
+              : 'No data to display'}
+          </div>
+        )}
       </div>
       {showLegend && (
         <StyledBottomLegend
@@ -118,6 +125,7 @@ export const PieOrDonutChart = (props: PieOrDonutChartProps) => {
             minWidth: 0,
             overflowX: showLegendAsTable ? 'auto' : undefined,
             overscrollBehaviorX: showLegendAsTable ? 'contain' : undefined,
+            overscrollBehaviorY: showLegendAsTable ? 'none' : undefined,
             width: '100%',
           }}
         >

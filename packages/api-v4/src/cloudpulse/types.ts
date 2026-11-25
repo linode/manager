@@ -106,7 +106,7 @@ export interface WidgetGroupPreference {
 
 export interface Widgets {
   aggregate_function: string;
-  chart_type: 'area' | 'bar' | 'kpi' | 'line' | 'stacked-bar';
+  chart_type: 'area' | 'bar' | 'donut' | 'kpi' | 'line' | 'pie' | 'stacked-bar';
   color: string;
   description: string;
   entity_ids: string[];

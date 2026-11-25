@@ -6,6 +6,14 @@ import type { MetricsDisplayRow } from 'src/components/LineGraph/MetricsDisplay'
 
 export interface PdfData {
   /**
+   * Indicates if all legend rows are hidden
+   */
+  allLegendRowsHidden?: boolean;
+  /**
+   * Identifies circular charts that must retain their aspect ratio in the PDF.
+   */
+  chartType?: 'donut' | 'pie';
+  /**
    * The error text to display in the PDF if the graph data failed to load
    */
   errorText?: string;

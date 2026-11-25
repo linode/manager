@@ -15,11 +15,7 @@ import { useFirewallFetchOptions } from '../Alerts/CreateAlert/Criteria/Dimensio
 import { useCloudPulseContext } from '../Context/useCloudPulseContext';
 import { WidgetFilterGroupByRenderer } from '../GroupBy/WidgetFilterGroupByRenderer';
 import { CloudPulseTooltip } from '../shared/CloudPulseTooltip';
-import {
-  generateGraphData,
-  getCloudPulseMetricRequest,
-  isInferenceModelArray,
-} from '../Utils/CloudPulseWidgetUtils';
+import { getCloudPulseMetricRequest } from '../Utils/CloudPulseWidgetUtils';
 import {
   AGGREGATE_FUNCTION,
   GROUP_BY,
@@ -42,20 +38,20 @@ import { useAclpPreference } from '../Utils/UserPreference';
 import {
   convertStringToCamelCasesWithSpaces,
   getFilteredDimensions,
-  getOrderedAreas,
 } from '../Utils/utils';
+import { CloudPulseGraphPickerRenderer } from './CloudPulseGraphPickerRenderer';
+import { CloudPulsePdfWrapperRenderer } from './CloudPulsePdfWrapperRenderer';
 import {
   isCloudPulseMetricsResponse,
   isHumanizableUnit,
 } from './CloudPulseSingleCellUtils';
 import { CloudPulseAggregateFunction } from './components/CloudPulseAggregateFunction';
-import { CloudPulseGraphPdfWrapper } from './components/CloudPulseGraphPdfWrapper';
-import { CloudPulseGraphPicker } from './components/CloudPulseGraphPicker';
 import { CloudPulseIntervalSelect } from './components/CloudPulseIntervalSelect';
 import { CloudPulseDimensionFiltersSelect } from './components/DimensionFilters/CloudPulseDimensionFiltersSelect';
 import { ZoomIcon } from './components/Zoomer';
 import { CloudPulseWidgetCSVDownloader } from './csv/CloudPulseWidgetCSVDownloader';
 import { buildWidgetFilterString } from './csv/CloudPulseWidgetCSVUtils';
+import { useCloudPulseWidgetChartData } from './useCloudPulseWidgetChartData';
 
 import type { FilterValueType } from '../Dashboard/CloudPulseDashboardLanding';
 import type { CloudPulseResources } from '../shared/CloudPulseResourcesSelect';
@@ -69,8 +65,6 @@ import type {
   TimeGranularity,
   Widgets,
 } from '@linode/api-v4';
-import type { DataPlot, DataSet } from 'src/components/chartTypes';
-import type { MetricsDisplayRow } from 'src/components/LineGraph/MetricsDisplay';
 
 const CPU_USAGE_METRIC = 'vm_cpu_usage_pct';
 const CPU_USAGE_BANNER_PREFERENCE_KEY = 'compute-cpu-usage-normalization';
@@ -520,34 +514,25 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
       isActiveGroup: isActiveGroup ?? false,
     }
   );
-  let data: DataSet[] = [];
+  const chartData = useCloudPulseWidgetChartData({
+    globalFilterGroupBy,
+    groupBy,
+    humanizableUnits: flags.aclp?.humanizableUnits,
+    isLoading,
+    metricLabel: availableMetrics?.label,
+    metricsList,
+    models: queryClient.getQueryCache().get('["allInferenceModels"]')?.state
+      .data,
+    resources,
+    serviceType,
+    status,
+    unit,
+    widget,
+  });
+  const { unit: currentUnit } = chartData;
 
-  let legendRows: MetricsDisplayRow[] = [];
-  let currentUnit = unit;
-  let areas: DataPlot[] = [];
-  const variant = widget.chart_type;
   if (!isLoading && metricsList) {
-    const cachedModels = queryClient
-      .getQueryCache()
-      .get('["allInferenceModels"]')?.state.data;
-    const generatedData = generateGraphData({
-      label: widget.label,
-      metricsList,
-      resources,
-      status,
-      unit,
-      serviceType,
-      groupBy: [...globalFilterGroupBy, ...(groupBy ?? [])],
-      metricLabel: availableMetrics?.label,
-      humanizableUnits: flags.aclp?.humanizableUnits ?? [],
-      models: isInferenceModelArray(cachedModels) ? cachedModels : [],
-    });
-
-    data = generatedData.dimensions;
-    legendRows = generatedData.legendRowsData;
-    scaledWidgetUnit.current = generatedData.unit; // here state doesn't matter, as this is always the latest re-render
-    currentUnit = generatedData.unit;
-    areas = getOrderedAreas(widget.chart_type, generatedData.areas);
+    scaledWidgetUnit.current = currentUnit; // here state doesn't matter, as this is always the latest re-render
   }
 
   const metricsApiCallError = error?.[0]?.reason;
@@ -797,7 +782,13 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                         dashboardName={
                           getGlobalSelectedDashboard()?.label ?? ''
                         }
-                        data={data}
+                        {...(chartData.isTimed
+                          ? { data: chartData.data, zoomRange }
+                          : {
+                              data: chartData.data,
+                              dataFormat: 'slices',
+                              unit: currentUnit,
+                            })}
                         dimensionFilters={dimensionFilters ?? []}
                         dimensionOptions={filteredDimensions ?? []}
                         duration={duration}
@@ -827,7 +818,6 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                         }
                         totalAggregateValue={scaledAggregateValue}
                         widget={widget}
-                        zoomRange={zoomRange}
                       />
                     </CloudPulseTooltip>
                   )}
@@ -863,34 +853,29 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                 </Typography>
               </DismissibleBanner>
             )}
-            <CloudPulseGraphPicker
+            <CloudPulseGraphPickerRenderer
               aggregateValue={scaledAggregateValue}
               aggregationFunction={widget.summary_level_aggregate_function}
-              areas={areas}
-              ariaLabel={ariaLabel ? ariaLabel : ''}
-              data={data}
-              dotRadius={1.5}
-              error={
-                status === 'error' &&
-                metricsApiCallError !== jweTokenExpiryError // show the error only if the error is not related to token expiration
-                  ? (metricsApiCallError ?? 'Error while rendering graph')
-                  : undefined
-              }
+              ariaLabel={ariaLabel}
+              chartData={chartData}
+              error={errorText}
               height={424}
               isHumanizationNeeded={isHumanizableUnit(
                 flags.aclp?.humanizableUnits ?? [],
                 currentUnit
               )}
-              legendRows={showNonTableLegend ? undefined : legendRows}
               loading={widgetLoading} // keep loading until we are trying to fetch the refresh token
+              nonTimeChartVariant={
+                widget.chart_type === 'donut' || widget.chart_type === 'pie'
+                  ? widget.chart_type
+                  : undefined
+              }
               onHiddenDataPlotChanges={onHiddenAreasChange}
               onZoomChange={handleZoomStateChange}
-              showDot
-              showLegend={data.length !== 0}
+              showLegendAsTable={!showNonTableLegend}
               timezone={timezone}
-              unit={`${currentUnit}${unit.endsWith('ps') ? '/s' : ''}`}
-              variant={variant !== 'kpi' ? variant : 'line'}
-              widgetLabel={widget.label}
+              widget={widget}
+              widgetUnit={unit}
               xAxis={{ tickFormat, tickGap: 60 }}
               zoomResetKey={
                 zoomResetKey // key to reset zoom when duration changes
@@ -907,27 +892,18 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
             width: '100%',
           }}
         >
-          <CloudPulseGraphPdfWrapper
-            areas={areas}
-            ariaLabel={`${widget.label}-pdf`}
-            data={data}
-            dotRadius={1.5}
+          <CloudPulsePdfWrapperRenderer
+            chartData={chartData}
             errorText={errorText}
             filterString={filterString}
-            height={424}
             hiddenLegendRows={hiddenLegendKeys}
-            legendRows={legendRows}
-            loading={widgetLoading} // keep loading until we are trying to fetch the refresh token
+            loading={widgetLoading}
             resourceLabels={resourceLabels?.join(', ')}
-            showDot
             timezone={timezone}
-            unit={`${currentUnit}${unit.endsWith('ps') ? '/s' : ''}`}
-            variant={widget.chart_type !== 'kpi' ? widget.chart_type : 'line'}
-            widgetLabel={widget.label}
-            widgetLabelWithUnit={`${convertStringToCamelCasesWithSpaces(widget.label)} (${currentUnit}${unit.endsWith('ps') && !currentUnit.endsWith('ps') ? '/s' : ''})`}
+            widget={widget}
+            widgetUnit={unit}
             xAxis={{ tickFormat, tickGap: 60 }}
             zoomRange={zoomRange}
-            zoomResetKey="static-pdf"
           />
         </Box>
       )}

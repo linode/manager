@@ -1,8 +1,32 @@
+import { useMediaQuery } from '@mui/material';
 import React from 'react';
 
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import { CloudPulseGraphPdfWrapper } from './CloudPulseGraphPdfWrapper';
+import { CloudPulseNonTimedGraphPdfWrapper } from './CloudPulseNonTimedGraphPdfWrapper';
+
+import type { PieOrDonutChartProps } from 'src/components/PieOrDonutChart/types';
+
+vi.mock('@mui/material', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@mui/material')>()),
+  useMediaQuery: vi.fn(),
+}));
+
+vi.mock('src/components/PieOrDonutChart/PieOrDonutChart', () => ({
+  PieOrDonutChart: ({
+    height,
+    innerRadius,
+    outerRadius,
+  }: PieOrDonutChartProps) => (
+    <div
+      aria-label="pdf-pie"
+      data-inner-radius={innerRadius}
+      data-outer-radius={outerRadius}
+      style={{ height }}
+    />
+  ),
+}));
 
 // 1. Define a mock method prefixed with the word "mock" so Vitest allows hoisting
 const mockSetDashboardPdfData = vi.fn();
@@ -42,6 +66,116 @@ const mockData = {
 };
 
 const zoomResetKey = 'test-zoom';
+
+describe('CloudPulseNonTimedGraphPdfWrapper', () => {
+  it.each([
+    {
+      variant: 'pie',
+      isSmallScreen: false,
+      expectedInner: 0,
+      expectedOuter: 200,
+    },
+    {
+      variant: 'donut',
+      isSmallScreen: false,
+      expectedInner: 140,
+      expectedOuter: 200,
+    },
+    {
+      variant: 'donut',
+      isSmallScreen: true,
+      expectedInner: 90,
+      expectedOuter: 130,
+    },
+    {
+      variant: 'donut',
+      isSmallScreen: false,
+      innerRadius: 120,
+      expectedInner: 120,
+      expectedOuter: 200,
+    },
+    {
+      variant: 'donut',
+      isSmallScreen: false,
+      innerRadius: 0,
+      expectedInner: 0,
+      expectedOuter: 200,
+    },
+  ] as const)(
+    'renders $variant PDF radii with small screen $isSmallScreen and override $innerRadius',
+    ({ variant, isSmallScreen, innerRadius, expectedInner, expectedOuter }) => {
+      vi.mocked(useMediaQuery).mockReturnValue(isSmallScreen);
+      const { getByLabelText } = renderWithTheme(
+        <CloudPulseNonTimedGraphPdfWrapper
+          ariaLabel="Usage"
+          data={[{ color: 'red', name: 'Requests', value: 10 }]}
+          filterString=""
+          height={424}
+          innerRadius={innerRadius}
+          legendRows={[]}
+          unit="Count"
+          variant={variant}
+          widgetLabel="Usage"
+          widgetLabelWithUnit="Usage (Count)"
+        />
+      );
+
+      expect(getByLabelText('pdf-pie')).toHaveStyle({ height: '500px' });
+      expect(getByLabelText('pdf-pie')).toHaveAttribute(
+        'data-outer-radius',
+        String(expectedOuter)
+      );
+      expect(getByLabelText('pdf-pie')).toHaveAttribute(
+        'data-inner-radius',
+        String(expectedInner)
+      );
+      expect(mockSetDashboardPdfData).toHaveBeenLastCalledWith(
+        expect.objectContaining({ chartType: variant })
+      );
+    }
+  );
+
+  it('exports slice totals and hidden legend rows without timed chart inputs', () => {
+    renderWithTheme(
+      <CloudPulseNonTimedGraphPdfWrapper
+        ariaLabel="Usage"
+        data={[
+          { color: '#ff0000', name: 'm1', value: 178 },
+          { color: '#00ff00', name: 'm2', value: 200 },
+        ]}
+        filterString="Group By: Model"
+        hiddenLegendRows={['m2']}
+        legendRows={[
+          { color: '#ff0000', last: 178, max: 178, name: 'm1', avg: 178 },
+          { color: '#00ff00', last: 200, max: 200, name: 'm2', avg: 200 },
+        ]}
+        loading
+        unit="Count"
+        variant="pie"
+        widgetLabel="Usage"
+        widgetLabelWithUnit="Usage (Count)"
+      />
+    );
+
+    expect(mockSetDashboardPdfData).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        filterString: 'Group By: Model',
+        hiddenLegendRows: ['m2'],
+        legendRowData: [
+          expect.objectContaining({
+            data: expect.objectContaining({ total: 0 }),
+            legendTitle: 'm1',
+          }),
+          expect.objectContaining({
+            data: expect.objectContaining({ total: 0 }),
+            legendTitle: 'm2',
+          }),
+        ],
+        widgetLabel: 'Usage',
+      })
+    );
+  });
+});
 
 describe('CloudPulseGraphPdfWrapper', () => {
   const widgetLabel = 'CPU Utilization';

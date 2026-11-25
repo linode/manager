@@ -96,6 +96,30 @@ const baseProps: CSVDataProps = {
   },
 };
 
+describe('generateCSVData for non-timed widgets', () => {
+  it('exports non-timed slice totals with the display unit and no timestamp column', () => {
+    const csv = generateCSVData({
+      ...baseProps,
+      data: [
+        { color: '#ff0000', name: 'm1', value: 178 },
+        { color: '#00ff00', name: 'm2', value: 200 },
+      ],
+      dataFormat: 'slices',
+      unit: 'MB',
+      widget: { ...baseProps.widget, chart_type: 'pie' },
+    });
+
+    expect(csv).toContainEqual(['Dashboard', DASHBOARD_NAME]);
+    expect(csv).toContainEqual(['Unit', 'MB']);
+    expect(csv.slice(-3)).toEqual([
+      ['Dimension', 'Value'],
+      ['m1', 178],
+      ['m2', 200],
+    ]);
+    expect(csv.some((row) => String(row[0]).startsWith('time ('))).toBe(false);
+  });
+});
+
 describe('generateCSVData', () => {
   it('should generate CSV with all sections', () => {
     const csv = generateCSVData(baseProps);

@@ -7,10 +7,13 @@ import { DownloadCSV } from 'src/components/DownloadCSV/DownloadCSV';
 
 import { generateCSVData } from './CloudPulseWidgetCSVUtils';
 
-import type { CSVDataProps } from './CloudPulseWidgetCSVUtils';
+import type {
+  CSVDataProps,
+  NonTimedCSVDataProps,
+} from './CloudPulseWidgetCSVUtils';
 
 export const CloudPulseWidgetCSVDownloader = React.memo(
-  (props: CSVDataProps) => {
+  (props: CSVDataProps | NonTimedCSVDataProps) => {
     const csvRef = React.useRef<(CSVLink & { link: HTMLAnchorElement }) | null>(
       null
     );

@@ -9,6 +9,10 @@ import type {
   CustomTooltipOptions,
   DataSet,
 } from 'src/components/chartTypes';
+import type {
+  PieOrDonutChartData,
+  PieOrDonutChartLegendRow,
+} from 'src/components/PieOrDonutChart/types';
 
 export type TooltipPayloadEntryWithData = TooltipPayload[number] & {
   payload: {
@@ -172,4 +176,78 @@ export interface CloudPulseGraphPickerProps extends BaseChartProps {
   ) => void;
   widgetLabel: string;
   zoomResetKey: string;
+}
+
+/**
+ * Props for selecting and displaying a non-timed chart.
+ */
+export interface CloudPulseNonTimedGraphPickerProps {
+  /**
+   * Aggregate value displayed above the chart.
+   */
+  aggregateValue?: number;
+  /**
+   * Aggregation function associated with the displayed aggregate value.
+   */
+  aggregationFunction?: Exclude<MetricAggregationType, 'count'>;
+  /**
+   * Accessible label for the chart.
+   */
+  ariaLabel: string;
+  /**
+   * Values, labels, and colors for the chart slices.
+   */
+  data: PieOrDonutChartData[];
+  /**
+   * Error message displayed in place of the chart.
+   */
+  error?: string;
+  /**
+   * Height of the chart in pixels.
+   */
+  height?: number;
+  /**
+   * Inner radius of the chart in pixels.
+   */
+  innerRadius?: number;
+  /**
+   * Whether the aggregate value should use human-readable formatting.
+   */
+  isHumanizationNeeded?: boolean;
+  /**
+   * Statistics displayed in the chart legend.
+   */
+  legendRows: PieOrDonutChartLegendRow[];
+  /**
+   * Whether to display the loading indicator instead of the chart.
+   */
+  loading?: boolean;
+  /**
+   * Callback invoked with the names of hidden chart slices.
+   */
+  onHiddenDataPlotChanges?: (hiddenKeys: string[]) => void;
+  /**
+   * Outer radius of the chart in pixels.
+   */
+  outerRadius?: number;
+  /**
+   * Whether to display the legend as a table.
+   */
+  showLegendAsTable?: boolean;
+  /**
+   * Unit displayed alongside legend values.
+   */
+  unit: string;
+  /**
+   * Optional formatter for chart and legend values.
+   */
+  valueFormatter?: (value: number) => string;
+  /**
+   * Chart type to display.
+   */
+  variant: 'donut' | 'pie';
+  /**
+   * Label associated with the widget.
+   */
+  widgetLabel: string;
 }

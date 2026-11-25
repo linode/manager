@@ -5,7 +5,10 @@ import {
   DIMENSION_TRANSFORM_CONFIG,
   TRANSFORMS,
 } from '../../shared/DimensionTransform';
-import { convertStringToCamelCasesWithSpaces } from '../../Utils/utils';
+import {
+  convertStringToCamelCasesWithSpaces,
+  humanizeLargeData,
+} from '../../Utils/utils';
 
 import type { FilterData } from '../../Dashboard/CloudPulseDashboardLanding';
 import type { CloudPulseServiceTypeFilterMap } from '../../Utils/models';
@@ -18,6 +21,7 @@ import type {
   Widgets,
 } from '@linode/api-v4';
 import type { DataSet } from 'src/components/AreaChart/AreaChart';
+import type { PieOrDonutChartData } from 'src/components/PieOrDonutChart/types';
 
 export interface CSVDataProps {
   /**
@@ -28,6 +32,11 @@ export interface CSVDataProps {
    * The data points for the widget, typically an array of objects with timestamp and value keys
    */
   data: DataSet[];
+
+  /**
+   * The format of the data, indicating whether it is a time-series or slice-based data set.
+   */
+  dataFormat?: 'time-series';
   /**
    * The dimension filters applied on the widget data
    */
@@ -83,6 +92,22 @@ export interface CSVDataProps {
   };
 }
 
+export interface NonTimedCSVDataProps
+  extends Omit<CSVDataProps, 'data' | 'dataFormat' | 'zoomRange'> {
+  /**
+   * The slice-based data for the widget, used to populate the CSV with the individual slice values.
+   */
+  data: PieOrDonutChartData[];
+  /**
+   * The format of the data, indicating that it is slice-based data for the CSV.
+   */
+  dataFormat: 'slices';
+  /**
+   * The unit of measurement for the slice values, used to include the unit information in the CSV.
+   */
+  unit: string;
+}
+
 export interface WidgetFilterStringParams {
   /**
    * The dimension filters applied on the widget, used to extract the dimension filter information to include in the filter string
@@ -96,19 +121,25 @@ export interface WidgetFilterStringParams {
    * The group by options applied on the widget
    */
   groupBy: string[] | undefined;
+
+  /**
+   * Indicates whether the total aggregate value needs to be humanized, used to determine if the value should be converted to a human-readable format in the CSV
+   */
+  isHumanizationOfTotalNeeded?: boolean;
   /**
    * The service type of the widget,
    */
   serviceType: CloudPulseServiceType;
+
   /**
    * The aggregation function used to calculate the summary value for the widget data.
    */
   summaryAggregateFunction?: Exclude<MetricAggregationType, 'count'>;
-
   /**
    * The time zone to be applied when formatting any date
    */
   timezone: string;
+
   /**
    * The total aggregate value of the widget data.
    */
@@ -270,6 +301,7 @@ export const buildWidgetFilterString = ({
   timezone,
   totalAggregateValue,
   summaryAggregateFunction,
+  isHumanizationOfTotalNeeded,
 }: WidgetFilterStringParams): string => {
   let filterString = '';
 
@@ -277,7 +309,7 @@ export const buildWidgetFilterString = ({
     totalAggregateValue !== undefined &&
     summaryAggregateFunction !== undefined
   ) {
-    filterString += `${summaryAggregateFunction === 'sum' ? 'Total' : convertStringToCamelCasesWithSpaces(summaryAggregateFunction)} ${totalAggregateValue} `;
+    filterString += `${summaryAggregateFunction === 'sum' ? 'Total' : convertStringToCamelCasesWithSpaces(summaryAggregateFunction)} ${isHumanizationOfTotalNeeded ? humanizeLargeData(totalAggregateValue) : totalAggregateValue} `;
   }
 
   // Add interval
@@ -339,21 +371,24 @@ export const buildWidgetFilterString = ({
  * @param props The properties required to generate the CSV data for a CloudPulse widget, including the dashboard name, widget data, applied filters, group by options, and other relevant information needed to build a comprehensive CSV representation of the widget data
  * @returns The generated CSV data for the CloudPulse widget, including header information, applied filters, group by details, aggregation function, scrape interval, dimension filters, metric information, and the actual data points
  */
-export const generateCSVData = ({
-  dashboardName,
-  data,
-  duration,
-  filters,
-  widget,
-  filterConfig,
-  groupBy,
-  dimensionFilters,
-  dimensionOptions,
-  serviceType,
-  zoomRange,
-  totalAggregateValue,
-  summaryAggregateFunction,
-}: CSVDataProps): CSVData => {
+export const generateCSVData = (
+  props: CSVDataProps | NonTimedCSVDataProps
+): CSVData => {
+  const {
+    dashboardName,
+    duration,
+    filters,
+    widget,
+    filterConfig,
+    groupBy,
+    dimensionFilters,
+    dimensionOptions,
+    serviceType,
+    totalAggregateValue,
+    summaryAggregateFunction,
+  } = props;
+  const zoomRange = props.dataFormat === 'slices' ? undefined : props.zoomRange;
+  const data = props.dataFormat === 'slices' ? [] : props.data;
   const csvData: CSVData = [];
   // Filter data based on zoom range if zoom is active
   const filteredData =
@@ -415,7 +450,10 @@ export const generateCSVData = ({
   }
   // Metric Info
   csvData.push(['Metric', widget.label]);
-  csvData.push(['Unit', widget.unit]);
+  csvData.push([
+    'Unit',
+    props.dataFormat === 'slices' ? props.unit : widget.unit,
+  ]);
 
   if (
     zoomRange &&
@@ -444,6 +482,11 @@ export const generateCSVData = ({
     ]);
   }
   csvData.push([]);
+  if (props.dataFormat === 'slices') {
+    csvData.push(['Dimension', 'Value']);
+    csvData.push(...props.data.map(({ name, value }) => [name, value]));
+    return csvData;
+  }
   // Data
   if (filteredData.length) {
     // Collect all unique keys across all data points (timestamp is always present)

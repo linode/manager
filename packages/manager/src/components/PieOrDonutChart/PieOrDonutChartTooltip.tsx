@@ -36,7 +36,7 @@ export const PieOrDonutChartTooltip = ({
       style={{
         backgroundColor: `var(--token-alias-background-normal, ${Alias.Background.Normal})`,
         color: `var(--token-alias-content-text-primary-default, ${Alias.Content.Text.Primary.Default})`,
-        maxWidth: '300px',
+        maxWidth: '400px',
         minWidth: '190px',
         paddingLeft: Spacing.S16,
         paddingRight: Spacing.S16,
@@ -75,6 +75,7 @@ export const PieOrDonutChartTooltip = ({
           {sliceName}
         </p>
         <p
+          aria-label="pie-tooltip"
           style={{
             font: Alias.Typography.Body.Bold,
             flex: '0 0 auto',

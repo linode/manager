@@ -1,5 +1,5 @@
 import { formatPercentage } from '@akamai/compute-ui-core/api';
-import { act } from '@testing-library/react';
+import { act, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DateTime } from 'luxon';
 import React from 'react';
@@ -8,6 +8,7 @@ import {
   cloudPulseMetricsResponseDataFactory,
   widgetFactory,
 } from 'src/factories';
+import * as CloudPulseNonTimedWidgetUtils from 'src/features/CloudPulse/Utils/CloudPulseNonTimedWidgetUtils';
 import * as CloudPulseWidgetUtils from 'src/features/CloudPulse/Utils/CloudPulseWidgetUtils';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
@@ -356,5 +357,57 @@ describe('Cloud pulse widgets', () => {
         .placeholder
     ).toBe('Auto');
     expect(mockUpdatePreferences).not.toHaveBeenCalled();
+  });
+
+  it('should render pie widgets with the non-timed chart and data adapter', () => {
+    queryMocks.useCloudPulseMetricsQuery.mockReturnValue({
+      data: cloudPulseMetricsResponseDataFactory.build(),
+      isError: false,
+      isLoading: false,
+      status: 'success',
+    });
+    const generateGraphDataSpy = vi.spyOn(
+      CloudPulseWidgetUtils,
+      'generateGraphData'
+    );
+    generateGraphDataSpy.mockClear();
+    const generateNonTimedChartDataSpy = vi
+      .spyOn(CloudPulseNonTimedWidgetUtils, 'generateNonTimedChartData')
+      .mockReturnValue({
+        legendRows: [
+          { avg: 5, color: 'red', last: 4, max: 6, name: 'Requests' },
+        ],
+        slices: [{ color: 'red', name: 'Requests', value: 5 }],
+        unit: '%',
+      });
+
+    const { getByRole, getByTestId } = renderWithTheme(
+      <CloudPulseWidget
+        {...props}
+        widget={widgetFactory.build({
+          aggregate_function: 'avg',
+          chart_type: 'pie',
+          label: 'CPU Utilization',
+        })}
+      />,
+      { flags: cdsSelectFlags }
+    );
+
+    const legendTable = getByRole('table', { name: 'Stats and metrics' });
+    expect(within(legendTable).getByText('Requests')).toBeVisible();
+    expect(within(legendTable).getByText('6 %')).toBeVisible();
+    expect(generateGraphDataSpy).not.toHaveBeenCalled();
+    expect(generateNonTimedChartDataSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({ aggregateFunction: 'avg' })
+    );
+
+    selectCdsOption(
+      getCdsSelectByTooltip(getByTestId, 'Aggregation function'),
+      { label: 'max', value: 'max' }
+    );
+
+    expect(generateNonTimedChartDataSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({ aggregateFunction: 'max' })
+    );
   });
 });
