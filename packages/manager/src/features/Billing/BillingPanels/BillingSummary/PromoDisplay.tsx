@@ -142,7 +142,7 @@ const PromoDisplay = React.memo(
                 aria-label="Promotional credit remaining"
                 data-testid="promo-progress"
                 max={parsedCreditAmount}
-                size="small"
+                size="large"
                 value={Math.min(
                   Math.max(parsedCreditRemaining, 0),
                   parsedCreditAmount
