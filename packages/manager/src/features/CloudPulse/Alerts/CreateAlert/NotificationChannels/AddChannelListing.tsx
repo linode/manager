@@ -1,5 +1,4 @@
-import { capitalize } from '@akamai/compute-ui-core/formatting';
-import { Box, Button, Stack, Typography } from '@linode/ui';
+import { Button, Stack, Typography } from '@linode/ui';
 import React from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import type { FieldPathByValue } from 'react-hook-form';
@@ -9,16 +8,11 @@ import { useAllAlertNotificationChannelsQuery } from 'src/queries/cloudpulse/ale
 
 import { MULTILINE_ERROR_SEPARATOR } from '../../constants';
 import { AlertListNoticeMessages } from '../../Utils/AlertListNoticeMessages';
-import { getAlertBoxStyles } from '../../Utils/utils';
-import { ClearIconButton } from '../Criteria/ClearIconButton';
 import { AddNotificationChannelDrawer } from './AddNotificationChannelDrawer';
-import { RenderChannelDetails } from './RenderChannelDetails';
+import { NotificationChannelCard } from './NotificationChannelCard';
 
 import type { CreateAlertDefinitionForm } from '../types';
-import type {
-  CloudPulseServiceType,
-  NotificationChannel,
-} from '@linode/api-v4';
+import type { CloudPulseServiceType } from '@linode/api-v4';
 
 interface AddChannelListingProps {
   /**
@@ -32,16 +26,6 @@ interface AddChannelListingProps {
   serviceType: CloudPulseServiceType | null;
 }
 
-interface NotificationChannelsProps {
-  /**
-   * index of the NotificationChannels map
-   */
-  id: number;
-  /**
-   * NotificationChannel object
-   */
-  notification: NotificationChannel;
-}
 export const AddChannelListing = (props: AddChannelListingProps) => {
   const { name, serviceType } = props;
   const { control, setValue } = useFormContext<CreateAlertDefinitionForm>();
@@ -99,8 +83,8 @@ export const AddChannelListing = (props: AddChannelListingProps) => {
     );
   }, [notificationChannelWatcher, notificationData]);
 
-  const handleRemove = (index: number) => {
-    const newList = notificationChannelWatcher.filter((_, i) => i !== index);
+  const handleRemove = (channelId: number) => {
+    const newList = notificationChannelWatcher.filter((id) => id !== channelId);
     setValue(name, newList, { shouldValidate: true });
   };
 
@@ -118,39 +102,6 @@ export const AddChannelListing = (props: AddChannelListingProps) => {
     });
     handleCloseDrawer();
   };
-
-  const NotificationChannelCard = React.memo(
-    (props: NotificationChannelsProps) => {
-      const { id, notification } = props;
-      return (
-        <Box
-          data-qa-notification={`notification-channel-${id}`}
-          data-testid={`notification-channel-${id}`}
-          key={id}
-          sx={(theme) => ({
-            ...getAlertBoxStyles(theme),
-            borderRadius: 1,
-            overflow: 'auto',
-            padding: theme.spacing(2),
-          })}
-        >
-          <Stack direction="row" justifyContent="space-between">
-            <Typography data-qa-channel marginBottom={2} variant="h3">
-              {capitalize(notification?.label ?? 'Unnamed Channel')}
-            </Typography>
-            <ClearIconButton handleClick={() => handleRemove(id)} />
-          </Stack>
-          <RenderChannelDetails template={notification} />
-        </Box>
-      );
-    },
-    (prevProps, nextProps) => {
-      return (
-        prevProps.id === nextProps.id &&
-        prevProps.notification.id === nextProps.notification.id
-      );
-    }
-  );
 
   return (
     <Controller
@@ -173,8 +124,9 @@ export const AddChannelListing = (props: AddChannelListingProps) => {
               {selectedNotifications.map((notification, id) => (
                 <NotificationChannelCard
                   id={id}
-                  key={id}
+                  key={notification.id}
                   notification={notification}
+                  onRemove={handleRemove}
                 />
               ))}
             </Stack>

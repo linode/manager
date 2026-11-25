@@ -1,12 +1,12 @@
 import { linodeFactory, regionFactory } from '@linode/utilities';
-import { waitFor } from '@testing-library/react';
+import { waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
-import { alertFactory } from 'src/factories';
+import { alertFactory, notificationChannelFactory } from 'src/factories';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
-import { EditAlertResources } from './EditAlertResources';
+import { EditSystemAlert } from './EditSystemAlert';
 
 import type { CloudPulseResources } from '../../shared/CloudPulseResourcesSelect';
 
@@ -29,11 +29,36 @@ const cloudPulseResources: CloudPulseResources[] = linodes.map((linode) => {
 const saveResources = 'save-resources';
 const editConfirmation = 'edit-confirmation';
 const cancelEdit = 'cancel-save-resources';
+const systemChannel = notificationChannelFactory.build({
+  id: 100,
+  label: 'Read-Write Channel',
+  type: 'system',
+});
+const alertWithSystemChannel = alertFactory.build({
+  alert_channels: [
+    {
+      id: systemChannel.id,
+      label: systemChannel.label,
+      type: 'alert-channel',
+      url: '/v4beta/monitor/alert-channels/100',
+    },
+  ],
+  service_type: 'linode',
+});
+const aclpAlertingFlags = {
+  accountAlertLimit: 10,
+  accountMetricLimit: 10,
+  alertDefinitions: true,
+  beta: false,
+  notificationChannels: true,
+  recentActivity: false,
+};
 
 const navigate = vi.fn();
 
 // Mock Queries
 const queryMocks = vi.hoisted(() => ({
+  useAllAlertNotificationChannelsQuery: vi.fn(),
   useAllEntitiesByAlertIdQuery: vi.fn(),
   useEditAlertDefinition: vi.fn(),
   useRegionsQuery: vi.fn(),
@@ -43,6 +68,8 @@ const queryMocks = vi.hoisted(() => ({
 
 vi.mock('src/queries/cloudpulse/alerts', () => ({
   ...vi.importActual('src/queries/cloudpulse/alerts'),
+  useAllAlertNotificationChannelsQuery:
+    queryMocks.useAllAlertNotificationChannelsQuery,
   useAllEntitiesByAlertIdQuery: queryMocks.useAllEntitiesByAlertIdQuery,
   useEditAlertDefinition: queryMocks.useEditAlertDefinition,
 }));
@@ -97,6 +124,11 @@ beforeEach(() => {
     isError: false,
     isLoading: false,
   });
+  queryMocks.useAllAlertNotificationChannelsQuery.mockReturnValue({
+    data: [systemChannel],
+    isError: false,
+    isLoading: false,
+  });
   queryMocks.useResourcesQuery.mockReturnValue({
     data: cloudPulseResources,
     isError: false,
@@ -113,10 +145,10 @@ beforeEach(() => {
   });
 });
 
-describe('EditAlertResources component tests', () => {
+describe('EditSystemAlert component tests', () => {
   it('Edit alert resources happy path', async () => {
     const { getByPlaceholderText, getByTestId } = renderWithTheme(
-      <EditAlertResources alertDetails={alertDetails} serviceType="linode" />
+      <EditSystemAlert alertDetails={alertDetails} serviceType="linode" />
     );
 
     expect(
@@ -130,7 +162,7 @@ describe('EditAlertResources component tests', () => {
     const mutateAsyncSpy = queryMocks.useEditAlertDefinition().mutateAsync;
 
     const { getByTestId, getByText } = renderWithTheme(
-      <EditAlertResources alertDetails={alertDetails} serviceType="linode" />
+      <EditSystemAlert alertDetails={alertDetails} serviceType="linode" />
     );
 
     navigate({
@@ -184,7 +216,7 @@ describe('EditAlertResources component tests', () => {
     });
 
     const { getByTestId, getByText } = renderWithTheme(
-      <EditAlertResources alertDetails={alertDetails} serviceType="linode" />,
+      <EditSystemAlert alertDetails={alertDetails} serviceType="linode" />,
       {
         initialEntries: ['/alerts/definitions/edit/linode/1'],
         initialRoute: '/alerts/definitions/edit/linode/1',
@@ -212,5 +244,108 @@ describe('EditAlertResources component tests', () => {
         getByText('Error while updating the entities. Try again later.') // validate whether snackbar is displayed properly
       ).toBeInTheDocument();
     });
+  });
+
+  it('does not render channel routing when the feature flag is disabled', () => {
+    const { queryByText } = renderWithTheme(
+      <EditSystemAlert
+        alertDetails={alertWithSystemChannel}
+        serviceType="linode"
+      />,
+      {
+        flags: {
+          aclpAlerting: {
+            ...aclpAlertingFlags,
+            systemAlertCustomChannels: false,
+            systemChannelSupportedServices: ['linode'],
+          },
+        },
+      }
+    );
+
+    expect(queryByText('Read-Write Channel')).not.toBeInTheDocument();
+  });
+
+  it('renders channel routing for feature-enabled services', () => {
+    const { getByRole, getByText } = renderWithTheme(
+      <EditSystemAlert
+        alertDetails={alertWithSystemChannel}
+        serviceType="linode"
+      />,
+      {
+        flags: {
+          aclpAlerting: {
+            ...aclpAlertingFlags,
+            systemAlertCustomChannels: true,
+            systemChannelSupportedServices: ['linode'],
+          },
+        },
+      }
+    );
+
+    expect(getByText('Read-Write Channel')).toBeVisible();
+    expect(
+      getByRole('button', { name: 'Add notification channel' })
+    ).toBeVisible();
+  });
+
+  it('includes selected channel ids when saving a feature-enabled system alert', async () => {
+    const mutateAsyncSpy = queryMocks.useEditAlertDefinition().mutateAsync;
+    const { getByTestId } = renderWithTheme(
+      <EditSystemAlert
+        alertDetails={alertWithSystemChannel}
+        serviceType="linode"
+      />,
+      {
+        flags: {
+          aclpAlerting: {
+            ...aclpAlertingFlags,
+            systemAlertCustomChannels: true,
+            systemChannelSupportedServices: ['linode'],
+          },
+        },
+      }
+    );
+
+    await userEvent.click(getByTestId('select_item_4'));
+    await userEvent.click(getByTestId(saveResources));
+    await userEvent.click(getByTestId(editConfirmation));
+
+    expect(mutateAsyncSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channel_ids: [systemChannel.id],
+        serviceType: 'linode',
+      })
+    );
+  });
+
+  it('requires at least one notification channel before saving', async () => {
+    const mutateAsyncSpy = queryMocks.useEditAlertDefinition().mutateAsync;
+    const { getByTestId, getByText, queryByTestId } = renderWithTheme(
+      <EditSystemAlert
+        alertDetails={alertWithSystemChannel}
+        serviceType="linode"
+      />,
+      {
+        flags: {
+          aclpAlerting: {
+            ...aclpAlertingFlags,
+            systemAlertCustomChannels: true,
+            systemChannelSupportedServices: ['linode'],
+          },
+        },
+      }
+    );
+
+    await userEvent.click(
+      within(getByTestId('notification-channel-0')).getByTestId('clear-icon')
+    );
+    await userEvent.click(getByTestId(saveResources));
+
+    expect(
+      getByText('At least one notification channel is required.')
+    ).toBeVisible();
+    expect(queryByTestId(editConfirmation)).not.toBeInTheDocument();
+    expect(mutateAsyncSpy).not.toHaveBeenCalled();
   });
 });

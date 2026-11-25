@@ -8,7 +8,7 @@ import { useAlertDefinitionQuery } from 'src/queries/cloudpulse/alerts';
 
 import { StyledPlaceholder } from '../AlertsDetail/AlertDetail';
 import { EditAlertDefinition } from './EditAlertDefinition';
-import { EditAlertResources } from './EditAlertResources';
+import { EditSystemAlert } from './EditSystemAlert';
 
 import type { CloudPulseServiceType } from '@linode/api-v4';
 import type { CrumbOverridesProps } from 'src/components/Breadcrumb/Crumbs';
@@ -58,7 +58,7 @@ export const EditAlertLanding = () => {
 
   if (alertDetails.type === 'system') {
     return (
-      <EditAlertResources
+      <EditSystemAlert
         alertDetails={alertDetails}
         serviceType={serviceType as CloudPulseServiceType}
       />

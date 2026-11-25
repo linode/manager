@@ -159,4 +159,148 @@ describe('AddNotificationChannelDrawer component', () => {
       screen.queryByRole('option', { name: 'Webhook' })
     ).not.toBeInTheDocument();
   });
+
+  it('shows replacement controls when adding a channel to a system alert', async () => {
+    const systemChannel = notificationChannelFactory.build({
+      id: 1,
+      label: 'Read-Write Channel',
+      type: 'system',
+    });
+    const userChannel = notificationChannelFactory.build({
+      id: 2,
+      label: 'Operations Channel',
+    });
+    const { getByTestId, findByRole } = renderWithTheme(
+      <AddNotificationChannelDrawer
+        handleCloseDrawer={vi.fn()}
+        isNotificationChannelsError={false}
+        isNotificationChannelsLoading={false}
+        isSystemChannelSelected
+        onSubmitAddNotification={vi.fn()}
+        open
+        systemChannel={systemChannel}
+        templateData={[userChannel]}
+      />
+    );
+
+    await user.click(
+      within(getByTestId('channel-type')).getByRole('button', { name: 'Open' })
+    );
+    await user.click(await findByRole('option', { name: 'Email' }));
+    await user.click(
+      within(getByTestId('channel-label')).getByRole('button', { name: 'Open' })
+    );
+    await user.click(await findByRole('option', { name: userChannel.label }));
+
+    expect(screen.getByTestId('replace-system-channel')).toBeVisible();
+    expect(
+      within(screen.getByTestId('replace-system-channel')).getByRole('checkbox')
+    ).toBeChecked();
+    expect(screen.getByText('Read-Write Channel')).toBeVisible();
+    expect(screen.getByText(/currently enabled and may result/)).toBeVisible();
+  });
+
+  it('submits the replacement selection for a system alert', async () => {
+    const onSubmitAddNotification = vi.fn();
+    const systemChannel = notificationChannelFactory.build({
+      id: 1,
+      type: 'system',
+    });
+    const userChannel = notificationChannelFactory.build({ id: 2 });
+    const { getByTestId, findByRole, getByRole } = renderWithTheme(
+      <AddNotificationChannelDrawer
+        handleCloseDrawer={vi.fn()}
+        isNotificationChannelsError={false}
+        isNotificationChannelsLoading={false}
+        isSystemChannelSelected
+        onSubmitAddNotification={onSubmitAddNotification}
+        open
+        systemChannel={systemChannel}
+        templateData={[userChannel]}
+      />
+    );
+
+    await user.click(
+      within(getByTestId('channel-type')).getByRole('button', { name: 'Open' })
+    );
+    await user.click(await findByRole('option', { name: 'Email' }));
+    await user.click(
+      within(getByTestId('channel-label')).getByRole('button', { name: 'Open' })
+    );
+    await user.click(await findByRole('option', { name: userChannel.label }));
+    await user.click(getByRole('button', { name: 'Add channel' }));
+
+    expect(onSubmitAddNotification).toHaveBeenCalledWith(userChannel.id, {
+      replaceSystemChannel: true,
+    });
+  });
+
+  it('allows users to retain the system channel', async () => {
+    const onSubmitAddNotification = vi.fn();
+    const systemChannel = notificationChannelFactory.build({
+      id: 1,
+      type: 'system',
+    });
+    const userChannel = notificationChannelFactory.build({ id: 2 });
+    const { getByTestId, findByRole, getByRole } = renderWithTheme(
+      <AddNotificationChannelDrawer
+        handleCloseDrawer={vi.fn()}
+        isNotificationChannelsError={false}
+        isNotificationChannelsLoading={false}
+        isSystemChannelSelected
+        onSubmitAddNotification={onSubmitAddNotification}
+        open
+        systemChannel={systemChannel}
+        templateData={[userChannel]}
+      />
+    );
+
+    await user.click(
+      within(getByTestId('channel-type')).getByRole('button', { name: 'Open' })
+    );
+    await user.click(await findByRole('option', { name: 'Email' }));
+    await user.click(
+      within(getByTestId('channel-label')).getByRole('button', { name: 'Open' })
+    );
+    await user.click(await findByRole('option', { name: userChannel.label }));
+    await user.click(getByTestId('replace-system-channel'));
+    await user.click(getByRole('button', { name: 'Add channel' }));
+
+    expect(onSubmitAddNotification).toHaveBeenCalledWith(userChannel.id, {
+      replaceSystemChannel: false,
+    });
+  });
+
+  it('does not show replacement controls when the form no longer selects the system channel', async () => {
+    const systemChannel = notificationChannelFactory.build({
+      id: 1,
+      label: 'Read-Write Channel',
+      type: 'system',
+    });
+    const userChannel = notificationChannelFactory.build({ id: 2 });
+    const { getByTestId, findByRole } = renderWithTheme(
+      <AddNotificationChannelDrawer
+        handleCloseDrawer={vi.fn()}
+        isNotificationChannelsError={false}
+        isNotificationChannelsLoading={false}
+        onSubmitAddNotification={vi.fn()}
+        open
+        systemChannel={systemChannel}
+        templateData={[userChannel]}
+      />
+    );
+
+    await user.click(
+      within(getByTestId('channel-type')).getByRole('button', { name: 'Open' })
+    );
+    await user.click(await findByRole('option', { name: 'Email' }));
+    await user.click(
+      within(getByTestId('channel-label')).getByRole('button', { name: 'Open' })
+    );
+    await user.click(await findByRole('option', { name: userChannel.label }));
+
+    expect(
+      screen.queryByTestId('replace-system-channel')
+    ).not.toBeInTheDocument();
+  });
 });

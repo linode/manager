@@ -222,6 +222,7 @@ interface AclpAlerting {
   notificationChannels: boolean;
   notificationChannelTypes?: ChannelType[];
   recentActivity: boolean;
+  systemAlertCustomChannels?: boolean;
   systemChannelSupportedServices?: CloudPulseServiceType[]; // linode, dbaas, etc.
 }
 

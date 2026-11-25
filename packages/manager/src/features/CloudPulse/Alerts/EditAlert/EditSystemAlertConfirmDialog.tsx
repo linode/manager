@@ -5,7 +5,7 @@ import { ConfirmationDialog } from 'src/components/ConfirmationDialog/Confirmati
 
 import type { ActionPanelProps } from '@linode/ui';
 
-interface AlertResourcesConfirmDialogProps {
+interface EditSystemAlertConfirmDialogProps {
   /**
    * Boolean flag to control the loading state of the confirm button based on api call pending for result state
    */
@@ -27,8 +27,8 @@ interface AlertResourcesConfirmDialogProps {
   openConfirmationDialog: boolean;
 }
 
-export const EditAlertResourcesConfirmDialog = React.memo(
-  (props: AlertResourcesConfirmDialogProps) => {
+export const EditSystemAlertConfirmDialog = React.memo(
+  (props: EditSystemAlertConfirmDialogProps) => {
     const { isApiResponsePending, onClose, onConfirm, openConfirmationDialog } =
       props;
 

@@ -338,6 +338,15 @@ const webhookNotificationChannels: NotificationChannel[] = [
   },
 ];
 
+/**
+ * Channel routing for the mocked system alerts (ids 910/911) below; updated
+ * by the PUT handler so saves persist within the browser session.
+ */
+const systemAlertChannelIds = new Map<number, number[]>([
+  [910, [900]],
+  [911, [900]],
+]);
+
 const makeMockDatabase = (params: PathParams): Database => {
   const db: Record<string, boolean | number | string | undefined> = {
     engine: params.engine as 'mysql',
@@ -3858,6 +3867,25 @@ export const handlers = [
       alertFactory.resetSequenceNumber();
       return HttpResponse.json({
         data: [
+          // System alert mock for the channel-routing POC (id 910 linode, 911 dbaas)
+          alertFactory.build({
+            id: serviceType === 'dbaas' ? 911 : 910,
+            label:
+              serviceType === 'dbaas' ? 'System Alert-911' : 'System Alert-910',
+            created_by: 'system',
+            service_type: serviceType === 'dbaas' ? 'dbaas' : 'linode',
+            scope: 'account',
+            type: 'system',
+            alert_channels: (
+              systemAlertChannelIds.get(serviceType === 'dbaas' ? 911 : 910) ??
+              []
+            ).map((channelId) => ({
+              id: channelId,
+              label: 'System channel',
+              type: 'alert-channel' as const,
+              url: '',
+            })),
+          }),
           ...alertFactory.buildList(18, {
             rule_criteria: {
               rules: alertRulesFactory.buildList(2),
@@ -3914,6 +3942,39 @@ export const handlers = [
       severity: 3,
     });
     const alerts = [
+      // System alert mocks for the channel-routing POC (ids 910/911)
+      alertFactory.build({
+        id: 910,
+        label: 'System Alert-910',
+        created_by: 'system',
+        service_type: 'linode',
+        scope: 'account',
+        type: 'system',
+        alert_channels: (systemAlertChannelIds.get(910) ?? []).map(
+          (channelId) => ({
+            id: channelId,
+            label: 'System channel',
+            type: 'alert-channel' as const,
+            url: '',
+          })
+        ),
+      }),
+      alertFactory.build({
+        id: 911,
+        label: 'System Alert-911',
+        created_by: 'system',
+        service_type: 'dbaas',
+        scope: 'account',
+        type: 'system',
+        alert_channels: (systemAlertChannelIds.get(911) ?? []).map(
+          (channelId) => ({
+            id: channelId,
+            label: 'System channel',
+            type: 'alert-channel' as const,
+            url: '',
+          })
+        ),
+      }),
       ...defaultAlerts,
       ...alertFactory.buildList(8, {
         created_by: 'user1',
@@ -4249,6 +4310,27 @@ export const handlers = [
           })
         );
       }
+      // System alert mocks for the channel-routing POC
+      if (params.id === '910' || params.id === '911') {
+        return HttpResponse.json(
+          alertFactory.build({
+            id: Number(params.id),
+            label: `System Alert-${params.id}`,
+            created_by: 'system',
+            service_type: params.serviceType === 'dbaas' ? 'dbaas' : 'linode',
+            scope: 'account',
+            type: 'system',
+            alert_channels: (
+              systemAlertChannelIds.get(Number(params.id)) ?? []
+            ).map((channelId) => ({
+              id: channelId,
+              label: 'System channel',
+              type: 'alert-channel' as const,
+              url: '',
+            })),
+          })
+        );
+      }
       if (params.id !== undefined) {
         return HttpResponse.json(
           alertFactory.build({
@@ -4279,7 +4361,7 @@ export const handlers = [
   ),
   http.put(
     '*/monitor/services/:serviceType/alert-definitions/:id',
-    ({ params, request }) => {
+    async ({ params, request }) => {
       if (params.id === '999' && params.serviceType === 'firewall') {
         return HttpResponse.json(
           alertFactory.build({
@@ -4331,6 +4413,29 @@ export const handlers = [
             rule_criteria: {
               rules: [firewallNodebalancerMetricCriteria.build()],
             },
+          })
+        );
+      }
+      // System alert mocks for the channel-routing POC; persist channel_ids
+      if (params.id === '910' || params.id === '911') {
+        const body = (await request.json()) as any;
+        systemAlertChannelIds.set(Number(params.id), body.channel_ids ?? []);
+        return HttpResponse.json(
+          alertFactory.build({
+            id: Number(params.id),
+            label: `System Alert-${params.id}`,
+            created_by: 'system',
+            service_type: params.serviceType === 'dbaas' ? 'dbaas' : 'linode',
+            scope: 'account',
+            type: 'system',
+            alert_channels: (body.channel_ids ?? []).map(
+              (channelId: number) => ({
+                id: channelId,
+                label: 'System channel',
+                type: 'alert-channel' as const,
+                url: '',
+              })
+            ),
           })
         );
       }
@@ -4504,10 +4609,9 @@ export const handlers = [
     );
     notificationChannels.push(
       notificationChannelFactory.build({
+        id: 900,
         label: 'System channel',
-        updated: '2023-11-05T04:00:00',
-        updated_by: 'user5',
-        created_by: 'admin',
+        created_by: 'system',
         type: 'system',
       })
     );
@@ -4569,6 +4673,16 @@ export const handlers = [
               ],
             },
           },
+        })
+      );
+    }
+    if (params.id === '900') {
+      return HttpResponse.json(
+        notificationChannelFactory.build({
+          id: 900,
+          label: 'System channel',
+          created_by: 'system',
+          type: 'system',
         })
       );
     }

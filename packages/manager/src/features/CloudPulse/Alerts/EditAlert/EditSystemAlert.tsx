@@ -5,6 +5,7 @@ import { enqueueSnackbar } from 'notistack';
 import React from 'react';
 
 import { Breadcrumb } from 'src/components/Breadcrumb/Breadcrumb';
+import { useFlags } from 'src/hooks/useFlags';
 import {
   useAllEntitiesByAlertIdQuery,
   useEditAlertDefinition,
@@ -14,14 +15,16 @@ import { AlertResources } from '../AlertsResources/AlertsResources';
 import { entityLabelMap } from '../constants';
 import { isResourcesEqual } from '../Utils/AlertResourceUtils';
 import { getAlertBoxStyles } from '../Utils/utils';
-import { EditAlertResourcesConfirmDialog } from './EditAlertResourcesConfirmationDialog';
+import { EditSystemAlertConfirmDialog } from './EditSystemAlertConfirmDialog';
+import { SystemAlertChannelListing } from './SystemAlertChannelListing';
 
 import type { EditAlertProps } from './EditAlertDefinition';
 import type { CrumbOverridesProps } from 'src/components/Breadcrumb/Crumbs';
 
-export const EditAlertResources = (props: EditAlertProps) => {
+export const EditSystemAlert = (props: EditAlertProps) => {
   const theme = useTheme();
   const navigate = useNavigate();
+  const flags = useFlags();
 
   const definitionLanding = '/alerts/definitions';
 
@@ -33,6 +36,25 @@ export const EditAlertResources = (props: EditAlertProps) => {
   );
   const [showConfirmation, setShowConfirmation] =
     React.useState<boolean>(false);
+  const initialChannelIds = React.useMemo(
+    () => alertDetails.alert_channels.map(({ id }) => id),
+    [alertDetails.alert_channels]
+  );
+  const [selectedChannelIds, setSelectedChannelIds] =
+    React.useState<number[]>(initialChannelIds);
+  const [hasChannelValidationError, setHasChannelValidationError] =
+    React.useState(false);
+
+  React.useEffect(() => {
+    setSelectedChannelIds(initialChannelIds);
+  }, [initialChannelIds]);
+
+  const isSystemChannelRoutingEnabled =
+    flags.aclpAlerting?.systemAlertCustomChannels === true &&
+    (flags.aclpAlerting?.systemChannelSupportedServices?.includes(
+      serviceType
+    ) ??
+      false);
 
   // Fetch entities using the new API
   const {
@@ -66,6 +88,9 @@ export const EditAlertResources = (props: EditAlertProps) => {
     editAlert({
       alertId,
       entity_ids: selectedResources,
+      ...(isSystemChannelRoutingEnabled && {
+        channel_ids: selectedChannelIds,
+      }),
       serviceType,
     })
       .then(() => {
@@ -87,8 +112,25 @@ export const EditAlertResources = (props: EditAlertProps) => {
     () => isResourcesEqual(entityIds, selectedResources),
     [entityIds, selectedResources]
   );
+  const isSameChannelsSelected = React.useMemo(
+    () =>
+      initialChannelIds.length === selectedChannelIds.length &&
+      initialChannelIds.every(
+        (channelId, index) => channelId === selectedChannelIds[index]
+      ),
+    [initialChannelIds, selectedChannelIds]
+  );
+  const isSaveDisabled =
+    isSameResourcesSelected &&
+    (!isSystemChannelRoutingEnabled || isSameChannelsSelected);
   const handleResourcesSelection = (resourceIds: string[]) => {
     setSelectedResources(resourceIds); // keep track of the selected resources and update it on save
+  };
+  const handleChannelSelection = (channelIds: number[]) => {
+    setSelectedChannelIds(channelIds);
+    if (channelIds.length > 0) {
+      setHasChannelValidationError(false);
+    }
   };
 
   const { class: alertClass, label, service_type, type } = alertDetails;
@@ -110,24 +152,37 @@ export const EditAlertResources = (props: EditAlertProps) => {
         sx={{
           display: 'flex',
           flexDirection: 'column',
-          ...getAlertBoxStyles(theme),
         }}
       >
-        <AlertResources
-          alertClass={alertClass}
-          alertLabel={label}
-          alertResourceIds={entityIds}
-          alertType={type}
-          entityType={entityType}
-          errorText={
-            isEntitiesError ? 'Error loading entities. Please try again.' : ''
-          }
-          handleResourcesSelection={handleResourcesSelection}
-          isEntitiesError={isEntitiesError}
-          isEntitiesLoading={isEntitiesLoading}
-          isSelectionsNeeded
-          serviceType={service_type}
-        />
+        <Box sx={getAlertBoxStyles(theme)}>
+          <AlertResources
+            alertClass={alertClass}
+            alertLabel={label}
+            alertResourceIds={entityIds}
+            alertType={type}
+            entityType={entityType}
+            errorText={
+              isEntitiesError ? 'Error loading entities. Please try again.' : ''
+            }
+            handleResourcesSelection={handleResourcesSelection}
+            isEntitiesError={isEntitiesError}
+            isEntitiesLoading={isEntitiesLoading}
+            isSelectionsNeeded
+            serviceType={service_type}
+          />
+        </Box>
+        {isSystemChannelRoutingEnabled && (
+          <SystemAlertChannelListing
+            channelIds={selectedChannelIds}
+            errorText={
+              hasChannelValidationError
+                ? 'At least one notification channel is required.'
+                : undefined
+            }
+            onChange={handleChannelSelection}
+            serviceType={serviceType}
+          />
+        )}
         <Box alignSelf="flex-end" display="flex" gap={1} m={3} mb={0}>
           <Button
             data-testid="cancel-save-resources"
@@ -142,8 +197,15 @@ export const EditAlertResources = (props: EditAlertProps) => {
             buttonType="primary"
             data-qa-buttons="true"
             data-testid="save-resources"
-            disabled={isSameResourcesSelected}
+            disabled={isSaveDisabled}
             onClick={() => {
+              if (
+                isSystemChannelRoutingEnabled &&
+                selectedChannelIds.length === 0
+              ) {
+                setHasChannelValidationError(true);
+                return;
+              }
               window.scrollTo({
                 behavior: 'instant',
                 top: 0,
@@ -154,7 +216,7 @@ export const EditAlertResources = (props: EditAlertProps) => {
             Save
           </Button>
         </Box>
-        <EditAlertResourcesConfirmDialog
+        <EditSystemAlertConfirmDialog
           isApiResponsePending={isPending}
           onClose={() => setShowConfirmation((prev) => !prev)}
           onConfirm={saveResources}

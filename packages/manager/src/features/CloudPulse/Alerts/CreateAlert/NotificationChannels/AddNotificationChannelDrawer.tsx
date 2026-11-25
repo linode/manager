@@ -3,6 +3,7 @@ import {
   ActionsPanel,
   Autocomplete,
   Box,
+  Checkbox,
   Drawer,
   Typography,
 } from '@linode/ui';
@@ -38,15 +39,27 @@ interface AddNotificationChannelDrawerProps {
    */
   isNotificationChannelsLoading: boolean;
   /**
+   * Whether the parent form currently includes a system channel.
+   */
+  isSystemChannelSelected?: boolean;
+  /**
    * Method to add the notification id to the form context
    * @param notificationId id of the Notification that is being submitted
+   * @param options system alert routing options
    * @returns void
    */
-  onSubmitAddNotification: (notificationId: number) => void;
+  onSubmitAddNotification: (
+    notificationId: number,
+    options?: { replaceSystemChannel: boolean }
+  ) => void;
   /**
    * Boolean to determine if the Drawer is open
    */
   open: boolean;
+  /**
+   * The selected system channel for a system alert, if one is configured.
+   */
+  systemChannel?: NotificationChannel;
   /**
    * Notification template data fetched from the api
    */
@@ -60,10 +73,13 @@ export const AddNotificationChannelDrawer = (
     handleCloseDrawer,
     isNotificationChannelsError,
     isNotificationChannelsLoading,
+    isSystemChannelSelected = false,
     onSubmitAddNotification,
     open,
+    systemChannel,
     templateData,
   } = props;
+  const [replaceSystemChannel, setReplaceSystemChannel] = React.useState(true);
 
   const flags = useFlags();
   const filteredChannelTypeOptions = React.useMemo(
@@ -88,8 +104,9 @@ export const AddNotificationChannelDrawer = (
   const { control, handleSubmit, reset, setValue } = formMethods;
   const onSubmit = handleSubmit(() => {
     if (selectedTemplate) {
-      onSubmitAddNotification(selectedTemplate.id);
+      onSubmitAddNotification(selectedTemplate.id, { replaceSystemChannel });
       reset();
+      setReplaceSystemChannel(true);
     }
   });
 
@@ -111,6 +128,7 @@ export const AddNotificationChannelDrawer = (
   const resetDrawer = () => {
     handleCloseDrawer();
     reset();
+    setReplaceSystemChannel(true);
   };
 
   return (
@@ -233,6 +251,28 @@ export const AddNotificationChannelDrawer = (
                       />
                     </GridLegacy>
                   </GridLegacy>
+                </Box>
+              )}
+            {isSystemChannelSelected &&
+              selectedTemplate &&
+              selectedTemplate.type === 'user' && (
+                <Box marginTop={2}>
+                  <Checkbox
+                    checked={replaceSystemChannel}
+                    data-testid="replace-system-channel"
+                    onChange={(_event, checked: boolean) =>
+                      setReplaceSystemChannel(checked)
+                    }
+                    text="Replace system channel"
+                    value="replace-system-channel"
+                  />
+                  <Typography marginTop={2} variant="body1">
+                    The system{' '}
+                    <strong>{systemChannel?.label ?? 'channel'}</strong> is
+                    currently enabled and may result in unwanted notifications.
+                    Select this option to replace the system channel with your
+                    new channel.
+                  </Typography>
                 </Box>
               )}
           </Box>
