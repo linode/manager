@@ -1,10 +1,6 @@
 import { useAccount } from '@linode/queries';
 import { arrayToList, isFeatureEnabledV2 } from '@linode/utilities';
 
-import {
-  RESIZE_DISABLED_NON_G7_DEDICATED_SHARED_PLAN_TABS_TEXT,
-  RESIZE_DISABLED_PREMIUM_PLAN_TAB_TEXT,
-} from 'src/features/Databases/constants';
 import { useFlags } from 'src/hooks/useFlags';
 import { useIsGenerationalPlansEnabled } from 'src/utilities/linodes';
 
@@ -27,7 +23,6 @@ import type {
 import type {
   BaseType,
   Capabilities,
-  DatabaseType,
   LinodeType,
   LinodeTypeClass,
   Region,
@@ -287,12 +282,6 @@ export const planTabInfoContent = {
 export const replaceOrAppendPlaceholder512GbPlans = (
   types: (ExtendedType | PlanSelectionType)[]
 ) => {
-  // DBaaS does not currently offer a 512 GB plan
-  const isInDatabasesFlow = types.some((type) => type.label.includes('DBaaS'));
-  if (isInDatabasesFlow) {
-    return types;
-  }
-
   // Function to replace or append a specific plan
   const replaceOrAppendPlan = <T extends ExtendedType | PlanSelectionType>(
     planLabel: string,
@@ -316,13 +305,9 @@ export const replaceOrAppendPlaceholder512GbPlans = (
 
 interface ExtractPlansInformationProps {
   disabledClasses?: LinodeTypeClass[];
-  // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-  disabledResizeFromPremiumPlans?: PlanSelectionType[];
-  disabledResizeToPremiumPlans?: PlanSelectionType[];
   disabledSmallerPlans?: PlanSelectionType[];
   disableLargestGbPlansFlag: Flags['disableLargestGbPlans'] | undefined;
   isAPLEnabled?: boolean;
-  isDatabaseResize?: boolean;
   isResize?: boolean;
   plans: PlanSelectionType[];
   regionAvailabilities: RegionAvailability[] | undefined;
@@ -346,11 +331,7 @@ export const extractPlansInformation = ({
   disabledClasses,
   disabledSmallerPlans,
   isAPLEnabled,
-  // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-  disabledResizeFromPremiumPlans,
-  disabledResizeToPremiumPlans,
   isResize,
-  isDatabaseResize,
   plans,
   regionAvailabilities,
   selectedRegionId,
@@ -373,22 +354,6 @@ export const extractPlansInformation = ({
       // - Resizing existing linodes (from non-MTC regions) to this MTC plan is not supported.
       // - Resizing existing linodes (from MTC regions) to this MTC plan is not supported.
       const planResizeNotSupported = isCustomMTCPlan && isResize;
-
-      // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-      const planDBaaSResizeFromPremiumNotSupported =
-        isDatabaseResize &&
-        Boolean(
-          disabledResizeFromPremiumPlans?.find(
-            (disabledPlan) => disabledPlan.id === plan.id
-          )
-        );
-      const planDBaaSResizeToPremiumNotSupported =
-        isDatabaseResize &&
-        Boolean(
-          disabledResizeToPremiumPlans?.find(
-            (disabledPlan) => disabledPlan.id === plan.id
-          )
-        );
 
       const planHasLimitedAvailability = getIsLimitedAvailability({
         plan,
@@ -416,9 +381,6 @@ export const extractPlansInformation = ({
         planResizeNotSupported,
         planIsSmallerThanUsage,
         planIsTooSmallForAPL,
-        // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-        planDBaaSResizeFromPremiumNotSupported,
-        planDBaaSResizeToPremiumNotSupported,
       };
     }
   );
@@ -459,9 +421,6 @@ export const getIsPlanDisabled = (plan: PlanWithAvailability) => {
     planResizeNotSupported,
     planIsSmallerThanUsage,
     planIsTooSmallForAPL,
-    // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-    planDBaaSResizeFromPremiumNotSupported,
-    planDBaaSResizeToPremiumNotSupported,
   } = plan;
 
   return (
@@ -470,10 +429,7 @@ export const getIsPlanDisabled = (plan: PlanWithAvailability) => {
     planIsDisabled512Gb ||
     planResizeNotSupported ||
     planIsSmallerThanUsage ||
-    planIsTooSmallForAPL ||
-    // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-    planDBaaSResizeFromPremiumNotSupported ||
-    planDBaaSResizeToPremiumNotSupported
+    planIsTooSmallForAPL
   );
 };
 
@@ -486,17 +442,11 @@ export const getDisabledPlanReasonCopy = ({
   planHasLimitedAvailability,
   planIsDisabled512Gb,
   planResizeNotSupported,
-  // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-  planDBaaSResizeFromPremiumNotSupported,
-  planDBaaSResizeToPremiumNotSupported,
   planIsSmallerThanUsage,
   planIsTooSmallForAPL,
   wholePanelIsDisabled,
 }: {
   planBelongsToDisabledClass: DisabledTooltipReasons['planBelongsToDisabledClass'];
-  // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-  planDBaaSResizeFromPremiumNotSupported?: DisabledTooltipReasons['planDBaaSResizeFromPremiumNotSupported'];
-  planDBaaSResizeToPremiumNotSupported?: DisabledTooltipReasons['planDBaaSResizeToPremiumNotSupported'];
   planHasLimitedAvailability: DisabledTooltipReasons['planHasLimitedAvailability'];
   planIsDisabled512Gb: DisabledTooltipReasons['planIsDisabled512Gb'];
   planIsSmallerThanUsage?: DisabledTooltipReasons['planIsSmallerThanUsage'];
@@ -520,15 +470,6 @@ export const getDisabledPlanReasonCopy = ({
     return PLAN_IS_TOO_SMALL_FOR_APL_COPY;
   }
 
-  // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-  if (planDBaaSResizeToPremiumNotSupported) {
-    return RESIZE_DISABLED_PREMIUM_PLAN_TAB_TEXT;
-  }
-
-  if (planDBaaSResizeFromPremiumNotSupported) {
-    return RESIZE_DISABLED_NON_G7_DEDICATED_SHARED_PLAN_TABS_TEXT;
-  }
-
   if (
     planHasLimitedAvailability ||
     planIsDisabled512Gb ||
@@ -543,7 +484,7 @@ export const getDisabledPlanReasonCopy = ({
 export const useShouldDisablePremiumPlansTab = ({
   types,
 }: {
-  types: DatabaseType[] | LinodeType[] | PlanSelectionType[] | undefined;
+  types: LinodeType[] | PlanSelectionType[] | undefined;
 }): boolean => {
   const { isGenerationalPlansEnabled, allowedPlans } =
     useIsGenerationalPlansEnabled(types, 'premium');

@@ -32,12 +32,11 @@ interface ExtendedPlanType {
 
 export interface PlanInformationProps extends ExtendedPlanType {
   additionalBanners?: React.ReactNode[];
-  flow: 'database' | 'kubernetes' | 'linode';
+  flow: 'kubernetes' | 'linode';
   hasMajorityOfPlansDisabled: boolean;
   hasSelectedRegion: boolean;
   hideLimitedAvailabilityBanner?: boolean;
   isAPLEnabled?: boolean;
-  isResize?: boolean;
   isSelectedRegionEligibleForPlan: boolean;
   /**
    * Array of plans for this plan type class.
@@ -54,7 +53,6 @@ export const PlanInformation = (props: PlanInformationProps) => {
     hasSelectedRegion,
     hideLimitedAvailabilityBanner,
     isAPLEnabled,
-    isResize,
     isSelectedRegionEligibleForPlan,
     plans,
     planType,
@@ -166,9 +164,7 @@ export const PlanInformation = (props: PlanInformationProps) => {
       ) : null}
       {planType === 'premium' ? (
         <PlansAvailabilityNotice
-          flow={flow}
           hasSelectedRegion={hasSelectedRegion}
-          isResize={isResize}
           isSelectedRegionEligibleForPlan={isSelectedRegionEligibleForPlan}
           planType={planType}
           regionsData={regionsData || []}

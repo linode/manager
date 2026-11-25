@@ -4,10 +4,6 @@ import { TableBody } from 'src/components/TableBody';
 import { TableHead } from 'src/components/TableHead';
 import { TableRow } from 'src/components/TableRow';
 import { TableRowEmpty } from 'src/components/TableRowEmpty/TableRowEmpty';
-import {
-  STORAGE_PLAN_COPY,
-  VALKEY_STORAGE_TOOLTIP_COPY,
-} from 'src/features/Databases/constants';
 import { useIsGenerationalPlansEnabled } from 'src/utilities/linodes';
 import {
   MONTHLY_COLUMN_HOURLY_ONLY_TOOLTIP_TEXT,
@@ -26,15 +22,11 @@ interface PlanSelectionTableProps {
   filterOptions?: PlanSelectionFilterOptionsTable;
   plans?: PlanWithAvailability[];
   planType?: LinodeTypeClass;
-  renderPlanSelection?: (
-    plans: PlanWithAvailability[],
-    isValkeyEngineSelected?: boolean
-  ) => React.JSX.Element[];
+  renderPlanSelection?: (plans: PlanWithAvailability[]) => React.JSX.Element[];
   shouldDisplayNoRegionSelectedMessage: boolean;
   showHourlyBillingTooltip?: boolean;
   showNetwork?: boolean;
   showTransfer?: boolean;
-  showUsableStorage?: boolean;
 }
 
 const tableCells = [
@@ -65,15 +57,11 @@ export const PlanSelectionTable = (props: PlanSelectionTableProps) => {
     showHourlyBillingTooltip,
     showNetwork: shouldShowNetwork,
     showTransfer: shouldShowTransfer,
-    showUsableStorage,
   } = props;
   const { isGenerationalPlansEnabled } = useIsGenerationalPlansEnabled(
     plans,
     planType
   );
-
-  const isValkeyEngineSelected =
-    showUsableStorage && plans?.every((plan) => plan.engines?.['valkey']);
 
   // Determine spacing based on feature flag:
   // - If generationalPlans is enabled (pagination mode) -> spacingBottom={0}
@@ -93,9 +81,6 @@ export const PlanSelectionTable = (props: PlanSelectionTableProps) => {
     [plans, showHourlyBillingTooltip, shouldDisplayNoRegionSelectedMessage]
   );
 
-  const showUsableStorageTooltip = (cellName: string) =>
-    cellName === 'Usable Storage';
-
   return (
     <StyledTable
       aria-label={`List of ${filterOptions?.header ?? 'Linode'} Plans`}
@@ -111,9 +96,6 @@ export const PlanSelectionTable = (props: PlanSelectionTableProps) => {
               (!shouldShowNetwork && testId === 'network')
             ) {
               return null;
-            }
-            if (showUsableStorage && cellName === 'Storage') {
-              cellName = 'Usable Storage';
             }
             if (isPlanCell && planType === 'accelerated') {
               cellName = 'NETINT Quadra T1U';
@@ -134,14 +116,6 @@ export const PlanSelectionTable = (props: PlanSelectionTableProps) => {
                   renderPlanTableTooltip(
                     'info',
                     'Some plans do not include bundled network transfer. If the transfer allotment is 0, all outbound network transfer is subject to charges.'
-                  )}
-                {showUsableStorageTooltip(cellName) &&
-                  renderPlanTableTooltip(
-                    'info',
-                    isValkeyEngineSelected
-                      ? VALKEY_STORAGE_TOOLTIP_COPY
-                      : STORAGE_PLAN_COPY,
-                    240
                   )}
                 {/* Only show when a region is selected and the tab has hourly-only plans. */}
                 {cellName === 'Monthly' &&
@@ -168,8 +142,7 @@ export const PlanSelectionTable = (props: PlanSelectionTableProps) => {
             message={filterEmptyStateMessage}
           />
         ) : (
-          ((plans && renderPlanSelection?.(plans, isValkeyEngineSelected)) ??
-          null)
+          ((plans && renderPlanSelection?.(plans)) ?? null)
         )}
       </TableBody>
     </StyledTable>

@@ -1,9 +1,5 @@
-import type { BaseType, Engines, RegionPriceObject } from '@linode/api-v4';
+import type { BaseType, RegionPriceObject } from '@linode/api-v4';
 import type { ExtendedType } from 'src/utilities/extendType';
-
-export interface PlanSelectionWithDatabaseType extends PlanSelectionType {
-  engines: Engines;
-}
 
 export interface PlanSelectionType extends BaseType {
   class: ExtendedType['class'];
@@ -31,9 +27,6 @@ export type PlanWithAvailability =
 
 export interface PlanSelectionAvailabilityTypes {
   planBelongsToDisabledClass: boolean;
-  // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-  planDBaaSResizeFromPremiumNotSupported?: boolean;
-  planDBaaSResizeToPremiumNotSupported?: boolean;
   planHasLimitedAvailability: boolean;
   planIsDisabled512Gb: boolean;
   planIsSmallerThanUsage?: boolean;

@@ -37,13 +37,6 @@ export const CardBase = (props: CardBaseProps) => {
     sxSubheading,
   } = props;
 
-  const isDatabaseCreateFlow = location.pathname.includes('/databases/create');
-  const isDatabaseResizeFlow =
-    location.pathname.match(/\/databases\/.*\/(\d+\/resize)/)?.[0] ===
-    location.pathname;
-
-  const isDatabaseFlow = isDatabaseCreateFlow || isDatabaseResizeFlow;
-
   const renderSubheadings = subheadings.map((subheading, idx) => {
     const subHeadingIsString = typeof subheading === 'string';
 
@@ -55,9 +48,7 @@ export const CardBase = (props: CardBaseProps) => {
         key={idx}
         sx={sxSubheading}
       >
-        {subHeadingIsString && isDatabaseFlow
-          ? subheading?.replace('Storage', 'Usable Storage')
-          : subheading}
+        {subheading}
       </CardBaseSubheading>
     );
   });

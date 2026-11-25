@@ -13,7 +13,6 @@ import { cloudPulseAlertsRouteTree } from './alerts';
 import { cancelLandingRoute, logoutRoute, oauthCallbackRoute } from './auth';
 import { betaRouteTree } from './betas';
 import { billingRouteTree } from './billing';
-import { databasesRouteTree } from './databases';
 import { deliveryRouteTree } from './delivery';
 import { domainsRouteTree } from './domains';
 import { eventsRouteTree } from './events';
@@ -64,7 +63,6 @@ export const routeTree = rootRoute.addChildren([
   betaRouteTree,
   cloudPulseAlertsRouteTree,
   cloudPulseMetricsRouteTree,
-  databasesRouteTree,
   deliveryRouteTree,
   domainsRouteTree,
   eventsRouteTree,
@@ -104,7 +102,6 @@ export const createManagerRouter = () =>
       flags: {},
       globalErrors: {},
       isACLPEnabled: false,
-      isDatabasesEnabled: false,
       isIAMEnabled: false,
       isPlacementGroupsEnabled: false,
       isPrivateImageSharingEnabled: false,

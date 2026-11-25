@@ -4,7 +4,6 @@ import * as React from 'react';
 import { Link } from 'src/components/Link';
 import { TableCell } from 'src/components/TableCell';
 import { TableRow } from 'src/components/TableRow';
-import { getIsLinkInactive } from 'src/features/Databases/utilities';
 import { determineNoneSingleOrMultipleWithChip } from 'src/utilities/noneSingleOrMultipleWithChip';
 
 import type {
@@ -18,6 +17,12 @@ interface Props {
 }
 
 export const SubnetDatabaseRow = ({ assignedDatabase, database }: Props) => {
+  const isLinkInactive = [
+    'migrated',
+    'resuming',
+    'suspended',
+    'suspending',
+  ].includes(database.status);
   const ipv6Ranges =
     assignedDatabase?.ipv6_ranges
       ?.map((rangeObj) => rangeObj.range)
@@ -60,7 +65,7 @@ export const SubnetDatabaseRow = ({ assignedDatabase, database }: Props) => {
             gap: theme.spacingFunction(8),
           })}
         >
-          {getIsLinkInactive(database.status) ? (
+          {isLinkInactive ? (
             database?.label
           ) : (
             <Link

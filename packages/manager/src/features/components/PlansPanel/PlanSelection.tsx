@@ -22,7 +22,7 @@ import { getMonthlyPriceCellContent } from './shared';
 import { getDisabledPlanReasonCopy } from './utils';
 
 import type { PlanWithAvailability } from './types';
-import type { LinodeTypeClass, PriceObject, Region } from '@linode/api-v4';
+import type { LinodeTypeClass, Region } from '@linode/api-v4';
 
 export interface PlanSelectionProps {
   currentPlanHeading?: string;
@@ -31,7 +31,6 @@ export interface PlanSelectionProps {
   header?: string;
   idx: number;
   isCreate?: boolean;
-  isValkeyEngineSelected?: boolean;
   linodeID?: number | undefined;
   onSelect: (key: string) => void;
   plan: PlanWithAvailability;
@@ -55,7 +54,6 @@ export const PlanSelection = (props: PlanSelectionProps) => {
     selectedRegionId,
     showNetwork,
     showTransfer,
-    isValkeyEngineSelected,
     wholePanelIsDisabled,
   } = props;
   const {
@@ -63,9 +61,6 @@ export const PlanSelection = (props: PlanSelectionProps) => {
     planHasLimitedAvailability,
     planIsDisabled512Gb,
     planResizeNotSupported,
-    // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-    planDBaaSResizeFromPremiumNotSupported,
-    planDBaaSResizeToPremiumNotSupported,
     planIsSmallerThanUsage,
   } = plan;
 
@@ -83,26 +78,19 @@ export const PlanSelection = (props: PlanSelectionProps) => {
   );
   const selectedLinodePlanType = linode?.type;
 
-  // DC Dynamic price logic - DB creation and DB resize flows are currently out of scope
-  const isDatabaseFlow = location.pathname.includes('/databases');
-  const price: PriceObject | undefined = !isDatabaseFlow
-    ? getLinodeRegionPrice(plan, selectedRegionId)
-    : plan.price;
+  const price = getLinodeRegionPrice(plan, selectedRegionId);
 
   // Hourly-scoped plans show only the hourly price (no monthly commitment).
   // Monthly-scoped plans show the monthly price with the hourly price in parentheses.
   plan.subHeadings[0] = getPriceSubheading(price, { format: 'short' });
 
   const rowIsDisabled =
-    (!isDatabaseFlow && isSamePlan) ||
+    isSamePlan ||
     planIsSmallerThanUsage ||
     planBelongsToDisabledClass ||
     planIsDisabled512Gb ||
     planHasLimitedAvailability ||
     planResizeNotSupported ||
-    // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-    (isDatabaseFlow && planDBaaSResizeFromPremiumNotSupported) ||
-    (isDatabaseFlow && planDBaaSResizeToPremiumNotSupported) ||
     wholePanelIsDisabled;
 
   const disabledPlanReasonCopy = getDisabledPlanReasonCopy({
@@ -110,9 +98,6 @@ export const PlanSelection = (props: PlanSelectionProps) => {
     planHasLimitedAvailability,
     planIsDisabled512Gb,
     planResizeNotSupported,
-    // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-    planDBaaSResizeFromPremiumNotSupported,
-    planDBaaSResizeToPremiumNotSupported,
     planIsSmallerThanUsage,
     wholePanelIsDisabled,
   });
@@ -127,9 +112,6 @@ export const PlanSelection = (props: PlanSelectionProps) => {
     (planBelongsToDisabledClass ||
       planIsDisabled512Gb ||
       planHasLimitedAvailability ||
-      // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-      planDBaaSResizeFromPremiumNotSupported ||
-      planDBaaSResizeToPremiumNotSupported ||
       planIsSmallerThanUsage ||
       planResizeNotSupported);
 
@@ -150,7 +132,7 @@ export const PlanSelection = (props: PlanSelectionProps) => {
           selected={Boolean(plan.id === String(selectedId))}
         >
           <StyledRadioCell>
-            {(!isSamePlan || (isDatabaseFlow && isSamePlan)) && (
+            {!isSamePlan && (
               <FormControlLabel
                 aria-label={`${plan.heading} ${
                   rowIsDisabled ? `- ${disabledPlanReasonCopy}` : ''
@@ -226,9 +208,7 @@ export const PlanSelection = (props: PlanSelectionProps) => {
             {plan.vcpus}
           </TableCell>
           <TableCell center data-qa-storage noWrap>
-            {isValkeyEngineSelected
-              ? 'N/A'
-              : convertMegabytesTo(plan.disk, true)}
+            {convertMegabytesTo(plan.disk, true)}
           </TableCell>
           {showTransfer ? (
             <TableCell center data-qa-transfer>

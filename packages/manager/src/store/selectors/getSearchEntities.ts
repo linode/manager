@@ -1,7 +1,6 @@
 import { readableBytes } from '@akamai/compute-ui-core/api';
 import { pluralize } from '@akamai/compute-ui-core/formatting';
 
-import { getDatabasesDescription } from 'src/features/Databases/utilities';
 import {
   getDestinationDescription,
   getStreamDescription,
@@ -189,7 +188,11 @@ export const databaseToSearchableItem = (
 ): SearchableItem => ({
   data: {
     created: database.created,
-    description: getDatabasesDescription(database),
+    description: `${
+      { mysql: 'MySQL', postgresql: 'PostgreSQL', valkey: 'Valkey' }[
+        database.engine
+      ]
+    } v${database.version}`,
     path: `/databases/${database.engine}/${database.id}`,
     region: database.region,
     status: database.status,

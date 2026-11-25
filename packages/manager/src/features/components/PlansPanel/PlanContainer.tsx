@@ -1,15 +1,10 @@
 import { Notice, Typography } from '@linode/ui';
 import { Hidden } from '@linode/ui';
 import Grid from '@mui/material/Grid';
-import { useLocation } from '@tanstack/react-router';
 import * as React from 'react';
 
 import Paginate from 'src/components/Paginate';
 import { PaginationFooter } from 'src/components/PaginationFooter/PaginationFooter';
-import {
-  STORAGE_PLAN_COPY,
-  VALKEY_STORAGE_TOOLTIP_COPY,
-} from 'src/features/Databases/constants';
 import { useIsGenerationalPlansEnabled } from 'src/utilities/linodes';
 import { PLAN_SELECTION_NO_REGION_SELECTED_MESSAGE } from 'src/utilities/pricing/constants';
 import { useComputePricing } from 'src/utilities/pricing/useComputePricing';
@@ -24,7 +19,6 @@ import { PlanSelectionTable } from './PlanSelectionTable';
 import type { PlanWithAvailability } from './types';
 import type { Region } from '@linode/api-v4';
 import type { LinodeTypeClass } from '@linode/api-v4/lib/linodes';
-import type { Theme } from '@mui/material/styles';
 
 export interface PlanSelectionFilterOptionsTable {
   header?: string;
@@ -118,7 +112,6 @@ export const PlanContainer = (props: PlanContainerProps) => {
     showLimits,
     wholePanelIsDisabled,
   } = props;
-  const location = useLocation();
   const { isGenerationalPlansEnabled } = useIsGenerationalPlansEnabled(
     plans,
     planType
@@ -128,7 +121,7 @@ export const PlanContainer = (props: PlanContainerProps) => {
   // Not affected by planTypeId even if it's provided.
   const { hasHourlyEligiblePlans } = useComputePricing();
 
-  // Show the Transfer column if, for any plan, the api returned data and we're not in the Database Create flow
+  // Show the Transfer column if, for any plan, the api returned data.
   const showTransfer =
     showLimits &&
     plans.some((plan: PlanWithAvailability) => plan.transfer !== undefined);
@@ -137,20 +130,9 @@ export const PlanContainer = (props: PlanContainerProps) => {
   const showNetwork =
     showLimits && plans.some((plan: PlanWithAvailability) => plan.network_out);
 
-  // DC Dynamic price logic - DB creation and DB resize flows are currently out of scope
-  const isDatabaseCreateFlow = location.pathname.includes('/databases/create');
-  const isDatabaseResizeFlow =
-    location.pathname.match(/\/databases\/.*\/(\d+\/resize)/)?.[0] ===
-    location.pathname;
-
   const shouldDisplayNoRegionSelectedMessage = Boolean(
-    !selectedRegionId && !isDatabaseResizeFlow && isGenerationalPlansEnabled
+    !selectedRegionId && isGenerationalPlansEnabled
   );
-
-  const isDatabaseFlow = isDatabaseCreateFlow || isDatabaseResizeFlow;
-
-  const isValkeyEngineSelected =
-    isDatabaseFlow && plans.every((plan) => plan.engines?.['valkey']);
 
   /**
    * This features allows us to divide the GPU plans into two separate tables.
@@ -180,7 +162,7 @@ export const PlanContainer = (props: PlanContainerProps) => {
   ];
 
   const renderPlanSelection = React.useCallback(
-    (planList: PlanWithAvailability[], isValkeyEngineSelected?: boolean) =>
+    (planList: PlanWithAvailability[]) =>
       planList.map((plan, id) => {
         return (
           <PlanSelection
@@ -188,7 +170,6 @@ export const PlanContainer = (props: PlanContainerProps) => {
             hasMajorityOfPlansDisabled={hasMajorityOfPlansDisabled}
             idx={id}
             isCreate={isCreate}
-            isValkeyEngineSelected={isValkeyEngineSelected}
             key={plan.id}
             linodeID={linodeID}
             onSelect={onSelect}
@@ -295,21 +276,6 @@ export const PlanContainer = (props: PlanContainerProps) => {
     return (
       <Grid container spacing={2}>
         <Hidden lgUp={isCreate} mdUp={!isCreate}>
-          {isDatabaseFlow && (
-            <Grid size={12}>
-              <Typography
-                sx={(theme: Theme) => ({
-                  marginBottom: theme.spacingFunction(16),
-                  marginLeft: theme.spacingFunction(8),
-                  marginTop: theme.spacingFunction(8),
-                })}
-              >
-                {isValkeyEngineSelected
-                  ? VALKEY_STORAGE_TOOLTIP_COPY
-                  : STORAGE_PLAN_COPY}
-              </Typography>
-            </Grid>
-          )}
           {shouldDisplayNoRegionSelectedMessage ? (
             <Notice
               spacingLeft={8}
@@ -381,9 +347,6 @@ export const PlanContainer = (props: PlanContainerProps) => {
                   showHourlyBillingTooltip={hasHourlyEligiblePlans(plans)}
                   showNetwork={showNetwork}
                   showTransfer={showTransfer}
-                  showUsableStorage={
-                    isDatabaseCreateFlow || isDatabaseResizeFlow
-                  }
                 />
               )
             )}
@@ -430,21 +393,6 @@ export const PlanContainer = (props: PlanContainerProps) => {
               )}
 
               <Hidden lgUp={isCreate} mdUp={!isCreate}>
-                {isDatabaseFlow && (
-                  <Grid size={12}>
-                    <Typography
-                      sx={(theme: Theme) => ({
-                        marginBottom: theme.spacingFunction(16),
-                        marginLeft: theme.spacingFunction(8),
-                        marginTop: theme.spacingFunction(8),
-                      })}
-                    >
-                      {isValkeyEngineSelected
-                        ? VALKEY_STORAGE_TOOLTIP_COPY
-                        : STORAGE_PLAN_COPY}
-                    </Typography>
-                  </Grid>
-                )}
                 {shouldDisplayNoRegionSelectedMessage ? (
                   <Notice
                     spacingLeft={8}
@@ -485,9 +433,6 @@ export const PlanContainer = (props: PlanContainerProps) => {
                     showHourlyBillingTooltip={hasHourlyEligiblePlans(plans)}
                     showNetwork={showNetwork}
                     showTransfer={showTransfer}
-                    showUsableStorage={
-                      isDatabaseCreateFlow || isDatabaseResizeFlow
-                    }
                   />
                 </Grid>
               </Hidden>

@@ -47,14 +47,11 @@ export interface PlansPanelProps {
   currentPlanHeading?: string;
   disabled?: boolean;
   disabledClasses?: LinodeTypeClass[];
-  // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-  disabledResizeFromPremiumPlans?: PlanSelectionType[];
-  disabledResizeToPremiumPlans?: PlanSelectionType[];
   disabledSmallerPlans?: PlanSelectionType[];
   disabledTabs?: DisabledTab[];
   docsLink?: JSX.Element;
   error?: string;
-  flow?: 'database' | 'kubernetes' | 'linode';
+  flow?: 'kubernetes' | 'linode';
   handleTabChange?: (index: number) => void;
   header?: string;
   isCreate?: boolean;
@@ -71,7 +68,7 @@ export interface PlansPanelProps {
 
 /**
  * PlansPanel is a tabbed panel that displays a list of plans for a Linode.
- * It is used in the Linode create, Kubernetes and Database create flows.
+ * It is used in Linode and Kubernetes create flows.
  * It contains ample logic to determine which plans are available based on the selected region availability and display related visual indicators:
  * - If the region is not supported, show an error notice and disable all plans.
  * - If more than half the plans are disabled, show the limited availability banner and hide the limited availability tooltip
@@ -86,9 +83,6 @@ export const PlansPanel = (props: PlansPanelProps) => {
     disabled,
     disabledClasses,
     disabledSmallerPlans,
-    // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-    disabledResizeToPremiumPlans,
-    disabledResizeFromPremiumPlans,
     docsLink,
     error,
     flow = 'linode',
@@ -176,8 +170,6 @@ export const PlansPanel = (props: PlansPanelProps) => {
     selectedRegionID,
   });
 
-  const isDatabaseResize = flow === 'database' && isResize;
-
   const tabs = Object.keys(plans)?.map(
     (plan: Exclude<LinodeTypeClass, 'nanode' | 'standard'>) => {
       const plansMap: PlanSelectionType[] = plans[plan]!;
@@ -189,11 +181,7 @@ export const PlansPanel = (props: PlansPanelProps) => {
         disableLargestGbPlansFlag: flags.disableLargestGbPlans,
         disabledClasses,
         disabledSmallerPlans,
-        // @TODO remove dbaas resize class type restriction sometime post-release when we support resizing across different plans
-        disabledResizeFromPremiumPlans,
-        disabledResizeToPremiumPlans,
-        isDatabaseResize,
-        isResize: isDatabaseResize ? false : isResize,
+        isResize,
         plans: plansMap,
         regionAvailabilities,
         selectedRegionId: selectedRegionID,
@@ -217,7 +205,6 @@ export const PlansPanel = (props: PlansPanelProps) => {
                 hideLimitedAvailabilityBanner={
                   showDistributedRegionPlanTable || !flags.disableLargestGbPlans
                 }
-                isResize={isResize}
                 isSelectedRegionEligibleForPlan={isSelectedRegionEligibleForPlan(
                   plan
                 )}
@@ -305,7 +292,6 @@ export const PlansPanel = (props: PlansPanelProps) => {
       data-qa-select-plan
       docsLink={docsLink}
       error={error}
-      flow={flow}
       handleTabChange={handleTabChange}
       header={header || 'Linode Plan'}
       initTab={initialTab >= 0 ? initialTab : 0}

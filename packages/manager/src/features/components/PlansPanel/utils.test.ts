@@ -409,17 +409,6 @@ describe('extractPlansInformation', () => {
   });
 
   describe('replaceOrAppendPlaceholder512GbPlans', () => {
-    it('should not append to DBaaS plans', () => {
-      const plans = [
-        {
-          id: 'g6-dedicated-56',
-          label: 'DBaaS - Dedicated 256GB',
-        },
-      ] as PlanSelectionType[];
-      const results = replaceOrAppendPlaceholder512GbPlans(plans);
-      expect(results.length).toEqual(1);
-    });
-
     it('should append to Linode plans', () => {
       const plans = [
         {

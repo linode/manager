@@ -7,7 +7,6 @@ import { useFlags } from 'src/hooks/useFlags';
 import { useGlobalErrors } from 'src/hooks/useGlobalErrors';
 
 import { useIsACLPEnabled } from './features/CloudPulse/Utils/utils';
-import { useIsDatabasesEnabled } from './features/Databases/utilities';
 import { ErrorBoundaryFallback } from './features/ErrorBoundary/ErrorBoundaryFallback';
 import { useIsIAMEnabled } from './features/IAM/hooks/useIsIAMEnabled';
 import { useIsPrivateImageSharingEnabled } from './features/Images/utils';
@@ -35,7 +34,6 @@ export const Router = () => {
   const { isAppShellLoading } = useAppShellBootstrap(!isAuthCallback);
   const { data: profile } = useProfile();
   const { data: accountSettings } = useAccountSettings();
-  const isDatabasesEnabled = useIsDatabasesEnabled();
   const { isPlacementGroupsEnabled } = useIsPlacementGroupsEnabled();
   const { isACLPEnabled } = useIsACLPEnabled();
   const { isPrivateImageSharingEnabled } = useIsPrivateImageSharingEnabled();
@@ -51,7 +49,6 @@ export const Router = () => {
       isACLPEnabled,
       isIAMEnabled,
       isPrivateImageSharingEnabled,
-      isDatabasesEnabled,
       isPlacementGroupsEnabled,
       profile,
       queryClient,

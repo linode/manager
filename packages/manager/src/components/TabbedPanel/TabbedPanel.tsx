@@ -24,7 +24,6 @@ interface TabbedPanelProps {
   copy?: string;
   docsLink?: JSX.Element;
   error?: JSX.Element | string;
-  flow?: 'database' | 'kubernetes' | 'linode';
   handleTabChange?: (index: number) => void;
   header: string;
   initTab?: number;
@@ -42,7 +41,6 @@ const TabbedPanel = React.memo((props: TabbedPanelProps) => {
     copy,
     docsLink,
     error,
-    flow,
     handleTabChange,
     header,
     initTab,
@@ -66,10 +64,6 @@ const TabbedPanel = React.memo((props: TabbedPanelProps) => {
   useEffect(() => {
     if (tabIndex === undefined && initTab !== undefined) {
       setTabIndex(initTab);
-    }
-    // PR 176: ensure correct selected tab index when switching between postgres/mysql and valkey engine
-    if (flow === 'database' && tabs.length === 2) {
-      setTabIndex(0);
     }
   }, [initTab, tabs]);
 

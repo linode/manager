@@ -9,7 +9,6 @@ export type RouterContext = {
     account_unactivated?: boolean;
   };
   isACLPEnabled?: boolean;
-  isDatabasesEnabled?: boolean;
   isIAMEnabled?: boolean;
   isPlacementGroupsEnabled?: boolean;
   isPrivateImageSharingEnabled?: boolean;
