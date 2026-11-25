@@ -114,6 +114,7 @@ export const ParametersFilter = ({
         max={idxMax}
         min={0}
         onChange={handleSliderChange}
+        pendoId={`Inference-model-library-parameter-range-${values[sliderIndices[0]]},${values[sliderIndices[1]]}`}
         scale={(idx) => values[Math.round(idx)] ?? values[idxMax]}
         type="parameters"
         value={sliderIndices}

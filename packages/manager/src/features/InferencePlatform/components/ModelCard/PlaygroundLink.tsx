@@ -7,12 +7,14 @@ import styles from './PlaygroundLink.module.css';
 
 interface PlaygroundLinkProps {
   modelId: string;
+  pendoId: string;
 }
 
-export const PlaygroundLink = ({ modelId }: PlaygroundLinkProps) => {
+export const PlaygroundLink = ({ modelId, pendoId }: PlaygroundLinkProps) => {
   return (
     <Link
       className={styles.link}
+      pendoId={pendoId}
       search={{ model: modelId }}
       to="/inference-platform/model-playground"
     >

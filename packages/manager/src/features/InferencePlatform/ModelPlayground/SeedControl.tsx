@@ -9,6 +9,7 @@ const MAX_SEED = 2_147_483_647;
 interface SeedControlProps {
   label?: string;
   onChange: (value: number | undefined) => void;
+  pendoId?: string;
   tooltip?: string;
   value: number | undefined;
 }
@@ -16,6 +17,7 @@ interface SeedControlProps {
 export const SeedControl = ({
   label = 'Seed',
   onChange,
+  pendoId,
   tooltip = 'Fixes the random seed so identical inputs produce identical output, making runs of the same prompt reproducible.',
   value,
 }: SeedControlProps) => {
@@ -60,6 +62,7 @@ export const SeedControl = ({
         }}
       >
         <NumericSpinner
+          data-pendo-id={pendoId}
           max={MAX_SEED}
           min={0}
           onChange={handleChange}

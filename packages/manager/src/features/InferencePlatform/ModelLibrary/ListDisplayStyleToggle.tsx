@@ -33,6 +33,7 @@ export const ListDisplayStyleToggle = ({
     <SegmentedButton
       aria-label="Grid view"
       className={styles.button}
+      data-pendo-id="inference-model-library-list-display-mode-Grid"
       value="grid"
     >
       <Box className={styles.gridViewIcon} component={GridViewIcon} />
@@ -40,6 +41,7 @@ export const ListDisplayStyleToggle = ({
     <SegmentedButton
       aria-label="List view"
       className={styles.button}
+      data-pendo-id="inference-model-library-list-display-mode-Row"
       value="list"
     >
       <Box className={styles.rowViewIcon} component={RowViewIcon} />

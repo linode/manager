@@ -80,6 +80,7 @@ export const ModelList = ({ height, isLoading, models }: ModelListProps) => {
         <Box sx={{ minWidth: 200 }}>
           <Select<{ label: string; value: SortKey }>
             aria-label="Sort by"
+            data-pendo-id={`inference-model-library-sort-by-${sortKey}`}
             items={SORT_OPTIONS}
             onChange={(event) => {
               const option = event.detail as unknown as null | {

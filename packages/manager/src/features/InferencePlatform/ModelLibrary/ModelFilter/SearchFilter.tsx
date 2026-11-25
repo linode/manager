@@ -2,6 +2,8 @@ import { SearchField } from '@akamai/cds-components/react/SearchField';
 import { Box, Typography } from '@linode/ui';
 import React from 'react';
 
+import { usePendoSearchActivity } from '../../hooks/usePendoSearchActivity';
+
 import type { ModelFilterState } from '../modelLibrary.types';
 
 interface SearchFilterProps {
@@ -13,6 +15,7 @@ export const SearchFilter = ({
   onFilterChange,
   searchQuery,
 }: SearchFilterProps) => {
+  usePendoSearchActivity(searchQuery, 'inference-model-library-filter-search');
   return (
     <Box sx={{ flex: '1 1 25.4%', minWidth: 0 }}>
       <Typography
@@ -30,6 +33,7 @@ export const SearchFilter = ({
 
       <SearchField
         aria-label="Search"
+        data-pendo-id="inference-model-library-filter-search"
         onChange={(e: CustomEvent<{ value: string }>) =>
           onFilterChange({ searchQuery: e.detail.value })
         }

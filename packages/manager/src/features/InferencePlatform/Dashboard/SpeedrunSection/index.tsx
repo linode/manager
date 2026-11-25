@@ -14,10 +14,12 @@ const DEVELOPER_QUICKSTART_ANCHOR = 'developer-quickstart';
 const steps: SpeedrunStep[] = [
   {
     description: 'Store the key in an environment variable.',
+    pendoId: 'inference-serverless-quickstart-create-an-api-key',
     title: 'Create an API Key',
   },
   {
     description: 'Paste the snippet into your application code.',
+    pendoId: 'inference-serverless-quickstart-copy-the-code-snippet',
     title: 'Copy the code snippet',
   },
   {

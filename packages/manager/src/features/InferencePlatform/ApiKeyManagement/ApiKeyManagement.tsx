@@ -10,6 +10,7 @@ import { Stack } from '@linode/ui';
 import React from 'react';
 
 import { useInferenceAccountPermissions } from '../hooks/useInferenceApiKeyPermissions';
+import { usePendoSearchActivity } from '../hooks/usePendoSearchActivity';
 import { ApiKeyTable } from './ApiKeyTable';
 import { CreateApiKeyDrawer } from './CreateApiKeyDrawer';
 
@@ -35,6 +36,7 @@ export const ApiKeyManagement = () => {
   const [filter, setFilter] = React.useState('');
   const [statusFilter, setStatusFilter] =
     React.useState<StatusFilterOption>('all');
+  usePendoSearchActivity(filter, 'inference-api-keys-filter-by-keyword');
   const [showPlaygroundKeys, setShowPlaygroundKeys] = React.useState(true);
   const [isCreateDrawerOpen, setIsCreateDrawerOpen] = React.useState(false);
 
@@ -48,6 +50,7 @@ export const ApiKeyManagement = () => {
         <Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
           <Stack alignItems="center" direction="row" gap={2}>
             <TextField
+              data-pendo-id="inference-api-keys-filter-by-keyword"
               onChange={(e) => setFilter(String(e.detail))}
               placeholder="Filter by name, key, models..."
               style={{ width: '300px' }}
@@ -57,6 +60,7 @@ export const ApiKeyManagement = () => {
               <span>Status</span>
               <Select<StatusOption>
                 aria-label="Status"
+                data-pendo-id={`inference-api-keys-filter-by-status-${selectedOption?.label ?? 'All'}`}
                 items={statusOptions}
                 onChange={(event) => {
                   const option = event.detail as unknown as null | StatusOption;
@@ -71,6 +75,7 @@ export const ApiKeyManagement = () => {
             </Stack>
             <Checkbox
               checked={showPlaygroundKeys}
+              data-pendo-id={`inference-api-keys-show-playground-keys-${showPlaygroundKeys ? 'True' : 'False'}`}
               onChange={(e) =>
                 setShowPlaygroundKeys((e as CustomEvent<boolean>).detail)
               }
@@ -81,6 +86,7 @@ export const ApiKeyManagement = () => {
           <Tooltip disabled={canCreate} tooltipText={reason}>
             <span tabIndex={!canCreate ? 0 : undefined}>
               <Button
+                data-pendo-id="inference-api-keys-create-api-key"
                 disabled={!canCreate}
                 onClick={() => {
                   if (canCreate) {

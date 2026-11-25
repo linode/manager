@@ -11,6 +11,11 @@ import { filterChartPayloadBySeries } from './chartUtils';
 import { DynamicChartUpdate } from './DynamicChartUpdate';
 import styles from './UsageSection.module.css';
 
+const SERIES_PENDO_TOKENS: Record<string, string> = {
+  all: 'All',
+  other: 'Other',
+};
+
 export const UsageSection = () => {
   const { data: profile } = useProfile();
 
@@ -70,6 +75,7 @@ export const UsageSection = () => {
           <Box className={styles.selectWrapper}>
             <Select<{ label: string; value: string }>
               aria-label="Series"
+              data-pendo-id={`inference-serverless-token-usage-chart-${SERIES_PENDO_TOKENS[selectedSeriesId.value] ?? selectedSeriesId.value}`}
               items={seriesOptions}
               onChange={(event) => {
                 const option = event.detail as unknown as null | {

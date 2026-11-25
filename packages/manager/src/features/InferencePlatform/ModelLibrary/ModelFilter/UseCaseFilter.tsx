@@ -2,6 +2,7 @@ import { Autocomplete, Box } from '@linode/ui';
 import React from 'react';
 
 import { ModelFeatureChip as ActiveFilterChip } from '../../components/ModelFeatureChip';
+import { renderPendoFilterOption } from './renderPendoFilterOption';
 
 import type { ModelFilterState } from '../modelLibrary.types';
 
@@ -48,6 +49,9 @@ export const UseCaseFilter = ({
         }}
         options={options}
         placeholder={selectedOptions.length === 0 ? 'All use cases' : undefined}
+        renderOption={renderPendoFilterOption(
+          'inference-model-library-filter-by-use-case'
+        )}
         renderTags={(tagValue, getTagProps) => {
           const displayed = tagValue.slice(0, limitTags);
           const hiddenCount = tagValue.length - limitTags;
@@ -71,6 +75,11 @@ export const UseCaseFilter = ({
               )}
             </>
           );
+        }}
+        textFieldProps={{
+          inputProps: {
+            'data-pendo-id': `inference-model-library-filter-by-use-case-${[...selectedUseCaseTags].sort().join(',') || 'All'}`,
+          },
         }}
         value={selectedOptions}
       />

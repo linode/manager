@@ -9,6 +9,7 @@ import {
 import { Paper, Stack, Typography } from '../../components';
 import { HIGHLIGHT_QUICKSTART_EVENT } from './constants';
 import styles from './QuickstartSection.module.css';
+const QUICKSTART_MODEL_ID = 'gemma-4-26b-a4b-it';
 const languages = ['python', 'typescript', 'curl'];
 
 const syntaxHighlightingLanguageMap = {
@@ -27,7 +28,7 @@ const snippets: Record<string, string> = {
   curl: `curl -X POST "${INFERENCE_BASE_URL_PLACEHOLDER}/chat/completions" \\
   -H "Authorization: Bearer \${AKAMAI_API_KEY}" \\
   -H "Content-Type: application/json" \\
-  -d '{"model":"gemma-4-26b-a4b-it","messages":[{"role":"user","content":"Write a release note summary."}]}'`,
+  -d '{"model":"${QUICKSTART_MODEL_ID}","messages":[{"role":"user","content":"Write a release note summary."}]}'`,
   python: `import os
 from openai import OpenAI
 
@@ -37,7 +38,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gemma-4-26b-a4b-it",
+    model="${QUICKSTART_MODEL_ID}",
     messages=[{"role": "user", "content": "Write a release note summary."}],
 )
 
@@ -50,7 +51,7 @@ const client = new OpenAI({
 });
 
 const response = await client.chat.completions.create({
-  model: "gemma-4-26b-a4b-it",
+  model: "${QUICKSTART_MODEL_ID}",
   messages: [{ role: "user", content: "Write a release note summary." }],
 });
 
@@ -121,13 +122,18 @@ export const QuickstartSection = () => {
 
         <div className={styles.quickstartSectionLinks} ref={linksRef}>
           <Link
+            pendoId={`inference-serverless-code-snippet-browser-get-api-key-${QUICKSTART_MODEL_ID}`}
             style={{ marginBottom: '-1px' }}
             to="/inference-platform/api-key-management"
           >
             Get API Key
           </Link>
 
-          <Link external to="https://techdocs.akamai.com">
+          <Link
+            external
+            pendoId={`inference-serverless-code-snippet-browser-api-docs-${QUICKSTART_MODEL_ID}`}
+            to="https://techdocs.akamai.com"
+          >
             API Docs
           </Link>
         </div>
@@ -137,6 +143,8 @@ export const QuickstartSection = () => {
         <CodeSnippetBrowser
           defaultLanguage="python"
           languages={languages}
+          modelId={QUICKSTART_MODEL_ID}
+          pendoIdPrefix="inference-serverless-code-snippet-browser"
           snippets={snippets}
           syntaxHighlightingLanguageMap={syntaxHighlightingLanguageMap}
           tabRightBorderWidthByIndex={tabRightBorderWidthByIndex}

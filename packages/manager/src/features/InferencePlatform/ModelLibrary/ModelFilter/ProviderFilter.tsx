@@ -42,7 +42,11 @@ export const ProviderFilter = ({
           const { key, ...rest } = props as typeof props & { key: string };
           const Icon = providerIcon(option.value.toString());
           return (
-            <li key={key} {...rest}>
+            <li
+              key={key}
+              {...rest}
+              data-pendo-id={`inference-model-library-filter-by-provider-${option.value}`}
+            >
               <Stack alignItems="center" direction="row" gap={1}>
                 {Icon && (
                   <Box
@@ -57,8 +61,11 @@ export const ProviderFilter = ({
             </li>
           );
         }}
-        textFieldProps={
-          selectedProvider
+        textFieldProps={{
+          inputProps: {
+            'data-pendo-id': `inference-model-library-filter-by-provider-${selectedProvider?.value ?? 'All'}`,
+          },
+          ...(selectedProvider
             ? {
                 InputProps: {
                   startAdornment: (() => {
@@ -79,8 +86,8 @@ export const ProviderFilter = ({
                   })(),
                 },
               }
-            : undefined
-        }
+            : {}),
+        }}
         value={selectedProvider}
       />
     </Box>

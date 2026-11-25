@@ -1,4 +1,5 @@
 import { waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 
 import { apiKeyFactory } from 'src/factories/inferencePlatform';
@@ -194,5 +195,74 @@ describe('ApiKeyTable', () => {
 
     // Formatted date should include the year 2027
     expect(getByText(/2027/)).toBeVisible();
+  });
+
+  it('tags and navigates the local pagination controls when there are more than ten keys', async () => {
+    const keys = Array.from({ length: 26 }, (_, index) =>
+      apiKeyFactory.build({
+        label: `Key ${String(index + 1).padStart(2, '0')}`,
+      })
+    );
+    server.use(
+      http.get('*/v4beta/inference/api-keys', () =>
+        HttpResponse.json({
+          data: keys,
+          page: 1,
+          pages: 1,
+          results: keys.length,
+        })
+      )
+    );
+    const user = userEvent.setup();
+    const { container, findByText, getByRole, queryByText } = renderWithTheme(
+      <ApiKeyTable {...defaultProps} />,
+      { initialRoute: '/inference-platform/api-key-management' }
+    );
+
+    await findByText('Key 01');
+    const previous = getByRole('button', { name: 'Go to previous page' });
+    const next = getByRole('button', { name: 'Go to next page' });
+    expect(previous).toHaveAttribute(
+      'data-pendo-id',
+      'inference-api-keys-previous-page'
+    );
+    expect(next).toHaveAttribute(
+      'data-pendo-id',
+      'inference-api-keys-next-page'
+    );
+    expect(previous).toBeDisabled();
+    expect(
+      container.querySelector('[data-qa-pagination-page-size] input')
+    ).toHaveAttribute(
+      'data-pendo-id',
+      'inference-api-keys-show-number-of-rows-10'
+    );
+
+    await user.click(next);
+    expect(await findByText('Key 11')).toBeVisible();
+    expect(queryByText('Key 01')).not.toBeInTheDocument();
+    expect(previous).toBeEnabled();
+
+    await user.click(previous);
+    expect(await findByText('Key 01')).toBeVisible();
+
+    await user.click(
+      getByRole('combobox', { name: 'Number of items to show' })
+    );
+    const show25 = getByRole('option', { name: 'Show 25' });
+    expect(show25).toHaveAttribute(
+      'data-pendo-id',
+      'inference-api-keys-show-number-of-rows-25'
+    );
+    await user.click(show25);
+    await waitFor(() => {
+      expect(
+        container.querySelector('[data-qa-pagination-page-size] input')
+      ).toHaveAttribute(
+        'data-pendo-id',
+        'inference-api-keys-show-number-of-rows-25'
+      );
+    });
+    expect(await findByText('Key 25')).toBeVisible();
   });
 });

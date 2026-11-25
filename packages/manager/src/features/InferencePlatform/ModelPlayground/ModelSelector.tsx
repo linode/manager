@@ -157,6 +157,11 @@ export const ModelSelector = () => {
       </Typography>
       <Box style={{ flexShrink: 0, width: 260 }}>
         <Select<ModelOption>
+          data-pendo-id={
+            selectedModel
+              ? `inference-model-playground-selected-model-${selectedModel}`
+              : undefined
+          }
           disabled={isModelsLoading || options.length === 0}
           items={options}
           itemTemplateFn={renderDropdownItem}
@@ -184,6 +189,11 @@ export const ModelSelector = () => {
       {isDetailsEnabled && (
         <Box style={{ marginLeft: 'auto' }}>
           <Button
+            data-pendo-id={
+              selectedModel
+                ? `inference-model-playground-nav-to-model-details-${selectedModel}`
+                : undefined
+            }
             disabled={!selectedModel || isModelsLoading}
             onClick={handleViewModelDetails}
             size="large"

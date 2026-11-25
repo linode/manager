@@ -2,6 +2,7 @@ import { Autocomplete, Box } from '@linode/ui';
 import React from 'react';
 
 import { ModelFeatureChip as ActiveFilterChip } from '../../components/ModelFeatureChip';
+import { renderPendoFilterOption } from './renderPendoFilterOption';
 
 import type { ModelFilterState } from '../modelLibrary.types';
 
@@ -50,6 +51,9 @@ export const InputModesFilter = ({
         placeholder={
           selectedOptions.length === 0 ? 'All input modes' : undefined
         }
+        renderOption={renderPendoFilterOption(
+          'inference-model-library-filter-by-input-modes'
+        )}
         renderTags={(tagValue, getTagProps) => {
           const displayed = tagValue.slice(0, limitTags);
           const hiddenCount = tagValue.length - limitTags;
@@ -73,6 +77,11 @@ export const InputModesFilter = ({
               )}
             </>
           );
+        }}
+        textFieldProps={{
+          inputProps: {
+            'data-pendo-id': `inference-model-library-filter-by-input-modes-${[...selectedInputModes].sort().join(',') || 'All'}`,
+          },
         }}
         value={selectedOptions}
       />

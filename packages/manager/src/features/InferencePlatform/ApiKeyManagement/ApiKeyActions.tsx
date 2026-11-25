@@ -25,6 +25,7 @@ export const ApiKeyActions = ({ apiKey, onDetails, onRevoke }: Props) => {
           onDetails(apiKey);
         }
       },
+      pendoId: 'inference-api-keys-table-item-menu-action-details',
       title: 'Details',
       tooltip: !canView ? reason : undefined,
     },
@@ -38,6 +39,7 @@ export const ApiKeyActions = ({ apiKey, onDetails, onRevoke }: Props) => {
           onRevoke(apiKey);
         }
       },
+      pendoId: 'inference-api-keys-table-item-menu-action-revoke',
       title: 'Revoke key',
       tooltip: !canRevoke ? reason : undefined,
     });

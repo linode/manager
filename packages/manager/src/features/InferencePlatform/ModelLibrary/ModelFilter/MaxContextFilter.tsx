@@ -118,6 +118,7 @@ export const MaxContextFilter = ({
         max={idxMax}
         min={0}
         onChange={handleSliderChange}
+        pendoId={`inference-model-library-context-range-${values[sliderIndices[0]]},${values[sliderIndices[1]]}`}
         scale={(idx) => values[Math.round(idx)] ?? values[idxMax]}
         type="context"
         value={sliderIndices}

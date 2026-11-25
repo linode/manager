@@ -20,6 +20,7 @@ export const TryInPlayground = ({ modelId }: TryInPlaygroundProps) => {
   return (
     <Link
       className={styles.button}
+      pendoId={`inference-model-details-nav-to-model-playground-${modelId}`}
       search={{ model: modelId }}
       to="/inference-platform/model-playground"
     >

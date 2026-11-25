@@ -6,6 +6,7 @@ import styles from './PromptActionButton.module.css';
 interface PromptActionButtonProps {
   disabled: boolean;
   isLoading: boolean;
+  modelId: string;
   onCancel: () => void;
   onSend: () => void;
 }
@@ -13,6 +14,7 @@ interface PromptActionButtonProps {
 export const PromptActionButton = ({
   disabled,
   isLoading,
+  modelId,
   onCancel,
   onSend,
 }: PromptActionButtonProps) => {
@@ -21,6 +23,7 @@ export const PromptActionButton = ({
       <button
         aria-label="Cancel generation"
         className={`${styles.actionButton} ${styles.cancelButton}`}
+        data-pendo-id={`inference-model-playground-stop-response-${modelId}`}
         onClick={onCancel}
         type="button"
       >
@@ -33,6 +36,7 @@ export const PromptActionButton = ({
     <button
       aria-label="Send prompt"
       className={`${styles.actionButton} ${styles.sendButton}`}
+      data-pendo-id={`inference-model-playground-send-prompt-${modelId}`}
       disabled={disabled}
       onClick={onSend}
       type="button"

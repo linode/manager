@@ -8,6 +8,7 @@ interface FilterSliderProps {
   max: number;
   min: number;
   onChange: SliderProps['onChange'];
+  pendoId: string;
   scale: (value: number) => number;
   type: 'context' | 'parameters';
   value: [number, number];
@@ -19,6 +20,7 @@ export const FilterSlider = ({
   max,
   min,
   onChange,
+  pendoId,
   scale,
   value,
 }: FilterSliderProps) => {
@@ -34,6 +36,7 @@ export const FilterSlider = ({
 
   return (
     <Slider
+      data-pendo-id={pendoId}
       disableSwap
       marks={marks}
       max={max}

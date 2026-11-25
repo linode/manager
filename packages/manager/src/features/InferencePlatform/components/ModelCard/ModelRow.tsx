@@ -76,6 +76,11 @@ export const ModelRow = ({ model }: ModelRowProps) => {
       aria-disabled={!isDetailsEnabled || undefined}
       aria-label={`View details for ${model.title}`}
       className={styles.row}
+      data-pendo-id={
+        isDetailsEnabled
+          ? `inference-model-library-model-details-${model.id}`
+          : undefined
+      }
       onClick={isDetailsEnabled ? navigateToModelDetails : undefined}
       onKeyDown={
         isDetailsEnabled
@@ -136,7 +141,10 @@ export const ModelRow = ({ model }: ModelRowProps) => {
             onClick={(event) => event.stopPropagation()}
             onKeyDown={(event) => event.stopPropagation()}
           >
-            <PlaygroundLink modelId={model.id} />
+            <PlaygroundLink
+              modelId={model.id}
+              pendoId={`inference-model-library-try-in-playground-${model.id}`}
+            />
           </Box>
         )}
       </Stack>

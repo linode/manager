@@ -14,6 +14,8 @@ import type { SupportedLanguage } from 'src/utilities/syntax-highlighter';
 export interface CodeSnippetBrowserProps {
   defaultLanguage?: string;
   languages: string[];
+  modelId: string;
+  pendoIdPrefix: string;
   snippets: Record<string, string>;
   syntaxHighlightingLanguageMap: Record<string, SupportedLanguage>;
   tabRightBorderWidthByIndex?: Partial<Record<number, number>>;
@@ -24,14 +26,21 @@ export interface CodeSnippetBrowserProps {
 interface ViewSizeToggleButtonProps {
   label: string;
   onClick: () => void;
+  pendoId?: string;
 }
 
 const ViewSizeToggleButton = ({
   label,
   onClick,
+  pendoId,
 }: ViewSizeToggleButtonProps) => {
   return (
-    <button className={styles.toggleButton} onClick={onClick} type="button">
+    <button
+      className={styles.toggleButton}
+      data-pendo-id={pendoId}
+      onClick={onClick}
+      type="button"
+    >
       {label}
     </button>
   );
@@ -56,6 +65,7 @@ interface LanguageTabProps {
   label: string;
   maxIndex: number;
   onSelect: () => void;
+  pendoId: string;
   tabRightBorderWidthByIndex?: Partial<Record<number, number>>;
 }
 
@@ -65,9 +75,11 @@ const LanguageTab = ({
   label,
   maxIndex,
   onSelect,
+  pendoId,
   tabRightBorderWidthByIndex,
 }: LanguageTabProps) => (
   <Box
+    data-pendo-id={pendoId}
     onClick={onSelect}
     sx={(theme) => ({
       backgroundColor: isActive
@@ -101,6 +113,8 @@ const getTabRightBorderWidth = (
 
 export const CodeSnippetBrowser = ({
   languages,
+  modelId,
+  pendoIdPrefix,
   snippets,
   syntaxHighlightingLanguageMap,
   defaultLanguage,
@@ -151,6 +165,7 @@ export const CodeSnippetBrowser = ({
             label={tab}
             maxIndex={languages.length - 1}
             onSelect={() => setLanguage(tab)}
+            pendoId={`${pendoIdPrefix}-${modelId}-${tab}`}
             tabRightBorderWidthByIndex={tabRightBorderWidthByIndex}
           />
         ))}
@@ -165,11 +180,15 @@ export const CodeSnippetBrowser = ({
             overflowY: effectivelyExpanded ? 'visible' : 'hidden',
           }}
         >
-          <CodeBlock
-            code={code}
-            language={syntaxHighlightingLanguageMap[language]}
-            showLineNumbers={false}
-          />
+          <Box
+            data-pendo-snippet-copy={`${pendoIdPrefix}-copy-code-${modelId}`}
+          >
+            <CodeBlock
+              code={code}
+              language={syntaxHighlightingLanguageMap[language]}
+              showLineNumbers={false}
+            />
+          </Box>
 
           {viewMoreEnabled && !effectivelyExpanded && (
             <div
@@ -179,6 +198,7 @@ export const CodeSnippetBrowser = ({
               <ViewSizeToggleButton
                 label="VIEW MORE"
                 onClick={() => setIsExpanded(true)}
+                pendoId={`${pendoIdPrefix}-view-more-${modelId}`}
               />
             </div>
           )}

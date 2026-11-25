@@ -109,15 +109,37 @@ const toSliderConfig = (
   };
 };
 
+const PENDO_NUMERIC_PARAMETER_NAMES: Partial<
+  Record<SupportedNumericParameter, string>
+> = {
+  frequency_penalty: 'frequency-penalty',
+  max_tokens: 'max-output-tokens',
+  min_p: 'min-p',
+  presence_penalty: 'Presence-Penalty',
+  temperature: 'temperature',
+  top_k: 'top-k',
+  top_p: 'top-p',
+};
+
 interface SliderRowProps {
   config: SliderConfig;
+  modelId: string;
   onSettingsChange: (patch: Partial<PlaygroundSettings>) => void;
   value: PlaygroundSettings[keyof PlaygroundSettings];
 }
 
 const SliderRow = memo(
-  ({ config, onSettingsChange, value }: SliderRowProps) => {
+  ({ config, modelId, onSettingsChange, value }: SliderRowProps) => {
     const { field, label, max, min, step, tooltip } = config;
+    const pendoName = PENDO_NUMERIC_PARAMETER_NAMES[field];
+    const currentValue = (value as number | undefined) ?? min;
+    const pendoId =
+      pendoName &&
+      modelId &&
+      currentValue !== undefined &&
+      Number.isFinite(currentValue)
+        ? `inference-model-playground-${pendoName}-${modelId}-${currentValue}`
+        : undefined;
 
     const handleChange = useCallback(
       (newValue: number) => {
@@ -132,6 +154,7 @@ const SliderRow = memo(
         max={max}
         min={min}
         onChange={handleChange}
+        pendoId={pendoId}
         step={step}
         tooltip={tooltip}
         value={value as number | undefined}
@@ -145,14 +168,16 @@ const ParameterCheckbox = ({
   description,
   label,
   onChange,
+  pendoId,
 }: {
   checked: boolean;
   description?: string;
   label: string;
   onChange: () => void;
+  pendoId?: string;
 }) => (
   <Box style={{ alignItems: 'center', display: 'flex', gap: '8px' }}>
-    <Checkbox checked={checked} onChange={onChange}>
+    <Checkbox checked={checked} data-pendo-id={pendoId} onChange={onChange}>
       {label}
     </Checkbox>
     {description && (
@@ -170,8 +195,12 @@ export const OptionsSidebar = () => {
   const { onSettingsChange, settings } = useContext(
     ModelPlaygroundOptionsContext
   );
-  const { isModelDetailsError, isModelDetailsLoading, modelDetails } =
-    useContext(ModelPlaygroundModelContext);
+  const {
+    isModelDetailsError,
+    isModelDetailsLoading,
+    modelDetails,
+    selectedModel,
+  } = useContext(ModelPlaygroundModelContext);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const advancedButtonRef = useRef<null | React.ComponentRef<typeof Button>>(
     null
@@ -299,6 +328,7 @@ export const OptionsSidebar = () => {
             <SliderRow
               config={config}
               key={config.field}
+              modelId={selectedModel}
               onSettingsChange={onSettingsChange}
               value={settings[config.field]}
             />
@@ -310,6 +340,7 @@ export const OptionsSidebar = () => {
                 description={parameters.stream?.description}
                 label={parameters.stream?.label ?? 'Stream response'}
                 onChange={() => onSettingsChange({ stream: !settings.stream })}
+                pendoId={`inference-model-playground-stream-response-${selectedModel}-${settings.stream ? 'True' : 'False'}`}
               />
             </Box>
           )}
@@ -330,6 +361,7 @@ export const OptionsSidebar = () => {
                     enableThinking: !settings.enableThinking,
                   })
                 }
+                pendoId={`inference-model-playground-enable-thinking-${selectedModel}-${settings.enableThinking ? 'True' : 'False'}`}
               />
               <Collapse
                 in={settings.enableThinking && hasReasoningEffort}
@@ -374,6 +406,7 @@ export const OptionsSidebar = () => {
                 <Button
                   aria-controls="advanced-options-panel"
                   aria-expanded={showAdvanced}
+                  data-pendo-id={`inference-model-playground-advanced-options-display-${selectedModel}-${showAdvanced ? 'Collapse' : 'Expand'}`}
                   onClick={() => setShowAdvanced((prev) => !prev)}
                   ref={advancedButtonRef}
                   style={{ padding: '8px 0 0' }}
@@ -411,6 +444,7 @@ export const OptionsSidebar = () => {
                     <StopSequencesControl
                       label={parameters.stop?.label}
                       onChange={(value) => onSettingsChange({ stop: value })}
+                      pendoId={`inference-model-playground-stop-sequences-${selectedModel}`}
                       tooltip={parameters.stop?.description}
                       value={settings.stop}
                     />
@@ -419,6 +453,7 @@ export const OptionsSidebar = () => {
                     <SliderRow
                       config={config}
                       key={config.field}
+                      modelId={selectedModel}
                       onSettingsChange={onSettingsChange}
                       value={settings[config.field]}
                     />
@@ -427,6 +462,11 @@ export const OptionsSidebar = () => {
                     <SeedControl
                       label={parameters.seed?.label}
                       onChange={(value) => onSettingsChange({ seed: value })}
+                      pendoId={
+                        settings.seed === undefined
+                          ? undefined
+                          : `inference-model-playground-seed-${selectedModel}-${settings.seed}`
+                      }
                       tooltip={parameters.seed?.description}
                       value={settings.seed}
                     />

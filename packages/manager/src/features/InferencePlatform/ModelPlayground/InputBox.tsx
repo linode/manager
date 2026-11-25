@@ -138,6 +138,11 @@ export const InputBox = () => {
       <TextArea
         aria-label="Prompt"
         className={styles.textarea}
+        data-pendo-id={
+          selectedModel
+            ? `Inference-model-playground-prompt-selected-${selectedModel}`
+            : undefined
+        }
         disabled={isDisabled}
         onChange={(e: Event) =>
           onInputChange((e.target as HTMLElement & { value: string }).value)
@@ -150,6 +155,7 @@ export const InputBox = () => {
       <PromptActionButton
         disabled={!canSend}
         isLoading={isLoading}
+        modelId={selectedModel}
         onCancel={onCancel}
         onSend={onSend}
       />

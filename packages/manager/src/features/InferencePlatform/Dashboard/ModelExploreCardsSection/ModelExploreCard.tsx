@@ -11,6 +11,7 @@ export interface ModelExploreCardData {
   cta?: string;
   description: string;
   icon?: React.FC<React.SVGProps<SVGSVGElement>>;
+  pendoId: string;
   title: string;
   to: string;
 }
@@ -24,6 +25,7 @@ export const ModelExploreCard = ({ card }: ModelExploreCardProps) => {
     <Link
       accessibleAriaLabel={`Explore ${card.title}`}
       className={styles.cardLink}
+      pendoId={card.pendoId}
       to={card.to}
     >
       <Paper className={styles.paper}>

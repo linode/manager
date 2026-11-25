@@ -5,6 +5,7 @@ import styles from './SpeedrunSectionCard.module.css';
 
 export interface SpeedrunStep {
   description: string;
+  pendoId?: string;
   title: string;
 }
 
@@ -74,6 +75,7 @@ export const SpeedrunSectionCard = ({
       <a
         aria-label={step.title}
         className={wrapperClassName}
+        data-pendo-id={step.pendoId}
         href={href}
         onClick={onClick}
       >

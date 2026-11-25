@@ -8,12 +8,29 @@ import type { Tab } from 'src/hooks/useTabs';
  * the active index from these entries.
  */
 export const INFERENCE_PLATFORM_TABS: Tab[] = [
-  { title: 'Serverless', to: '/inference-platform/dashboard' },
-  { title: 'Model Library', to: '/inference-platform/model-library' },
-  { title: 'Model Playground', to: '/inference-platform/model-playground' },
   {
+    pendoId: 'inference-nav-to-page-dashboard',
+    title: 'Serverless',
+    to: '/inference-platform/dashboard',
+  },
+  {
+    pendoId: 'inference-nav-to-page-model-library',
+    title: 'Model Library',
+    to: '/inference-platform/model-library',
+  },
+  {
+    pendoId: 'inference-nav-to-page-model-playground',
+    title: 'Model Playground',
+    to: '/inference-platform/model-playground',
+  },
+  {
+    pendoId: 'inference-nav-to-page-api-keys',
     title: 'Inference API Keys',
     to: '/inference-platform/api-key-management',
   },
-  { title: 'Usage', to: '/inference-platform/usage' },
+  {
+    pendoId: 'inference-nav-to-page-usage',
+    title: 'Usage',
+    to: '/inference-platform/usage',
+  },
 ];

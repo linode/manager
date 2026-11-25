@@ -23,6 +23,7 @@ export interface SliderControlProps {
   max: number | undefined;
   min: number | undefined;
   onChange: (value: number) => void;
+  pendoId?: string;
   step: number;
   tooltip?: string;
   value: number | undefined;
@@ -33,6 +34,7 @@ export const SliderControl = ({
   max,
   min,
   onChange,
+  pendoId,
   step,
   tooltip,
   value,
@@ -78,6 +80,7 @@ export const SliderControl = ({
           )}
         </Box>
         <NumericSpinner
+          data-pendo-id={pendoId}
           decrementFn={roundedDecrement}
           incrementFn={roundedIncrement}
           max={max}
@@ -90,6 +93,7 @@ export const SliderControl = ({
       </Box>
       {hasBounds && (
         <StyledSlider
+          data-pendo-id={pendoId}
           max={max}
           min={min}
           onChange={(_e, val) => onChange(val as number)}

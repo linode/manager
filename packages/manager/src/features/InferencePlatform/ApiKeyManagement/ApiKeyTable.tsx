@@ -16,11 +16,13 @@ import {
   useAllInferenceApiKeysQuery,
   useUpdateInferenceApiKeyMutation,
 } from '@linode/queries';
-import { Box, Typography } from '@linode/ui';
+import { Box, Select, Typography } from '@linode/ui';
+import Pagination from '@mui/material/Pagination';
+import PaginationItem from '@mui/material/PaginationItem';
+import { useTheme } from '@mui/material/styles';
 import React, { useMemo, useState } from 'react';
 
 import { DateTimeDisplay } from 'src/components/DateTimeDisplay';
-import { PaginationFooter } from 'src/components/PaginationFooter/PaginationFooter';
 import { usePaginationV2 } from 'src/hooks/usePaginationV2';
 
 import { useInferenceApiKeyEntityPermissions } from '../hooks/useInferenceApiKeyPermissions';
@@ -48,6 +50,92 @@ interface ApiKeyTableProps {
   showPlaygroundKeys?: boolean;
   statusFilter?: StatusFilterOption;
 }
+
+interface ApiKeyPaginationFooterProps {
+  count: number;
+  handlePageChange: (page: number) => void;
+  handleSizeChange: (pageSize: number) => void;
+  options: { label: string; value: number }[];
+  page: number;
+  pageSize: number;
+}
+
+// Local copy of src/components/PaginationFooter so the previous/next buttons and
+// page-size options can carry Inference Pendo IDs without editing the shared
+// component. Keep its behavior aligned with the shared footer, including hiding
+// the footer when there are 10 or fewer keys.
+
+const ApiKeyPaginationFooter = ({
+  count,
+  handlePageChange,
+  handleSizeChange,
+  options,
+  page,
+  pageSize,
+}: ApiKeyPaginationFooterProps) => {
+  const theme = useTheme();
+
+  if (count <= 10) {
+    return null;
+  }
+
+  const selectedOption =
+    options.find((option) => option.value === pageSize) ?? options[0];
+
+  return (
+    <Box
+      alignItems="center"
+      data-qa-table-pagination
+      display="flex"
+      justifyContent="space-between"
+      sx={{
+        background: theme.bg.bgPaper,
+        border: `1px solid ${theme.tokens.component.Table.Row.Border}`,
+        borderTop: 0,
+      }}
+    >
+      <Pagination
+        count={Math.ceil(count / pageSize)}
+        data-qa-pagination-controls
+        onChange={(_, nextPage) => handlePageChange(nextPage)}
+        page={page}
+        renderItem={(item) => (
+          <PaginationItem
+            {...item}
+            data-pendo-id={
+              item.type === 'previous'
+                ? 'inference-api-keys-previous-page'
+                : item.type === 'next'
+                  ? 'inference-api-keys-next-page'
+                  : undefined
+            }
+          />
+        )}
+        shape="rounded"
+      />
+      <Box data-qa-pagination-page-size padding={0.5}>
+        <Select
+          hideLabel
+          label="Number of items to show"
+          listItemProps={(option) => ({
+            dataAttributes: {
+              'data-pendo-id': `inference-api-keys-show-number-of-rows-${option.value}`,
+              'data-qa-pagination-page-size-option': String(option.value),
+            },
+          })}
+          onChange={(_, option) => handleSizeChange(Number(option.value))}
+          options={options}
+          textFieldProps={{
+            inputProps: {
+              'data-pendo-id': `inference-api-keys-show-number-of-rows-${pageSize}`,
+            },
+          }}
+          value={selectedOption}
+        />
+      </Box>
+    </Box>
+  );
+};
 
 const COLUMN_WIDTHS = {
   actions: '3%',
@@ -318,6 +406,7 @@ export const ApiKeyTable = ({
           <TableHead>
             <TableRow headerborder>
               <TableHeaderCell
+                data-pendo-id={`inference-api-keys-table-sort-label-${orderBy === 'label' && order === 'desc' ? 'Desc' : 'Asc'}`}
                 onSort={(event) => handleSort(event, 'label')}
                 sortable
                 sorted={orderBy === 'label' ? order : undefined}
@@ -332,6 +421,7 @@ export const ApiKeyTable = ({
                 Allowed Models
               </TableHeaderCell>
               <TableHeaderCell
+                data-pendo-id={`inference-api-keys-table-sort-last_used-${orderBy === 'last_used' && order === 'desc' ? 'Desc' : 'Asc'}`}
                 onSort={(event) => handleSort(event, 'last_used')}
                 sortable
                 sorted={orderBy === 'last_used' ? order : undefined}
@@ -343,6 +433,7 @@ export const ApiKeyTable = ({
                 Status
               </TableHeaderCell>
               <TableHeaderCell
+                data-pendo-id={`inference-api-keys-table-sort-expiry-${orderBy === 'expiry' && order === 'desc' ? 'Desc' : 'Asc'}`}
                 onSort={(event) => handleSort(event, 'expiry')}
                 sortable
                 sorted={orderBy === 'expiry' ? order : undefined}
@@ -407,12 +498,11 @@ export const ApiKeyTable = ({
           </TableBody>
         </Table>
       </Box>
-      <PaginationFooter
+      <ApiKeyPaginationFooter
         count={sortedKeys.length}
-        customOptions={pageSizeOptions}
         handlePageChange={pagination.handlePageChange}
         handleSizeChange={pagination.handlePageSizeChange}
-        minPageSize={10}
+        options={pageSizeOptions}
         page={pagination.page}
         pageSize={pagination.pageSize}
       />

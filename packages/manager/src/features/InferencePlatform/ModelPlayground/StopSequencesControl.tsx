@@ -8,6 +8,7 @@ import { Box, Typography } from '../components';
 interface StopSequencesControlProps {
   label?: string;
   onChange: (value: string[] | undefined) => void;
+  pendoId?: string;
   tooltip?: string;
   value: string[] | undefined;
 }
@@ -17,6 +18,7 @@ const EMPTY_SEQUENCES: string[] = [];
 export const StopSequencesControl = ({
   label = 'Stop Sequences',
   onChange,
+  pendoId,
   tooltip = 'Text strings that immediately halt generation when produced. Useful for ending a response at a known marker.',
   value,
 }: StopSequencesControlProps) => {
@@ -52,6 +54,7 @@ export const StopSequencesControl = ({
         </Tooltip>
       </Box>
       <TagInput
+        data-pendo-id={pendoId}
         onChange={handleChange}
         placeholder="Type and press Enter to add…"
         style={{

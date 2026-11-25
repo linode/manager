@@ -75,10 +75,16 @@ export const CodeSnippetSection = ({ modelId }: CodeSnippetSectionProps) => {
         </Typography>
 
         <Box className={styles.linksRow}>
-          <Link to="/inference-platform/api-key-management">Get API Key</Link>
+          <Link
+            pendoId={`inference-model-details-code-snippet-browser-get-api-key-${modelId}`}
+            to="/inference-platform/api-key-management"
+          >
+            Get API Key
+          </Link>
           <Link
             className={styles.docsLink}
             external
+            pendoId={`inference-model-details-code-snippet-browser-api-docs-${modelId}`}
             to="https://techdocs.akamai.com"
           >
             API Docs
@@ -89,6 +95,8 @@ export const CodeSnippetSection = ({ modelId }: CodeSnippetSectionProps) => {
       <CodeSnippetBrowser
         defaultLanguage="typescript"
         languages={languages}
+        modelId={modelId}
+        pendoIdPrefix="inference-model-details-code-snippet-browser"
         snippets={snippets}
         syntaxHighlightingLanguageMap={syntaxHighlightingLanguageMap}
         tabRightBorderWidthByIndex={tabRightBorderWidthByIndex}

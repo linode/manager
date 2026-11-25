@@ -79,6 +79,13 @@ export const ModelCard = ({ model, location }: ModelCardProps) => {
       aria-disabled={!isDetailsEnabled || undefined}
       aria-label={`View details for ${model.title}`}
       className={styles.card}
+      data-pendo-id={
+        isDetailsEnabled
+          ? location === 'dashboard'
+            ? `inference-serverless-featured-models-nav-to-details-${model.id}`
+            : `inference-model-library-model-details-${model.id}`
+          : undefined
+      }
       onClick={isDetailsEnabled ? navigateToModelDetails : undefined}
       onKeyDown={
         isDetailsEnabled
@@ -142,7 +149,14 @@ export const ModelCard = ({ model, location }: ModelCardProps) => {
             onClick={(event) => event.stopPropagation()}
             onKeyDown={(event) => event.stopPropagation()}
           >
-            <PlaygroundLink modelId={model.id} />
+            <PlaygroundLink
+              modelId={model.id}
+              pendoId={
+                location === 'dashboard'
+                  ? `inference-serverless-featured-models-try-in-playground-${model.id}`
+                  : `inference-model-library-try-in-playground-${model.id}`
+              }
+            />
           </Box>
         )}
       </Stack>
