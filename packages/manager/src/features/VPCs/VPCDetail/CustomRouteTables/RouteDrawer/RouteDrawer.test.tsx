@@ -11,20 +11,24 @@ import {
   ECMP_UNSUPPORTED_INTERFACE,
   OVERLAP_WARNING_PRECEDENCE,
 } from 'src/features/VPCs/constants';
-import { makeResourcePage } from 'src/mocks/serverHandlers';
 import { http, HttpResponse, server } from 'src/mocks/testServer';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import { RouteDrawer } from './RouteDrawer';
 
 import type { EditableRoute } from '../utilities';
+import type { Route } from '@linode/api-v4';
 
 const mocks = vi.hoisted(() => ({
   error: null as null | { reason: string }[],
   isInterfacesLoading: false,
   isVPCIPsError: false,
   isLinodesError: false,
+  isRoutesError: false,
+  isRoutesPending: false,
   mutate: vi.fn(),
+  routes: [] as Route[],
+  useAllRoutesQuery: vi.fn(),
   reset: vi.fn(),
   useCreateRouteMutation: vi.fn(),
   vpcIPs: [
@@ -80,6 +84,7 @@ vi.mock('@linode/queries', async () => ({
     isLoading: false,
     isError: mocks.isLinodesError,
   }),
+  useAllRoutesQuery: mocks.useAllRoutesQuery,
   useCreateRouteMutation: mocks.useCreateRouteMutation,
   useUpdateRouteMutation: () => ({
     error: mocks.error,
@@ -106,7 +111,6 @@ const props = {
   onClose,
   open: true,
   routeTableId: 5,
-  routes,
   vpc: vpcFactory.build({ id: 1, ipv6: [] }),
 };
 
@@ -160,6 +164,28 @@ const submit = async () => {
   });
 };
 
+/**
+ * Renders the drawer with a `refresh` that re-renders it in place, so a test
+ * can change `mocks` and see the result without losing the form state.
+ * (`rerender` from `renderWithTheme` remounts with new providers.)
+ */
+const renderRefreshableDrawer = () => {
+  let forceRender = () => {};
+  const Drawer = () => {
+    const [, increment] = React.useReducer((value: number) => value + 1, 0);
+    forceRender = increment;
+    return <RouteDrawer {...props} />;
+  };
+  const utils = renderWithTheme(<Drawer />);
+  return {
+    ...utils,
+    refresh: () =>
+      act(async () => {
+        forceRender();
+      }),
+  };
+};
+
 const errors = () =>
   Array.from(
     document.querySelectorAll('cds-form-error'),
@@ -203,6 +229,15 @@ describe('RouteDrawer', () => {
     mocks.isInterfacesLoading = false;
     mocks.isVPCIPsError = false;
     mocks.isLinodesError = false;
+    mocks.isRoutesError = false;
+    mocks.isRoutesPending = false;
+    mocks.routes = routes;
+    mocks.useAllRoutesQuery.mockReset();
+    mocks.useAllRoutesQuery.mockImplementation(() => ({
+      data: mocks.routes,
+      isError: mocks.isRoutesError,
+      isPending: mocks.isRoutesPending,
+    }));
     mocks.useCreateRouteMutation.mockReset();
     mocks.useCreateRouteMutation.mockReturnValue({
       error: mocks.error,
@@ -245,6 +280,7 @@ describe('RouteDrawer', () => {
   it.each([
     ['VPC IPs', 'isVPCIPsError'],
     ['Linodes', 'isLinodesError'],
+    ['routes', 'isRoutesError'],
   ] as const)(
     'replaces the form with a generic error when the %s query fails',
     (_query, errorFlag) => {
@@ -394,43 +430,28 @@ describe('RouteDrawer', () => {
       { field: 'nexthop', reason: 'API nexthop error.' },
       { field: 'nexthop_type', reason: 'API type error.' },
     ]);
-    const Drawer = () => {
-      const [showConflicts, setShowConflicts] = React.useState(false);
-      const [, refresh] = React.useReducer((value: number) => value + 1, 0);
-      return (
-        <>
-          <button onClick={() => setShowConflicts(true)}>Add conflict</button>
-          <button onClick={refresh}>Refresh interfaces</button>
-          <RouteDrawer
-            {...props}
-            routes={
-              showConflicts
-                ? [
-                    routeFactory.build({
-                      destination: '192.0.2.0/24',
-                      nexthop: 3215,
-                      nexthop_type: 'vpn_gateway_id',
-                    }),
-                  ]
-                : props.routes
-            }
-          />
-        </>
-      );
-    };
-    const { getByText } = renderWithTheme(<Drawer />);
+    const { refresh } = renderRefreshableDrawer();
     await fillValidForm();
     await waitFor(() => expect(submitButton().disabled).toBe(false));
     await submit();
 
-    fireEvent.click(getByText('Add conflict'));
+    // A conflicting route appears after the API rejected the submit.
+    mocks.routes = [
+      routeFactory.build({
+        destination: '192.0.2.0/24',
+        nexthop: 3215,
+        nexthop_type: 'vpn_gateway_id',
+      }),
+    ];
+    await refresh();
     expect(fieldError('data-qa-route-nexthop-type')).toBe('API type error.');
     expect(fieldError('data-qa-route-nexthop')).toBe('API nexthop error.');
 
     const originalIPs = mocks.vpcIPs;
     try {
+      // The interfaces disappear, leaving no Nexthop options.
       mocks.vpcIPs = [];
-      fireEvent.click(getByText('Refresh interfaces'));
+      await refresh();
       expect(getHost('data-qa-route-nexthop').disabled).toBe(true);
       expect(fieldError('data-qa-route-nexthop')).toBe('API nexthop error.');
 
@@ -531,8 +552,8 @@ describe('RouteDrawer', () => {
 
     await waitFor(() => {
       expect(errors()).toContain('Destination is required.');
-      expect(errors()).toContain('Nexthop type is required.');
     });
+    expect(errors()).toContain('Nexthop type is required.');
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
 
@@ -634,12 +655,18 @@ describe('RouteDrawer', () => {
     );
   });
 
+  it('keeps submit disabled until all routes are loaded', async () => {
+    mocks.isRoutesPending = true;
+    const { refresh } = renderRefreshableDrawer();
+    await fillValidForm();
+    expect(submitButton().disabled).toBe(true);
+
+    mocks.isRoutesPending = false;
+    await refresh();
+    await waitFor(() => expect(submitButton().disabled).toBe(false));
+  });
+
   it('blocks an interface that already has 10 routes', async () => {
-    server.use(
-      http.get('*/networking/routetables/5/routes', () =>
-        HttpResponse.json(makeResourcePage(routes.slice(1)))
-      )
-    );
     renderWithTheme(<RouteDrawer {...props} />);
 
     await fillForm('Linode Interface');
@@ -688,9 +715,8 @@ describe('RouteDrawer', () => {
       nexthop_type: 'interface_id',
     };
 
-    renderWithTheme(
-      <RouteDrawer {...props} mode="edit" route={route} routes={[route]} />
-    );
+    mocks.routes = [route];
+    renderWithTheme(<RouteDrawer {...props} mode="edit" route={route} />);
 
     // The current route must not conflict with its own original destination.
     expect(fieldError('data-qa-route-destination')).toBeUndefined();
@@ -806,7 +832,8 @@ describe('RouteDrawer', () => {
   });
 
   it('shows ECMP information for an existing VPN Gateway destination', async () => {
-    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    mocks.routes = conflictRoutes;
+    renderWithTheme(<RouteDrawer {...props} />);
     await typeInto('data-qa-route-destination', '12.0.0.0/8');
 
     expect(banner()?.type).toBe('info');
@@ -818,7 +845,8 @@ describe('RouteDrawer', () => {
   });
 
   it('shows a destination ECMP error before a nexthop type is selected', async () => {
-    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    mocks.routes = conflictRoutes;
+    renderWithTheme(<RouteDrawer {...props} />);
     await typeInto('data-qa-route-destination', '11.0.0.0/8');
 
     expect(fieldError('data-qa-route-destination')).toBe(
@@ -829,7 +857,8 @@ describe('RouteDrawer', () => {
   });
 
   it('blocks a destination already routed through a Linode Interface', async () => {
-    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    mocks.routes = conflictRoutes;
+    renderWithTheme(<RouteDrawer {...props} />);
     await fillForm('Linode Interface');
     await typeInto('data-qa-route-destination', '11.0.0.0/8');
 
@@ -848,7 +877,8 @@ describe('RouteDrawer', () => {
   });
 
   it('keeps type incompatibility visible and resets the instance on type changes', async () => {
-    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    mocks.routes = conflictRoutes;
+    renderWithTheme(<RouteDrawer {...props} />);
     await fillValidForm();
     await typeInto('data-qa-route-destination', '12.0.0.0/8');
     expect(fieldError('data-qa-route-nexthop-type')).toBe(
@@ -875,7 +905,8 @@ describe('RouteDrawer', () => {
   });
 
   it('clears an incompatible type error and explains unavailable VPN gateways', async () => {
-    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    mocks.routes = conflictRoutes;
+    renderWithTheme(<RouteDrawer {...props} />);
     await fillForm('Linode Interface');
     await typeInto('data-qa-route-destination', '12.0.0.0/8');
     expect(fieldError('data-qa-route-nexthop-type')).toBe(
@@ -929,7 +960,8 @@ describe('RouteDrawer', () => {
   ])(
     'shows non-blocking overlap information for %s',
     async (destination, relation) => {
-      renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+      mocks.routes = conflictRoutes;
+      renderWithTheme(<RouteDrawer {...props} />);
       await fillValidForm();
       await typeInto('data-qa-route-destination', destination);
       expect(banner()?.text).toBe(
@@ -944,7 +976,8 @@ describe('RouteDrawer', () => {
   );
 
   it('does not warn for invalid CIDRs and never submits them', async () => {
-    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    mocks.routes = conflictRoutes;
+    renderWithTheme(<RouteDrawer {...props} />);
     await fillValidForm();
     await typeInto('data-qa-route-destination', '11.0.0.1/8');
     expect(banner()).toBeNull();
@@ -956,7 +989,8 @@ describe('RouteDrawer', () => {
   });
 
   it('rejects abbreviated IPv4 CIDRs', async () => {
-    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    mocks.routes = conflictRoutes;
+    renderWithTheme(<RouteDrawer {...props} />);
     await fillValidForm();
     await typeInto('data-qa-route-destination', '10.0/8');
     expect(banner()).toBeNull();
@@ -970,7 +1004,8 @@ describe('RouteDrawer', () => {
   it.each(['0x0b.0.0.0/8', '011.0.0.0/8'])(
     'rejects unusual IPv4 CIDR format %s',
     async (destination) => {
-      renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+      mocks.routes = conflictRoutes;
+      renderWithTheme(<RouteDrawer {...props} />);
       await fillValidForm();
       await typeInto('data-qa-route-destination', destination);
       expect(banner()).toBeNull();
@@ -983,22 +1018,18 @@ describe('RouteDrawer', () => {
   );
 
   it('only warns about conflicts for destinations that pass validation', async () => {
-    renderWithTheme(
-      <RouteDrawer
-        {...props}
-        routes={[
-          platformRouteFactory.build({ destination: '10.0.0.0/16' }),
-          ...['10.0.0.0/8', '127.0.0.0/16'].map((destination) =>
-            routeFactory.build({ destination })
-          ),
-          routeFactory.build({
-            destination: '0.0.0.0/0',
-            nexthop: null,
-            nexthop_type: 'internet_gateway',
-          }),
-        ]}
-      />
-    );
+    mocks.routes = [
+      platformRouteFactory.build({ destination: '10.0.0.0/16' }),
+      ...['10.0.0.0/8', '127.0.0.0/16'].map((destination) =>
+        routeFactory.build({ destination })
+      ),
+      routeFactory.build({
+        destination: '0.0.0.0/0',
+        nexthop: null,
+        nexthop_type: 'internet_gateway',
+      }),
+    ];
+    renderWithTheme(<RouteDrawer {...props} />);
 
     for (const [destination, error] of [
       ['10.0.1.0/24', 'VPC top-level prefix'],
@@ -1068,7 +1099,8 @@ describe('RouteDrawer', () => {
   });
 
   it('updates conflict feedback while typing without waiting for blur', async () => {
-    renderWithTheme(<RouteDrawer {...props} routes={conflictRoutes} />);
+    mocks.routes = conflictRoutes;
+    renderWithTheme(<RouteDrawer {...props} />);
     await dispatch(
       getHost('data-qa-route-destination'),
       'change',
@@ -1110,6 +1142,7 @@ describe('RouteDrawer', () => {
     mocks.useCreateRouteMutation.mockImplementation(
       actualQueries.useCreateRouteMutation
     );
+    mocks.useAllRoutesQuery.mockImplementation(actualQueries.useAllRoutesQuery);
     const postRequests = vi.fn();
     const onRequest = ({ request }: { request: Request }) => {
       if (request.method === 'POST' && request.url.includes('/routes')) {
@@ -1123,7 +1156,7 @@ describe('RouteDrawer', () => {
       return (
         <>
           <output>{data?.data.map((route) => route.label).join(',')}</output>
-          <RouteDrawer {...props} routes={data?.data ?? []} vpc={mockedVPC} />
+          <RouteDrawer {...props} vpc={mockedVPC} />
         </>
       );
     };
@@ -1140,6 +1173,11 @@ describe('RouteDrawer', () => {
       const { getByText } = renderWithTheme(<Routes />);
       await waitFor(() =>
         expect(getByText(/ecmp-interface-test/)).toBeVisible()
+      );
+      await waitFor(() =>
+        expect(mocks.useAllRoutesQuery).toHaveLastReturnedWith(
+          expect.objectContaining({ isPending: false })
+        )
       );
       await fillForm('Linode Interface');
       await typeInto('data-qa-route-destination', '12.0.0.0/8');

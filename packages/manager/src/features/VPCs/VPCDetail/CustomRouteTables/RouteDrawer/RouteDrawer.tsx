@@ -2,20 +2,16 @@ import { toast } from '@akamai/cds-components/notification-toast';
 import { Button, NotificationBanner } from '@akamai/cds-components/react';
 import { Spacing } from '@akamai/cds-tokens';
 import { getAPIErrorOrDefault } from '@akamai/compute-ui-core/api';
-import { yupResolver } from '@hookform/resolvers/yup';
 import {
-  useAllLinodesQuery,
   useAllRoutesQuery,
   useCreateRouteMutation,
   useUpdateRouteMutation,
-  useVPCIPsQuery,
 } from '@linode/queries';
-import { getCreateRouteFormSchema } from '@linode/validation';
 import * as React from 'react';
-import type { Resolver } from 'react-hook-form';
-import { FormProvider, useForm } from 'react-hook-form';
+import { FormProvider } from 'react-hook-form';
 
 import { Box } from 'src/features/VPCs/components/Box/Box';
+import { DismissibleNotificationBanner } from 'src/features/VPCs/components/DismissibleNotificationBanner/DismissibleNotificationBanner';
 import {
   Drawer,
   DrawerInlineActions,
@@ -23,32 +19,18 @@ import {
 
 import { NexthopFields } from './NexthopFields';
 import { RouteFormFields } from './RouteFormFields';
-import {
-  getCreateRoutePayload,
-  getECMPRoutes,
-  getECMPValidationError,
-  getECMPWarningMessage,
-  getInterfaceOptions,
-  getOverlappingRoutes,
-  getOverlapWarningMessage,
-  getVPCLocalPrefixes,
-  hasReachedNexthopQuota,
-} from './utilities';
+import { useNexthopOptions } from './useNexthopOptions';
+import { useRouteForm } from './useRouteForm';
+import { useRouteValidation } from './useRouteValidation';
+import { getCreateRoutePayload, isRouteFormField } from './utilities';
 
 import type { EditableRoute } from '../utilities';
-import type { NexthopOption } from './NexthopFields';
 import type { CreateRouteFormValues } from './types';
-import type { Route, VPC } from '@linode/api-v4';
-
-/**
- * Max custom routes that may target a single nexthop.
- */
-const MAX_ROUTES_PER_NEXTHOP = 10;
+import type { VPC } from '@linode/api-v4';
 
 type Props = {
   onClose: () => void;
   open: boolean;
-  routes: Route[];
   routeTableId: number;
   vpc: VPC;
 } & (
@@ -57,207 +39,76 @@ type Props = {
 );
 
 export const RouteDrawer = (props: Props) => {
-  const { onClose, open, vpc, routes, routeTableId, route, mode } = props;
+  const { onClose, open, vpc, routeTableId, route, mode } = props;
 
   const isEdit = mode === 'edit';
   const title = isEdit ? 'Edit Route' : 'Add route';
 
+  // --- Existing routes ---
+
+  // Validate against every route in the table, not just the page shown in the table.
+  // TODO: UIE-13606 - Filter on the API once it supports Nexthop ID and nexthop_type.
   const {
-    data: vpcIPs,
-    isLoading: isInterfacesLoading,
-    isError: isVPCIPsError,
-  } = useVPCIPsQuery(vpc.id, {}, open);
+    data: routes = [],
+    isError: isRoutesError,
+    isPending: isRoutesPending,
+  } = useAllRoutesQuery(routeTableId, {}, open);
 
-  const linodeIds = React.useMemo(
-    () => [
-      ...new Set<number>(
-        (vpcIPs ?? [])
-          .filter((ip) => ip.active)
-          .map((ip) => ip.linode_id)
-          .filter((id): id is number => id !== null)
-      ),
-    ],
-    [vpcIPs]
-  );
+  // --- Form ---
 
-  const {
-    data: linodes,
-    isLoading: isLinodesLoading,
-    isError: isLinodesError,
-  } = useAllLinodesQuery(
-    {},
-    { '+or': linodeIds.map((id) => ({ id })) },
-    open && linodeIds.length > 0
-  );
-
-  const localPrefixes = React.useMemo(
-    () => getVPCLocalPrefixes(routes, vpc),
-    [routes, vpc]
-  );
-
-  const interfaceOptions = React.useMemo(
-    () => getInterfaceOptions(vpcIPs ?? [], linodes),
-    [vpcIPs, linodes]
-  );
-
-  // TODO: UIE-13588 - Add VPN Gateway options when the service becomes available.
-  const vpnGatewayOptions: NexthopOption[] = [];
-
-  const {
-    isPending,
-    mutateAsync: createRoute,
-    reset: resetRequest,
-  } = useCreateRouteMutation(routeTableId);
-
-  const {
-    isPending: isUpdatePending,
-    mutateAsync: updateRoute,
-    reset: resetUpdateRequest,
-  } = useUpdateRouteMutation(routeTableId, route?.id ?? -1);
-
-  const mutateFn = isEdit ? updateRoute : createRoute;
-  const resetFn = isEdit ? resetUpdateRequest : resetRequest;
-  const isMutating = isEdit ? isUpdatePending : isPending;
-
-  const supportsIPv6 = Boolean(vpc.ipv6?.length);
-
-  const schema = React.useMemo(
-    () => getCreateRouteFormSchema({ localPrefixes, supportsIPv6 }),
-    [localPrefixes, supportsIPv6]
-  );
-
-  const initialValues = React.useMemo<CreateRouteFormValues>(
-    () =>
-      isEdit && route
-        ? {
-            description: route.description,
-            destination: route.destination,
-            label: route.label,
-            nexthop: route.nexthop,
-            nexthop_type: route.nexthop_type,
-          }
-        : {
-            description: '',
-            destination: '',
-            label: '',
-            nexthop: null,
-            nexthop_type: null,
-          },
-    [isEdit, route]
-  );
-  const destinationSchema = React.useMemo(
-    () => schema.pick(['destination']),
-    [schema]
-  );
-
-  const form = useForm<CreateRouteFormValues>({
-    defaultValues: initialValues,
-    // The drawer stays mounted, so the form follows the route when it changes.
-    values: initialValues,
-    mode: 'onBlur',
-    resolver: yupResolver(schema) as Resolver<CreateRouteFormValues>,
+  const { form, initialValues, isValid, schema, values } = useRouteForm({
+    route: isEdit ? route : undefined,
+    routes,
+    vpc,
   });
-
   const {
     formState: { errors, isDirty, isSubmitting },
     handleSubmit,
     reset: resetForm,
     setError,
-    watch,
   } = form;
 
-  const values = watch();
-  const { destination, nexthop_type: nexthopType, nexthop } = values;
-  // Keep the button current without triggering errors before fields are blurred.
-  const isValid = schema.isValidSync(values);
+  // --- Nexthop options and validation ---
 
-  // Only compare valid destinations, so the banner never competes with a field error.
-  const isDestinationValid = destinationSchema.isValidSync({ destination });
-
-  // Exclude the current route from conflict checks while editing.
-  const currentRouteId = isEdit ? route?.id : undefined;
-
-  const ecmpRoutes = React.useMemo(
-    () =>
-      isDestinationValid
-        ? getECMPRoutes(routes, destination, currentRouteId)
-        : [],
-    [isDestinationValid, routes, destination, currentRouteId]
-  );
-  const overlappingRoutes = React.useMemo(
-    () =>
-      isDestinationValid
-        ? getOverlappingRoutes(routes, destination, currentRouteId)
-        : [],
-    [isDestinationValid, routes, destination, currentRouteId]
-  );
-
-  const ecmpValidationError = getECMPValidationError(
-    ecmpRoutes,
-    nexthopType,
-    nexthop
-  );
-
-  const nexthopOptions =
-    nexthopType === 'interface_id'
-      ? interfaceOptions
-      : nexthopType === 'vpn_gateway_id'
-        ? vpnGatewayOptions
-        : [];
-  // Keeping the route's current Nexthop doesn't add a route to that interface,
-  // so it shouldn't count against the quota. Compare against initialValues
-  // (the form's starting state) rather than `route`, so the check follows the
-  // form's own values and stays correct in create mode.
-  const isNexthopUnchanged =
-    nexthopType === initialValues.nexthop_type &&
-    nexthop === initialValues.nexthop;
-  // TODO: UIE-13588 - Include VPN Gateways in quota validation.
-  const shouldValidateQuota =
-    open && nexthopType === 'interface_id' && !isNexthopUnchanged;
-  // TODO: UIE-13606 - Use the API results count once filtering by Nexthop ID and nexthop_type is supported.
   const {
-    data: quotaRoutes,
-    isPending: isQuotaPending,
-    isError: isQuotaError,
-  } = useAllRoutesQuery(routeTableId, {}, shouldValidateQuota);
-  const isQuotaUnavailable =
-    shouldValidateQuota && (isQuotaPending || isQuotaError);
+    isError: isNexthopOptionsError,
+    isNexthopLoading,
+    nexthopOptions,
+  } = useNexthopOptions({
+    enabled: open,
+    nexthopType: values.nexthop_type,
+    vpcId: vpc.id,
+  });
 
-  // TODO: UIE-13588 - Handle VPN Gateway loading states.
-  const isNexthopLoading =
-    nexthopType === 'interface_id' && (isInterfacesLoading || isLinodesLoading);
+  const { fieldErrors, isBlocked, warningMessage } = useRouteValidation({
+    currentRouteId: isEdit ? route?.id : undefined,
+    initialValues,
+    routes,
+    schema,
+    values,
+  });
 
-  // TODO: UIE-13588 - Extend quota validation to VPN Gateways when supported in the UI.
-  const isNexthopAtQuota = hasReachedNexthopQuota(
-    quotaRoutes ?? [],
-    nexthopType,
-    nexthop,
-    MAX_ROUTES_PER_NEXTHOP
-  );
+  const hasQueryError = open && (isNexthopOptionsError || isRoutesError);
 
-  const quotaTarget =
-    nexthopType === 'vpn_gateway_id' ? 'VPN Gateway instance' : 'interface';
-  const nexthopQuotaError = `Next-hop limit reached for this ${quotaTarget} (max ${MAX_ROUTES_PER_NEXTHOP} routes per ${quotaTarget}).`;
+  // --- Submit ---
 
-  const warningMessage = ecmpRoutes.length
-    ? getECMPWarningMessage(ecmpRoutes)
-    : getOverlapWarningMessage(overlappingRoutes, destination);
+  const createMutation = useCreateRouteMutation(routeTableId);
+  const updateMutation = useUpdateRouteMutation(routeTableId, route?.id ?? -1);
+  const {
+    isPending: isMutating,
+    mutateAsync: createOrUpdateRoute,
+    reset: resetMutation,
+  } = isEdit ? updateMutation : createMutation;
 
-  // Conditions that block submission beyond schema validity.
   const isSubmitBlocked =
-    isNexthopLoading ||
-    isPending ||
-    isMutating ||
-    isNexthopAtQuota ||
-    isQuotaUnavailable ||
-    Boolean(ecmpValidationError);
+    isRoutesPending || isNexthopLoading || isMutating || isBlocked;
 
   const handleClose = () => {
     if (!open) {
       return;
     }
     resetForm(initialValues);
-    resetFn();
+    resetMutation();
     onClose();
   };
 
@@ -270,7 +121,7 @@ export const RouteDrawer = (props: Props) => {
       const payload = getCreateRoutePayload({ ...rest, nexthop_type });
       // The update API only changes fields that are sent,
       // so an empty description must be sent to clear it.
-      await mutateFn(
+      await createOrUpdateRoute(
         isEdit ? { ...payload, description: rest.description } : payload
       );
       toast.open({
@@ -286,24 +137,12 @@ export const RouteDrawer = (props: Props) => {
         message: apiErrors.map(({ reason }) => reason).join(' '),
       });
       for (const { field, reason } of apiErrors) {
-        if (
-          field === 'label' ||
-          field === 'description' ||
-          field === 'destination' ||
-          field === 'nexthop_type' ||
-          field === 'nexthop'
-        ) {
+        if (isRouteFormField(field)) {
           setError(field, { message: reason, type: 'server' });
         }
       }
     }
   };
-
-  const hasQueryError =
-    open &&
-    (isVPCIPsError ||
-      (linodeIds.length > 0 && isLinodesError) ||
-      (shouldValidateQuota && isQuotaError));
 
   return (
     <Drawer
@@ -331,32 +170,22 @@ export const RouteDrawer = (props: Props) => {
             <FormProvider {...form}>
               <form noValidate onSubmit={handleSubmit(onSubmit)}>
                 <Box spacing={Spacing.S16}>
-                  <RouteFormFields
-                    destinationError={
-                      ecmpValidationError?.field === 'destination'
-                        ? ecmpValidationError.message
-                        : undefined
-                    }
-                  />
+                  <RouteFormFields destinationError={fieldErrors.destination} />
                   {warningMessage && (
-                    <NotificationBanner text={warningMessage} type="info" />
+                    <DismissibleNotificationBanner
+                      bannerId="vpc_route_drawer_notification"
+                      options={{ label: 'vpc_route_drawer_notification' }}
+                      preferenceKey="vpc_route_drawer_notification"
+                      text={warningMessage}
+                      type="info"
+                    />
                   )}
                   <NexthopFields
                     isEdit={isEdit}
                     isNexthopLoading={isNexthopLoading}
-                    nexthopError={
-                      isNexthopAtQuota
-                        ? nexthopQuotaError
-                        : ecmpValidationError?.field === 'nexthop'
-                          ? ecmpValidationError.message
-                          : undefined
-                    }
+                    nexthopError={fieldErrors.nexthop}
                     nexthopOptions={nexthopOptions}
-                    nexthopTypeError={
-                      ecmpValidationError?.field === 'nexthop_type'
-                        ? ecmpValidationError.message
-                        : undefined
-                    }
+                    nexthopTypeError={fieldErrors.nexthop_type}
                   />
                   <DrawerInlineActions>
                     <Button

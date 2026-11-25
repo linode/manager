@@ -235,7 +235,6 @@ export const RoutesTable = ({ routeTableId, vpcId }: Props) => {
         <RouteDrawer
           onClose={() => setIsCreateRouteDrawerOpen(false)}
           open={isCreateRouteDrawerOpen}
-          routes={routes?.data ?? []}
           routeTableId={routeTableId}
           vpc={vpc}
         />
@@ -262,7 +261,6 @@ export const RoutesTable = ({ routeTableId, vpcId }: Props) => {
           onClose={() => setIsEditRouteDrawerOpen(false)}
           open={isEditRouteDrawerOpen}
           route={selectedRoute}
-          routes={routes?.data ?? []}
           routeTableId={routeTableId}
           vpc={vpc}
         />

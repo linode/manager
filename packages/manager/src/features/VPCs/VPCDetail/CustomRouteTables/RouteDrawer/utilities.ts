@@ -15,6 +15,7 @@ import {
 
 import { getFormattedNextHopType } from '../utilities';
 
+import type { EditableRoute } from '../utilities';
 import type { NexthopOption } from './NexthopFields';
 import type { CreateRouteFormValues } from './types';
 import type {
@@ -50,6 +51,41 @@ export const EDIT_NEXTHOP_TYPE_OPTIONS = (
 
 export const isSupportedNexthopType = (type: NexthopType) =>
   (SUPPORTED_NEXTHOP_TYPES as readonly NexthopType[]).includes(type);
+
+const ROUTE_FORM_FIELDS = [
+  'description',
+  'destination',
+  'label',
+  'nexthop',
+  'nexthop_type',
+] as const satisfies readonly (keyof CreateRouteFormValues)[];
+
+export const isRouteFormField = (
+  field: string | undefined
+): field is keyof CreateRouteFormValues =>
+  (ROUTE_FORM_FIELDS as readonly (string | undefined)[]).includes(field);
+
+/**
+ * The form's starting values: the route's values when editing, empty otherwise.
+ */
+export const getInitialValues = (
+  route?: EditableRoute
+): CreateRouteFormValues =>
+  route
+    ? {
+        description: route.description,
+        destination: route.destination,
+        label: route.label,
+        nexthop: route.nexthop,
+        nexthop_type: route.nexthop_type,
+      }
+    : {
+        description: '',
+        destination: '',
+        label: '',
+        nexthop: null,
+        nexthop_type: null,
+      };
 
 const isSameCIDR = (a: string, b: string): boolean =>
   isCIDRContainedIn(a, b) && isCIDRContainedIn(b, a);
