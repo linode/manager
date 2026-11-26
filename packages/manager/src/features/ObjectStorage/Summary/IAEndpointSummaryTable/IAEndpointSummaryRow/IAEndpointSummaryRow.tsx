@@ -15,17 +15,14 @@ interface Props {
 export const IAEndpointSummaryRow = ({ endpoint }: Props) => {
   const service = objectStorageQuotaService();
 
-  const {
-    data: quotasWithUsage,
-    isFetching: isFetchingQuotas,
-    isError,
-  } = useQuotasWithUsageQuery({
-    service,
-    scope: 'obj-endpoint',
-    scopeValue: endpoint.s3_endpoint,
-    enabled: Boolean(endpoint),
-    quotaTypes: ['obj-buckets'],
-  });
+  const { data: quotasWithUsage, isFetching: isFetchingQuotas } =
+    useQuotasWithUsageQuery({
+      service,
+      scope: 'obj-endpoint',
+      scopeValue: endpoint.s3_endpoint,
+      enabled: Boolean(endpoint),
+      quotaTypes: ['obj-buckets'],
+    });
 
   const isLoading =
     isFetchingQuotas ||
@@ -53,9 +50,7 @@ export const IAEndpointSummaryRow = ({ endpoint }: Props) => {
       <TableCell style={{ flex: '0 1 15%' }}>
         {isLoading
           ? renderLoading()
-          : isError || bucketsQuotaWithUsage?.fetchingUsageFailed
-            ? 'Data not available'
-            : bucketsQuotaWithUsage?.usage}
+          : (bucketsQuotaWithUsage?.usage ?? 'Data not available')}
       </TableCell>
       <TableCell style={{ flex: '0 1 200px' }}>
         <Link
