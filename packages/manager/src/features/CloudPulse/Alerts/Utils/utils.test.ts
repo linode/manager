@@ -6,6 +6,7 @@ import {
 import { act, renderHook } from '@testing-library/react';
 
 import { alertFactory, serviceTypesFactory } from 'src/factories';
+import { apiKeyFactory } from 'src/factories/inferencePlatform';
 
 import { useContextualAlertsState } from '../../Utils/utils';
 import { transformDimensionValue } from '../CreateAlert/Criteria/DimensionFilterValue/utils';
@@ -17,8 +18,10 @@ import {
   convertSecondsToMinutes,
   convertSecondsToOptions,
   filterAlerts,
+  filterInferenceApiKeys,
   filterLinodeResources,
   filterRegionByServiceType,
+  getFilterFn,
   getSchemaWithEntityIdValidation,
   getServiceTypeLabel,
   handleMultipleError,
@@ -539,5 +542,37 @@ describe('filterLinodeResources', () => {
       linodeFactory.build({ alerts: linodeAlertsFactory.build() }),
     ];
     expect(filterLinodeResources(linodes)).toEqual([linodes[0]]);
+  });
+});
+
+describe('filterInferenceApiKeys', () => {
+  it('should exclude playground API keys', () => {
+    const userKey = apiKeyFactory.build({ key_type: 'user' });
+    const playgroundKey = apiKeyFactory.build({ key_type: 'playground' });
+
+    expect(filterInferenceApiKeys([userKey, playgroundKey])).toEqual([userKey]);
+  });
+
+  it('should return an empty list when only playground keys exist', () => {
+    const keys = apiKeyFactory.buildList(2, { key_type: 'playground' });
+
+    expect(filterInferenceApiKeys(keys)).toEqual([]);
+  });
+});
+
+describe('getFilterFn', () => {
+  it('should return a filter that drops playground keys for inference', () => {
+    const userKey = apiKeyFactory.build({ key_type: 'user' });
+    const playgroundKey = apiKeyFactory.build({ key_type: 'playground' });
+
+    const filterFn = getFilterFn('inference');
+
+    expect(filterFn).toBeDefined();
+    expect(filterFn?.([userKey, playgroundKey] as never)).toEqual([userKey]);
+  });
+
+  it('should return undefined for service types without a filter', () => {
+    expect(getFilterFn('dbaas')).toBeUndefined();
+    expect(getFilterFn(null)).toBeUndefined();
   });
 });

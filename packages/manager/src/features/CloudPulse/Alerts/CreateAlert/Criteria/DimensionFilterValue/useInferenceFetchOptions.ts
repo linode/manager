@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 
 import { useResourcesQuery } from 'src/queries/cloudpulse/resources';
 
+import { getFilterFn } from '../../../Utils/utils';
 import { scopeBasedFilteredResources } from './utils';
 
 import type { FetchOptions, FetchOptionsProps } from './constants';
@@ -20,7 +21,14 @@ export function useInferenceFetchOptions(
     data: inferenceResources,
     isLoading: isResourcesLoading,
     isError: isResourcesError,
-  } = useResourcesQuery(dimensionLabel === 'model_id', 'inference');
+  } = useResourcesQuery(
+    dimensionLabel === 'model_id',
+    'inference',
+    {},
+    undefined,
+    undefined,
+    getFilterFn('inference')
+  );
 
   const {
     data: modelsResponse,

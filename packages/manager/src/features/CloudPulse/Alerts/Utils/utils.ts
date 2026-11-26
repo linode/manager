@@ -29,6 +29,7 @@ import type { AlertDimensionsProp } from '../AlertsDetail/DisplayAlertDetailChip
 import type { Item } from '../constants';
 import type { CreateAlertDefinitionForm } from '../CreateAlert/types';
 import type {
+  ApiKey,
   Firewall,
   Linode,
   MonitoringCapabilities,
@@ -642,7 +643,18 @@ export const getFilterFn = (
   if (serviceType === 'linode') {
     return (resources: Linode[]) => filterLinodeResources(resources);
   }
+  if (serviceType === 'inference') {
+    return (resources: ApiKey[]) => filterInferenceApiKeys(resources);
+  }
   return undefined;
+};
+
+/**
+ * @param apiKeys The list of inference API keys
+ * @returns The API keys eligible for ACLP alerts, i.e. without Playground keys
+ */
+export const filterInferenceApiKeys = (apiKeys: ApiKey[]): ApiKey[] => {
+  return apiKeys.filter(({ key_type }) => key_type !== 'playground');
 };
 
 /**
