@@ -142,6 +142,7 @@ const options: { flag: keyof Flags; label: string }[] = [
     flag: 'objectStorageBucketTypeSelector',
     label: 'OBJ Bucket Type Selector',
   },
+  { flag: 'objectStorageCorsForGen2', label: 'Object Storage CORS for Gen2' },
   { flag: 'vpcIpv6', label: 'VPC IPv6' },
   { flag: 'vpcCustomRouting', label: 'VPC Custom Routing' },
   { flag: 'reserveIp', label: 'Reserve IP' },

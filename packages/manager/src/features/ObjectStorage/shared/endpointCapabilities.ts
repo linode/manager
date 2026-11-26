@@ -23,7 +23,7 @@ const GEN_1_ENDPOINT_CAPABILITIES: EndpointCapabilities = {
 
 const GEN_2_ENDPOINT_CAPABILITIES: EndpointCapabilities = {
   objectAcl: false,
-  cors: false,
+  cors: true,
   customTlsCertificate: false,
   metrics: true,
 };

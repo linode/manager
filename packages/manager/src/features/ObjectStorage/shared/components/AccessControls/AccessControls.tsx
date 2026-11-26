@@ -12,6 +12,7 @@ import * as React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { ConfirmationDialog } from 'src/components/ConfirmationDialog/ConfirmationDialog';
+import { useFlags } from 'src/hooks/useFlags';
 import {
   useBucketAccess,
   useObjectAccess,
@@ -53,10 +54,20 @@ export const AccessControls = React.memo((props: Props) => {
 
   const { close: closeDialog, isOpen, open: openDialog } = useOpenClose();
   const label = capitalize(variant);
+  const { objectStorageCorsForGen2 } = useFlags();
   const endpointCapabilities = getEndpointCapabilities(endpointType);
 
   // CORS is only available at a bucket level, not at an object level.
-  const isCorsAvailable = variant === 'bucket' && endpointCapabilities.cors;
+  let isCorsAvailable = variant === 'bucket' && endpointCapabilities.cors;
+
+  // If the feature flag is disabled, CORS is not available for Gen2 endpoints (E2 and E3).
+  if (
+    variant === 'bucket' &&
+    !objectStorageCorsForGen2 &&
+    (endpointType === 'E2' || endpointType === 'E3')
+  ) {
+    isCorsAvailable = false;
+  }
 
   const {
     data: bucketAccessData,

@@ -20,7 +20,7 @@ describe('getEndpointCapabilities', () => {
     for (const t of gen2) {
       const caps = getEndpointCapabilities(t as any);
       expect(caps.objectAcl).toBe(false);
-      expect(caps.cors).toBe(false);
+      expect(caps.cors).toBe(true);
       expect(caps.customTlsCertificate).toBe(false);
       expect(caps.metrics).toBe(true);
     }

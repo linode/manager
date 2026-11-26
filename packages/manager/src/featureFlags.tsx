@@ -365,6 +365,7 @@ export interface Flags {
   nodebalancerVpc: boolean;
   objectStorageBucketTypeSelector: boolean;
   objectStorageContextualMetrics: boolean;
+  objectStorageCorsForGen2: boolean;
   objectStorageInfrequentAccess: boolean;
   objectStorageRegionsApiEndpoint: boolean;
   objectStorageSummaryPageLinks: boolean;
