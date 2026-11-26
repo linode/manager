@@ -43,7 +43,7 @@ export const NotificationChannelTypeSelect = React.memo(
         disableClearable={disabled}
         disabled={disabled}
         errorText={error}
-        label="Type"
+        label="Channel Type"
         onBlur={onBlur}
         onChange={(_, selected, reason) => {
           if (selected) {

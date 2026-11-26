@@ -186,7 +186,7 @@ describe('NotificationChannelDetail component tests', () => {
       sortedData: alerts,
     });
 
-    const { getByRole, getByText } = renderWithTheme(
+    const { container, getByRole, getByText } = renderWithTheme(
       <NotificationChannelDetail />,
       {
         flags: mockFlags,
@@ -198,8 +198,18 @@ describe('NotificationChannelDetail component tests', () => {
     expect(getByText('Overview')).toBeVisible();
     expect(getByText('Email Notifications')).toBeVisible();
     expect(getByText('Email')).toBeVisible();
+    expect(getByText('Type:')).toBeVisible();
+    expect(getByText('User')).toBeVisible();
     expect(getByText('admin_user')).toBeVisible();
     expect(getByText('ops_user')).toBeVisible();
+    expect(container.querySelector('[data-qa-section="Overview"]')).toHaveStyle(
+      {
+        height: '310px',
+      }
+    );
+    expect(container.querySelector('[data-qa-section="Details"]')).toHaveStyle({
+      height: '310px',
+    });
 
     // Verify Details/Recipients section details
     expect(getByRole('heading', { level: 2, name: 'Details' })).toBeVisible();

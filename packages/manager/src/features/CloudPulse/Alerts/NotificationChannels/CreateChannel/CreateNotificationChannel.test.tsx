@@ -94,7 +94,7 @@ describe('CreateNotificationChannel', () => {
 
       expect(screen.getByTestId(CHANNEL_TYPE_SELECT_TESTID)).toBeVisible();
 
-      expect(screen.getByText('Type')).toBeVisible();
+      expect(screen.getByText('Channel Type')).toBeVisible();
 
       expect(
         screen.getByPlaceholderText('Select a Channel Type')

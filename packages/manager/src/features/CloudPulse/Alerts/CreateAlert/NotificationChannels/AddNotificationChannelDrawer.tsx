@@ -163,7 +163,7 @@ export const AddNotificationChannelDrawer = (
                     !isNotificationChannelsError
                   }
                   errorText={fieldState.error?.message}
-                  label="Type"
+                  label="Channel Type"
                   onBlur={field.onBlur}
                   onChange={(
                     _,
@@ -178,7 +178,7 @@ export const AddNotificationChannelDrawer = (
                     }
                   }}
                   options={filteredChannelTypeOptions}
-                  placeholder="Select a Type"
+                  placeholder="Select a Channel Type"
                   value={
                     filteredChannelTypeOptions.find(
                       (option) => option.value === field.value

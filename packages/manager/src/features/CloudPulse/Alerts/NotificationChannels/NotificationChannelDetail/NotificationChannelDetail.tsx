@@ -39,7 +39,7 @@ export const NotificationChannelDetail = () => {
         webhookDetails.client_certificate_details ||
         webhookDetails.custom_headers.length > 0)
   );
-  const sectionHeight = hasExtendedWebhookDetails ? '507px' : '286px';
+  const sectionHeight = hasExtendedWebhookDetails ? '507px' : '310px';
 
   const overrides: CrumbOverridesProps[] = [
     {

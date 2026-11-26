@@ -44,6 +44,11 @@ describe('AlertDetailNotification component tests', () => {
 
     expect(getByText(notificationChannel)).toBeInTheDocument();
     expect(getAllByText('Email').length).toBe(notificationChannels.length);
+    expect(getAllByText('Channel Type:').length).toBe(
+      notificationChannels.length
+    );
+    expect(getAllByText('Type:').length).toBe(notificationChannels.length);
+    expect(getAllByText('User').length).toBe(notificationChannels.length);
     expect(getAllByText('1@test.com').length).toBe(notificationChannels.length);
     expect(getAllByText('2@test.com').length).toBe(notificationChannels.length);
 

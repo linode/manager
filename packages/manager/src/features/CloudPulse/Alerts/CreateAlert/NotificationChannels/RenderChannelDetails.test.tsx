@@ -27,6 +27,9 @@ describe('RenderChannelDetails component', () => {
         ? mockData.details.email.recipient_type
         : '';
     expect(getByText(recipientType)).toBeVisible();
+    expect(getByText('Channel Type:')).toBeVisible();
+    expect(getByText('Type:')).toBeVisible();
+    expect(getByText('User')).toBeVisible();
   });
   it('should render the email channel with usernames if details is present', () => {
     const usernames = ['user1', 'user2'];
@@ -62,6 +65,9 @@ describe('RenderChannelDetails component', () => {
     renderWithTheme(<RenderChannelDetails template={webhook} />);
 
     expect(screen.getByText('Webhook')).toBeVisible();
+    expect(screen.getByText('Channel Type:')).toBeVisible();
+    expect(screen.getByText('Type:')).toBeVisible();
+    expect(screen.getByText('User')).toBeVisible();
     expect(screen.getByText('https://example.com/webhook')).toBeVisible();
     expect(screen.getByText('X-API-Key')).toBeVisible();
     expect(screen.queryByText('secret value')).not.toBeInTheDocument();

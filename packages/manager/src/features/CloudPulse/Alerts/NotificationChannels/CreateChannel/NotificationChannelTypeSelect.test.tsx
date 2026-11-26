@@ -24,7 +24,7 @@ describe('NotificationChannelTypeSelect component tests', () => {
     renderWithTheme(<NotificationChannelTypeSelect {...props} />);
 
     expect(screen.getByTestId('channel-type-select')).toBeVisible();
-    expect(screen.getByText('Type')).toBeVisible();
+    expect(screen.getByText('Channel Type')).toBeVisible();
     expect(screen.getByPlaceholderText('Select a Channel Type')).toBeVisible();
   });
 

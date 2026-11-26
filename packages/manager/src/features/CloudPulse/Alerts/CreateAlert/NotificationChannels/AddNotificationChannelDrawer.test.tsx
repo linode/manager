@@ -24,7 +24,8 @@ describe('AddNotificationChannelDrawer component', () => {
       />
     );
     expect(getByText('Channel Settings')).toBeVisible();
-    expect(getByLabelText('Type')).toBeVisible();
+    expect(getByLabelText('Channel Type')).toBeVisible();
+    expect(screen.getByPlaceholderText('Select a Channel Type')).toBeVisible();
     expect(getByLabelText('Channel')).toBeVisible();
   });
 

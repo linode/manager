@@ -50,6 +50,8 @@ describe('NotificationChannelDetailOverview', () => {
     expect(getByText('Production Alerts')).toBeVisible();
     expect(getByText('Channel Type:')).toBeVisible();
     expect(getByText('Email')).toBeVisible();
+    expect(getByText('Type:')).toBeVisible();
+    expect(getByText('User')).toBeVisible();
     expect(getByText('Created by:')).toBeVisible();
     expect(getByText('john_doe')).toBeVisible();
     expect(getByText('Creation Time:')).toBeVisible();

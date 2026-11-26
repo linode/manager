@@ -92,10 +92,13 @@ export const RenderChannelDetails = (props: RenderChannelDetailProps) => {
 
   return (
     <Stack gap={2}>
-      <ChannelDetailRow label="Type">
+      <ChannelDetailRow label="Channel Type">
         <Typography data-qa-channel-type variant="subtitle2">
           {channelType}
         </Typography>
+      </ChannelDetailRow>
+      <ChannelDetailRow label="Type">
+        <Typography variant="subtitle2">{capitalize(template.type)}</Typography>
       </ChannelDetailRow>
       {channelSpecificDetails}
     </Stack>

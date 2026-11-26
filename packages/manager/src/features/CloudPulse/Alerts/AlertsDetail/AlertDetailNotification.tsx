@@ -66,13 +66,19 @@ export const AlertDetailNotification = React.memo(
           }}
         >
           {channels.map((notificationChannel, index) => {
-            const { channel_type, id, label } = notificationChannel;
+            const { channel_type, id, label, type } = notificationChannel;
             return (
               <GridLegacy container item key={id} spacing={2}>
                 <AlertDetailRow
-                  label="Type"
+                  label="Channel Type"
                   labelGridColumns={2}
                   value={convertStringToCamelCasesWithSpaces(channel_type)}
+                  valueGridColumns={10}
+                />
+                <AlertDetailRow
+                  label="Type"
+                  labelGridColumns={2}
+                  value={convertStringToCamelCasesWithSpaces(type)}
                   valueGridColumns={10}
                 />
                 <AlertDetailRow

@@ -27,6 +27,7 @@ export const NotificationChannelDetailOverview = React.memo(
       updated,
       updated_by: updatedBy,
       channel_type: channelType,
+      type,
     } = channelDetails;
 
     return (
@@ -46,6 +47,7 @@ export const NotificationChannelDetailOverview = React.memo(
             label="Channel Type"
             value={capitalize(channelType)}
           />
+          <AlertDetailRow label="Type" value={capitalize(type)} />
           <AlertDetailRow label="Created by" value={createdBy} />
           <AlertDetailRow
             label="Creation Time"
