@@ -1,6 +1,5 @@
 import { streamStatus, streamType } from '@linode/api-v4';
 import { useAllStreamsQuery, useRegionsQuery } from '@linode/queries';
-import { useIsGeckoEnabled } from '@linode/shared';
 import {
   Autocomplete,
   Box,
@@ -14,7 +13,6 @@ import {
 import Grid from '@mui/material/Grid';
 import { styled, type Theme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import { useFlags } from 'launchdarkly-react-client-sdk';
 import { enqueueSnackbar } from 'notistack';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
@@ -69,8 +67,6 @@ export const StreamFormClusters = (props: StreamFormClustersProps) => {
     useFormContext<StreamAndDestinationFormType>();
 
   const xsDown = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'));
-  const { gecko2 } = useFlags();
-  const { isGeckoLAEnabled } = useIsGeckoEnabled(gecko2?.enabled, gecko2?.la);
   const { data: regions = [] } = useRegionsQuery();
   const {
     data: clusters = [],
@@ -345,7 +341,7 @@ export const StreamFormClusters = (props: StreamFormClustersProps) => {
             <StyledSelectsWrapper>
               <RegionSelect
                 currentCapability="ACLP Logs Datacenter LKE-E"
-                isGeckoLAEnabled={isGeckoLAEnabled}
+                isGeckoLAEnabled={false}
                 label=""
                 onChange={(_, region) => {
                   setRegionFilter(region?.id ?? '');

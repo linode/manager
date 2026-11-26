@@ -122,11 +122,13 @@ export const DestinationAkamaiObjectStorageDetailsForm = ({
         <FormControlLabel
           control={<Radio data-pendo-id={`${pendoIdPrefix}Select Bucket`} />}
           label="Select Bucket associated with the account"
+          sx={{ width: 'fit-content' }}
           value="bucket_from_account"
         />
         <FormControlLabel
           control={<Radio data-pendo-id={`${pendoIdPrefix}Manual Bucket`} />}
           label="Enter Bucket details manually"
+          sx={{ width: 'fit-content' }}
           value="bucket_entered_manually"
         />
       </RadioGroup>
