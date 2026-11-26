@@ -2,10 +2,13 @@ import { Tab, Tabs } from '@akamai/cds-components/react';
 import { Spacing } from '@akamai/cds-tokens';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { useFlags } from 'src/hooks/useFlags';
+
 import { useCloudPulseContext } from '../Context/useCloudPulseContext';
 import { useAclpPreference } from '../Utils/UserPreference';
 import { CloudPulseWidgetGroupToggles } from './CloudPulseWidgetGroupToggles';
 import { RenderWidgets } from './CloudPulseWidgetRenderer';
+import { InferenceUnitsInfoBanner } from './InferenceUnitsInfoBanner';
 
 import type { WidgetProps } from './CloudPulseWidgetRenderer';
 import './CloudPulseWidgetGroupToggles.css';
@@ -14,8 +17,12 @@ import type { WidgetGroup, Widgets } from '@linode/api-v4';
 
 export const CloudPulseWidgetGroups = React.memo((props: WidgetProps) => {
   const { dashboard, preferences, savePref } = props;
+  const flags = useFlags();
   const { setActiveWidgetGroup } = useCloudPulseContext();
   const { updateGlobalFilterPreference } = useAclpPreference();
+  const showInferenceUnitsBanner = Boolean(
+    flags.aclp?.inferenceUnitsCostBanner
+  );
 
   // Single-pass processing: Sort widgets, build grouping Map, and derive names list
   const { sortedDashboard, widgetGroupNames, widgetGroups } = useMemo(() => {
@@ -155,6 +162,11 @@ export const CloudPulseWidgetGroups = React.memo((props: WidgetProps) => {
             </span>
             {isVisited && (
               <div style={{ display: isActive ? undefined : 'none' }}>
+                {showInferenceUnitsBanner &&
+                  dashboard.service_type === 'inference' &&
+                  groupName.toLowerCase() === 'cost' && (
+                    <InferenceUnitsInfoBanner />
+                  )}
                 <CloudPulseWidgetGroupToggles
                   {...props}
                   isActiveGroup={isActive}

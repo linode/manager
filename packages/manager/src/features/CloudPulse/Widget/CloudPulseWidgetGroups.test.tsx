@@ -10,10 +10,15 @@ import {
 } from 'src/factories';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
+import { INFERENCE_UNITS_BANNER_TEXT } from '../Utils/constants';
 import { CloudPulseWidgetGroups } from './CloudPulseWidgetGroups';
 
 import type { WidgetProps } from './CloudPulseWidgetRenderer';
-import type { WidgetGroup, Widgets } from '@linode/api-v4';
+import type {
+  CloudPulseServiceType,
+  WidgetGroup,
+  Widgets,
+} from '@linode/api-v4';
 
 const { mockUpdateGlobalFilterPreference } = vi.hoisted(() => ({
   mockUpdateGlobalFilterPreference: vi.fn(),
@@ -379,6 +384,83 @@ describe('CloudPulseWidgetGroups', () => {
 
     expect(getByLabelText(GROUP_A_WIDGETS_LABEL)).toHaveTextContent(
       'Group by: region'
+    );
+  });
+
+  describe('Inference Units cost banner', () => {
+    const COST_GROUP = 'Cost';
+
+    const createCostProps = (serviceType: CloudPulseServiceType) => {
+      const costProps = createProps([
+        createWidget(GROUP_A_WIDGET, 1, GROUP_A),
+        createWidget('Cost widget', 2, COST_GROUP),
+      ]);
+
+      return {
+        ...costProps,
+        dashboard: { ...costProps.dashboard, service_type: serviceType },
+      };
+    };
+
+    it('shows the banner only in the Cost tab of the inference dashboard', async () => {
+      const user = userEvent.setup();
+      const { getByLabelText, getByRole, queryByText } = renderWithTheme(
+        <CloudPulseWidgetGroups {...createCostProps('inference')} />,
+        {
+          flags: {
+            aclp: {
+              beta: true,
+              enabled: true,
+              inferenceUnitsCostBanner: true,
+            },
+          },
+        }
+      );
+
+      expect(getByLabelText(GROUP_A_WIDGETS_LABEL)).toBeVisible();
+      expect(queryByText(INFERENCE_UNITS_BANNER_TEXT)).not.toBeInTheDocument();
+
+      await user.click(getByRole('tab', { name: COST_GROUP }));
+
+      expect(
+        within(getByLabelText(`tab-${COST_GROUP}`)).getByText(
+          INFERENCE_UNITS_BANNER_TEXT
+        )
+      ).toBeVisible();
+      expect(
+        within(getByLabelText(`tab-${GROUP_A}`)).queryByText(
+          INFERENCE_UNITS_BANNER_TEXT
+        )
+      ).not.toBeInTheDocument();
+    });
+
+    it.each<[string, boolean, CloudPulseServiceType]>([
+      ['the feature flag is disabled', false, 'inference'],
+      ['the dashboard is not an inference dashboard', true, 'linode'],
+    ])(
+      'does not show the banner in the Cost tab when %s',
+      (_, isFlagEnabled, serviceType) => {
+        const { getByLabelText, queryByText } = renderWithTheme(
+          <CloudPulseWidgetGroups
+            {...createCostProps(serviceType)}
+            preferences={{ widgetGroup: { name: COST_GROUP } }}
+          />,
+          {
+            flags: {
+              aclp: {
+                beta: true,
+                enabled: true,
+                inferenceUnitsCostBanner: isFlagEnabled,
+              },
+            },
+          }
+        );
+
+        expect(getByLabelText(`widgets-${COST_GROUP}`)).toBeVisible();
+        expect(
+          queryByText(INFERENCE_UNITS_BANNER_TEXT)
+        ).not.toBeInTheDocument();
+      }
     );
   });
 });

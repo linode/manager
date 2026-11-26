@@ -133,6 +133,11 @@ interface AclpFlag {
   humanizableUnits?: string[];
 
   /**
+   * This property indicates whether to show the Inference Units cost banner in the Cost tab of the inference dashboard or not
+   */
+  inferenceUnitsCostBanner?: boolean;
+
+  /**
    * This property indicates whether the feature is new or not
    */
   new?: boolean;

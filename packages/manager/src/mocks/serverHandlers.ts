@@ -4903,6 +4903,10 @@ export const handlers = [
                 ],
               },
             },
+            {
+              name: 'Cost',
+              group_by_type: 'default',
+            },
           ],
           widgets: [
             {
@@ -5217,6 +5221,19 @@ export const handlers = [
               summary_level_aggregate_function: 'avg',
               widget_grouping: 'Performance',
               widget_order: 23,
+            },
+            {
+              metric: 'inference_tokens_usage',
+              unit: 'Count',
+              label: 'Inference Units Used',
+              color: 'default',
+              size: 12,
+              chart_type: 'line',
+              y_label: 'inference_tokens_usage',
+              aggregate_function: 'sum',
+              summary_level_aggregate_function: 'sum',
+              widget_grouping: 'Cost',
+              widget_order: 24,
             },
           ],
         })
@@ -6312,6 +6329,10 @@ export const handlers = [
             ],
           },
         },
+        {
+          name: 'Cost',
+          group_by_type: 'default',
+        },
       ];
       widgets = [
         {
@@ -6630,6 +6651,19 @@ export const handlers = [
           widget_order: 23,
           topN: 5,
           include_others: true,
+        },
+        {
+          metric: 'inference_tokens_usage',
+          unit: 'Count',
+          label: 'Inference Units Used',
+          color: 'default',
+          size: 12,
+          chart_type: 'line',
+          y_label: 'inference_tokens_usage',
+          aggregate_function: 'sum',
+          summary_level_aggregate_function: 'sum',
+          widget_grouping: 'Cost',
+          widget_order: 24,
         },
       ];
     } else if (id === '1') {

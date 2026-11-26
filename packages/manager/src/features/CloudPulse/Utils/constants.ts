@@ -224,3 +224,11 @@ export const PRESET_TO_DURATION_MAP: Record<string, DurationLike> = {
     days: 30,
   },
 };
+
+export const INFERENCE_UNITS_BANNER_TEXT =
+  'IUs = tokens × model rate (¢ per 1M tokens) ÷ 1,000,000';
+
+export const INFERENCE_UNITS_BANNER_LEARN_MORE_TEXT = 'Learn More';
+
+export const INFERENCE_UNITS_BANNER_LEARN_MORE_URL =
+  'https://techdocs.akamai.com/cloud-computing/docs/akamai-cloud-pulse';

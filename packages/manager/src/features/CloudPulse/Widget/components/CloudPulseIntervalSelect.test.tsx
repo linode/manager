@@ -31,10 +31,15 @@ type CdsSelectHost = HTMLElement & {
 };
 
 /** Builds a DateTimeWithPreset spanning the given number of seconds ending now. */
-const makeDuration = (durationSeconds: number) => ({
-  end: new Date().toISOString(),
-  start: new Date(Date.now() - durationSeconds * 1000).toISOString(),
-});
+const makeDuration = (durationSeconds: number) => {
+  // Read the clock once so the span is exactly durationSeconds.
+  const end = Date.now();
+
+  return {
+    end: new Date(end).toISOString(),
+    start: new Date(end - durationSeconds * 1000).toISOString(),
+  };
+};
 
 /** data-testid of the CloudPulseTooltip wrapper around the interval select. */
 const INTERVAL_TOOLTIP_TESTID = 'Data aggregation interval';
