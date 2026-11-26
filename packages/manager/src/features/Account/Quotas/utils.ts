@@ -129,6 +129,16 @@ export const convertResourceMetric = ({
         convertedResourceMetric: 'GB',
       };
     }
+    case 'inference unit': {
+      // Credits are 1/10,000ths of an IU; show fractional IUs to two decimals.
+      const toIUs = (credits: number) => Math.round(credits / 100) / 100;
+
+      return {
+        convertedUsage: toIUs(initialUsage),
+        convertedLimit: toIUs(initialLimit),
+        convertedResourceMetric: 'IUs',
+      };
+    }
     default: {
       return {
         convertedUsage: initialUsage,

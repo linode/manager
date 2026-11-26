@@ -7,6 +7,7 @@ import type {
   Quota,
   QuotaCollection,
   QuotaServiceType,
+  ServerlessInferenceQuota,
   VolumesQuota,
 } from '@linode/api-v4';
 import type { AccountPermission } from 'src/features/Account/permissions/catalog';
@@ -252,6 +253,15 @@ const volumeQuotaTransformFunction = (quota: VolumesQuota): VolumesQuota => {
     quota_name: evaluateVolumeQuotaName(quota),
   };
 };
+
+export const serverlessInferenceQuotaService: QuotaService<ServerlessInferenceQuota> =
+  {
+    type: 'serverlessInference',
+    label: 'Serverless Inference',
+    scopes: {
+      global: { quotaCollection: 'quotas' },
+    },
+  };
 
 export const volumesQuotaService: QuotaService<VolumesQuota> = {
   type: 'volumes',

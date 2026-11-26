@@ -1,4 +1,5 @@
 import {
+  useInferenceQuotaUsageQuery,
   useInferenceUsageCreditsSummaryQuery,
   useInferenceUsageQuery,
   useProfile,
@@ -76,10 +77,32 @@ const UsageContent = ({
 
   // Account-level credits, used by the Monthly Token Limit widget. Gated
   // behind the 2026 beta flag.
-  const { data: tokenLimit, isLoading: isTokenLimitLoading } =
-    useInferenceUsageCreditsSummaryQuery(
-      Boolean(flags.inferencePlatform2026Beta)
+  // When `inferenceQuota` is enabled, prefer the new quota-usage endpoint
+  // (GET /v4/inference/quotas/inference-limits-total/usage) over the beta
+  // credits summary endpoint, normalizing its `{ limit, usage }` shape to the
+  // `{ max_credits, used_credits }` shape `TokenLimitStatus` expects.
+  const useNewQuotaApi = Boolean(flags.inferenceQuota);
+  const isTokenLimitEnabled = Boolean(flags.inferencePlatform2026Beta);
+
+  const { data: quotaUsage, isLoading: isQuotaUsageLoading } =
+    useInferenceQuotaUsageQuery(
+      'inference-limits-total',
+      isTokenLimitEnabled && useNewQuotaApi
     );
+  const { data: legacyCredits, isLoading: isLegacyCreditsLoading } =
+    useInferenceUsageCreditsSummaryQuery(
+      isTokenLimitEnabled && !useNewQuotaApi
+    );
+
+  const tokenLimit = useNewQuotaApi
+    ? quotaUsage && {
+        max_credits: quotaUsage.limit,
+        used_credits: quotaUsage.usage,
+      }
+    : legacyCredits;
+  const isTokenLimitLoading = useNewQuotaApi
+    ? isQuotaUsageLoading
+    : isLegacyCreditsLoading;
 
   // Check if we have real data or just the "no-data" placeholder
   const hasRealData = React.useMemo(() => {
@@ -167,10 +190,11 @@ const UsageContent = ({
         selectedModel={selectedValue}
       />
 
-      {Boolean(flags.inferencePlatform2026Beta) && (
+      {isTokenLimitEnabled && (
         <TokenLimitStatus
           isLoading={isTokenLimitLoading}
           tokenLimit={tokenLimit}
+          useQuotaApi={useNewQuotaApi}
         />
       )}
 

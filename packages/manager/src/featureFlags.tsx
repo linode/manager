@@ -333,6 +333,7 @@ export interface Flags {
   iamNewBadge: boolean;
   iamQuotas: boolean;
   iamTfaEnforcement: boolean;
+  inference2026LA: boolean;
   inferenceApiKeyEntityPermissions: boolean;
   inferencePlatform: boolean;
   inferencePlatform2026Beta: boolean;

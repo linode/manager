@@ -12,6 +12,8 @@ interface TokenLimitStatusProps {
   animateBar?: boolean;
   isLoading?: boolean;
   tokenLimit?: InferenceUsageCredits;
+  /** When true, data is sourced from the new quota-usage API and the copy refers to "monthly IU allowance" instead of a generic "limit". */
+  useQuotaApi?: boolean;
 }
 
 // Map the tokens-used percentage to a risk tier class applied at the widget root.
@@ -29,6 +31,7 @@ export const TokenLimitStatus = ({
   animateBar = true,
   isLoading,
   tokenLimit,
+  useQuotaApi,
 }: TokenLimitStatusProps) => {
   const maxCredits = tokenLimit?.max_credits ?? 0;
   const usedCredits = tokenLimit?.used_credits ?? 0;
@@ -36,6 +39,7 @@ export const TokenLimitStatus = ({
     maxCredits > 0
       ? Math.min(100, Math.round((usedCredits / maxCredits) * 100))
       : 0;
+  const percentRemaining = 100 - percentUsed;
   const hasData = Boolean(tokenLimit);
   const ready = !isLoading && hasData;
 
@@ -56,7 +60,7 @@ export const TokenLimitStatus = ({
       className={`${styles.paper} ${getRiskClassName(percentUsed)}`}
       variant="outlined"
     >
-      <h3 className={styles.title}>Monthly Usage Limit Status</h3>
+      <h3 className={styles.title}>Usage Quota</h3>
 
       <div className={styles.gaugeRow}>
         <div className={styles.gauge}>
@@ -82,9 +86,22 @@ export const TokenLimitStatus = ({
         <p className={styles.description}>
           {hasData ? (
             <>
-              Your token use is at{' '}
-              <span className={styles.descriptionPercent}>{percentUsed}%</span>{' '}
-              of your limit.
+              {useQuotaApi ? (
+                <>
+                  <span className={styles.descriptionPercent}>
+                    {percentRemaining}%
+                  </span>{' '}
+                  of your monthly IU allowance remaining.
+                </>
+              ) : (
+                <>
+                  Your usage quota is at{' '}
+                  <span className={styles.descriptionPercent}>
+                    {percentUsed}%
+                  </span>{' '}
+                  of your limit.
+                </>
+              )}
               {percentUsed >= 75 &&
                 ' Contact support to increase limit and ensure availability.'}
             </>

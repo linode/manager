@@ -1,14 +1,23 @@
-import { useAllQuotasQuery, useQuotaUsageQueries } from '@linode/queries';
+import {
+  useAllQuotasQuery,
+  useInferenceQuotaUsageQuery,
+  useInferenceUsageCreditsSummaryQuery,
+  useQuotaUsageQueries,
+} from '@linode/queries';
 import * as React from 'react';
 
 import { useAccountPermissions } from 'src/features/Account/permissions/useAccountPermissions';
 import { useIsQuotasIamEnabled } from 'src/features/Account/permissions/useIsQuotasIamEnabled';
+import { useFlags } from 'src/hooks/useFlags';
 
 import type {
   APIError,
   Filter,
+  InferenceQuotaUsage,
+  InferenceUsageCredits,
   ObjectStorageQuotaType,
   QuotaUsage,
+  ServerlessInferenceQuota,
 } from '@linode/api-v4';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type {
@@ -34,6 +43,45 @@ interface QuotasWithUsageQueryResult {
   isFetching: boolean;
 }
 
+// Quota ID of the account's overall Serverless Inference IU quota.
+const SERVERLESS_INFERENCE_QUOTA_ID = 'inference-limits-total';
+
+// Serverless Inference has no quota endpoints yet, so either the quota usage
+// endpoint (when `useQuotaApi` is enabled) or the legacy credits endpoint is
+// used to stand in as a single quota.
+const getServerlessInferenceQuota = (
+  useQuotaApi: boolean,
+  data: InferenceQuotaUsage | InferenceUsageCredits
+): QuotaWithUsage => {
+  const quotaLimit = useQuotaApi
+    ? (data as InferenceQuotaUsage).limit
+    : (data as InferenceUsageCredits).max_credits;
+  const usage = useQuotaApi
+    ? (data as InferenceQuotaUsage).usage
+    : (data as InferenceUsageCredits).used_credits;
+
+  const quota: ServerlessInferenceQuota = {
+    description:
+      'Current total Serverless Inference IUs capacity per account, across all regions',
+    has_usage: true,
+    quota_id: SERVERLESS_INFERENCE_QUOTA_ID,
+    quota_limit: quotaLimit,
+    quota_name: 'Serverless Inference IUs',
+    quota_type: 'total',
+    resource_metric: 'inference unit',
+  };
+
+  return {
+    fetchingUsageFailed: false,
+    hasUsage: true,
+    isFetchingUsage: false,
+    quota,
+    usage,
+    usageFetchErrorMessage: null,
+    usageLink: null,
+  };
+};
+
 export const useQuotasWithUsageQuery = ({
   service,
   scope,
@@ -41,6 +89,18 @@ export const useQuotasWithUsageQuery = ({
   enabled = true,
   quotaTypes,
 }: QuotasWithUsageQueryProps): QuotasWithUsageQueryResult => {
+  const { inferenceQuota } = useFlags();
+  const isServerlessInference = service.type === 'serverlessInference';
+  const useQuotaApi = Boolean(inferenceQuota) && isServerlessInference;
+
+  const quotaUsageQuery = useInferenceQuotaUsageQuery(
+    SERVERLESS_INFERENCE_QUOTA_ID,
+    enabled && useQuotaApi
+  );
+  const creditsQuery = useInferenceUsageCreditsSummaryQuery(
+    enabled && isServerlessInference && !useQuotaApi
+  );
+
   const { isQuotasIamEnabled } = useIsQuotasIamEnabled();
   const usagePermission = service.quotaUsagePermission;
   const { data: permissions } = useAccountPermissions(
@@ -71,7 +131,7 @@ export const useQuotasWithUsageQuery = ({
     service.type,
     scopeDefinition.quotaCollection,
     apiFilter,
-    enabled
+    enabled && !isServerlessInference
   );
 
   // For each quota providing usage, fetch the usage in parallel
@@ -141,6 +201,28 @@ export const useQuotasWithUsageQuery = ({
         }) ?? [],
     [quotas, scopeDefinition, usageQueryByQuotaId, usageQueriesFingerprint]
   );
+
+  if (isServerlessInference) {
+    if (useQuotaApi) {
+      return {
+        data: quotaUsageQuery.data
+          ? [getServerlessInferenceQuota(true, quotaUsageQuery.data)]
+          : [],
+        error: quotaUsageQuery.error?.[0]?.reason ?? null,
+        isError: quotaUsageQuery.isError,
+        isFetching: quotaUsageQuery.isFetching,
+      };
+    }
+
+    return {
+      data: creditsQuery.data
+        ? [getServerlessInferenceQuota(false, creditsQuery.data)]
+        : [],
+      error: creditsQuery.error?.[0]?.reason ?? null,
+      isError: creditsQuery.isError,
+      isFetching: creditsQuery.isFetching,
+    };
+  }
 
   return {
     data: quotasWithUsage,

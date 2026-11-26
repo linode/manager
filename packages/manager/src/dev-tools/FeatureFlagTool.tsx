@@ -41,6 +41,7 @@ const options: { flag: keyof Flags; label: string }[] = [
   },
   { flag: 'gecko2', label: 'Gecko' },
   { flag: 'generationalPlansv2', label: 'Generational compute plans' },
+  { flag: 'inference2026LA', label: 'Inference — 2026 Limited Availability' },
   {
     flag: 'inferenceApiKeyEntityPermissions',
     label: 'Inference API Key Entity Permissions',

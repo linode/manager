@@ -30,6 +30,20 @@ describe('convertResourceMetric', () => {
       convertedUsage: 0.95,
     });
   });
+
+  it('should convert credits to IUs rounded to two decimals', () => {
+    const result = convertResourceMetric({
+      initialResourceMetric: 'inference unit',
+      initialUsage: 178_994_567.89, // 17,899.456789 IUs
+      initialLimit: 450_000_000, // 45,000 IUs
+    });
+
+    expect(result).toEqual({
+      convertedLimit: 45_000,
+      convertedResourceMetric: 'IUs',
+      convertedUsage: 17_899.46,
+    });
+  });
 });
 
 describe('pluralizeMetric', () => {

@@ -16,7 +16,7 @@ const makeTokenLimit = (percentUsed: number): InferenceUsageCredits => ({
 });
 
 const SUPPORT_COPY = /Contact support to increase limit/;
-const WIDGET_TITLE = 'Monthly Usage Limit Status';
+const WIDGET_TITLE = 'Usage Quota';
 
 describe('TokenLimitStatus', () => {
   it('shows a loading message while loading', () => {

@@ -378,6 +378,37 @@ export const getQuotaUsage = (_mockState: MockState) => [
 ];
 
 /**
+ * GET /v4beta/inference/quotas/:quotaId/usage
+ * Mirrors `getQuotaUsage` above, but for the new quota usage
+ * endpoint used when the `inferenceQuota` feature flag is enabled. The
+ * `inference-limits-total` quota id is the account's overall inference unit
+ * quota.
+ */
+export const getInferenceQuotaUsage = (_mockState: MockState) => [
+  http.get('*/v4beta/inference/quotas/:quotaId/usage', async ({ params }) => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    const quotaId = params.quotaId;
+    const quota = mockQuotas.find((q) => q.id === quotaId);
+
+    if (!quota) {
+      return new Response(
+        JSON.stringify({ errors: [{ reason: 'Not found' }] }),
+        { status: 404 }
+      );
+    }
+
+    // Use a deterministic 25% of the limit for the mocked usage value.
+    const usage: InferenceQuotaUsage = {
+      limit: quota.limit,
+      usage: Math.round(quota.limit * 0.25),
+    };
+
+    return makeResponse(usage);
+  }),
+];
+
+/**
  * GET /v4beta/iam/users/:username/permissions/inference_api_key/:keyId
  * Returns the mocked entity permissions assigned to an API key.
  */

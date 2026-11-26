@@ -259,8 +259,18 @@ export const modelIconStyles = (modelLogo: string, cmTheme: Theme): object => {
 
 export const useIsInferencePlatformEnabled = (): {
   isInferencePlatformEnabled: boolean;
+  /**
+   * True while eligibility is still being determined (the account request,
+   * or the restricted-user models probe, is in flight). Consumers should not
+   * treat the platform as unavailable while this is true.
+   */
+  isLoading: boolean;
 } => {
-  const { data: account, error: accountError } = useAccount();
+  const {
+    data: account,
+    error: accountError,
+    isLoading: isLoadingAccount,
+  } = useAccount();
   const flags = useFlags();
 
   // A restricted user (no `account_viewer` grant) gets a 403 from
@@ -275,14 +285,18 @@ export const useIsInferencePlatformEnabled = (): {
 
   const checkRestrictedUser =
     isAccountForbidden && Boolean(flags?.inferencePlatform);
-  const { data: models } = useInferenceModelsQuery(checkRestrictedUser);
+  const { data: models, isLoading: isLoadingModels } =
+    useInferenceModelsQuery(checkRestrictedUser);
+
+  const isLoading =
+    isLoadingAccount || (checkRestrictedUser && isLoadingModels);
 
   if (!flags) {
-    return { isInferencePlatformEnabled: false };
+    return { isInferencePlatformEnabled: false, isLoading: false };
   }
 
   if (isAccountForbidden) {
-    return { isInferencePlatformEnabled: Boolean(models) };
+    return { isInferencePlatformEnabled: Boolean(models), isLoading };
   }
 
   const isInferencePlatformEnabled = isFeatureEnabledV2(
@@ -291,5 +305,5 @@ export const useIsInferencePlatformEnabled = (): {
     account?.capabilities ?? []
   );
 
-  return { isInferencePlatformEnabled };
+  return { isInferencePlatformEnabled, isLoading };
 };

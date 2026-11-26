@@ -7,6 +7,7 @@ import { useQuotaServices } from './useQuotaServices';
 
 const queryMocks = vi.hoisted(() => ({
   useAccountSettings: vi.fn(),
+  useIsInferencePlatformEnabled: vi.fn(),
   useIsQuotasIamEnabled: vi.fn(),
   useAccountPermissions: vi.fn(),
   useProfile: vi.fn(),
@@ -29,6 +30,17 @@ vi.mock('src/features/Account/permissions/useAccountPermissions', () => ({
   useAccountPermissions: queryMocks.useAccountPermissions,
 }));
 
+vi.mock('src/features/InferencePlatform/utils', async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import('src/features/InferencePlatform/utils')
+    >();
+  return {
+    ...actual,
+    useIsInferencePlatformEnabled: queryMocks.useIsInferencePlatformEnabled,
+  };
+});
+
 describe('useQuotaServices', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -42,6 +54,10 @@ describe('useQuotaServices', () => {
     });
     queryMocks.useAccountPermissions.mockReturnValue({
       data: { list_volume_quotas: true },
+      isLoading: false,
+    });
+    queryMocks.useIsInferencePlatformEnabled.mockReturnValue({
+      isInferencePlatformEnabled: false,
       isLoading: false,
     });
   });
@@ -188,5 +204,120 @@ describe('useQuotaServices', () => {
         'object-storage'
       );
     });
+  });
+
+  it('includes Serverless Inference when the platform is enabled for the account and inference2026LA is on', () => {
+    queryMocks.useIsQuotasIamEnabled.mockReturnValue({
+      isQuotasIamEnabled: false,
+    });
+    queryMocks.useIsInferencePlatformEnabled.mockReturnValue({
+      isInferencePlatformEnabled: true,
+    });
+
+    const { result } = renderHook(() => useQuotaServices(), {
+      wrapper: (ui) => wrapWithTheme(ui, { flags: { inference2026LA: true } }),
+    });
+
+    expect(result.current.data?.map((service) => service.type)).toContain(
+      'serverlessInference'
+    );
+  });
+
+  it('excludes Serverless Inference when the account lacks the AI Inference capability, even with flags on', () => {
+    queryMocks.useIsQuotasIamEnabled.mockReturnValue({
+      isQuotasIamEnabled: false,
+    });
+    queryMocks.useIsInferencePlatformEnabled.mockReturnValue({
+      isInferencePlatformEnabled: false,
+    });
+
+    const { result } = renderHook(() => useQuotaServices(), {
+      wrapper: (ui) =>
+        wrapWithTheme(ui, {
+          flags: { inference2026LA: true, inferencePlatform: true },
+        }),
+    });
+
+    expect(result.current.data?.map((service) => service.type)).not.toContain(
+      'serverlessInference'
+    );
+  });
+
+  it('excludes Serverless Inference when inference2026LA is off, even when the platform is enabled', () => {
+    queryMocks.useIsQuotasIamEnabled.mockReturnValue({
+      isQuotasIamEnabled: false,
+    });
+    queryMocks.useIsInferencePlatformEnabled.mockReturnValue({
+      isInferencePlatformEnabled: true,
+    });
+
+    const { result } = renderHook(() => useQuotaServices(), {
+      wrapper: (ui) => wrapWithTheme(ui, { flags: { inference2026LA: false } }),
+    });
+
+    expect(result.current.data?.map((service) => service.type)).not.toContain(
+      'serverlessInference'
+    );
+  });
+
+  it('reports isFetching while Serverless Inference eligibility is still resolving', () => {
+    queryMocks.useIsQuotasIamEnabled.mockReturnValue({
+      isQuotasIamEnabled: false,
+    });
+    queryMocks.useIsInferencePlatformEnabled.mockReturnValue({
+      isInferencePlatformEnabled: false,
+      isLoading: true,
+    });
+
+    const { result } = renderHook(() => useQuotaServices(), {
+      wrapper: (ui) => wrapWithTheme(ui, { flags: { inference2026LA: true } }),
+    });
+
+    expect(result.current.isFetching).toBe(true);
+    expect(result.current.data?.map((service) => service.type)).not.toContain(
+      'serverlessInference'
+    );
+  });
+
+  it('includes Serverless Inference and stops fetching once eligibility resolves', () => {
+    queryMocks.useIsQuotasIamEnabled.mockReturnValue({
+      isQuotasIamEnabled: false,
+    });
+    queryMocks.useIsInferencePlatformEnabled.mockReturnValue({
+      isInferencePlatformEnabled: false,
+      isLoading: true,
+    });
+
+    const { rerender, result } = renderHook(() => useQuotaServices(), {
+      wrapper: (ui) => wrapWithTheme(ui, { flags: { inference2026LA: true } }),
+    });
+    expect(result.current.isFetching).toBe(true);
+
+    queryMocks.useIsInferencePlatformEnabled.mockReturnValue({
+      isInferencePlatformEnabled: true,
+      isLoading: false,
+    });
+    rerender();
+
+    expect(result.current.isFetching).toBe(false);
+    expect(result.current.data?.map((service) => service.type)).toContain(
+      'serverlessInference'
+    );
+  });
+
+  it('ignores inference eligibility loading when inference2026LA is off', () => {
+    queryMocks.useIsQuotasIamEnabled.mockReturnValue({
+      isQuotasIamEnabled: false,
+    });
+    queryMocks.useIsInferencePlatformEnabled.mockReturnValue({
+      isInferencePlatformEnabled: false,
+      isLoading: true,
+    });
+
+    const { result } = renderHook(() => useQuotaServices(), {
+      wrapper: (ui) => wrapWithTheme(ui, { flags: { inference2026LA: false } }),
+    });
+
+    expect(result.current.isFetching).toBe(false);
   });
 });

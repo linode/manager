@@ -11,6 +11,7 @@ export type ObjectStorageEndpointQuotaResourceMetric =
   | 'request';
 export type ObjectStorageGlobalQuotaResourceMetric = 'key';
 export type VolumesQuotaResourceMetric = 'attachment' | 'gigabyte' | 'volume';
+export type ServerlessInferenceQuotaResourceMetric = 'inference unit';
 
 interface QuotaCommon<T> {
   /**
@@ -119,6 +120,14 @@ export interface VolumesQuota
   scope: 'global' | 'region';
 }
 
+export interface ServerlessInferenceQuota
+  extends QuotaCommonWithUsage<ServerlessInferenceQuotaResourceMetric> {
+  /**
+   * Represents the quota type.
+   */
+  quota_type: 'total';
+}
+
 /**
  * A Quota is a service used limit that is rated based on service metrics such
  * as vCPUs used, instances or storage size.
@@ -128,6 +137,7 @@ export type Quota =
   | LkeQuota
   | ObjectStorageEndpointQuota
   | ObjectStorageGlobalQuota
+  | ServerlessInferenceQuota
   | VolumesQuota;
 
 /**
@@ -154,7 +164,12 @@ export interface QuotaUsage {
  * Represents the type of service for a given quota, e.g. Linodes, Object Storage, etc.
  * The type must match the service part of the quota endpoint paths.
  */
-export type QuotaServiceType = 'linode' | 'lke' | 'object-storage' | 'volumes';
+export type QuotaServiceType =
+  | 'linode'
+  | 'lke'
+  | 'object-storage'
+  | 'serverlessInference'
+  | 'volumes';
 
 /**
  * Represents the API collection name for quotas, e.g. quotas or global-quotas.

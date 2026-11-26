@@ -5,8 +5,10 @@ import { useAccountPermissions } from 'src/features/Account/permissions/useAccou
 import { useIsQuotasIamEnabled } from 'src/features/Account/permissions/useIsQuotasIamEnabled';
 import {
   objectStorageQuotaService,
+  serverlessInferenceQuotaService,
   volumesQuotaService,
 } from 'src/features/Account/Quotas/quotaServices';
+import { useIsInferencePlatformEnabled } from 'src/features/InferencePlatform/utils';
 import { useFlags } from 'src/hooks/useFlags';
 
 import type { AccountPermission } from 'src/features/Account/permissions/catalog';
@@ -20,9 +22,18 @@ export interface UseQuotaServicesResult {
 }
 
 export const useQuotaServices = (): UseQuotaServicesResult => {
-  const { blockStorageQuotas } = useFlags();
+  const { blockStorageQuotas, inference2026LA } = useFlags();
   const { isLoading: isLoadingMode, isQuotasIamEnabled } =
     useIsQuotasIamEnabled();
+  // Covers the `inferencePlatform` flag plus the account's "AI Inference"
+  // capability, matching the gate on the Inference Platform routes.
+  // `isLoading` covers the restricted-user models probe, so we don't report
+  // the service as unavailable (and drop a deep-linked selection) before
+  // eligibility has resolved.
+  const {
+    isInferencePlatformEnabled,
+    isLoading: isLoadingInferenceEligibility,
+  } = useIsInferencePlatformEnabled();
   const { data: profile, isFetching: isFetchingProfile } = useProfile();
   const { data: accountSettings, isFetching: isFetchingAccountSettings } =
     useAccountSettings();
@@ -43,8 +54,18 @@ export const useQuotaServices = (): UseQuotaServicesResult => {
       quotaServices.push(volumesQuotaService);
     }
 
+    if (isInferencePlatformEnabled && inference2026LA) {
+      quotaServices.push(serverlessInferenceQuotaService);
+    }
+
     return quotaServices;
-  }, [blockStorageQuotas, profile, accountSettings]);
+  }, [
+    blockStorageQuotas,
+    inference2026LA,
+    isInferencePlatformEnabled,
+    profile,
+    accountSettings,
+  ]);
 
   const permissionsToCheck = quotaServices
     .map((service) => service.quotaPermission)
@@ -85,6 +106,7 @@ export const useQuotaServices = (): UseQuotaServicesResult => {
       isFetchingProfile ||
         isFetchingAccountSettings ||
         isLoadingMode ||
+        (inference2026LA && isLoadingInferenceEligibility) ||
         (isQuotasIamEnabled && isLoadingPermissions)
     ),
     restrictedServices,

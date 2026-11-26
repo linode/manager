@@ -161,6 +161,8 @@ const mockQuotas: Record<QuotaServiceType, Record<string, Quota[]>> = {
       ),
     ],
   },
+  // Serverless Inference units are served by the inference usage/limits mock
+  serverlessInference: {},
   volumes: {
     quotas: [
       {
