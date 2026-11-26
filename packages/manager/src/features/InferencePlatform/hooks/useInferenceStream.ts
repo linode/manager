@@ -49,12 +49,14 @@ export interface StreamCallbacks {
  */
 export const useInferenceStream = () => {
   const throttledFlushRef = useRef<null | ReturnType<typeof throttle>>(null);
+  const completeOnCancelRef = useRef<(() => void) | null>(null);
   // Held in a ref so `cancel` can abort any in-flight request without needing
   // to be recreated when the ref value changes.
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const cancel = useCallback(() => {
     throttledFlushRef.current?.cancel();
+    completeOnCancelRef.current?.();
     abortControllerRef.current?.abort();
   }, []);
 
@@ -109,7 +111,10 @@ export const useInferenceStream = () => {
         : messages;
 
       // Shared completion path — used for both normal end and user cancellation.
+      let completed = false;
       const completeStream = (cancelled = false) => {
+        if (completed) return;
+        completed = true;
         const durationMs = Date.now() - startTime;
         onComplete(
           assistantId,
@@ -126,6 +131,8 @@ export const useInferenceStream = () => {
           }
         );
       };
+      const completeOnCancel = () => completeStream(true);
+      completeOnCancelRef.current = completeOnCancel;
 
       try {
         const response = await requestInferenceChatCompletion(
@@ -235,7 +242,12 @@ export const useInferenceStream = () => {
       } finally {
         clearTimeout(timeoutId);
         scheduleFlush.cancel();
-        throttledFlushRef.current = null;
+        if (throttledFlushRef.current === scheduleFlush) {
+          throttledFlushRef.current = null;
+        }
+        if (completeOnCancelRef.current === completeOnCancel) {
+          completeOnCancelRef.current = null;
+        }
       }
     },
     []

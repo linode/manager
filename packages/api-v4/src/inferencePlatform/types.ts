@@ -1,9 +1,13 @@
+export type ChatMessageContentPart =
+  | { image_url: { url: string }; type: 'image_url' }
+  | { text: string; type: 'text' };
+
 export type ChatRequestBody = {
   echo?: boolean;
   frequency_penalty?: number;
   max_tokens?: number;
   messages: Array<{
-    content: string;
+    content: ChatMessageContentPart[] | string;
     role: 'assistant' | 'system' | 'user';
   }>;
   model: string;

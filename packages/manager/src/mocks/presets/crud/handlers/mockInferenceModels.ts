@@ -286,7 +286,7 @@ export const mockModels: InferenceModel[] = [
       max_tokens_per_request: 8192,
     },
     modalities: {
-      input: ['text'],
+      input: ['text', 'image'],
       output: ['text'],
     },
     model_icon: GEMMA_MODEL_ICON,

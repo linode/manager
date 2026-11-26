@@ -18,6 +18,7 @@ import CoreUser from 'src/assets/icons/entityIcons/coreuser.svg';
 import './animations.css';
 import { Box, Stack } from '../components';
 import { Markdown } from '../components/Markdown/Markdown';
+import { AttachmentPreview } from './AttachmentPreview';
 import { ClearOutputButton } from './ClearOutputButton';
 import { MetadataBar } from './MetadataBar';
 import { ModelPlaygroundOutputContext } from './ModelPlaygroundContext';
@@ -215,22 +216,29 @@ const UserMessageRow = memo(({ message }: { message: Message }) => {
       >
         <CoreUser />
       </Box>
-      <Box
-        style={{
-          backgroundColor:
-            theme.palette.mode === 'light'
-              ? theme.tokens.color.Ultramarine[20]
-              : theme.tokens.alias.Background.Informativesubtle,
-          borderRadius: '30px',
-          maxWidth: '80%',
-          padding: '8px 18px',
-        }}
-      >
-        <Markdown
-          colorMode={theme.palette.mode}
-          textOrMarkdown={message.content}
-        />
-      </Box>
+      <Stack direction="column" spacing="8px" style={{ maxWidth: '80%' }}>
+        {message.attachments && message.attachments.length > 0 && (
+          <AttachmentPreview attachments={message.attachments} />
+        )}
+        {message.content && (
+          <Box
+            style={{
+              alignSelf: 'flex-start',
+              backgroundColor:
+                theme.palette.mode === 'light'
+                  ? theme.tokens.color.Ultramarine[20]
+                  : theme.tokens.alias.Background.Informativesubtle,
+              borderRadius: '30px',
+              padding: '8px 18px',
+            }}
+          >
+            <Markdown
+              colorMode={theme.palette.mode}
+              textOrMarkdown={message.content}
+            />
+          </Box>
+        )}
+      </Stack>
     </Stack>
   );
 });

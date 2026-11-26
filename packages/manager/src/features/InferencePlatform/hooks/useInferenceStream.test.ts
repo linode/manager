@@ -59,6 +59,51 @@ const MOCK_API_KEY = 'test-playground-api-key';
 // ---------------------------------------------------------------------------
 
 describe('useInferenceStream', () => {
+  it('finalizes buffered text and reasoning synchronously on cancellation', async () => {
+    vi.useFakeTimers();
+    try {
+      const { result } = renderHook(() => useInferenceStream());
+      const callbacks = mockCallbacks();
+      const encoder = new TextEncoder();
+      const read = vi
+        .fn()
+        .mockResolvedValueOnce({
+          done: false,
+          value: encoder.encode(sseLines(['A'])[0]),
+        })
+        .mockResolvedValueOnce({
+          done: false,
+          value: encoder.encode(
+            `data: ${JSON.stringify({ choices: [{ delta: { content: 'B', reasoning: 'Buffered reasoning' } }] })}\n`
+          ),
+        })
+        .mockImplementationOnce(() => {
+          expect(callbacks.onChunk.mock.lastCall?.[1]).toEqual({
+            content: 'A',
+          });
+          result.current.cancel();
+          expect(callbacks.onComplete).toHaveBeenCalledExactlyOnceWith(
+            expect.any(String),
+            { content: 'AB', thinking: 'Buffered reasoning' },
+            expect.objectContaining({ cancelled: true })
+          );
+          return Promise.reject(new DOMException('Aborted', 'AbortError'));
+        });
+      vi.mocked(
+        inferenceService.requestInferenceChatCompletion
+      ).mockResolvedValue({
+        body: { getReader: () => ({ read }) },
+        headers: new Headers({ 'content-type': 'text/event-stream' }),
+        ok: true,
+      } as unknown as Response);
+      await result.current.stream([], 'model-a', MOCK_API_KEY, callbacks);
+      expect(callbacks.onComplete).toHaveBeenCalledOnce();
+      expect(callbacks.onError).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   beforeEach(() => {
     vi.spyOn(inferenceService, 'requestInferenceChatCompletion');
   });

@@ -2,5 +2,55 @@
 .textarea {
   border: 1px solid transparent; /* preserve box-model (host min-height: 38px = textarea 36px + 1px border top/bottom) */
   flex: 1;
+  margin-right: 8px;
   min-width: 0;
+}
+
+.attachmentTooltip {
+  display: block;
+  flex: 0 0 32px;
+  margin-bottom: 3px;
+  margin-left: 8px;
+  width: 32px;
+}
+
+.addButton {
+  align-items: center;
+  background: transparent;
+  border: 1px solid #c5c5ce;
+  border-radius: 4px;
+  box-sizing: border-box;
+  color: #51515a;
+  cursor: pointer;
+  display: flex;
+  flex: 0 0 32px;
+  height: 32px;
+  justify-content: center;
+  padding: 0;
+  width: 32px;
+}
+
+.addButton:hover:not(:disabled),
+.addButton:focus-visible:not(:disabled) {
+  background: #ededf3;
+}
+
+.addButton[data-theme='dark'] {
+  border-color: #686873;
+  color: #c5c5ce;
+}
+
+.addButton[data-theme='dark']:hover:not(:disabled),
+.addButton[data-theme='dark']:focus-visible:not(:disabled) {
+  background: #36363e;
+}
+
+.addButton:focus-visible {
+  outline: 2px solid var(--token-component-button-secondary-default-border);
+  outline-offset: 2px;
+}
+
+.addButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }

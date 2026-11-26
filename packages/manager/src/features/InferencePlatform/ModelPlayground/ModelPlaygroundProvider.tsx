@@ -27,9 +27,16 @@ import {
 import {
   INFERENCE_REQUEST_TIMEOUT_MS,
   requestInferenceChatCompletion,
+  serializeInferenceChatCompletion,
 } from '../inferenceService';
 import { getOrCreatePlaygroundKey } from '../playgroundKeyService';
 import {
+  supportsImageInput,
+  toInferenceChatMessage,
+  validateImageFiles,
+} from './attachmentUtils';
+import {
+  type Attachment,
   type Message,
   type MessageMetadata,
   ModelPlaygroundAccessContext,
@@ -70,11 +77,27 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [imageErrorState, setImageErrorState] = useState<null | {
+    id: string;
+    message: string;
+  }>(null);
+  const imageError = imageErrorState?.message ?? null;
+  const setImageError = useCallback((message: null | string) => {
+    setImageErrorState(
+      message === null ? null : { id: crypto.randomUUID(), message }
+    );
+  }, []);
+  const onImageErrorDismiss = useCallback((id: string | undefined) => {
+    setImageErrorState((current) => (current?.id === id ? null : current));
+  }, []);
+  const previewUrlsRef = useRef(new Set<string>());
   const [isLoading, setIsLoading] = useState(false);
   const [streamingMessageId, setStreamingMessageId] = useState<null | string>(
     null
   );
   const activeAssistantIdRef = useRef<null | string>(null);
+  const cancellingAssistantIdRef = useRef<null | string>(null);
   const [selectedModel, setSelectedModel] = useState(modelFromUrl ?? '');
 
   const flags = useFlags();
@@ -138,17 +161,10 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
     isApiModelDetailsLoading &&
     !(!flags.inferencePlatform2026Beta && mockModelDetails !== undefined);
 
-  const onModelChange = useCallback(
-    (model: string) => {
-      setSelectedModel(model);
-      onSettingsChange(INITIAL_PLAYGROUND_SETTINGS);
-      navigate({
-        search: (prev) => ({ ...prev, model: model || undefined }),
-        to: '/inference-platform/model-playground',
-      });
-    },
-    [navigate, onSettingsChange]
-  );
+  const canAttachImages =
+    modelDetails?.id === selectedModel &&
+    !isModelDetailsLoading &&
+    supportsImageInput(modelDetails);
 
   useEffect(() => {
     if (!modelDetails || modelDetails.id !== selectedModel) return;
@@ -159,9 +175,32 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
   const nonStreamAbortRef = useRef<AbortController | null>(null);
 
   const onCancel = useCallback(() => {
+    const assistantId = activeAssistantIdRef.current;
+    const cancelledAt = Date.now();
+    cancellingAssistantIdRef.current = assistantId;
+    try {
+      cancel();
+    } finally {
+      cancellingAssistantIdRef.current = null;
+    }
     requestVersionRef.current += 1;
+    if (assistantId) {
+      setMessages((previous) =>
+        previous.map((message) =>
+          message.id === assistantId
+            ? {
+                ...message,
+                metadata: {
+                  ...message.metadata,
+                  cancelled: true,
+                  durationMs: cancelledAt - (message.startedAt ?? cancelledAt),
+                },
+              }
+            : message
+        )
+      );
+    }
     setCredentialStatus('');
-    cancel();
     nonStreamAbortRef.current?.abort();
     isLoadingRef.current = false;
     activeAssistantIdRef.current = null;
@@ -191,6 +230,8 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
   const modelDetailsRef = useRef(modelDetails);
   const selectedModelRef = useRef(selectedModel);
   const settingsRef = useRef(settings);
+  const attachmentsRef = useRef(attachments);
+  const canAttachImagesRef = useRef(canAttachImages);
 
   inputValueRef.current = inputValue;
   isLoadingRef.current = isLoading;
@@ -198,6 +239,67 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
   modelDetailsRef.current = modelDetails;
   selectedModelRef.current = selectedModel;
   settingsRef.current = settings;
+  attachmentsRef.current = attachments;
+  canAttachImagesRef.current = canAttachImages;
+
+  useEffect(() => {
+    const retained = new Set([
+      ...attachments.map(({ previewUrl }) => previewUrl),
+      ...messages.flatMap((message) =>
+        (message.attachments ?? []).map(({ previewUrl }) => previewUrl)
+      ),
+    ]);
+    for (const previewUrl of previewUrlsRef.current) {
+      if (!retained.has(previewUrl)) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrlsRef.current.delete(previewUrl);
+      }
+    }
+  }, [attachments, messages]);
+
+  useEffect(
+    () => () => {
+      for (const previewUrl of previewUrlsRef.current)
+        URL.revokeObjectURL(previewUrl);
+      previewUrlsRef.current.clear();
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (
+      !modelDetails ||
+      modelDetails.id !== selectedModel ||
+      isModelDetailsLoading
+    )
+      return;
+    if (!supportsImageInput(modelDetails)) {
+      attachmentsRef.current = [];
+      setAttachments([]);
+      setImageError(null);
+    }
+  }, [modelDetails, selectedModel, isModelDetailsLoading]);
+
+  const onModelChange = useCallback(
+    (model: string) => {
+      if (model !== selectedModelRef.current) {
+        onCancel();
+        messagesRef.current = [];
+        setMessages([]);
+        setCredentialError('');
+        setImageError(null);
+        selectedModelRef.current = model;
+        canAttachImagesRef.current = false;
+        setSelectedModel(model);
+        onSettingsChange(INITIAL_PLAYGROUND_SETTINGS);
+      }
+      navigate({
+        search: (prev) => ({ ...prev, model: model || undefined }),
+        to: '/inference-platform/model-playground',
+      });
+    },
+    [navigate, onCancel, onSettingsChange]
+  );
 
   const applyStreamStart = useCallback((id: string, startedAt: number) => {
     activeAssistantIdRef.current = id;
@@ -276,9 +378,11 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
 
   const onSend = useCallback(async () => {
     const trimmed = inputValueRef.current.trim();
+    const currentAttachments = [...attachmentsRef.current];
     if (
       !accessRef.current ||
-      !trimmed ||
+      (!trimmed && currentAttachments.length === 0) ||
+      (currentAttachments.length > 0 && !canAttachImagesRef.current) ||
       isLoadingRef.current ||
       !selectedModelRef.current
     )
@@ -326,19 +430,73 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
     if (!isCurrentRequest()) return;
 
     const userMessage: Message = {
+      ...(currentAttachments.length > 0 && { attachments: currentAttachments }),
       content: trimmed,
       id: crypto.randomUUID(),
       role: 'user',
     };
 
+    let conversationMessages;
+    try {
+      conversationMessages = await Promise.all(
+        [...messagesRef.current, userMessage]
+          .filter(
+            (message) =>
+              message.role === 'user' ||
+              (Boolean(message.content) && !message.error)
+          )
+          .map(toInferenceChatMessage)
+      );
+    } catch (error) {
+      if (isCurrentRequest()) {
+        setImageError(
+          error instanceof Error ? error.message : 'Could not encode the image.'
+        );
+        isLoadingRef.current = false;
+        setIsLoading(false);
+      }
+      return;
+    }
+    if (!isCurrentRequest()) return;
+    const requestMessages = settingsRef.current.systemPrompt
+      ? [
+          {
+            content: settingsRef.current.systemPrompt,
+            role: 'system' as const,
+          },
+          ...conversationMessages,
+        ]
+      : conversationMessages;
+    const requestBody = serializeInferenceChatCompletion(
+      requestMessages,
+      selectedModelRef.current,
+      buildApiOptionsForModel(settingsRef.current, modelDetailsRef.current)
+    );
+    if (new TextEncoder().encode(requestBody).byteLength > 8_000_000) {
+      setImageError(
+        'This conversation exceeds the 8 MB request size limit. Remove pending images or clear context before sending.'
+      );
+      isLoadingRef.current = false;
+      setIsLoading(false);
+      return;
+    }
+    setImageError(null);
     setMessages((prev) => [...prev, userMessage]);
     setInputValue('');
+    attachmentsRef.current = [];
+    setAttachments([]);
     setIsLoading(true);
 
-    // Include all user messages; exclude errored/empty assistant responses. thinking is dropped.
-    const conversationMessages = [...messagesRef.current, userMessage]
-      .filter((m) => m.role === 'user' || (Boolean(m.content) && !m.error))
-      .map(({ content, role }) => ({ content, role }));
+    const restoreImageDraft = () => {
+      if (!isCurrentRequest() || currentAttachments.length === 0) return;
+      setMessages((previous) =>
+        previous.filter((message) => message.id !== userMessage.id)
+      );
+      inputValueRef.current = trimmed;
+      setInputValue(trimmed);
+      attachmentsRef.current = currentAttachments;
+      setAttachments(currentAttachments);
+    };
 
     if (!useMock) {
       // Streaming path
@@ -351,9 +509,24 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
             onChunk: (...args) => {
               if (isCurrentRequest()) applyStreamChunk(...args);
             },
-            onComplete: applyStreamComplete,
-            onError: applyStreamError,
-            onStart: applyStreamStart,
+            onComplete: (...args) => {
+              const [id, , metadata] = args;
+              if (
+                isCurrentRequest() ||
+                (cancellingAssistantIdRef.current === id && metadata?.cancelled)
+              ) {
+                applyStreamComplete(...args);
+              }
+            },
+            onError: (...args) => {
+              if (isCurrentRequest()) {
+                restoreImageDraft();
+                applyStreamError(...args);
+              }
+            },
+            onStart: (...args) => {
+              if (isCurrentRequest()) applyStreamStart(...args);
+            },
           },
           settingsRef.current,
           modelDetailsRef.current
@@ -404,6 +577,7 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
         }
 
         const data = await response.json();
+        if (!isCurrentRequest()) return;
         if (nonStreamAbort.signal.aborted) {
           throw new DOMException('Request cancelled', 'AbortError');
         }
@@ -446,8 +620,10 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
           }
         );
       } catch (err) {
+        if (!isCurrentRequest()) return;
         if (nonStreamAbort.signal.aborted) {
           if (nonStreamAbort.signal.reason === 'timeout') {
+            restoreImageDraft();
             applyStreamError(
               assistantId,
               'Request timed out. Please try again.'
@@ -463,6 +639,7 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
             );
           }
         } else {
+          restoreImageDraft();
           applyStreamError(assistantId, classifyNetworkError(err));
         }
       } finally {
@@ -495,7 +672,10 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
         }
       );
     } catch {
-      if (isCurrentRequest()) applyStreamError(assistantId);
+      if (isCurrentRequest()) {
+        restoreImageDraft();
+        applyStreamError(assistantId);
+      }
     }
   }, [
     applyStreamChunk,
@@ -507,12 +687,53 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
     stream,
   ]);
 
-  const onClearMessages = useCallback(() => setMessages([]), []);
+  const onClearMessages = useCallback(() => {
+    onCancel();
+    messagesRef.current = [];
+    setMessages([]);
+    attachmentsRef.current = [];
+    setAttachments([]);
+    setImageError(null);
+  }, [onCancel]);
+
+  const onAttachmentAdd = useCallback((files: File[]) => {
+    if (
+      !accessRef.current ||
+      !canAttachImagesRef.current ||
+      isLoadingRef.current
+    )
+      return;
+    const { accepted, errors } = validateImageFiles(files);
+    setImageError(errors.length ? errors.join(' ') : null);
+    const added = accepted.map((file): Attachment => {
+      const previewUrl = URL.createObjectURL(file);
+      previewUrlsRef.current.add(previewUrl);
+      return { file, id: crypto.randomUUID(), name: file.name, previewUrl };
+    });
+    attachmentsRef.current = [...attachmentsRef.current, ...added];
+    setAttachments(attachmentsRef.current);
+  }, []);
+
+  const onAttachmentRemove = useCallback((id: string) => {
+    if (!accessRef.current || isLoadingRef.current) return;
+    attachmentsRef.current = attachmentsRef.current.filter(
+      (attachment) => attachment.id !== id
+    );
+    setAttachments(attachmentsRef.current);
+    setImageError(null);
+  }, []);
 
   const inputContextValue = useMemo(
     () => ({
+      attachments,
+      canAttachImages,
+      imageError,
+      imageErrorId: imageErrorState?.id,
+      onImageErrorDismiss,
       inputValue,
       isLoading,
+      onAttachmentAdd,
+      onAttachmentRemove,
       onCancel,
       onClearMessages,
       onInputChange: (value: string) => {
@@ -520,7 +741,20 @@ export const ModelPlaygroundProvider = ({ children }: Props) => {
       },
       onSend,
     }),
-    [inputValue, isLoading, onCancel, onClearMessages, onSend]
+    [
+      attachments,
+      canAttachImages,
+      imageError,
+      imageErrorState,
+      onImageErrorDismiss,
+      inputValue,
+      isLoading,
+      onAttachmentAdd,
+      onAttachmentRemove,
+      onCancel,
+      onClearMessages,
+      onSend,
+    ]
   );
 
   const modelContextValue = useMemo(

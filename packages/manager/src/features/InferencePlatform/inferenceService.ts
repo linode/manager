@@ -41,8 +41,12 @@ const buildInferenceHeaders = (apiKey: string) => ({
   'Content-Type': 'application/json',
 });
 
+export type InferenceChatMessageContentPart =
+  | { image_url: { url: string }; type: 'image_url' }
+  | { text: string; type: 'text' };
+
 export interface InferenceChatMessage {
-  content: string;
+  content: InferenceChatMessageContentPart[] | string;
   role: 'assistant' | 'system' | 'user';
 }
 
@@ -81,6 +85,15 @@ export interface ChatCompletionOptions {
 }
 
 /**
+ * Serialize the request body shared by payload size validation and transport.
+ */
+export const serializeInferenceChatCompletion = (
+  messages: InferenceChatMessage[],
+  model: string,
+  options: ChatCompletionOptions = {}
+): string => JSON.stringify({ ...options, messages, model });
+
+/**
  * Send a chat completion request to the inference endpoint.
  */
 export const requestInferenceChatCompletion = (
@@ -91,11 +104,7 @@ export const requestInferenceChatCompletion = (
   signal?: AbortSignal
 ): Promise<Response> =>
   fetch(`${INFERENCE_BASE_URL}/chat/completions`, {
-    body: JSON.stringify({
-      ...options,
-      messages,
-      model,
-    }),
+    body: serializeInferenceChatCompletion(messages, model, options),
     headers: buildInferenceHeaders(apiKey),
     method: 'POST',
     signal,

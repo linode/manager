@@ -22,7 +22,15 @@ export const ModelPlaygroundAccessContext = React.createContext({
   retry: () => undefined,
 });
 
+export interface Attachment {
+  file: File;
+  id: string;
+  name: string;
+  previewUrl: string;
+}
+
 export interface Message {
+  attachments?: Attachment[];
   content: string;
   error?: string;
   id: string;
@@ -34,10 +42,17 @@ export interface Message {
 }
 
 export interface ModelPlaygroundInputContextValue {
+  attachments: Attachment[];
+  canAttachImages: boolean;
+  imageError: null | string;
+  imageErrorId?: string;
   inputValue: string;
   isLoading: boolean;
+  onAttachmentAdd: (files: File[]) => void;
+  onAttachmentRemove: (id: string) => void;
   onCancel: () => void;
   onClearMessages: () => void;
+  onImageErrorDismiss?: (id: string | undefined) => void;
   onInputChange: (value: string) => void;
   onSend: () => void;
 }
@@ -61,8 +76,13 @@ export interface ModelPlaygroundOutputContextValue {
 // consumers to rerender on each keystroke, model change, or stream update.
 export const ModelPlaygroundInputContext =
   React.createContext<ModelPlaygroundInputContextValue>({
+    attachments: [],
+    canAttachImages: false,
+    imageError: null,
     inputValue: '',
     isLoading: false,
+    onAttachmentAdd: () => undefined,
+    onAttachmentRemove: () => undefined,
     onCancel: () => undefined,
     onClearMessages: () => undefined,
     onInputChange: () => undefined,

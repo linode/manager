@@ -188,7 +188,38 @@ const response = await fetch('https://api.inference.example.com/v1/chat', {
 export const createChatCompletion = (_mockState: MockState) => [
   http.post(
     '*/chat/completions',
-    async (): Promise<StrictResponse<ChatResponseBody>> => {
+    async ({ request }): Promise<StrictResponse<ChatResponseBody>> => {
+      const body = (await request.json()) as {
+        messages: {
+          content:
+            | (
+                | { image_url: { url: string }; type: 'image_url' }
+                | { text: string; type: 'text' }
+              )[]
+            | string;
+          role: string;
+        }[];
+      };
+      const content = [...body.messages]
+        .reverse()
+        .find((message) => message.role === 'user')?.content;
+      const text =
+        typeof content === 'string'
+          ? content
+          : (content ?? [])
+              .flatMap((part) => (part.type === 'text' ? [part.text] : []))
+              .join('\n');
+      const imageCount =
+        typeof content === 'string'
+          ? 0
+          : (content ?? []).filter((part) => part.type === 'image_url').length;
+      const promptSummary = text.trim()
+        ? `Your prompt: ${text}`
+        : 'No text prompt was provided. A live image-capable model could answer questions about the attached images.';
+      const attachmentLabel = imageCount === 1 ? 'attachment' : 'attachments';
+      const responseContent = imageCount
+        ? `**Simulated image response:** Received ${imageCount} image ${attachmentLabel}. This mock does not analyze image contents.\n\n${promptSummary}`
+        : CANNED_RESPONSE_CONTENT;
       await new Promise((resolve) => setTimeout(resolve, 3000));
       const now = Math.floor(Date.now() / 1000);
 
@@ -198,7 +229,7 @@ export const createChatCompletion = (_mockState: MockState) => [
             finish_reason: 'stop',
             index: 0,
             message: {
-              content: CANNED_RESPONSE_CONTENT,
+              content: responseContent,
               role: 'assistant',
             },
           },
