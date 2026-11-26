@@ -7,16 +7,6 @@ import { accountFactory } from 'src/factories';
 import { http, HttpResponse, server } from 'src/mocks/testServer';
 import { renderWithTheme, wrapWithTheme } from 'src/utilities/testHelpers';
 
-const rdmaMocks = vi.hoisted(() => ({
-  useIsGpuRdmaPlanEnabled: vi
-    .fn()
-    .mockReturnValue({ isGpuRdmaPlanEnabled: false }),
-}));
-
-vi.mock('src/hooks/useIsGpuRdmaPlanEnabled', () => ({
-  useIsGpuRdmaPlanEnabled: rdmaMocks.useIsGpuRdmaPlanEnabled,
-}));
-
 import {
   allIPv4,
   allIPv6,
@@ -569,28 +559,53 @@ describe('CUSTOM_PROTOCOL_PORT_NUMBERS', () => {
 });
 
 describe('useProtocolOptions', () => {
-  it('returns base 4 options when RDMA is disabled', () => {
-    rdmaMocks.useIsGpuRdmaPlanEnabled.mockReturnValue({
-      isGpuRdmaPlanEnabled: false,
-    });
+  it('returns base 4 options when numeric and ALL protocols are disabled', async () => {
+    server.use(
+      http.get('*/v4*/account', () =>
+        HttpResponse.json(accountFactory.build({ capabilities: [] }))
+      )
+    );
+
     const { result } = renderHook(() => useProtocolOptions(), {
-      wrapper: ({ children }) => wrapWithTheme(children),
+      wrapper: ({ children }) =>
+        wrapWithTheme(children, { flags: { nitro: { enabled: true } } }),
     });
-    expect(result.current).toHaveLength(4);
-    const values = result.current.map((o) => o.value);
-    expect(values).toEqual(['TCP', 'UDP', 'ICMP', 'IPENCAP']);
+
+    await waitFor(() => {
+      expect(result.current.map((o) => o.value)).toEqual([
+        'TCP',
+        'UDP',
+        'ICMP',
+        'IPENCAP',
+      ]);
+    });
   });
 
-  it('includes ALL and Other Protocol when RDMA is enabled', () => {
-    rdmaMocks.useIsGpuRdmaPlanEnabled.mockReturnValue({
-      isGpuRdmaPlanEnabled: true,
-    });
+  it('includes ALL and Other Protocol when numeric and ALL protocols are enabled', async () => {
+    server.use(
+      http.get('*/v4*/account', () =>
+        HttpResponse.json(
+          accountFactory.build({
+            capabilities: ['Cloud Firewall Numeric And All Protocols'],
+          })
+        )
+      )
+    );
+
     const { result } = renderHook(() => useProtocolOptions(), {
-      wrapper: ({ children }) => wrapWithTheme(children),
+      wrapper: ({ children }) =>
+        wrapWithTheme(children, { flags: { nitro: { enabled: true } } }),
     });
-    expect(result.current).toHaveLength(6);
-    const values = result.current.map((o) => o.value);
-    expect(values).toContain('ALL');
-    expect(values).toContain('OTHER');
+
+    await waitFor(() => {
+      expect(result.current.map((o) => o.value)).toEqual([
+        'ALL',
+        'TCP',
+        'UDP',
+        'ICMP',
+        'IPENCAP',
+        'OTHER',
+      ]);
+    });
   });
 });

@@ -36,23 +36,18 @@ import type {
 
 const queryMocks = vi.hoisted(() => ({
   useFirewallRuleSetQuery: vi.fn().mockReturnValue({}),
-  useIsGpuRdmaPlanEnabled: vi
-    .fn()
-    .mockReturnValue({ isGpuRdmaPlanEnabled: false }),
+  useAccount: vi.fn().mockReturnValue({ data: { capabilities: [] } }),
 }));
 
 vi.mock('@linode/queries', async () => {
   const actual = await vi.importActual('@linode/queries');
   return {
     ...actual,
+    useAccount: queryMocks.useAccount,
     useFirewallRuleSetQuery: queryMocks.useFirewallRuleSetQuery,
     useProfile: vi.fn().mockReturnValue({ data: { timezone: 'utc' } }),
   };
 });
-
-vi.mock('src/hooks/useIsGpuRdmaPlanEnabled', () => ({
-  useIsGpuRdmaPlanEnabled: () => queryMocks.useIsGpuRdmaPlanEnabled(),
-}));
 
 vi.mock('@akamai/compute-ui-core/datetime', async () => {
   const actual = await vi.importActual('@akamai/compute-ui-core/datetime');
@@ -81,6 +76,10 @@ const props: FirewallRuleDrawerProps = {
 const spy = vi.spyOn(shared, 'useIsFirewallRulesetsPrefixlistsEnabled');
 
 describe('AddRuleDrawer', () => {
+  beforeEach(() => {
+    queryMocks.useAccount.mockReturnValue({ data: { capabilities: [] } });
+  });
+
   it('renders the title', () => {
     spy.mockReturnValue({
       isFirewallRulesetsPrefixlistsFeatureEnabled: false,
@@ -118,11 +117,14 @@ describe('AddRuleDrawer', () => {
   });
 
   it('disables the port input when the ALL protocol is selected', async () => {
-    queryMocks.useIsGpuRdmaPlanEnabled.mockReturnValue({
-      isGpuRdmaPlanEnabled: true,
+    queryMocks.useAccount.mockReturnValue({
+      data: {
+        capabilities: ['Cloud Firewall Numeric And All Protocols'],
+      },
     });
     const { getByText, getByPlaceholderText } = renderWithTheme(
-      <FirewallRuleDrawer {...props} category="inbound" mode="create" />
+      <FirewallRuleDrawer {...props} category="inbound" mode="create" />,
+      { flags: { nitro: { enabled: true } } }
     );
     expect(getByPlaceholderText('Select a port...')).not.toBeDisabled();
     const user = userEvent.setup();
@@ -132,12 +134,15 @@ describe('AddRuleDrawer', () => {
   });
 
   it('shows the custom protocol number text field when Other Protocol is selected', async () => {
-    queryMocks.useIsGpuRdmaPlanEnabled.mockReturnValue({
-      isGpuRdmaPlanEnabled: true,
+    queryMocks.useAccount.mockReturnValue({
+      data: {
+        capabilities: ['Cloud Firewall Numeric And All Protocols'],
+      },
     });
     const { getByText, getByPlaceholderText, queryByPlaceholderText } =
       renderWithTheme(
-        <FirewallRuleDrawer {...props} category="inbound" mode="create" />
+        <FirewallRuleDrawer {...props} category="inbound" mode="create" />,
+        { flags: { nitro: { enabled: true } } }
       );
     expect(
       queryByPlaceholderText('Enter a number (0\u2013255)...')

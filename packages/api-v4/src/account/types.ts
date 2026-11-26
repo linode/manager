@@ -77,6 +77,7 @@ export const accountCapabilities = [
   'Block Storage Encryption',
   'Cloud Firewall',
   'Cloud Firewall Rule Set',
+  'Cloud Firewall Numeric And All Protocols',
   'CloudPulse',
   'Custom VPC IPv4 Ranges',
   'Disk Encryption',

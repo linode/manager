@@ -12,7 +12,6 @@ import { isFeatureEnabledV2, truncateAndJoinList } from '@linode/utilities';
 import React from 'react';
 
 import { useFlags } from 'src/hooks/useFlags';
-import { useIsGpuRdmaPlanEnabled } from 'src/hooks/useIsGpuRdmaPlanEnabled';
 
 import type { PORT_PRESETS } from './FirewallDetail/Rules/shared';
 import type { PrefixListRuleReference } from '@akamai/compute-ui-core/api';
@@ -85,11 +84,12 @@ export const protocolOptions: FirewallOptionItem<FirewallRuleProtocol>[] = [
 /** IANA protocol numbers (0-255) that support ports, identical to TCP/UDP/SCTP. */
 export const CUSTOM_PROTOCOL_PORT_NUMBERS: string[] = ['6', '17', '132'];
 
-/** Returns protocol options extended with ALL and Other Protocol when RDMA is enabled. */
+/** Extends protocol options when the account supports numeric and ALL protocols. */
 export const useProtocolOptions = (): FirewallOptionItem<string>[] => {
-  const { isGpuRdmaPlanEnabled } = useIsGpuRdmaPlanEnabled();
+  const { isCloudFirewallNumericAndAllProtocolsEnabled } =
+    useIsCloudFirewallNumericAndAllProtocolsEnabled();
 
-  if (!isGpuRdmaPlanEnabled) {
+  if (!isCloudFirewallNumericAndAllProtocolsEnabled) {
     return protocolOptions;
   }
 
@@ -648,4 +648,22 @@ export const getFeatureChip = ({
   if (isFirewallRulesetsPrefixListsBetaEnabled) return <BetaChip />;
   if (isFirewallRulesetsPrefixListsGAEnabled) return <NewFeatureChip />;
   return null;
+};
+/**
+ *
+ * @returns an object that contains a boolean property to check whether the
+ * Cloud Firewall Numeric And All Protocols feature is enabled (nitro feature flag + account capability)
+ */
+export const useIsCloudFirewallNumericAndAllProtocolsEnabled = () => {
+  const flags = useFlags();
+
+  const { data: account } = useAccount();
+
+  const isCloudFirewallNumericAndAllProtocolsEnabled = isFeatureEnabledV2(
+    'Cloud Firewall Numeric And All Protocols',
+    Boolean(flags.nitro?.enabled),
+    account?.capabilities ?? []
+  );
+
+  return { isCloudFirewallNumericAndAllProtocolsEnabled };
 };
