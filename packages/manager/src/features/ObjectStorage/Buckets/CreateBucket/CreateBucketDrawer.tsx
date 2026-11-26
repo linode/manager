@@ -270,7 +270,7 @@ export const CreateBucketDrawer = (props: Props) => {
         <div className={classes.storageLinks}>
           <a
             className={classes.storageLink}
-            href="https://www.akamai.com/cloud/pricing"
+            href="https://www.akamai.com/cloud/pricing/object-storage"
             rel="noopener noreferrer"
             target="_blank"
           >

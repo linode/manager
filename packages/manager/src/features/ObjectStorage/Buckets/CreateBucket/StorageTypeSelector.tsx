@@ -24,14 +24,14 @@ export const StorageTypeSelector = ({ value, onChange }: Props) => {
         paddingBottom: 'var(--token-global-spacing-s12)',
       }}
     >
-      <FormLabel>Select storage type</FormLabel>
+      <FormLabel>Select Storage Type</FormLabel>
       <RadioCardGroup
         onChange={(newValue) => onChange(newValue as ObjectStorageKeyClass)}
         selected={value}
       >
         <RadioCard label="Standard" value="E">
-          Standard endpoints offer the highest performance and scale. Best
-          suited for frequently accessed content requiring high RPS and
+          Standard endpoints offer the highest performance and scale. They’re
+          best suited for frequently accessed content that requires high RPS and
           throughput rates.
           <div className={classes.useCasesSection}>
             Ideal use cases:
@@ -45,12 +45,12 @@ export const StorageTypeSelector = ({ value, onChange }: Props) => {
         </RadioCard>
 
         <RadioCard
-          label="Infrequent access"
+          label="Infrequent Access"
           tag={<Badge variant="subtle">NEW</Badge>}
           value="IA"
         >
           Infrequent access endpoints provide cost-effective storage for content
-          that has a life cycle over 30 days and is accessed infrequently.
+          with a lifecycle over 30 days, and is accessed infrequently.
           <div className={classes.useCasesSection}>
             Ideal use cases:
             <ul className={classes.useCases}>

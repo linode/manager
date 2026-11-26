@@ -9,9 +9,9 @@ describe('StorageTypeSelector', () => {
       <StorageTypeSelector onChange={vi.fn()} value="E" />
     );
 
-    expect(getByText('Select storage type')).toBeVisible();
+    expect(getByText('Select Storage Type')).toBeVisible();
     expect(getByText('Standard')).toBeVisible();
-    expect(getByText('Infrequent access')).toBeVisible();
+    expect(getByText('Infrequent Access')).toBeVisible();
   });
 
   it('continues to report changes to the selected storage type', () => {
@@ -20,7 +20,7 @@ describe('StorageTypeSelector', () => {
       <StorageTypeSelector onChange={onChange} value="E" />
     );
 
-    fireEvent.click(getByText('Infrequent access'));
+    fireEvent.click(getByText('Infrequent Access'));
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith('IA');
   });
@@ -34,7 +34,9 @@ describe('StorageTypeSelector', () => {
 
     expect(lists).toHaveLength(2);
     expect(
-      within(lists[0]).getAllByRole('listitem').map((item) => item.textContent)
+      within(lists[0])
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
     ).toEqual([
       'AI artifacts',
       'Media Transcoding',
@@ -42,7 +44,9 @@ describe('StorageTypeSelector', () => {
       'Analytics and log data',
     ]);
     expect(
-      within(lists[1]).getAllByRole('listitem').map((item) => item.textContent)
+      within(lists[1])
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
     ).toEqual([
       'Backups',
       'Secondary copies of data for DR',

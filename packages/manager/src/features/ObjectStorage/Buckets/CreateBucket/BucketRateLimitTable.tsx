@@ -119,7 +119,7 @@ export const BucketRateLimitTable = ({
             This endpoint type supports up to 750 requests per second (RPS).
             <br />
             Understand{' '}
-            <Link to="https://techdocs.akamai.com/cloud-computing/docs/object-storage-product-limits#optimize-to-avoid-rate-limiting">
+            <Link to="https://techdocs.akamai.com/cloud-computing/docs/object-storage-product-limits#per-bucket-rate-limits">
               bucket rate limits
             </Link>
             .
