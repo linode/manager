@@ -170,19 +170,26 @@ describe('NEXTHOP_TYPE_OPTIONS', () => {
   });
 });
 describe('getVPCLocalPrefixes', () => {
-  it('collects system-managed routes and VPC ranges', () => {
+  it('collects managed local routes and VPC ranges', () => {
     const routes = [
       platformRouteFactory.build({ destination: '10.0.0.0/16' }),
-      routeFactory.build({
-        destination: '10.200.0.0/16',
-        ip_prefix_is_managed: true,
-      }),
       routeFactory.build({ destination: '192.0.2.0/24' }),
     ];
 
     expect(
       getVPCLocalPrefixes(routes, { ipv4: [{ range: '10.100.0.0/16' }] } as VPC)
-    ).toEqual(['10.0.0.0/16', '10.200.0.0/16', '10.100.0.0/16']);
+    ).toEqual(['10.0.0.0/16', '10.100.0.0/16']);
+  });
+
+  it('ignores managed routes that are not local, such as the Internet Gateway default route', () => {
+    const routes = [
+      platformRouteFactory.build({
+        destination: '0.0.0.0/0',
+        nexthop_type: 'internet_gateway',
+      }),
+    ];
+
+    expect(getVPCLocalPrefixes(routes)).toEqual([]);
   });
 
   it('includes IPv6 ranges from a dual-stack VPC', () => {

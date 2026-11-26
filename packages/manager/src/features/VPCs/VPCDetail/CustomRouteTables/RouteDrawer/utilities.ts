@@ -92,15 +92,19 @@ const isSameCIDR = (a: string, b: string): boolean =>
 
 const isSystemRoute = (route: Route) => route.ip_prefix_is_managed;
 
+// Other managed routes (e.g. the Internet Gateway default route) aren't VPC prefixes.
+const isLocalPrefixRoute = (route: Route) =>
+  route.ip_prefix_is_managed && route.nexthop_type === 'local';
+
 const destinationSchema = createRouteSchema.pick(['destination']);
 
 /**
- * The VPC's top-level prefixes, taken from its system-managed routes and its own ranges.
+ * The VPC's top-level prefixes, taken from its managed local routes and its own ranges.
  */
 export const getVPCLocalPrefixes = (routes: Route[], vpc?: VPC) => {
   const prefixes = new Set<string>();
   for (const route of routes) {
-    if (isSystemRoute(route)) {
+    if (isLocalPrefixRoute(route)) {
       prefixes.add(route.destination);
     }
   }
