@@ -46,7 +46,10 @@ import type {
   TrafficPeakDetails,
   TrafficPeakDetailsExtended,
 } from '@linode/api-v4';
-import type { FormMode } from 'src/features/Delivery/Shared/types';
+import type {
+  DestinationDetailsForm,
+  FormMode,
+} from 'src/features/Delivery/Shared/types';
 import type { StreamAndDestinationFormType } from 'src/features/Delivery/Streams/StreamForm/types';
 
 interface DestinationName {
@@ -115,7 +118,7 @@ export const StreamFormDelivery = (props: StreamFormDeliveryProps) => {
   const { isTrafficPeakEnabled } = useACLPLogsFlags();
 
   const theme = useTheme();
-  const { control, setValue, getValues, reset } =
+  const { clearErrors, control, setValue } =
     useFormContext<StreamAndDestinationFormType>();
   const { data: destinations, isLoading, error } = useAllDestinationsQuery();
 
@@ -172,7 +175,6 @@ export const StreamFormDelivery = (props: StreamFormDeliveryProps) => {
     destType: DestinationType,
     destinationLabel?: null | string
   ) => {
-    const currentValues = getValues();
     let newDestinationDetails = {};
     switch (destType) {
       case destinationType.AkamaiObjectStorage:
@@ -205,17 +207,15 @@ export const StreamFormDelivery = (props: StreamFormDeliveryProps) => {
         break;
     }
 
-    reset({
-      stream: {
-        ...currentValues.stream,
-        destinations: [],
-      },
-      destination: {
-        type: currentValues.destination.type,
-        label: destinationLabel || '',
-        details: newDestinationDetails,
-      },
+    setValue(
+      'destination.details',
+      newDestinationDetails as DestinationDetailsForm
+    );
+    setValue('destination.label', destinationLabel ?? '', {
+      shouldDirty: true,
     });
+    setValue('stream.destinations', [], { shouldDirty: true });
+    clearErrors(['destination', 'stream.destinations']);
   };
 
   const getDestinationForm = () => (

@@ -24,10 +24,12 @@ import {
   getDestinationPayloadDetails,
   getStreamPayloadDetails,
   isStreamCreationLimitReached,
+  useACLPLogsFlags,
 } from 'src/features/Delivery/deliveryUtils';
 import { FormSubmitBar } from 'src/features/Delivery/Shared/FormSubmitBar/FormSubmitBar';
 import { useVerifyDestination } from 'src/features/Delivery/Shared/useVerifyDestination';
 import { StreamFormDelivery } from 'src/features/Delivery/Streams/StreamForm/Delivery/StreamFormDelivery';
+import { StreamFormVPNGateways } from 'src/features/Delivery/Streams/StreamForm/VPNGateways/StreamFormVPNGateways';
 
 import { StreamFormClusters } from './Clusters/StreamFormClusters';
 import { StreamFormGeneralInfo } from './StreamFormGeneralInfo';
@@ -42,6 +44,8 @@ interface StreamFormProps {
 
 export const StreamForm = (props: StreamFormProps) => {
   const { mode, streamId } = props;
+  const { auditLogEventCategoriesEnabled, isVPNGatewayEnabled } =
+    useACLPLogsFlags();
 
   const navigate = useNavigate();
   const { mutateAsync: createDestination, isPending: isCreatingDestination } =
@@ -166,7 +170,11 @@ export const StreamForm = (props: StreamFormProps) => {
       }
     }
 
-    const payloadDetails = getStreamPayloadDetails(type, details);
+    const payloadDetails = getStreamPayloadDetails(
+      type,
+      details,
+      auditLogEventCategoriesEnabled
+    );
 
     try {
       if (mode === 'create') {
@@ -233,6 +241,11 @@ export const StreamForm = (props: StreamFormProps) => {
             {selectedStreamType === streamType.LKEAuditLogs && (
               <StreamFormClusters mode={mode} streamId={streamId} />
             )}
+            {isVPNGatewayEnabled &&
+              (selectedStreamType === streamType.VPNGW_BGP ||
+                selectedStreamType === streamType.VPNGW_IPSec) && (
+                <StreamFormVPNGateways mode={mode} streamId={streamId} />
+              )}
             <StreamFormDelivery
               mode={mode}
               setDisableTestConnection={setDisableTestConnection}

@@ -20,6 +20,8 @@ const sxTooltipIcon = {
 const logType = {
   [streamType.LKEAuditLogs]: 'k8s',
   [streamType.AuditLogs]: 'login',
+  [streamType.VPNGW_IPSec]: 'ipsec',
+  [streamType.VPNGW_BGP]: 'bgp',
 };
 
 interface PathSampleProps {

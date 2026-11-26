@@ -11,9 +11,19 @@ export type StreamStatus = (typeof streamStatus)[keyof typeof streamStatus];
 export const streamType = {
   AuditLogs: 'audit_logs',
   LKEAuditLogs: 'lke_audit_logs',
+  VPNGW_IPSec: 'vpngw_ipsec_logs',
+  VPNGW_BGP: 'vpngw_bgp_logs',
 } as const;
 
 export type StreamType = (typeof streamType)[keyof typeof streamType];
+
+export const subType = {
+  ManagementEvents: 'management_events',
+  DataEvents: 'data_events',
+  LoginEvents: 'login_events',
+} as const;
+
+export type SubType = (typeof subType)[keyof typeof subType];
 
 export interface AuditData {
   created: string;
@@ -35,6 +45,8 @@ export interface Stream extends AuditData {
 export interface StreamDetails {
   cluster_ids?: number[];
   is_auto_add_all_clusters_enabled?: boolean;
+  sub_types?: SubType[];
+  vpn_gateway_ids?: number[];
 }
 
 export type StreamDetailsType = null | StreamDetails;

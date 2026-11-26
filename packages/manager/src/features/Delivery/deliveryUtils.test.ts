@@ -12,6 +12,7 @@ import {
   getContentTypeOption,
   getDestinationPayloadDetails,
   getDestinationTypeOption,
+  getStreamPayloadDetails,
   getStreamTypeOption,
   isStreamCreationLimitReached,
 } from 'src/features/Delivery/deliveryUtils';
@@ -61,10 +62,37 @@ describe('delivery utils functions', () => {
       expect(result).toEqual(streamTypeOptions[1]);
     });
 
+    it.each([
+      [streamType.VPNGW_IPSec, 'VPN Gateway IPSec Logs'],
+      [streamType.VPNGW_BGP, 'VPN Gateway BGP Logs'],
+    ])('should return option for %s', (type, label) => {
+      const result = getStreamTypeOption(type);
+      expect(result).toEqual({ label, value: type });
+    });
+
     it('should return undefined when no option is a match', () => {
       const result = getStreamTypeOption('invalid');
       expect(result).toBeUndefined();
     });
+  });
+
+  describe('getStreamPayloadDetails', () => {
+    describe.each([streamType.VPNGW_IPSec, streamType.VPNGW_BGP])(
+      'and %s stream type',
+      (type) => {
+        it('should return details with vpn_gateway_ids unchanged', () => {
+          const details = { vpn_gateway_ids: [1, 2] };
+
+          expect(getStreamPayloadDetails(type, details)).toEqual({
+            vpn_gateway_ids: [1, 2],
+          });
+        });
+
+        it('should return null when details are null', () => {
+          expect(getStreamPayloadDetails(type, null)).toBeNull();
+        });
+      }
+    );
   });
 
   describe('getAuthenticationTypeOption', () => {

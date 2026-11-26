@@ -9,11 +9,14 @@ import {
   LandingHeader,
   type LandingHeaderProps,
 } from 'src/components/LandingHeader';
+import { useACLPLogsFlags } from 'src/features/Delivery/deliveryUtils';
+import { DEFAULT_AUDIT_LOG_EVENT_CATEGORIES } from 'src/features/Delivery/Streams/constants';
 import { StreamForm } from 'src/features/Delivery/Streams/StreamForm/StreamForm';
 
 import type { StreamAndDestinationFormType } from 'src/features/Delivery/Streams/StreamForm/types';
 
 export const StreamCreate = () => {
+  const { auditLogEventCategoriesEnabled } = useACLPLogsFlags();
   const landingHeaderProps: LandingHeaderProps = {
     breadcrumbProps: {
       pathname: '/logs/delivery/streams/create',
@@ -31,10 +34,13 @@ export const StreamCreate = () => {
   };
 
   const form = useForm<StreamAndDestinationFormType>({
+    context: { auditLogEventCategoriesEnabled },
     defaultValues: {
       stream: {
         type: streamType.AuditLogs,
-        details: null,
+        details: auditLogEventCategoriesEnabled
+          ? { sub_types: [...DEFAULT_AUDIT_LOG_EVENT_CATEGORIES] }
+          : null,
         destinations: [],
       },
       destination: {

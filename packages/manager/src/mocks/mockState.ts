@@ -64,6 +64,7 @@ export const emptyStore: MockState = {
   volumes: [],
   vpcs: [],
   vpcsIps: [],
+  vpnGateways: [],
 };
 
 /**

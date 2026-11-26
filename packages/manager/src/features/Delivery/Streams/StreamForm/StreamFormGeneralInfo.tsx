@@ -10,9 +10,13 @@ import {
   isFormInEditMode,
   mapAutocompleteOptionsWithPendo,
   renderOptionsWithPendo,
+  useACLPLogsFlags,
   useIsLkeEAuditLogsTypeSelectionEnabled,
 } from 'src/features/Delivery/deliveryUtils';
 import { streamTypeOptions } from 'src/features/Delivery/Shared/types';
+import { DEFAULT_AUDIT_LOG_EVENT_CATEGORIES } from 'src/features/Delivery/Streams/constants';
+
+import { EventCategories } from './EventCategories';
 
 import type { StreamAndDestinationFormType } from './types';
 import type {
@@ -32,6 +36,8 @@ export const StreamFormGeneralInfo = (props: StreamFormGeneralInfoProps) => {
   const { control, setValue } = useFormContext<StreamAndDestinationFormType>();
   const isLkeEAuditLogsTypeSelectionDisabled =
     !useIsLkeEAuditLogsTypeSelectionEnabled();
+  const { auditLogEventCategoriesEnabled, isVPNGatewayEnabled } =
+    useACLPLogsFlags();
 
   const pendoIdPrefix = `${getPendoPageId('stream', mode)}-`;
   const description = {
@@ -39,15 +45,32 @@ export const StreamFormGeneralInfo = (props: StreamFormGeneralInfoProps) => {
       'Audit logs record state-changing operations on cloud resources and authentication events, and are delivered in CloudEvents JSON format.',
     lke_audit_logs:
       'Kubernetes API server audit logs capture state-changing operations on LKE-E cluster resources, and are delivered in native Kubernetes audit format.',
+    vpngw_ipsec_logs:
+      'VPN Gateway IPSec logs capture state-changing operations on VPN Gateway resources, and are delivered in native IPSec log format.',
+    vpngw_bgp_logs:
+      'VPN Gateway BGP logs capture state-changing operations on VPN Gateway resources, and are delivered in native BGP log format.',
   };
   const pendoIds = {
     audit_logs: `${pendoIdPrefix}Audit Logs`,
     lke_audit_logs: `${pendoIdPrefix}Kubernetes Audit Logs`,
+    vpngw_ipsec_logs: `${pendoIdPrefix}VPN Gateway IPSec Logs`,
+    vpngw_bgp_logs: `${pendoIdPrefix}VPN Gateway BGP Logs`,
   };
 
-  const filteredStreamTypeOptions = isLkeEAuditLogsTypeSelectionDisabled
-    ? streamTypeOptions.filter(({ value }) => value !== streamType.LKEAuditLogs)
-    : streamTypeOptions;
+  const filteredStreamTypeOptions = streamTypeOptions.filter((item) => {
+    if (item.value === streamType.LKEAuditLogs) {
+      return !isLkeEAuditLogsTypeSelectionDisabled;
+    }
+
+    if (
+      item.value === streamType.VPNGW_IPSec ||
+      item.value === streamType.VPNGW_BGP
+    ) {
+      return isVPNGatewayEnabled;
+    }
+
+    return true;
+  });
 
   const streamTypeOptionsWithPendo: AutocompleteOption[] =
     mapAutocompleteOptionsWithPendo(filteredStreamTypeOptions, pendoIds);
@@ -58,14 +81,24 @@ export const StreamFormGeneralInfo = (props: StreamFormGeneralInfoProps) => {
   });
 
   const updateStreamDetails = (value: string) => {
-    if (value === streamType.LKEAuditLogs) {
-      setValue('stream.details', {
+    let details = null;
+    if (value === streamType.AuditLogs && auditLogEventCategoriesEnabled) {
+      details = { sub_types: [...DEFAULT_AUDIT_LOG_EVENT_CATEGORIES] };
+    } else if (value === streamType.LKEAuditLogs) {
+      details = {
         cluster_ids: [],
         is_auto_add_all_clusters_enabled: false,
-      });
-    } else {
-      setValue('stream.details', null);
+      };
+    } else if (
+      value === streamType.VPNGW_IPSec ||
+      value === streamType.VPNGW_BGP
+    ) {
+      details = {
+        vpn_gateway_ids: [],
+      };
     }
+
+    setValue('stream.details', details);
   };
 
   return (
@@ -97,7 +130,7 @@ export const StreamFormGeneralInfo = (props: StreamFormGeneralInfoProps) => {
           <Autocomplete
             disableClearable
             disabled={
-              isFormInEditMode(mode) || isLkeEAuditLogsTypeSelectionDisabled
+              isFormInEditMode(mode) || filteredStreamTypeOptions.length <= 1
             }
             errorText={fieldState.error?.message}
             label="Stream Type"
@@ -126,6 +159,8 @@ export const StreamFormGeneralInfo = (props: StreamFormGeneralInfoProps) => {
       >
         {description[selectedStreamType]}
       </Typography>
+      {auditLogEventCategoriesEnabled &&
+        selectedStreamType === streamType.AuditLogs && <EventCategories />}
     </Paper>
   );
 };

@@ -8,11 +8,13 @@ import * as React from 'react';
 import { useEffect } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
+import { useACLPLogsFlags } from 'src/features/Delivery/deliveryUtils';
 import { StreamForm } from 'src/features/Delivery/Streams/StreamForm/StreamForm';
 
 import type { StreamAndDestinationFormType } from 'src/features/Delivery/Streams/StreamForm/types';
 
 export const StreamEdit = () => {
+  const { auditLogEventCategoriesEnabled } = useACLPLogsFlags();
   const { streamId } = useParams({
     from: '/logs/delivery/streams/$streamId/summary',
   });
@@ -26,6 +28,7 @@ export const StreamEdit = () => {
   );
 
   const form = useForm<StreamAndDestinationFormType>({
+    context: { auditLogEventCategoriesEnabled },
     defaultValues: {
       stream: {
         type: streamType.AuditLogs,
@@ -45,13 +48,21 @@ export const StreamEdit = () => {
 
   useEffect(() => {
     if (stream && destinations) {
-      const details = stream.details
-        ? {
-            is_auto_add_all_clusters_enabled: false,
-            cluster_ids: [],
-            ...stream.details,
-          }
-        : null;
+      let details = stream.details;
+      if (stream.type === streamType.AuditLogs) {
+        details = auditLogEventCategoriesEnabled
+          ? { sub_types: details?.sub_types ?? [] }
+          : null;
+      } else if (details) {
+        details =
+          stream.type === streamType.LKEAuditLogs
+            ? {
+                is_auto_add_all_clusters_enabled: false,
+                cluster_ids: [],
+                ...details,
+              }
+            : { vpn_gateway_ids: [], ...details };
+      }
 
       const streamsDestinationIds = stream.destinations.map(({ id }) => id);
       const destination = destinations?.find(
@@ -79,7 +90,7 @@ export const StreamEdit = () => {
           : undefined,
       });
     }
-  }, [stream, destinations, form]);
+  }, [stream, destinations, form, auditLogEventCategoriesEnabled]);
 
   return (
     <>

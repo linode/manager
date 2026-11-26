@@ -24,6 +24,7 @@ import { MIN_PAGE_SIZE } from 'src/components/PaginationFooter/PaginationFooter.
 import { RegionSelect } from 'src/components/RegionSelect/RegionSelect';
 import { Table } from 'src/components/Table';
 import {
+  areArraysDifferent,
   getPendoPageId,
   renderOptionsWithPendo,
 } from 'src/features/Delivery/deliveryUtils';
@@ -134,16 +135,6 @@ export const StreamFormClusters = (props: StreamFormClustersProps) => {
     control,
     name: [controlPaths.isAutoAddAllClustersEnabled, controlPaths.clusterIds],
   });
-
-  const areArraysDifferent = (a: number[], b: number[]) => {
-    if (a.length !== b.length) {
-      return true;
-    }
-
-    const setB = new Set(b);
-
-    return !a.every((element) => setB.has(element));
-  };
 
   // Check for clusters that no longer have log generation enabled and remove them from cluster_ids
   useEffect(() => {

@@ -51,6 +51,14 @@ export const streamTypeOptions: AutocompleteOption[] = [
     value: streamType.LKEAuditLogs,
     label: 'Kubernetes API Audit Logs',
   },
+  {
+    value: streamType.VPNGW_IPSec,
+    label: 'VPN Gateway IPSec Logs',
+  },
+  {
+    value: streamType.VPNGW_BGP,
+    label: 'VPN Gateway BGP Logs',
+  },
 ];
 
 export const streamStatusOptions: AutocompleteOption[] = [

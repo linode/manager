@@ -11,7 +11,7 @@ import {
   ValidationError,
 } from 'yup';
 
-import type { InferType, MixedSchema, Schema } from 'yup';
+import type { InferType, Schema } from 'yup';
 
 const maxLength = 255;
 const maxLengthMessage = 'Length must be 255 characters or less.';
@@ -453,7 +453,7 @@ export const updateDestinationSchema = createDestinationSchema
 // Logs Delivery Stream
 const clusterRequiredMessage = 'At least one cluster must be selected.';
 
-const streamDetailsBase = object({
+const lkeStreamDetailsBase = object({
   cluster_ids: array()
     .of(number().defined(clusterRequiredMessage))
     .when('is_auto_add_all_clusters_enabled', {
@@ -464,7 +464,7 @@ const streamDetailsBase = object({
   is_auto_add_all_clusters_enabled: boolean(),
 });
 
-const streamDetailsSchema = streamDetailsBase.test(
+const lkeStreamDetailsSchema = lkeStreamDetailsBase.test(
   'cluster_ids-or-all_clusters_enabled',
   'Either cluster_ids or is_auto_add_all_clusters_enabled should be set.',
   (value) => {
@@ -474,14 +474,28 @@ const streamDetailsSchema = streamDetailsBase.test(
   },
 );
 
-const detailsShouldNotExistOrBeNull = (schema: MixedSchema) =>
-  schema
-    .nullable()
-    .test(
-      'details-should-not-exist',
-      'Details should be null or no details passed for type `audit_logs`',
-      (value, ctx) => !('details' in ctx) || value === null,
-    );
+const vpnGatewayRequiredMessage = 'At least one VPN gateway must be selected.';
+
+const vpnStreamDetailsSchema = object({
+  vpn_gateway_ids: array()
+    .of(number().defined(vpnGatewayRequiredMessage))
+    .min(1, vpnGatewayRequiredMessage)
+    .required(vpnGatewayRequiredMessage),
+});
+
+const eventCategoryRequiredMessage =
+  'At least one event category must be selected.';
+
+const auditStreamDetailsSchema = object({
+  sub_types: array()
+    .of(
+      mixed<'data_events' | 'login_events' | 'management_events'>()
+        .oneOf(['data_events', 'login_events', 'management_events'])
+        .defined(),
+    )
+    .min(1, eventCategoryRequiredMessage)
+    .required(eventCategoryRequiredMessage),
+}).default(undefined);
 
 const streamSchemaBase = object({
   label: string()
@@ -492,13 +506,26 @@ const streamSchemaBase = object({
     'active' | 'deactivating' | 'failed' | 'inactive' | 'provisioning'
   >().oneOf(['active', 'deactivating', 'failed', 'inactive', 'provisioning']),
   type: string()
-    .oneOf(['audit_logs', 'lke_audit_logs'])
+    .oneOf([
+      'audit_logs',
+      'lke_audit_logs',
+      'vpngw_ipsec_logs',
+      'vpngw_bgp_logs',
+    ])
     .required('Stream type is required.'),
   destinations: array().of(number().defined()).ensure().min(1).required(),
-  details: mixed().when('type', {
-    is: 'lke_audit_logs',
-    then: () => streamDetailsSchema.required(),
-    otherwise: detailsShouldNotExistOrBeNull,
+  details: mixed().when('type', ([type, schema]) => {
+    switch (type) {
+      case 'audit_logs':
+        return auditStreamDetailsSchema.nullable();
+      case 'lke_audit_logs':
+        return lkeStreamDetailsSchema.required();
+      case 'vpngw_bgp_logs':
+      case 'vpngw_ipsec_logs':
+        return vpnStreamDetailsSchema.required();
+      default:
+        return schema.test('invalid-type', 'Unknown stream type.', () => false);
+    }
   }),
 });
 
@@ -518,11 +545,16 @@ export const updateStreamSchema = streamSchemaBase
         typeof value === 'object' &&
         ('cluster_ids' in value || 'is_auto_add_all_clusters_enabled' in value)
       ) {
-        return streamDetailsSchema.required();
+        return lkeStreamDetailsSchema.required();
+      } else if (
+        value &&
+        typeof value === 'object' &&
+        'vpn_gateway_ids' in value
+      ) {
+        return vpnStreamDetailsSchema.required();
       }
 
-      // fallback schema: detailsShouldNotExistOrBeNull
-      return detailsShouldNotExistOrBeNull(mixed());
+      return auditStreamDetailsSchema.nullable();
     }),
   })
   .noUnknown('Object contains unknown fields.');
@@ -530,14 +562,34 @@ export const updateStreamSchema = streamSchemaBase
 export const streamAndDestinationFormSchema = object({
   stream: streamSchemaBase.shape({
     destinations: array().of(number().required()).required(),
-    details: mixed().when('type', {
-      is: 'lke_audit_logs',
-      then: () => streamDetailsBase.required(),
-      otherwise: (schema) =>
-        schema
-          .nullable()
-          .equals([null], 'Details must be null for audit_logs type.'),
-    }) as Schema<InferType<typeof streamDetailsSchema> | null>,
+    details: mixed().when(
+      ['type', '$auditLogEventCategoriesEnabled'],
+      ([type, auditLogEventCategoriesEnabled], schema) => {
+        switch (type) {
+          case 'audit_logs':
+            return auditLogEventCategoriesEnabled
+              ? auditStreamDetailsSchema.required(eventCategoryRequiredMessage)
+              : schema
+                  .nullable()
+                  .equals([null], 'Details must be null for audit_logs type.');
+          case 'lke_audit_logs':
+            return lkeStreamDetailsBase.required();
+          case 'vpngw_bgp_logs':
+          case 'vpngw_ipsec_logs':
+            return vpnStreamDetailsSchema.required();
+          default:
+            return schema.test(
+              'invalid-type',
+              'Unknown stream type.',
+              () => false,
+            );
+        }
+      },
+    ) as Schema<InferType<
+      | typeof auditStreamDetailsSchema
+      | typeof lkeStreamDetailsSchema
+      | typeof vpnStreamDetailsSchema
+    > | null>,
   }),
   destination: destinationFormSchema.defined().when('stream.destinations', {
     is: (value: never[]) => !value?.length,

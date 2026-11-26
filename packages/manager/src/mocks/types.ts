@@ -40,6 +40,7 @@ import type {
   Volume,
   VPC,
   VPCIP,
+  VPNGateway,
 } from '@linode/api-v4';
 import type { HttpHandler } from 'msw';
 
@@ -163,7 +164,8 @@ export type MockPresetCrudGroup = {
     | 'Support Tickets'
     | 'Users'
     | 'Volumes'
-    | 'VPCs';
+    | 'VPCs'
+    | 'VPN Gateways';
 };
 export type MockPresetCrudId =
   | 'account:crud'
@@ -191,7 +193,8 @@ export type MockPresetCrudId =
   | 'users(tfa-optional):crud'
   | 'users:crud'
   | 'volumes:crud'
-  | 'vpcs:crud';
+  | 'vpcs:crud'
+  | 'vpngateways:crud';
 export interface MockPresetCrud extends MockPresetBase {
   canUpdateCount?: boolean;
   group: MockPresetCrudGroup;
@@ -265,6 +268,7 @@ export interface MockState {
   volumes: Volume[];
   vpcs: VPC[];
   vpcsIps: VPCIP[];
+  vpnGateways: VPNGateway[];
 
   // IAM Permission-related fields
   accountRoles: IamAccountRoles[];

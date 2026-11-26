@@ -5,6 +5,7 @@ import {
 } from 'src/mocks/presets/crud/handlers/events';
 import { linodeCrudPreset } from 'src/mocks/presets/crud/linodes';
 import { objectStorageCrudPreset } from 'src/mocks/presets/crud/objectStorage';
+import { vpnGatewayCrudPreset } from 'src/mocks/presets/crud/vpngateways';
 
 import { accountCrudPreset } from '../crud/account';
 import { cloudNATCrudPreset } from '../crud/cloudnats';
@@ -56,6 +57,7 @@ export const baselineCrudPreset: MockPresetBaseline = {
     ...networkingCrudPreset.handlers,
     ...objectStorageCrudPreset.handlers,
     ...reservedIPsCrudPreset.handlers,
+    ...vpnGatewayCrudPreset.handlers,
 
     // Events.
     getEvents,

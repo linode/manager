@@ -1,5 +1,6 @@
-import { streamStatus } from '@linode/api-v4';
-import { screen, waitFor } from '@testing-library/react';
+import { streamStatus, streamType } from '@linode/api-v4';
+import { regionFactory } from '@linode/utilities';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,6 +9,7 @@ import {
   akamaiObjectStorageDestinationFactory,
   streamFactory,
 } from 'src/factories';
+import { vpnGatewayFactory } from 'src/factories/vpngateways';
 import { MASKED_VALUE } from 'src/features/Delivery/Destinations/constants';
 import {
   fillOutAkamaiObjectStorageDestinationFields,
@@ -97,6 +99,86 @@ describe('StreamEdit', () => {
     expect(screen.getByTestId('secret-key')).toHaveTextContent(MASKED_VALUE);
     // Log Path:
     expect(screen.getByText('file')).toBeVisible();
+  });
+
+  describe('given an Audit Logs stream with saved event categories', () => {
+    const renderAuditLogsStreamEdit = async (
+      auditLogEventCategoriesEnabled: boolean
+    ) => {
+      const editStreamSpy = vi.fn();
+      const auditStream = {
+        ...mockStream,
+        details: { sub_types: ['data_events'] },
+      };
+
+      server.use(
+        http.get(`*/monitor/streams/${streamId}`, () => {
+          return HttpResponse.json(auditStream);
+        }),
+        http.get('*/monitor/streams/destinations', () => {
+          return HttpResponse.json(makeResourcePage(mockDestinations));
+        }),
+        http.put(`*/monitor/streams/${streamId}`, async ({ request }) => {
+          editStreamSpy(await request.json());
+          return HttpResponse.json(auditStream);
+        })
+      );
+
+      renderWithThemeAndHookFormContext({
+        component: <StreamEdit />,
+        options: { flags: { aclpLogs: { auditLogEventCategoriesEnabled } } },
+      });
+      await waitForLoadingToComplete();
+
+      return editStreamSpy;
+    };
+
+    it('should show exactly the saved event categories and submit the updated selection', async () => {
+      const editStreamSpy = await renderAuditLogsStreamEdit(true);
+      const dataEvents = screen.getByRole('checkbox', { name: 'Data Events' });
+      const loginEvents = screen.getByRole('checkbox', {
+        name: 'Login Events',
+      });
+
+      expect(
+        screen.getByRole('checkbox', { name: 'Management Events' })
+      ).not.toBeChecked();
+      expect(dataEvents).toBeChecked();
+      expect(loginEvents).not.toBeChecked();
+
+      await user.click(dataEvents);
+      await user.click(loginEvents);
+      await user.click(
+        screen.getByRole('button', { name: saveStreamButtonText })
+      );
+
+      await waitFor(() => {
+        expect(editStreamSpy).toHaveBeenCalledWith(
+          expect.objectContaining({ details: { sub_types: ['login_events'] } })
+        );
+      });
+    });
+
+    it('should hide event categories and submit null details when the flag is disabled', async () => {
+      const editStreamSpy = await renderAuditLogsStreamEdit(false);
+
+      expect(
+        screen.queryByRole('checkbox', {
+          name: /^(Management Events|Data Events|Login Events)$/,
+        })
+      ).not.toBeInTheDocument();
+
+      await user.type(screen.getByLabelText('Stream Name'), ' updated');
+      await user.click(
+        screen.getByRole('button', { name: saveStreamButtonText })
+      );
+
+      await waitFor(() => {
+        expect(editStreamSpy).toHaveBeenCalledWith(
+          expect.objectContaining({ details: null })
+        );
+      });
+    });
   });
 
   describe('given Test Connection and Save Changes buttons', () => {
@@ -307,5 +389,220 @@ describe('StreamEdit', () => {
         }
       );
     });
+  });
+
+  describe('given VPN Gateway stream types', () => {
+    const vpnGateways = [
+      vpnGatewayFactory.build({
+        id: 1,
+        label: 'vpn-gw-1',
+        region: 'us-east',
+        logs: { audit_enabled: true, bgp_enabled: true, ipsec_enabled: true },
+      }),
+      vpnGatewayFactory.build({
+        id: 2,
+        label: 'vpn-gw-2',
+        region: 'us-east',
+        logs: { audit_enabled: true, bgp_enabled: true, ipsec_enabled: true },
+      }),
+      vpnGatewayFactory.build({
+        id: 3,
+        label: 'vpn-gw-3',
+        region: 'us-east',
+        logs: {
+          audit_enabled: true,
+          bgp_enabled: false,
+          ipsec_enabled: false,
+        },
+      }),
+    ];
+    const vpnGatewayStreamTypes = [
+      { label: 'VPN Gateway IPSec Logs', type: streamType.VPNGW_IPSec },
+      { label: 'VPN Gateway BGP Logs', type: streamType.VPNGW_BGP },
+    ];
+
+    const getCheckboxByVPNGatewayName = (vpnGatewayName: string) =>
+      within(
+        screen.getByLabelText(`Toggle ${vpnGatewayName} VPN gateway`)
+      ).getByRole('checkbox');
+
+    const mockVPNGatewayStreamRequests = (
+      vpnGatewayIds: number[],
+      type: (typeof vpnGatewayStreamTypes)[number]['type']
+    ) => {
+      const editStreamSpy = vi.fn();
+      const vpnStream = {
+        ...mockStream,
+        type,
+        details: { vpn_gateway_ids: vpnGatewayIds },
+      };
+
+      server.use(
+        http.get('*/monitor/streams/destinations', () => {
+          return HttpResponse.json(makeResourcePage(mockDestinations));
+        }),
+        http.get(`*/monitor/streams/${streamId}`, () => {
+          return HttpResponse.json(vpnStream);
+        }),
+        http.get('*/monitor/streams', () => {
+          return HttpResponse.json(makeResourcePage([vpnStream]));
+        }),
+        http.get('*/networking/vpngateways', () => {
+          return HttpResponse.json(makeResourcePage(vpnGateways));
+        }),
+        http.get('*/regions', () => {
+          return HttpResponse.json(
+            makeResourcePage([
+              regionFactory.build({ id: 'us-east', label: 'Newark, NJ' }),
+            ])
+          );
+        }),
+        http.put(`*/monitor/streams/${streamId}`, async ({ request }) => {
+          editStreamSpy(await request.json());
+          return HttpResponse.json(vpnStream);
+        })
+      );
+
+      return editStreamSpy;
+    };
+
+    const renderStreamEdit = (vpnGatewayEnabled = true) =>
+      renderWithThemeAndHookFormContext({
+        component: <StreamEdit />,
+        options: {
+          flags: {
+            aclpLogs: {
+              vpnGatewayEnabled,
+              vpnGatewayLoggingSwitchEnabled: true,
+            },
+          },
+        },
+      });
+
+    describe.each(vpnGatewayStreamTypes)(
+      'and "$label" stream',
+      ({ label, type }) => {
+        it('should render edited stream with selected VPN gateways', async () => {
+          mockVPNGatewayStreamRequests([2], type);
+          renderStreamEdit();
+
+          await waitForLoadingToComplete();
+          await screen.findByTestId('vpn-gateways-table');
+
+          expect(screen.getByLabelText('Stream Type')).toHaveValue(label);
+          expect(screen.getByLabelText('Stream Type')).toBeDisabled();
+          expect(getCheckboxByVPNGatewayName('vpn-gw-1')).not.toBeChecked();
+          expect(getCheckboxByVPNGatewayName('vpn-gw-2')).toBeChecked();
+          expect(getCheckboxByVPNGatewayName('vpn-gw-3')).not.toBeChecked();
+          expect(getCheckboxByVPNGatewayName('vpn-gw-3')).toBeDisabled();
+        });
+
+        it('should not ask for confirmation when disabling logging on VPN gateway used only by edited stream', async () => {
+          const updateVPNGatewaySpy = vi.fn();
+          mockVPNGatewayStreamRequests([2], type);
+          server.use(
+            http.put('*/networking/vpngateways/:id', ({ params }) => {
+              updateVPNGatewaySpy(Number(params.id));
+              return HttpResponse.json(vpnGateways[1]);
+            })
+          );
+          renderStreamEdit();
+
+          await waitForLoadingToComplete();
+          await screen.findByTestId('vpn-gateways-table');
+
+          await user.click(
+            within(
+              screen.getByLabelText('Toggle logging for vpn-gw-2 VPN gateway')
+            ).getByRole('switch')
+          );
+
+          await waitFor(() => {
+            expect(updateVPNGatewaySpy).toHaveBeenCalledWith(2);
+          });
+          expect(
+            screen.queryByRole('button', { name: 'Disable anyway' })
+          ).not.toBeInTheDocument();
+        });
+
+        it('should save stream with updated VPN gateways selection', async () => {
+          const editStreamSpy = mockVPNGatewayStreamRequests([2], type);
+          renderStreamEdit();
+
+          await waitForLoadingToComplete();
+          await screen.findByTestId('vpn-gateways-table');
+
+          await user.click(getCheckboxByVPNGatewayName('vpn-gw-1'));
+          await user.click(getCheckboxByVPNGatewayName('vpn-gw-2'));
+
+          await user.click(
+            screen.getByRole('button', { name: saveStreamButtonText })
+          );
+
+          await waitFor(() => {
+            expect(editStreamSpy).toHaveBeenCalledWith(
+              expect.objectContaining({
+                details: { vpn_gateway_ids: [1] },
+                destinations: [mockDestinations[0].id],
+                label: mockStream.label,
+              })
+            );
+          });
+        });
+
+        it('should remove VPN gateways with logging disabled from saved selection', async () => {
+          // vpn-gw-3 (id: 3) has logging disabled for both VPN stream types
+          const editStreamSpy = mockVPNGatewayStreamRequests([2, 3], type);
+          renderStreamEdit();
+
+          await waitForLoadingToComplete();
+          await screen.findByTestId('vpn-gateways-table');
+
+          await user.click(
+            screen.getByRole('button', { name: saveStreamButtonText })
+          );
+
+          await waitFor(() => {
+            expect(editStreamSpy).toHaveBeenCalledWith(
+              expect.objectContaining({
+                details: { vpn_gateway_ids: [2] },
+              })
+            );
+          });
+        });
+
+        it('should not save stream and show error when all VPN gateways are deselected', async () => {
+          const editStreamSpy = mockVPNGatewayStreamRequests([2], type);
+          renderStreamEdit();
+
+          await waitForLoadingToComplete();
+          await screen.findByTestId('vpn-gateways-table');
+
+          await user.click(getCheckboxByVPNGatewayName('vpn-gw-2'));
+          await user.click(
+            screen.getByRole('button', { name: saveStreamButtonText })
+          );
+
+          expect(
+            await screen.findByText(
+              'At least one VPN gateway must be selected.'
+            )
+          ).toBeVisible();
+          expect(editStreamSpy).not.toHaveBeenCalled();
+        });
+
+        it('should not render VPN Gateways section when "aclpLogs.vpnGatewayEnabled" flag is disabled', async () => {
+          mockVPNGatewayStreamRequests([2], type);
+          renderStreamEdit(false);
+
+          await waitForLoadingToComplete();
+
+          expect(screen.getByLabelText('Stream Name')).toHaveValue(
+            mockStream.label
+          );
+          expect(screen.queryByText('VPN Gateways')).not.toBeInTheDocument();
+        });
+      }
+    );
   });
 });

@@ -103,12 +103,13 @@ export const StreamFormClusterTableRow = (
         </TableCell>
       </TableRow>
       <DisableLoggingDialog
-        clusterName={label}
+        entity={'cluster'}
+        entityName={label}
         isPending={isPending}
         onClose={closeDisableLoggingInClusterDialog}
         onConfirm={onConfirm}
         open={isDisableLoggingDialogOpen}
-        streamsUsingCluster={lkeStreamsUsingCluster}
+        streamsUsingEntity={lkeStreamsUsingCluster}
       />
     </>
   );

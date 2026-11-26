@@ -162,6 +162,10 @@ interface AclpFlagPerServiceType extends Pick<AclpFlag, 'beta' | 'enabled'> {
 
 interface AclpLogsFlag {
   /**
+   * Enables event category selection for Audit Logs streams.
+   */
+  auditLogEventCategoriesEnabled?: boolean;
+  /**
    * This property indicates whether Custom HTTPS destination allows bearer authorization type
    */
   bearerTokenAuthEnabled?: boolean;
@@ -177,6 +181,14 @@ interface AclpLogsFlag {
    * This property indicates whether the Traffic Peak destination type is enabled or not
    */
   trafficPeakEnabled?: boolean;
+  /**
+   * This property indicates whether the VPN Gateway stream type is enabled or not
+   */
+  vpnGatewayEnabled?: boolean;
+  /**
+   * This property indicates whether logs generation on/off button for vpn gateways is enabled or not
+   */
+  vpnGatewayLoggingSwitchEnabled?: boolean;
 }
 
 interface LkeEnterpriseFlag extends BaseFeatureFlag {

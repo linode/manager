@@ -1,4 +1,4 @@
-import { destinationType } from '@linode/api-v4';
+import { destinationType, streamType, subType } from '@linode/api-v4';
 import { omitProps } from '@linode/ui';
 import { DateTime } from 'luxon';
 import { http } from 'msw';
@@ -25,6 +25,8 @@ import type {
   CustomHTTPSDetailsExtended,
   Destination,
   Stream,
+  StreamDetailsType,
+  StreamType,
   TrafficPeakDetailsExtended,
 } from '@linode/api-v4';
 import type { StrictResponse } from 'msw';
@@ -33,6 +35,19 @@ import type {
   APIErrorResponse,
   APIPaginatedResponse,
 } from 'src/mocks/utilities/response';
+
+const getMockStreamDetails = (
+  type: StreamType,
+  details: StreamDetailsType
+): StreamDetailsType =>
+  type === streamType.AuditLogs
+    ? {
+        sub_types: details?.sub_types ?? [
+          subType.ManagementEvents,
+          subType.LoginEvents,
+        ],
+      }
+    : details;
 
 export const getStreams = () => [
   http.get(
@@ -49,7 +64,10 @@ export const getStreams = () => [
       }
 
       return makePaginatedResponse({
-        data: streams,
+        data: streams.map((stream) => ({
+          ...stream,
+          details: getMockStreamDetails(stream.type, stream.details),
+        })),
         request,
       });
     }
@@ -64,7 +82,10 @@ export const getStreams = () => [
         return makeNotFoundResponse();
       }
 
-      return makeResponse(stream);
+      return makeResponse({
+        ...stream,
+        details: getMockStreamDetails(stream.type, stream.details),
+      });
     }
   ),
 ];
@@ -82,7 +103,10 @@ export const createStreams = (mockState: MockState) => [
         destinations: payload['destinations'].map((destinationId: number) =>
           destinations?.find(({ id }) => id === destinationId)
         ),
-        details: payload['details'] ?? null,
+        details: getMockStreamDetails(
+          payload['type'],
+          payload['details'] ?? null
+        ),
         created: DateTime.now().toISO({ includeOffset: false }),
         updated: DateTime.now().toISO({ includeOffset: false }),
       });
@@ -124,9 +148,17 @@ export const updateStream = (mockState: MockState) => [
 
       const destinations = await mswDB.getAll('destinations');
       const payload = await request.clone().json();
+      const { details } = payload;
+      const preserveDetails =
+        details === undefined ||
+        (stream.type === streamType.AuditLogs && details === null);
       const updatedStream = {
         ...stream,
         ...payload,
+        details: getMockStreamDetails(
+          stream.type,
+          preserveDetails ? stream.details : details
+        ),
         destinations: payload['destinations'].map((destinationId: number) =>
           destinations?.find(({ id }) => id === destinationId)
         ),

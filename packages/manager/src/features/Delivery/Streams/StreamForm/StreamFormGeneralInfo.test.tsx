@@ -88,7 +88,7 @@ describe('StreamFormGeneralInfo', () => {
       });
     });
 
-    describe('when user does not have Akamai Cloud Pulse Logs LKE-E Audit capability', () => {
+    describe('when user does not have Akamai Cloud Pulse Logs LKE-E Audit capability and vpnGatewayEnabled flag is disabled', () => {
       it('should render disabled Stream type input with Audit Logs selected', async () => {
         const account = accountFactory.build({
           capabilities: [],
@@ -102,6 +102,9 @@ describe('StreamFormGeneralInfo', () => {
 
         renderWithThemeAndHookFormContext({
           component: <StreamFormGeneralInfo mode="create" />,
+          options: {
+            flags: { aclpLogs: { vpnGatewayEnabled: false } },
+          },
           useFormOptions: {
             defaultValues: {
               stream: {
@@ -116,6 +119,103 @@ describe('StreamFormGeneralInfo', () => {
         expect(streamTypesAutocomplete).toBeDisabled();
         expect(streamTypesAutocomplete).toHaveValue('Audit Logs');
       });
+    });
+  });
+
+  describe('given "aclpLogs.vpnGatewayEnabled" feature flag', () => {
+    const vpnGatewayStreamTypes = [
+      {
+        description:
+          'VPN Gateway IPSec logs capture state-changing operations on VPN Gateway resources, and are delivered in native IPSec log format.',
+        label: 'VPN Gateway IPSec Logs',
+        type: streamType.VPNGW_IPSec,
+      },
+      {
+        description:
+          'VPN Gateway BGP logs capture state-changing operations on VPN Gateway resources, and are delivered in native BGP log format.',
+        label: 'VPN Gateway BGP Logs',
+        type: streamType.VPNGW_BGP,
+      },
+    ];
+
+    beforeEach(() => {
+      queryMocks.useAccount.mockReturnValue({});
+    });
+
+    const renderInCreateMode = (vpnGatewayEnabled: boolean) =>
+      renderWithThemeAndHookFormContext({
+        component: <StreamFormGeneralInfo mode="create" />,
+        options: {
+          flags: { aclpLogs: { vpnGatewayEnabled } },
+        },
+        useFormOptions: {
+          defaultValues: {
+            stream: {
+              type: streamType.AuditLogs,
+            },
+          },
+        },
+      });
+
+    const getStreamTypeOptionLabels = async () => {
+      await user.click(screen.getByRole('combobox'));
+      const options = await screen.findAllByRole('option');
+
+      return options.map(({ textContent }) => textContent);
+    };
+
+    describe('when flag is enabled', () => {
+      it('should render enabled Stream type input with VPN Gateway options', async () => {
+        renderInCreateMode(true);
+
+        expect(screen.getByRole('combobox')).toBeEnabled();
+        expect(await getStreamTypeOptionLabels()).toEqual([
+          'Audit Logs',
+          'VPN Gateway IPSec Logs',
+          'VPN Gateway BGP Logs',
+        ]);
+      });
+
+      it.each(vpnGatewayStreamTypes)(
+        'should allow to select "$label" option and render its description',
+        async ({ description, label }) => {
+          renderInCreateMode(true);
+          const streamTypesAutocomplete = screen.getByRole('combobox');
+
+          await user.click(streamTypesAutocomplete);
+          await user.click(await screen.findByRole('option', { name: label }));
+
+          await waitFor(() => {
+            expect(streamTypesAutocomplete).toHaveValue(label);
+          });
+          expect(screen.getByText(description)).toBeVisible();
+        }
+      );
+    });
+
+    describe('when in edit mode', () => {
+      it.each(vpnGatewayStreamTypes)(
+        'should render disabled Stream type input with "$label" selected',
+        ({ description, label, type }) => {
+          renderWithThemeAndHookFormContext({
+            component: <StreamFormGeneralInfo mode="edit" />,
+            options: {
+              flags: { aclpLogs: { vpnGatewayEnabled: true } },
+            },
+            useFormOptions: {
+              defaultValues: {
+                stream: { type },
+              },
+            },
+          });
+
+          const streamTypesAutocomplete = screen.getByRole('combobox');
+
+          expect(streamTypesAutocomplete).toBeDisabled();
+          expect(streamTypesAutocomplete).toHaveValue(label);
+          expect(screen.getByText(description)).toBeVisible();
+        }
+      );
     });
   });
 

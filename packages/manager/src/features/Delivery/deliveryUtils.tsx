@@ -38,19 +38,27 @@ import type {
  * Hook to determine if the features in ACLP Logs feature are enabled for the current user.
  */
 export const useACLPLogsFlags = (): {
+  auditLogEventCategoriesEnabled: boolean;
   isACLPLogsBearerTokenAuthEnabled: boolean;
   isACLPLogsNew: boolean;
   isPrivateKeyPassphraseEnabled: boolean;
   isTrafficPeakEnabled: boolean;
+  isVPNGatewayEnabled: boolean;
+  isVPNGatewayLoggingSwitchEnabled: boolean;
 } => {
   const flags = useFlags();
 
   return {
+    auditLogEventCategoriesEnabled:
+      !!flags.aclpLogs?.auditLogEventCategoriesEnabled,
     isACLPLogsBearerTokenAuthEnabled: !!flags.aclpLogs?.bearerTokenAuthEnabled,
     isACLPLogsNew: !!flags.aclpLogs?.new,
     isPrivateKeyPassphraseEnabled:
       !!flags.aclpLogs?.privateKeyPassphraseEnabled,
     isTrafficPeakEnabled: !!flags.aclpLogs?.trafficPeakEnabled,
+    isVPNGatewayEnabled: !!flags.aclpLogs?.vpnGatewayEnabled,
+    isVPNGatewayLoggingSwitchEnabled:
+      !!flags.aclpLogs?.vpnGatewayLoggingSwitchEnabled,
   };
 };
 
@@ -80,17 +88,28 @@ export const isFormInEditMode = (mode: FormMode) => mode === 'edit';
 
 export const getStreamPayloadDetails = (
   type: StreamType,
-  details: StreamDetailsType
+  details: StreamDetailsType,
+  auditLogEventCategoriesEnabled = false
 ): StreamDetailsType => {
   if (!details) {
     return null;
   }
 
-  if (!isEmpty(details) && type === streamType.LKEAuditLogs) {
-    if (details.is_auto_add_all_clusters_enabled) {
-      return omitProps(details, ['cluster_ids']);
-    } else {
-      return omitProps(details, ['is_auto_add_all_clusters_enabled']);
+  if (!isEmpty(details)) {
+    switch (type) {
+      case streamType.AuditLogs:
+        return auditLogEventCategoriesEnabled && details.sub_types
+          ? { sub_types: details.sub_types }
+          : null;
+      case streamType.LKEAuditLogs:
+        if (details.is_auto_add_all_clusters_enabled) {
+          return omitProps(details, ['cluster_ids']);
+        } else {
+          return omitProps(details, ['is_auto_add_all_clusters_enabled']);
+        }
+      case streamType.VPNGW_BGP:
+      case streamType.VPNGW_IPSec:
+        return details;
     }
   }
 
@@ -232,4 +251,14 @@ export const renderOptionsWithPendo = (
       <SelectedIcon visible={selected} />
     </li>
   );
+};
+
+export const areArraysDifferent = (a: number[], b: number[]) => {
+  if (a.length !== b.length) {
+    return true;
+  }
+
+  const setB = new Set(b);
+
+  return !a.every((element) => setB.has(element));
 };

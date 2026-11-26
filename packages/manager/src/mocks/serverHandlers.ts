@@ -7516,7 +7516,13 @@ Number of available entries in the firewall’s connection table recorded each m
     });
   }),
   http.get('*/monitor/streams', () => {
-    return HttpResponse.json(makeResourcePage(streamFactory.buildList(10)));
+    return HttpResponse.json(
+      makeResourcePage(
+        streamFactory.buildList(10, {
+          details: { sub_types: ['management_events', 'login_events'] },
+        })
+      )
+    );
   }),
   ...entityTransfers,
   ...statusPage,

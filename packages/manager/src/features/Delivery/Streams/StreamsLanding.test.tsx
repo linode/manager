@@ -288,6 +288,35 @@ describe('Streams Landing Table', () => {
           details: null,
         });
       });
+
+      it('should preserve saved Audit Logs event categories when deactivating a stream', async () => {
+        const mockUpdateStreamMutation = vi.fn().mockResolvedValue({});
+        const auditStream = {
+          ...stream,
+          status: 'active',
+          details: { sub_types: ['data_events', 'login_events'] },
+        };
+        queryMocks.useStreamsQuery.mockReturnValue({
+          data: { data: [auditStream], results: 1 },
+        });
+        queryMocks.useUpdateStreamMutation.mockReturnValue({
+          mutateAsync: mockUpdateStreamMutation,
+        });
+
+        renderWithTheme(<StreamsLanding />, {
+          flags: { aclpLogs: { auditLogEventCategoriesEnabled: true } },
+          initialRoute: '/logs/delivery/streams',
+        });
+        await clickOnActionMenu();
+        await clickOnActionMenuItem('Deactivate');
+
+        expect(mockUpdateStreamMutation).toHaveBeenCalledWith(
+          expect.objectContaining({
+            status: 'inactive',
+            details: { sub_types: ['data_events', 'login_events'] },
+          })
+        );
+      });
     });
 
     describe('when Activate clicked', () => {

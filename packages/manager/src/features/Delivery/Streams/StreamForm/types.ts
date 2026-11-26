@@ -2,6 +2,7 @@ import type {
   CreateStreamPayload,
   KubernetesCluster,
   StreamDetailsType,
+  VPNGateway,
 } from '@linode/api-v4';
 import type { DestinationFormType } from 'src/features/Delivery/Shared/types';
 
@@ -15,5 +16,9 @@ export interface StreamAndDestinationFormType {
 }
 
 export interface ExtendedKubernetesCluster extends KubernetesCluster {
+  regionLabel: string;
+}
+
+export interface ExtendedVPNGateway extends VPNGateway {
   regionLabel: string;
 }

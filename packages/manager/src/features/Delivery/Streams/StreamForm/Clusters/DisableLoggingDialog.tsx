@@ -5,27 +5,29 @@ import { ConfirmationDialog } from 'src/components/ConfirmationDialog/Confirmati
 
 import type { Stream } from '@linode/api-v4';
 
-interface DisableLoggingInClusterDialogProps {
-  clusterName: string;
+interface DisableLoggingDialogProps {
+  entity: 'cluster' | 'VPN Gateway';
+  entityName: string;
   isPending: boolean;
   onClose: () => void;
   onConfirm: () => void;
   open: boolean;
-  streamsUsingCluster: Stream[];
+  streamsUsingEntity: Stream[];
 }
 
 export const DisableLoggingDialog = React.memo(
-  (props: DisableLoggingInClusterDialogProps) => {
+  (props: DisableLoggingDialogProps) => {
     const {
-      clusterName,
+      entity,
+      entityName,
       isPending,
       onClose,
       onConfirm,
       open,
-      streamsUsingCluster,
+      streamsUsingEntity,
     } = props;
 
-    const affectedStreamLabels = streamsUsingCluster.map(({ label }) => label);
+    const affectedStreamLabels = streamsUsingEntity.map(({ label }) => label);
 
     return (
       <ConfirmationDialog
@@ -44,10 +46,10 @@ export const DisableLoggingDialog = React.memo(
         }
         onClose={onClose}
         open={open}
-        title="Disable logging for cluster?"
+        title={`Disable logging for ${entity}?`}
       >
         <Typography>
-          Disabling logging for <b>{clusterName}</b> will interrupt other active
+          Disabling logging for <b>{entityName}</b> will interrupt other active
           streams that rely on it and may impact provisioning. The following
           streams will be affected: <b>{affectedStreamLabels.join(', ')}</b>.
         </Typography>

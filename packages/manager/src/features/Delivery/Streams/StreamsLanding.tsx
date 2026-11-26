@@ -19,6 +19,7 @@ import { TableSortCell } from 'src/components/TableSortCell';
 import {
   getStreamPayloadDetails,
   isStreamCreationLimitReached,
+  useACLPLogsFlags,
 } from 'src/features/Delivery/deliveryUtils';
 import { DeliveryTabHeader } from 'src/features/Delivery/Shared/DeliveryTabHeader/DeliveryTabHeader';
 import { streamStatusOptions } from 'src/features/Delivery/Shared/types';
@@ -37,6 +38,7 @@ import type { StreamHandlers } from './StreamActionMenu';
 import type { Stream } from '@linode/api-v4';
 
 export const StreamsLanding = () => {
+  const { auditLogEventCategoriesEnabled } = useACLPLogsFlags();
   const navigate = useNavigate();
   const streamsUrl = '/logs/delivery/streams';
 
@@ -171,7 +173,11 @@ export const StreamsLanding = () => {
     updateStream({
       id,
       destinations: destinations.map(({ id: destinationId }) => destinationId),
-      details: getStreamPayloadDetails(type, details),
+      details: getStreamPayloadDetails(
+        type,
+        details,
+        auditLogEventCategoriesEnabled
+      ),
       label,
       status:
         status === streamStatus.Active
