@@ -9,6 +9,7 @@ import { MaskableText } from 'src/components/MaskableText/MaskableText';
 import { TableCell } from 'src/components/TableCell';
 import { TableRow } from 'src/components/TableRow';
 import { useRegionLabelLookup } from 'src/features/ObjectStorage/shared/hooks/useRegionLabelLookup';
+import { getEndpointLabel } from 'src/features/ObjectStorage/shared/utils/utilities';
 
 import { BucketActionMenu } from './BucketActionMenu';
 import {
@@ -39,9 +40,6 @@ export const BucketTableRow = (props: BucketTableRowProps) => {
 
   const { regionLabelLookup } = useRegionLabelLookup();
 
-  const isLegacy = endpoint_type === 'E0';
-  const typeLabel = isLegacy ? 'Legacy' : 'Standard';
-
   return (
     <TableRow data-qa-bucket-cell={label} key={label}>
       <TableCell>
@@ -62,9 +60,9 @@ export const BucketTableRow = (props: BucketTableRowProps) => {
         </StyledBucketRegionCell>
       </Hidden>
       <Hidden lgDown>
-        <TableCell>
+        <TableCell noWrap={true}>
           <Typography data-qa-size variant="body1">
-            {typeLabel} ({endpoint_type})
+            {getEndpointLabel(endpoint_type)}
           </Typography>
         </TableCell>
       </Hidden>

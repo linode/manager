@@ -7,6 +7,7 @@ import {
 import * as React from 'react';
 
 import { InfoTooltip } from '../../shared/components/InfoTooltip/InfoTooltip';
+import { getEndpointLabel } from '../../shared/utils/utilities';
 
 import type { ObjectStorageEndpoint } from '@linode/api-v4';
 
@@ -21,26 +22,6 @@ interface Props {
   onChange: (selection: null | ObjectStorageEndpoint) => void;
   options: ObjectStorageEndpoint[];
   selected: ObjectStorageEndpoint | undefined;
-}
-
-function getEndpointLabel(
-  endpoint: ObjectStorageEndpoint,
-  includeHostname: boolean
-): string {
-  const { endpoint_type, s3_endpoint } = endpoint;
-  let typeLabel: string;
-  if (endpoint_type === 'E0') {
-    typeLabel = 'Legacy';
-  } else if (endpoint_type === 'IA0') {
-    typeLabel = 'Infrequent Access';
-  } else {
-    typeLabel = 'Standard';
-  }
-  typeLabel += ` (${endpoint_type})`;
-  if (includeHostname && s3_endpoint) {
-    typeLabel += ` ${s3_endpoint}`;
-  }
-  return typeLabel;
 }
 
 export const EndpointTypeSelect = ({
@@ -74,7 +55,11 @@ export const EndpointTypeSelect = ({
 
   const endpointOptions: EndpointOption[] = options.map((endpoint) => {
     const { endpoint_type } = endpoint;
-    const label = getEndpointLabel(endpoint, endpointCounts[endpoint_type] > 1);
+    const hasMultipleEndpointsOfType = endpointCounts[endpoint_type] > 1;
+    const label = getEndpointLabel(
+      endpoint.endpoint_type,
+      hasMultipleEndpointsOfType ? endpoint.s3_endpoint : null
+    );
 
     return {
       endpoint,
@@ -122,7 +107,7 @@ export const EndpointTypeSelect = ({
       </FormLabel>
 
       {singleEndpoint ? (
-        <p>{getEndpointLabel(singleEndpoint, false)}</p>
+        <p>{getEndpointLabel(singleEndpoint.endpoint_type)}</p>
       ) : (
         <Select
           clearable

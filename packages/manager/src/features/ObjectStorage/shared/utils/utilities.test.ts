@@ -7,6 +7,7 @@ import {
   filterSet,
   firstSubfolder,
   generateObjectUrl,
+  getEndpointLabel,
   getRequiredObjectStorageRegionIds,
   isFile,
   isFolder,
@@ -21,6 +22,7 @@ import {
 import type {
   ObjectStorageBucket,
   ObjectStorageEndpoint,
+  ObjectStorageEndpointTypes,
 } from '@linode/api-v4';
 import type { ObjectStorageObject } from '@linode/api-v4';
 
@@ -67,6 +69,31 @@ describe('Object Storage utilities', () => {
         'https://my-bucket.linodeobjects.com/my-object!@#$%25%5E&*()_+%3C%3E.,'
       );
     });
+  });
+
+  describe('getEndpointLabel', () => {
+    it.each<[ObjectStorageEndpointTypes, string]>([
+      ['E0', 'Legacy (E0)'],
+      ['E1', 'Standard (E1)'],
+      ['E2', 'Standard (E2)'],
+      ['E3', 'Standard (E3)'],
+      ['IA0', 'Infrequent Access (IA0)'],
+    ])(
+      'formats %s labels with and without the hostname',
+      (endpointType, label) => {
+        expect(getEndpointLabel(endpointType)).toBe(label);
+        expect(getEndpointLabel(endpointType, mockHostname)).toBe(
+          `${label} ${mockHostname}`
+        );
+      }
+    );
+
+    it.each([undefined, null, ''])(
+      'omits a %s hostname without adding whitespace',
+      (s3_endpoint) => {
+        expect(getEndpointLabel('E1', s3_endpoint)).toBe('Standard (E1)');
+      }
+    );
   });
 
   describe('isFolder', () => {

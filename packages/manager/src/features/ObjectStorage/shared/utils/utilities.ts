@@ -274,3 +274,28 @@ export const toStringSet = <T>(
   values: Iterable<T>,
   map: (value: T) => string
 ) => new Set<string>(Array.from(values, map));
+
+export const getEndpointLabel = (
+  endpointType: ObjectStorageEndpointTypes,
+  s3Endpoint?: null | string
+): string => {
+  let typeLabel: string;
+
+  switch (endpointType) {
+    case 'E0':
+      typeLabel = 'Legacy';
+      break;
+    case 'E1':
+    case 'E2':
+    case 'E3':
+      typeLabel = 'Standard';
+      break;
+    case 'IA0':
+      typeLabel = 'Infrequent Access';
+      break;
+  }
+
+  const hostname = s3Endpoint ? ` ${s3Endpoint}` : '';
+
+  return `${typeLabel} (${endpointType})${hostname}`;
+};
