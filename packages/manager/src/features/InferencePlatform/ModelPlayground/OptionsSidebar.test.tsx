@@ -55,6 +55,10 @@ vi.mock('@mui/material/Collapse', () => ({
   }) => (isOpen ? <div>{children}</div> : null),
 }));
 
+vi.mock('@akamai/cds-components/react/Tooltip', () => ({
+  Tooltip: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 vi.mock('./SliderControl', () => ({
   SliderControl: ({
     label,

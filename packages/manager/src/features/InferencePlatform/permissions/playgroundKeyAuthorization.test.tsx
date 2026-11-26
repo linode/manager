@@ -1,292 +1,182 @@
-import { computeUiCoreApi } from '@akamai/compute-ui-core/api';
-import { clearProfileCache } from '@akamai/compute-ui-core/profile';
-import { profileFactory } from '@linode/utilities';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
 import React from 'react';
 
-import { server } from 'src/mocks/testServer';
-
 import { useInferencePlaygroundKeyAuthorization } from '../hooks/useInferenceApiKeyPermissions';
-import { inferencePermissions } from './client';
+import { INFERENCE_ENTITY_PERMISSIONS } from './catalog';
+import { inferencePermissionQueries } from './queries';
 
-const mocks = vi.hoisted(() => {
-  const username = 'permission-user';
-  return {
-    username,
-    profile: { username, restricted: true },
-    entityChecksEnabled: true as boolean | undefined,
-  };
-});
+const mocks = vi.hoisted(() => ({
+  checkPermissions: vi.fn(),
+  profile: { username: 'permission-user', restricted: true },
+  entityChecksEnabled: true as boolean | undefined,
+  canCreate: true,
+}));
 
+vi.mock('./client', () => ({
+  inferencePermissions: { checkPermissions: mocks.checkPermissions },
+}));
 vi.mock('src/hooks/useFlags', () => ({
   useFlags: () => ({
     inferenceApiKeyEntityPermissions: mocks.entityChecksEnabled,
   }),
 }));
-
 vi.mock('../../../../../queries/src/profile', () => ({
   useProfile: () => ({ data: mocks.profile }),
 }));
 
-const accountRequest = vi.fn();
-const entityRequest = vi.fn();
-const permissionFailure = () =>
-  HttpResponse.json(
-    { errors: [{ reason: 'Permission lookup failed' }] },
-    { status: 403 }
-  );
-
-const setup = () => {
+const setup = async () => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  return { client, wrapper };
+  const hook = renderHook(() => useInferencePlaygroundKeyAuthorization(), {
+    wrapper,
+  });
+  await waitFor(() =>
+    expect(hook.result.current.permissions.isChecking).toBe(false)
+  );
+  return { ...hook, client };
 };
 
 beforeEach(() => {
-  vi.clearAllMocks();
-  clearProfileCache();
+  mocks.profile = { username: 'permission-user', restricted: true };
   mocks.entityChecksEnabled = true;
-  mocks.profile = { username: mocks.username, restricted: true };
-  accountRequest.mockReset().mockImplementation(() => HttpResponse.json([]));
-  entityRequest.mockReset().mockImplementation(() => HttpResponse.json([]));
-  computeUiCoreApi.configure({ prefixUrl: 'https://api.example.test/v4' });
-  server.use(
-    http.get('*/v4/profile', () =>
-      HttpResponse.json(profileFactory.build(mocks.profile))
-    ),
-    http.get('*/v4beta/iam/users/:username/permissions/account', ({ params }) =>
-      accountRequest(params.username)
-    ),
-    http.get(
-      '*/v4beta/iam/users/:username/permissions/inference_api_key/:keyId',
-      ({ params }) => entityRequest(params.username, Number(params.keyId))
-    )
+  mocks.canCreate = true;
+  mocks.checkPermissions.mockReset().mockImplementation(async (scope) => ({
+    allowed:
+      scope === 'account'
+        ? { create_playground_inference_api_key: mocks.canCreate }
+        : { update_inference_api_key: true },
+    mode: 'iam',
+  }));
+});
+
+it('uses the current flag to bypass or enforce rotation checks without remounting', async () => {
+  mocks.entityChecksEnabled = false;
+  const { result, rerender } = await setup();
+  mocks.checkPermissions.mockClear();
+  await expect(result.current.authorizeRotation(71)).resolves.toBe(true);
+  expect(mocks.checkPermissions).not.toHaveBeenCalled();
+
+  mocks.entityChecksEnabled = true;
+  rerender();
+  await expect(result.current.authorizeRotation(71)).resolves.toBe(true);
+  expect(mocks.checkPermissions).toHaveBeenCalledExactlyOnceWith(
+    'inference_api_key',
+    INFERENCE_ENTITY_PERMISSIONS,
+    71,
+    { mode: 'iam' }
+  );
+
+  mocks.entityChecksEnabled = undefined;
+  rerender();
+  await expect(result.current.authorizeRotation(71)).resolves.toBe(true);
+  expect(mocks.checkPermissions).toHaveBeenCalledOnce();
+});
+
+it('requires update permission for unrestricted rotation rather than assuming access', async () => {
+  mocks.profile.restricted = false;
+  const { result } = await setup();
+  await expect(result.current.authorizeRotation(71)).resolves.toBe(true);
+  mocks.checkPermissions.mockResolvedValueOnce({
+    allowed: { view_inference_api_key: true, update_inference_api_key: false },
+    mode: 'iam',
+  });
+  await expect(result.current.authorizeRotation(71)).resolves.toBe(false);
+  expect(mocks.checkPermissions).toHaveBeenLastCalledWith(
+    'inference_api_key',
+    INFERENCE_ENTITY_PERMISSIONS,
+    71,
+    { mode: 'iam' }
   );
 });
 
-afterEach(() => {
-  vi.restoreAllMocks();
+it('fetches a fresh decision for the exact key without query retries and permits an explicit retry', async () => {
+  const { result, client } = await setup();
+  client.setDefaultOptions({
+    queries: { retry: 3, retryDelay: 0, staleTime: Infinity },
+  });
+  mocks.checkPermissions.mockClear();
+  await expect(result.current.authorizeRotation(71)).resolves.toBe(true);
+  const error = new Error('Lookup failed');
+  mocks.checkPermissions.mockRejectedValueOnce(error);
+  await expect(result.current.authorizeRotation(71)).rejects.toBe(error);
+  expect(mocks.checkPermissions).toHaveBeenCalledTimes(2);
+  await expect(result.current.authorizeRotation(71)).resolves.toBe(true);
+  expect(mocks.checkPermissions).toHaveBeenCalledTimes(3);
 });
 
-it.each([false, undefined])(
-  'allows rotation without an entity lookup when the flag is %s',
+it.each([true, false])(
+  'requires account access before rotation with entity checks=%s',
   async (flag) => {
     mocks.entityChecksEnabled = flag;
-    accountRequest.mockImplementation(() =>
-      HttpResponse.json(['create_playground_inference_api_key'])
+    mocks.canCreate = false;
+    const { result } = await setup();
+    mocks.checkPermissions.mockClear();
+    await expect(result.current.authorizeRotation(71)).rejects.toThrow(
+      'permission'
     );
-    const { wrapper } = setup();
-    const { result } = renderHook(
-      () => useInferencePlaygroundKeyAuthorization(),
-      { wrapper }
-    );
-    await waitFor(() => expect(result.current.canCreatePlayground).toBe(true));
-    await expect(result.current.authorizeRotation(71)).resolves.toBe(true);
-    expect(entityRequest).not.toHaveBeenCalled();
+    expect(mocks.checkPermissions).not.toHaveBeenCalled();
   }
 );
 
-describe('Playground rotation authorization', () => {
-  beforeEach(() => {
-    accountRequest.mockImplementation(() =>
-      HttpResponse.json(['create_playground_inference_api_key'])
-    );
-  });
-
-  it('authorizes unrestricted rotation in Core without an entity lookup', async () => {
-    mocks.profile.restricted = false;
-    const { wrapper } = setup();
-    const { result } = renderHook(
-      () => useInferencePlaygroundKeyAuthorization(),
-      { wrapper }
-    );
-    await waitFor(() => expect(result.current.canCreatePlayground).toBe(true));
-    await expect(result.current.authorizeRotation(71)).resolves.toBe(true);
-    entityRequest.mockImplementation(permissionFailure);
-    await expect(result.current.authorizeRotation(72)).resolves.toBe(true);
-    expect(entityRequest).not.toHaveBeenCalled();
-  });
-
-  it('does not authorize rotation with only entity view permission', async () => {
-    entityRequest.mockImplementation(() =>
-      HttpResponse.json(['view_inference_api_key'])
-    );
-    const { wrapper } = setup();
-    const { result } = renderHook(
-      () => useInferencePlaygroundKeyAuthorization(),
-      { wrapper }
-    );
-
-    await waitFor(() => expect(result.current.canCreatePlayground).toBe(true));
-    await expect(result.current.authorizeRotation(115)).resolves.toBe(false);
-  });
-
-  it('uses the exact stored key ID and propagates lookup failures', async () => {
-    entityRequest.mockImplementationOnce(() =>
-      HttpResponse.json(['update_inference_api_key'])
-    );
-    const { wrapper } = setup();
-    const { result } = renderHook(
-      () => useInferencePlaygroundKeyAuthorization(),
-      { wrapper }
-    );
-
-    await waitFor(() => expect(result.current.canCreatePlayground).toBe(true));
-    await expect(result.current.authorizeRotation(71)).resolves.toBe(true);
-    expect(entityRequest).toHaveBeenCalledWith(mocks.username, 71);
-    entityRequest.mockImplementation(permissionFailure);
-    await expect(result.current.authorizeRotation(72)).rejects.toMatchObject({
-      status: 403,
-    });
-  });
-
-  it('rejects malformed entity responses instead of treating them as ordinary denial', async () => {
-    entityRequest.mockImplementation(() =>
-      HttpResponse.json({ data: ['update_inference_api_key'] })
-    );
-    const { wrapper } = setup();
-    const { result } = renderHook(
-      () => useInferencePlaygroundKeyAuthorization(),
-      { wrapper }
-    );
-
-    await waitFor(() => expect(result.current.canCreatePlayground).toBe(true));
-    await expect(result.current.authorizeRotation(115)).rejects.toThrow();
-  });
-
-  it('does not add query retries around Core and permits an explicit retry', async () => {
-    const checkPermissions = vi.spyOn(inferencePermissions, 'checkPermissions');
-    entityRequest
-      .mockImplementationOnce(permissionFailure)
-      .mockImplementation(() =>
-        HttpResponse.json(['update_inference_api_key'])
-      );
-    const { client, wrapper } = setup();
-    client.setDefaultOptions({ queries: { retry: 3, retryDelay: 0 } });
-    const { result } = renderHook(
-      () => useInferencePlaygroundKeyAuthorization(),
-      { wrapper }
-    );
-
-    await waitFor(() => expect(result.current.canCreatePlayground).toBe(true));
-    await expect(result.current.authorizeRotation(71)).rejects.toMatchObject({
-      status: 403,
-    });
-    expect(
-      checkPermissions.mock.calls.filter(
-        ([scope]) => scope === 'inference_api_key'
-      )
-    ).toHaveLength(1);
-    expect(entityRequest).toHaveBeenCalledTimes(1);
-    await expect(result.current.authorizeRotation(71)).resolves.toBe(true);
-    expect(entityRequest).toHaveBeenCalledTimes(2);
-  });
-
-  it('uses the current flag value for rotation without remounting', async () => {
-    mocks.entityChecksEnabled = false;
-    const { wrapper } = setup();
-    const { result, rerender } = renderHook(
-      () => useInferencePlaygroundKeyAuthorization(),
-      { wrapper }
-    );
-
-    await waitFor(() => expect(result.current.canCreatePlayground).toBe(true));
-    await expect(result.current.authorizeRotation(71)).resolves.toBe(true);
-    expect(entityRequest).not.toHaveBeenCalled();
-
-    mocks.entityChecksEnabled = true;
-    rerender();
-    await expect(result.current.authorizeRotation(71)).resolves.toBe(false);
-    expect(entityRequest).toHaveBeenCalledTimes(1);
-
-    mocks.entityChecksEnabled = false;
-    rerender();
-    await expect(result.current.authorizeRotation(71)).resolves.toBe(true);
-    expect(entityRequest).toHaveBeenCalledTimes(1);
-  });
-
-  it.each([true, false])(
-    'requires account access with entity flag=%s',
-    async (flag) => {
-      mocks.entityChecksEnabled = flag;
-      accountRequest.mockImplementation(() => HttpResponse.json([]));
-      const { wrapper } = setup();
-      const { result } = renderHook(
-        () => useInferencePlaygroundKeyAuthorization(),
-        { wrapper }
-      );
-
-      await expect(result.current.authorizeRotation(71)).rejects.toThrow(
-        'You do not have permission to use the Model Playground.'
-      );
-      expect(entityRequest).not.toHaveBeenCalled();
-    }
+it('rejects rotation after the username disappears even with cached account access', async () => {
+  const { result, rerender } = await setup();
+  mocks.profile.username = '';
+  rerender();
+  mocks.checkPermissions.mockClear();
+  await expect(result.current.authorizeRotation(71)).rejects.toThrow(
+    'permission'
   );
-
-  it.each([true, false])(
-    'rejects a missing key ID with entity flag=%s',
-    async (flag) => {
-      mocks.entityChecksEnabled = flag;
-      const { wrapper } = setup();
-      const { result } = renderHook(
-        () => useInferencePlaygroundKeyAuthorization(),
-        { wrapper }
-      );
-
-      await waitFor(() =>
-        expect(result.current.canCreatePlayground).toBe(true)
-      );
-      await expect(result.current.authorizeRotation(0)).resolves.toBe(false);
-      expect(entityRequest).not.toHaveBeenCalled();
-    }
-  );
-
-  it.each(['username', 'restriction', 'account permission'])(
-    'rejects a delayed authorization when the %s changes',
-    async (context) => {
-      let finishLookup: (() => void) | undefined;
-      const lookupGate = new Promise<void>((resolve) => {
-        finishLookup = resolve;
-      });
-      entityRequest.mockImplementationOnce(async () => {
-        await lookupGate;
-        return HttpResponse.json(['update_inference_api_key']);
-      });
-      const { wrapper } = setup();
-      const { result, rerender } = renderHook(
-        () => useInferencePlaygroundKeyAuthorization(),
-        { wrapper }
-      );
-      await waitFor(() =>
-        expect(result.current.canCreatePlayground).toBe(true)
-      );
-      const pendingAuthorization = expect(
-        result.current.authorizeRotation(71)
-      ).rejects.toThrow('Your Model Playground access has changed.');
-      await waitFor(() => expect(entityRequest).toHaveBeenCalledTimes(1));
-
-      if (context === 'username') {
-        mocks.profile = { username: 'another-user', restricted: true };
-      } else if (context === 'restriction') {
-        mocks.profile = { username: mocks.username, restricted: false };
-      } else {
-        accountRequest.mockImplementation(() => HttpResponse.json([]));
-        await act(async () => {
-          await result.current.permissions.refetch();
-        });
-        await waitFor(() =>
-          expect(result.current.canCreatePlayground).toBe(false)
-        );
-      }
-      rerender();
-      finishLookup?.();
-      await pendingAuthorization;
-    }
-  );
+  expect(mocks.checkPermissions).not.toHaveBeenCalled();
 });
+
+it.each([true, false])(
+  'does not authorize a missing key with entity checks=%s',
+  async (flag) => {
+    mocks.entityChecksEnabled = flag;
+    const { result } = await setup();
+    mocks.checkPermissions.mockClear();
+    await expect(result.current.authorizeRotation(0)).resolves.toBe(false);
+    expect(mocks.checkPermissions).not.toHaveBeenCalled();
+  }
+);
+
+it.each(['username', 'restriction', 'account permission', 'flag'])(
+  'rejects pending rotation when %s changes',
+  async (context) => {
+    const { result, rerender, client } = await setup();
+    let resolveLookup!: (value: {
+      allowed: { update_inference_api_key: boolean };
+      mode: 'iam';
+    }) => void;
+    mocks.checkPermissions.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveLookup = resolve;
+        })
+    );
+    const rotation = result.current.authorizeRotation(71);
+    const rejection = expect(rotation).rejects.toThrow('access has changed');
+    if (context === 'username') mocks.profile.username = 'another-user';
+    if (context === 'restriction') mocks.profile.restricted = false;
+    if (context === 'flag') mocks.entityChecksEnabled = false;
+    if (context === 'account permission') {
+      await act(async () => {
+        client.setQueryData(
+          inferencePermissionQueries.account('permission-user', true).queryKey,
+          {
+            allowed: { create_playground_inference_api_key: false },
+            mode: 'iam',
+          }
+        );
+      });
+    }
+    rerender();
+    resolveLookup({ allowed: { update_inference_api_key: true }, mode: 'iam' });
+    await rejection;
+  }
+);

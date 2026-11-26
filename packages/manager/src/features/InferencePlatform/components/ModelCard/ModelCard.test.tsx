@@ -8,6 +8,13 @@ import { ModelCard } from './ModelCard';
 import type { Model } from '../../ModelLibrary/modelLibrary.types';
 
 const navigate = vi.fn();
+vi.mock('@linode/queries', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@linode/queries')>()),
+  useInferenceModelDetailQuery: () => ({ data: undefined }),
+}));
+vi.mock('@akamai/cds-components/react/Tooltip', () => ({
+  Tooltip: ({ children }: { children: React.ReactNode }) => children,
+}));
 vi.mock('@tanstack/react-router', async () => {
   const actual = await vi.importActual<typeof import('@tanstack/react-router')>(
     '@tanstack/react-router'

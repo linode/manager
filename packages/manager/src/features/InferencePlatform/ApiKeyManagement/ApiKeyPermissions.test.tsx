@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 
 import { apiKeyFactory } from 'src/factories/inferencePlatform';
-import { http, HttpResponse, server } from 'src/mocks/testServer';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
 import { ApiKeyActions } from './ApiKeyActions';
@@ -30,6 +29,7 @@ const mocks = vi.hoisted(() => ({
     refetch: vi.fn(),
   },
   list: vi.fn(),
+  create: vi.fn(),
   revoke: vi.fn(),
   revokeMutation: vi.fn(),
   usage: vi.fn(),
@@ -43,6 +43,11 @@ vi.mock('../hooks/useInferenceApiKeyPermissions', () => ({
 vi.mock('@linode/queries', async (importOriginal) => ({
   ...(await importOriginal<typeof LinodeQueries>()),
   useAllInferenceApiKeysQuery: mocks.list,
+  useCreateInferenceApiKeyMutation: () => ({
+    mutateAsync: mocks.create,
+    isPending: false,
+    reset: vi.fn(),
+  }),
   useInferenceUsageQuery: mocks.usage,
   useRevokeInferenceApiKeyMutation: mocks.revokeMutation,
 }));
@@ -78,6 +83,7 @@ describe('API key permission wiring', () => {
       reason: 'Permission denied.',
     });
     mocks.list.mockReturnValue({ data: [apiKey], isLoading: false });
+    mocks.create.mockResolvedValue({ ...apiKey, key: 'once-only-secret' });
     mocks.usage.mockReturnValue({});
     mocks.revoke.mockResolvedValue(undefined);
     mocks.revokeMutation.mockReturnValue({
@@ -353,23 +359,18 @@ describe('API key permission wiring', () => {
 
   it('guards a denied create handler even when its host receives a click', () => {
     mocks.account.can.mockReturnValue(false);
-    const create = vi.fn();
-    server.use(http.post('*/v4beta/inference/api-keys', create));
     renderWithTheme(<CreateApiKeyDrawer onClose={vi.fn()} open />);
+    const field = document.getElementsByTagName('cds-text-field')[0];
+    fireEvent(field, new CustomEvent('change', { detail: 'New key' }));
     expect(cdsButton('Create API key').disabled).toBe(true);
     fireEvent.click(cdsButton('Create API key'));
-    expect(create).not.toHaveBeenCalled();
+    expect(mocks.create).not.toHaveBeenCalled();
   });
 
   it('allows creation and the once-only secret without account list access', async () => {
     const user = userEvent.setup();
     mocks.account.can.mockImplementation(
       (permission: string) => permission === 'create_inference_api_key'
-    );
-    server.use(
-      http.post('*/v4beta/inference/api-keys', () =>
-        HttpResponse.json({ ...apiKey, key: 'once-only-secret' })
-      )
     );
     const { getByText } = renderWithTheme(<ApiKeyManagement />);
     await user.click(cdsButton('Create API Key'));
@@ -379,6 +380,7 @@ describe('API key permission wiring', () => {
     await waitFor(() =>
       expect(getByText('I Have Saved My API Key')).toBeVisible()
     );
+    expect(mocks.create).toHaveBeenCalledOnce();
     expect(getByText(apiKey.label)).toBeVisible();
     expect(mocks.list).toHaveBeenLastCalledWith({}, {}, true);
   });

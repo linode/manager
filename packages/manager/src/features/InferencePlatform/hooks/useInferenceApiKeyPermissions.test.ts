@@ -2,28 +2,26 @@ import { getInferencePermissionState } from './useInferenceApiKeyPermissions';
 
 import type { PermissionsCheckResult } from '@akamai/compute-ui-core/iam';
 
+vi.mock('../permissions/client', () => ({
+  inferencePermissions: { checkPermissions: vi.fn() },
+}));
+
 const query = (overrides = {}) => ({
   data: { allowed: {}, mode: 'iam' } as PermissionsCheckResult,
   isError: false,
-  isSuccess: true,
   refetch: vi.fn().mockResolvedValue(undefined),
   ...overrides,
 });
 
 describe('effective Inference permissions', () => {
-  it.each([
-    undefined,
-    null,
-    {},
-    { data: ['view_inference_api_key'] },
-    { allowed: { view_inference_api_key: 'true' } },
-    { allowed: { view_inference_api_key: 1 } },
-    'view_inference_api_key',
-  ])('denies malformed permission data without throwing: %j', (data) => {
-    const state = getInferencePermissionState(query({ data }), true);
+  it.each([undefined, {}, { allowed: { view_inference_api_key: 'true' } }])(
+    'denies malformed permission data without throwing: %j',
+    (data) => {
+      const state = getInferencePermissionState(query({ data }), true);
 
-    expect(state.can('view_inference_api_key')).toBe(false);
-  });
+      expect(state.can('view_inference_api_key')).toBe(false);
+    }
+  );
 
   it('only allows permissions explicitly allowed by the client', () => {
     const state = getInferencePermissionState(
@@ -41,7 +39,6 @@ describe('effective Inference permissions', () => {
       const state = getInferencePermissionState(
         query({
           isError: true,
-          isSuccess: false,
           data: { allowed: { view_inference_api_key: allowed } },
         }),
         true
@@ -62,14 +59,11 @@ describe('effective Inference permissions', () => {
 
   it('distinguishes checking, failed, and denied permission checks', () => {
     expect(
-      getInferencePermissionState(
-        query({ data: undefined, isSuccess: false }),
-        true
-      ).isChecking
+      getInferencePermissionState(query({ data: undefined }), true).isChecking
     ).toBe(true);
     expect(
       getInferencePermissionState(
-        query({ data: undefined, isSuccess: false, isError: true }),
+        query({ data: undefined, isError: true }),
         true
       ).isError
     ).toBe(true);

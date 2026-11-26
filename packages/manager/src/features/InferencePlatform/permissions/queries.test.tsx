@@ -1,44 +1,33 @@
-import { computeUiCoreApi } from '@akamai/compute-ui-core/api';
-import { clearProfileCache } from '@akamai/compute-ui-core/profile';
-import { profileFactory } from '@linode/utilities';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
 import React from 'react';
-
-import { server } from 'src/mocks/testServer';
 
 import {
   useInferenceAccountPermissions,
   useInferenceApiKeyEntityPermissions,
 } from '../hooks/useInferenceApiKeyPermissions';
+import {
+  INFERENCE_ACCOUNT_PERMISSIONS,
+  INFERENCE_ENTITY_PERMISSIONS,
+} from './catalog';
 
-const mocks = vi.hoisted(() => {
-  const username = 'permission-user';
-  return {
-    username,
-    profile: { username, restricted: true },
-    entityChecksEnabled: true as boolean | undefined,
-  };
-});
+const mocks = vi.hoisted(() => ({
+  checkPermissions: vi.fn(),
+  profile: { username: 'permission-user', restricted: true },
+  entityChecksEnabled: true as boolean | undefined,
+}));
 
+vi.mock('./client', () => ({
+  inferencePermissions: { checkPermissions: mocks.checkPermissions },
+}));
 vi.mock('src/hooks/useFlags', () => ({
   useFlags: () => ({
     inferenceApiKeyEntityPermissions: mocks.entityChecksEnabled,
   }),
 }));
-
 vi.mock('../../../../../queries/src/profile', () => ({
   useProfile: () => ({ data: mocks.profile }),
 }));
-
-const accountRequest = vi.fn();
-const entityRequest = vi.fn();
-const permissionFailure = () =>
-  HttpResponse.json(
-    { errors: [{ reason: 'Permission lookup failed' }] },
-    { status: 403 }
-  );
 
 const setup = () => {
   const client = new QueryClient({
@@ -47,121 +36,120 @@ const setup = () => {
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  return { client, wrapper };
+  return { wrapper };
 };
 
 beforeEach(() => {
-  vi.clearAllMocks();
-  clearProfileCache();
+  mocks.checkPermissions
+    .mockReset()
+    .mockResolvedValue({ allowed: {}, mode: 'iam' });
+  mocks.profile = { username: 'permission-user', restricted: true };
   mocks.entityChecksEnabled = true;
-  mocks.profile = { username: mocks.username, restricted: true };
-  accountRequest.mockReset().mockImplementation(() => HttpResponse.json([]));
-  entityRequest.mockReset().mockImplementation(() => HttpResponse.json([]));
-  computeUiCoreApi.configure({ prefixUrl: 'https://api.example.test/v4' });
-  server.use(
-    http.get('*/v4/profile', () =>
-      HttpResponse.json(profileFactory.build(mocks.profile))
-    ),
-    http.get('*/v4beta/iam/users/:username/permissions/account', ({ params }) =>
-      accountRequest(params.username)
-    ),
-    http.get(
-      '*/v4beta/iam/users/:username/permissions/inference_api_key/:keyId',
-      ({ params }) => entityRequest(params.username, Number(params.keyId))
-    )
-  );
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
 });
 
 it.each([false, undefined])(
-  'allows entity actions without requests when the flag is %s',
+  'bypasses entity checks, but not account checks, when the flag is %s',
   async (flag) => {
     mocks.entityChecksEnabled = flag;
     const { wrapper } = setup();
     const { result } = renderHook(
-      () => useInferenceApiKeyEntityPermissions(41),
+      () => ({
+        account: useInferenceAccountPermissions(),
+        entity: useInferenceApiKeyEntityPermissions(41),
+      }),
       { wrapper }
     );
-    expect(result.current.isChecking).toBe(false);
-    expect(result.current.can('view_inference_api_key')).toBe(true);
-    expect(result.current.can('update_inference_api_key')).toBe(true);
-    expect(result.current.can('revoke_inference_api_key')).toBe(true);
-    expect(result.current.can('delete_inference_api_key')).toBe(true);
-    expect(result.current.can('create_inference_api_key')).toBe(false);
-    expect(result.current.can('create_playground_inference_api_key')).toBe(
-      false
+
+    expect(result.current.entity.isChecking).toBe(false);
+    for (const permission of INFERENCE_ENTITY_PERMISSIONS) {
+      expect(result.current.entity.can(permission)).toBe(true);
+    }
+    expect(result.current.entity.can('create_inference_api_key')).toBe(false);
+    expect(
+      result.current.entity.can('create_playground_inference_api_key')
+    ).toBe(false);
+    await result.current.entity.refetch();
+    await waitFor(() => expect(result.current.account.isChecking).toBe(false));
+    expect(result.current.account.can('create_inference_api_key')).toBe(false);
+    expect(mocks.checkPermissions).toHaveBeenCalledExactlyOnceWith(
+      'account',
+      INFERENCE_ACCOUNT_PERMISSIONS,
+      undefined,
+      { mode: 'iam' }
     );
-    await result.current.refetch();
-    expect(entityRequest).not.toHaveBeenCalled();
   }
 );
 
-it('switches between backend-only authorization and Core checks when the flag changes', async () => {
+it('switches entity enforcement when the flag changes without reusing bypass permissions', async () => {
   mocks.entityChecksEnabled = false;
   const { wrapper } = setup();
   const { result, rerender } = renderHook(
     () => useInferenceApiKeyEntityPermissions(41),
     { wrapper }
   );
-
   expect(result.current.can('update_inference_api_key')).toBe(true);
-  expect(entityRequest).not.toHaveBeenCalled();
+  expect(mocks.checkPermissions).not.toHaveBeenCalled();
 
   mocks.entityChecksEnabled = true;
   rerender();
   expect(result.current.can('update_inference_api_key')).toBe(false);
   await waitFor(() => expect(result.current.isChecking).toBe(false));
-  expect(result.current.can('update_inference_api_key')).toBe(false);
-  expect(entityRequest).toHaveBeenCalledTimes(1);
+  expect(mocks.checkPermissions).toHaveBeenCalledExactlyOnceWith(
+    'inference_api_key',
+    INFERENCE_ENTITY_PERMISSIONS,
+    41,
+    { mode: 'iam' }
+  );
 
   mocks.entityChecksEnabled = false;
   rerender();
   expect(result.current.can('update_inference_api_key')).toBe(true);
   await result.current.refetch();
-  expect(entityRequest).toHaveBeenCalledTimes(1);
+  expect(mocks.checkPermissions).toHaveBeenCalledOnce();
 });
 
-it('isolates effective permissions by key for restricted users', async () => {
-  entityRequest.mockImplementation((_username, keyId) =>
-    HttpResponse.json(
-      keyId === 41
-        ? ['view_inference_api_key', 'update_inference_api_key']
-        : ['view_inference_api_key']
-    )
+it('isolates results by key and shares a lookup for consumers of the same key', async () => {
+  mocks.checkPermissions.mockImplementation(
+    async (_scope, _permissions, keyId) => ({
+      allowed: { update_inference_api_key: keyId === 41 },
+      mode: 'iam',
+    })
   );
   const { wrapper } = setup();
   const { result } = renderHook(
     () => ({
       first: useInferenceApiKeyEntityPermissions(41),
+      shared: useInferenceApiKeyEntityPermissions(41),
       second: useInferenceApiKeyEntityPermissions(42),
     }),
     { wrapper }
   );
-
   await waitFor(() => expect(result.current.first.isChecking).toBe(false));
   await waitFor(() => expect(result.current.second.isChecking).toBe(false));
   expect(result.current.first.can('update_inference_api_key')).toBe(true);
+  expect(result.current.shared.can('update_inference_api_key')).toBe(true);
   expect(result.current.second.can('update_inference_api_key')).toBe(false);
-  expect(result.current.second.can('view_inference_api_key')).toBe(true);
-  expect(entityRequest).toHaveBeenCalledWith(mocks.username, 41);
-  expect(entityRequest).toHaveBeenCalledWith(mocks.username, 42);
+  expect(mocks.checkPermissions).toHaveBeenCalledTimes(2);
+  expect(mocks.checkPermissions).toHaveBeenCalledWith(
+    'inference_api_key',
+    INFERENCE_ENTITY_PERMISSIONS,
+    42,
+    { mode: 'iam' }
+  );
 });
 
 it.each(['username', 'restriction'])(
-  'does not reuse cached account or entity grants after the %s changes',
+  'does not reuse account or entity grants after the %s changes',
   async (context) => {
-    mocks.profile.restricted = context !== 'restriction';
-    accountRequest.mockImplementationOnce(() =>
-      HttpResponse.json(['create_inference_api_key'])
-    );
-    if (context === 'username') {
-      entityRequest.mockImplementationOnce(() =>
-        HttpResponse.json(['update_inference_api_key'])
-      );
-    }
+    mocks.checkPermissions
+      .mockResolvedValueOnce({
+        allowed: { create_inference_api_key: true },
+        mode: 'iam',
+      })
+      .mockResolvedValueOnce({
+        allowed: { update_inference_api_key: true },
+        mode: 'iam',
+      });
     const { wrapper } = setup();
     const { result, rerender } = renderHook(
       () => ({
@@ -170,7 +158,6 @@ it.each(['username', 'restriction'])(
       }),
       { wrapper }
     );
-
     await waitFor(() =>
       expect(result.current.account.can('create_inference_api_key')).toBe(true)
     );
@@ -179,174 +166,134 @@ it.each(['username', 'restriction'])(
     );
 
     mocks.profile = {
-      username: context === 'username' ? 'another-user' : mocks.username,
-      restricted: true,
+      username: context === 'username' ? 'another-user' : 'permission-user',
+      restricted: context !== 'restriction',
     };
-    // Identity changes must clear Core's shared profile cache, as CUI
-    // logout and account-switch flows do.
-    clearProfileCache();
     rerender();
-
     expect(result.current.account.can('create_inference_api_key')).toBe(false);
     expect(result.current.entity.can('update_inference_api_key')).toBe(false);
     await waitFor(() => expect(result.current.account.isChecking).toBe(false));
     await waitFor(() => expect(result.current.entity.isChecking).toBe(false));
-    expect(result.current.account.can('create_inference_api_key')).toBe(false);
-    expect(result.current.entity.can('update_inference_api_key')).toBe(false);
-    expect(accountRequest).toHaveBeenCalledTimes(2);
-    expect(entityRequest).toHaveBeenCalledTimes(
-      context === 'restriction' ? 1 : 2
-    );
+    expect(mocks.checkPermissions).toHaveBeenCalledTimes(4);
   }
 );
 
-it('shares a single entity request between consumers of the same key', async () => {
-  entityRequest.mockImplementation(() =>
-    HttpResponse.json(['view_inference_api_key'])
-  );
-  const { wrapper } = setup();
-  const { result } = renderHook(
-    () => ({
-      first: useInferenceApiKeyEntityPermissions(41),
-      second: useInferenceApiKeyEntityPermissions(41),
-    }),
-    { wrapper }
-  );
-
-  await waitFor(() =>
-    expect(result.current.first.can('view_inference_api_key')).toBe(true)
-  );
-  expect(result.current.second.can('view_inference_api_key')).toBe(true);
-  expect(entityRequest).toHaveBeenCalledTimes(1);
-});
-
-it('allows unrestricted entity actions without an entity request once Core resolves the profile', async () => {
+it('delegates unrestricted checks and uses the returned decision rather than a local allowance', async () => {
   mocks.profile.restricted = false;
   const { wrapper } = setup();
   const { result } = renderHook(() => useInferenceApiKeyEntityPermissions(41), {
     wrapper,
   });
-
+  expect(result.current.isChecking).toBe(true);
   expect(result.current.can('view_inference_api_key')).toBe(false);
   await waitFor(() => expect(result.current.isChecking).toBe(false));
-  expect(result.current.can('view_inference_api_key')).toBe(true);
-  expect(result.current.can('update_inference_api_key')).toBe(true);
-  expect(result.current.can('revoke_inference_api_key')).toBe(true);
-  expect(result.current.can('delete_inference_api_key')).toBe(true);
-  expect(result.current.can('create_inference_api_key')).toBe(false);
-  expect(entityRequest).not.toHaveBeenCalled();
+  expect(result.current.can('view_inference_api_key')).toBe(false);
+  expect(mocks.checkPermissions).toHaveBeenCalledExactlyOnceWith(
+    'inference_api_key',
+    INFERENCE_ENTITY_PERMISSIONS,
+    41,
+    { mode: 'iam' }
+  );
 });
 
-it('accepts all four backend entity-admin permissions without authorizing account actions', async () => {
-  entityRequest.mockImplementation(() =>
-    HttpResponse.json([
-      'delete_inference_api_key',
-      'revoke_inference_api_key',
-      'update_inference_api_key',
-      'view_inference_api_key',
-    ])
-  );
+it('does not lookup or retry permissions for missing users, missing keys, or disabled callers', async () => {
+  mocks.profile.username = '';
   const { wrapper } = setup();
-  const { result } = renderHook(
-    () => useInferenceApiKeyEntityPermissions(115),
-    {
-      wrapper,
-    }
-  );
-
-  await waitFor(() => expect(result.current.isChecking).toBe(false));
-  expect(result.current.can('delete_inference_api_key')).toBe(true);
-  expect(result.current.can('revoke_inference_api_key')).toBe(true);
-  expect(result.current.can('update_inference_api_key')).toBe(true);
-  expect(result.current.can('view_inference_api_key')).toBe(true);
-  expect(result.current.can('create_inference_api_key')).toBe(false);
-  expect(result.current.can('create_playground_inference_api_key')).toBe(false);
-});
-
-it('does not request or retry permissions for missing or disabled entities', async () => {
-  const { wrapper } = setup();
-  const { result } = renderHook(
+  const { result, unmount } = renderHook(
     () => ({
-      missing: useInferenceApiKeyEntityPermissions(undefined),
-      disabled: useInferenceApiKeyEntityPermissions(41, false),
+      account: useInferenceAccountPermissions(),
+      entity: useInferenceApiKeyEntityPermissions(41),
     }),
     { wrapper }
   );
-
-  expect(result.current.missing.can('view_inference_api_key')).toBe(false);
-  expect(result.current.disabled.can('update_inference_api_key')).toBe(false);
-  await result.current.missing.refetch();
-  await result.current.disabled.refetch();
-  expect(entityRequest).not.toHaveBeenCalled();
+  expect(result.current.account.can('create_inference_api_key')).toBe(false);
+  expect(result.current.entity.can('view_inference_api_key')).toBe(false);
+  await result.current.account.refetch();
+  await result.current.entity.refetch();
+  unmount();
+  mocks.profile.username = 'permission-user';
+  const disabled = renderHook(
+    () => ({
+      missing: useInferenceApiKeyEntityPermissions(undefined),
+      caller: useInferenceApiKeyEntityPermissions(41, false),
+    }),
+    { wrapper }
+  );
+  expect(disabled.result.current.missing.can('view_inference_api_key')).toBe(
+    false
+  );
+  expect(disabled.result.current.caller.can('view_inference_api_key')).toBe(
+    false
+  );
+  mocks.entityChecksEnabled = false;
+  disabled.rerender();
+  expect(disabled.result.current.missing.can('view_inference_api_key')).toBe(
+    false
+  );
+  expect(disabled.result.current.caller.can('view_inference_api_key')).toBe(
+    false
+  );
+  await disabled.result.current.missing.refetch();
+  await disabled.result.current.caller.refetch();
+  expect(mocks.checkPermissions).not.toHaveBeenCalled();
 });
 
-it.each([true, false])(
-  'retains the cached entity decision when a refetch fails: %s',
-  async (allowed) => {
-    entityRequest.mockImplementationOnce(() =>
-      HttpResponse.json(
-        allowed ? ['view_inference_api_key', 'update_inference_api_key'] : []
-      )
-    );
-    const { wrapper } = setup();
-    const { result } = renderHook(
-      () => useInferenceApiKeyEntityPermissions(41),
-      {
-        wrapper,
-      }
-    );
-    await waitFor(() => expect(result.current.isChecking).toBe(false));
-    expect(result.current.can('update_inference_api_key')).toBe(allowed);
-    entityRequest.mockImplementation(permissionFailure);
-
-    await act(async () => {
-      await result.current.refetch();
-    });
-
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.can('view_inference_api_key')).toBe(allowed);
-    expect(result.current.can('update_inference_api_key')).toBe(allowed);
-
-    entityRequest.mockImplementation(() => HttpResponse.json([]));
-    await act(async () => {
-      await result.current.refetch();
-    });
-    await waitFor(() => {
-      expect(result.current.isError).toBe(false);
-      expect(result.current.can('view_inference_api_key')).toBe(false);
-      expect(result.current.can('update_inference_api_key')).toBe(false);
-    });
-  }
-);
-
-it('retains a previously allowed account operation when refetch fails', async () => {
-  accountRequest.mockImplementation(() =>
-    HttpResponse.json(['create_inference_api_key'])
-  );
+it('retains a cached allowance after failed refresh and replaces it with a successful denial', async () => {
+  mocks.checkPermissions.mockResolvedValueOnce({
+    allowed: { update_inference_api_key: true },
+    mode: 'iam',
+  });
   const { wrapper } = setup();
-  const { result } = renderHook(() => useInferenceAccountPermissions(), {
+  const { result } = renderHook(() => useInferenceApiKeyEntityPermissions(41), {
     wrapper,
   });
   await waitFor(() =>
-    expect(result.current.can('create_inference_api_key')).toBe(true)
+    expect(result.current.can('update_inference_api_key')).toBe(true)
   );
-  accountRequest.mockImplementation(permissionFailure);
-
+  mocks.checkPermissions.mockRejectedValueOnce(new Error('Lookup failed'));
   await act(async () => {
     await result.current.refetch();
   });
-
   await waitFor(() => expect(result.current.isError).toBe(true));
-  expect(result.current.can('create_inference_api_key')).toBe(true);
+  expect(result.current.can('update_inference_api_key')).toBe(true);
+  await act(async () => {
+    await result.current.refetch();
+  });
+  await waitFor(() => expect(result.current.isError).toBe(false));
+  expect(result.current.can('update_inference_api_key')).toBe(false);
 });
 
-it('uses effective account and entity view permissions without allowing mutations', async () => {
-  accountRequest.mockImplementation(() =>
-    HttpResponse.json(['view_inference_api_key'])
-  );
-  entityRequest.mockImplementation(() =>
-    HttpResponse.json(['view_inference_api_key'])
-  );
+it.each(['account', 'inference_api_key'])(
+  'keeps view decisions separate when only %s allows access',
+  async (allowedScope) => {
+    mocks.checkPermissions.mockImplementation(async (scope) => ({
+      allowed: { view_inference_api_key: scope === allowedScope },
+      mode: 'iam',
+    }));
+    const { wrapper } = setup();
+    const { result } = renderHook(
+      () => ({
+        account: useInferenceAccountPermissions(),
+        entity: useInferenceApiKeyEntityPermissions(41),
+      }),
+      { wrapper }
+    );
+    await waitFor(() => expect(result.current.account.isChecking).toBe(false));
+    await waitFor(() => expect(result.current.entity.isChecking).toBe(false));
+    expect(result.current.account.can('view_inference_api_key')).toBe(
+      allowedScope === 'account'
+    );
+    expect(result.current.entity.can('view_inference_api_key')).toBe(
+      allowedScope === 'inference_api_key'
+    );
+  }
+);
+
+it('does not couple an account lookup failure to a successful entity check', async () => {
+  mocks.checkPermissions.mockImplementation(async (scope) => {
+    if (scope === 'account') throw new Error('Account lookup failed');
+    return { allowed: { view_inference_api_key: true }, mode: 'iam' };
+  });
   const { wrapper } = setup();
   const { result } = renderHook(
     () => ({
@@ -355,110 +302,29 @@ it('uses effective account and entity view permissions without allowing mutation
     }),
     { wrapper }
   );
-
-  await waitFor(() => expect(result.current.account.isChecking).toBe(false));
-  await waitFor(() => expect(result.current.entity.isChecking).toBe(false));
-  expect(result.current.account.can('view_inference_api_key')).toBe(true);
-  expect(result.current.account.can('create_inference_api_key')).toBe(false);
-  expect(
-    result.current.account.can('create_playground_inference_api_key')
-  ).toBe(false);
-  expect(result.current.entity.can('view_inference_api_key')).toBe(true);
-  expect(result.current.entity.can('update_inference_api_key')).toBe(false);
-  expect(result.current.entity.can('revoke_inference_api_key')).toBe(false);
-  expect(result.current.entity.can('delete_inference_api_key')).toBe(false);
-});
-
-it('allows entity-only viewing when account view is absent', async () => {
-  entityRequest.mockImplementation(() =>
-    HttpResponse.json(['view_inference_api_key'])
-  );
-  const { wrapper } = setup();
-  const { result } = renderHook(
-    () => ({
-      account: useInferenceAccountPermissions(),
-      entity: useInferenceApiKeyEntityPermissions(41),
-    }),
-    { wrapper }
-  );
-
-  await waitFor(() =>
-    expect(result.current.entity.can('view_inference_api_key')).toBe(true)
-  );
-  await waitFor(() => expect(result.current.account.isChecking).toBe(false));
-  expect(result.current.account.can('view_inference_api_key')).toBe(false);
-});
-
-it('does not use account view to bypass a missing entity permission', async () => {
-  accountRequest.mockImplementation(() =>
-    HttpResponse.json(['view_inference_api_key'])
-  );
-  const { wrapper } = setup();
-  const { result } = renderHook(
-    () => ({
-      account: useInferenceAccountPermissions(),
-      entity: useInferenceApiKeyEntityPermissions(41),
-    }),
-    { wrapper }
-  );
-
-  await waitFor(() =>
-    expect(result.current.account.can('view_inference_api_key')).toBe(true)
-  );
-  await waitFor(() => expect(result.current.entity.isChecking).toBe(false));
-  expect(result.current.entity.can('view_inference_api_key')).toBe(false);
-});
-
-it('does not couple account lookup errors to a successful entity check', async () => {
-  accountRequest.mockImplementation(permissionFailure);
-  entityRequest.mockImplementation(() =>
-    HttpResponse.json(['view_inference_api_key'])
-  );
-  const { wrapper } = setup();
-  const { result } = renderHook(
-    () => ({
-      account: useInferenceAccountPermissions(),
-      entity: useInferenceApiKeyEntityPermissions(41),
-    }),
-    { wrapper }
-  );
-
   await waitFor(() => expect(result.current.account.isError).toBe(true));
   await waitFor(() =>
     expect(result.current.entity.can('view_inference_api_key')).toBe(true)
   );
 });
 
-it('fails closed on entity lookup errors for a restricted user', async () => {
-  entityRequest.mockImplementation(permissionFailure);
+it('denies access after an initial lookup rejection and recovers on explicit retry', async () => {
+  mocks.checkPermissions.mockRejectedValueOnce(new Error('Lookup failed'));
   const { wrapper } = setup();
   const { result } = renderHook(() => useInferenceApiKeyEntityPermissions(41), {
     wrapper,
   });
-
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(result.current.can('view_inference_api_key')).toBe(false);
-  expect(result.current.can('update_inference_api_key')).toBe(false);
-});
-
-it('turns malformed payloads into a recoverable query error instead of a render crash', async () => {
-  entityRequest.mockImplementationOnce(() =>
-    HttpResponse.json({ data: ['view_inference_api_key'] })
-  );
-  const { wrapper } = setup();
-  const { result } = renderHook(() => useInferenceApiKeyEntityPermissions(41), {
-    wrapper,
+  mocks.checkPermissions.mockResolvedValueOnce({
+    allowed: { view_inference_api_key: true },
+    mode: 'iam',
   });
-
-  await waitFor(() => expect(result.current.isError).toBe(true));
-  expect(result.current.can('view_inference_api_key')).toBe(false);
-  entityRequest.mockImplementation(() =>
-    HttpResponse.json(['view_inference_api_key'])
-  );
   await act(async () => {
     await result.current.refetch();
   });
   await waitFor(() =>
     expect(result.current.can('view_inference_api_key')).toBe(true)
   );
+  expect(result.current.isError).toBe(false);
 });

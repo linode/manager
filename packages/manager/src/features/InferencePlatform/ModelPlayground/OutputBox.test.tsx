@@ -21,6 +21,11 @@ vi.mock('@akamai/cds-components/react/Tooltip', () => ({
     <span>{children}</span>
   ),
 }));
+vi.mock('../components/Markdown/Markdown', () => ({
+  Markdown: ({ textOrMarkdown }: { textOrMarkdown: string }) => (
+    <div>{textOrMarkdown}</div>
+  ),
+}));
 vi.mock('./PlaygroundEmptyState', () => ({ PlaygroundEmptyState: () => null }));
 vi.mock('./ClearOutputButton', () => ({
   ClearOutputButton: () => <button type="button">Clear output</button>,

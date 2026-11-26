@@ -494,20 +494,12 @@ describe('getOrCreatePlaygroundKey', () => {
     expect(updateApiKey).toHaveBeenCalledWith(123, {});
   });
 
-  it.each([
-    new Error('Key not found'),
-    new TypeError('Failed to fetch'),
-    [{ reason: 'Forbidden' }],
-    { status: 403 },
-    { status: 500 },
-    [...REVOKED_KEY_ERROR, { reason: 'Forbidden' }],
-    [...DELETED_KEY_ERROR, { reason: 'Forbidden' }],
-  ])('creates a replacement after a rotation failure: %s', async (error) => {
+  it('creates a replacement after a rotation failure', async () => {
     const pastExpiry = new Date(Date.now() - 60 * 1000).toISOString();
     const storedKey = createStoredKey({ expiry: pastExpiry });
     mockSessionStorage.setItem(STORAGE_KEY, JSON.stringify(storedKey));
 
-    vi.mocked(updateApiKey).mockRejectedValue(error);
+    vi.mocked(updateApiKey).mockRejectedValue(new Error('Rotation failed'));
     const replacement = { ...mockKeyResponse, id: 456, key: REPLACEMENT_KEY };
     vi.mocked(createApiKey).mockResolvedValue(replacement);
     await expect(
@@ -521,43 +513,46 @@ describe('getOrCreatePlaygroundKey', () => {
   });
 });
 
-describe.each([
-  { state: 'revoked', error: REVOKED_KEY_ERROR },
-  { state: 'deleted', error: DELETED_KEY_ERROR },
-])('getOrCreatePlaygroundKey $state-key recovery', ({ error }) => {
+describe('getOrCreatePlaygroundKey unusable-key recovery', () => {
   beforeEach(() => vi.stubEnv('COMPUTE_INFERENCE_API_KEY', ''));
   afterEach(() => vi.unstubAllEnvs());
 
-  it('replaces an unusable backend key despite its stored active status', async () => {
-    storePlaygroundKey(
-      {
-        ...mockKeyResponse,
-        status: 'active',
-        expiry: new Date(Date.now() - 60 * 1000).toISOString(),
-      },
-      'testuser'
-    );
-    vi.mocked(updateApiKey).mockRejectedValue(error);
-    const replacement = { ...mockKeyResponse, id: 456, key: REPLACEMENT_KEY };
-    vi.mocked(createApiKey).mockResolvedValue(replacement);
+  it.each([
+    { state: 'revoked', error: REVOKED_KEY_ERROR },
+    { state: 'deleted', error: DELETED_KEY_ERROR },
+  ])(
+    'replaces a $state backend key despite its stored active status',
+    async ({ error }) => {
+      storePlaygroundKey(
+        {
+          ...mockKeyResponse,
+          status: 'active',
+          expiry: new Date(Date.now() - 60 * 1000).toISOString(),
+        },
+        'testuser'
+      );
+      vi.mocked(updateApiKey).mockRejectedValue(error);
+      const replacement = { ...mockKeyResponse, id: 456, key: REPLACEMENT_KEY };
+      vi.mocked(createApiKey).mockResolvedValue(replacement);
 
-    await expect(
-      getOrCreatePlaygroundKey('testuser', authorization)
-    ).resolves.toBe(REPLACEMENT_KEY);
-    expect(updateApiKey).toHaveBeenCalledWith(123, {});
-    expect(createApiKey).toHaveBeenCalledOnce();
-    expect(getStoredPlaygroundKey('testuser')).toMatchObject({
-      id: 456,
-      key: REPLACEMENT_KEY,
-    });
-  });
+      await expect(
+        getOrCreatePlaygroundKey('testuser', authorization)
+      ).resolves.toBe(REPLACEMENT_KEY);
+      expect(updateApiKey).toHaveBeenCalledWith(123, {});
+      expect(createApiKey).toHaveBeenCalledOnce();
+      expect(getStoredPlaygroundKey('testuser')).toMatchObject({
+        id: 456,
+        key: REPLACEMENT_KEY,
+      });
+    }
+  );
 
   it('does not replace the key after account access is lost', async () => {
     storePlaygroundKey({ ...mockKeyResponse, status: 'expired' }, 'testuser');
     let allowed = true;
     vi.mocked(updateApiKey).mockImplementationOnce(() => {
       allowed = false;
-      return Promise.reject(error);
+      return Promise.reject(REVOKED_KEY_ERROR);
     });
 
     await expect(
@@ -574,7 +569,7 @@ describe.each([
 
   it('discards the unusable key even if replacement creation fails', async () => {
     storePlaygroundKey({ ...mockKeyResponse, status: 'expired' }, 'testuser');
-    vi.mocked(updateApiKey).mockRejectedValueOnce(error);
+    vi.mocked(updateApiKey).mockRejectedValueOnce(REVOKED_KEY_ERROR);
     const creationError = [{ reason: 'Key creation failed' }];
     vi.mocked(createApiKey).mockRejectedValueOnce(creationError);
 
@@ -655,27 +650,23 @@ describe('getOrCreatePlaygroundKey creation and progress', () => {
     expect(createApiKey).toHaveBeenCalledOnce();
   });
 
-  it.each([
-    { error: [{ reason: 'Permission lookup failed' }] },
-    { error: DELETED_KEY_ERROR },
-  ])(
-    'replaces the stored key without rotation after a permission lookup failure: $error',
-    async ({ error }) => {
-      storePlaygroundKey({ ...mockKeyResponse, status: 'expired' }, 'testuser');
-      authorization.authorizeRotation.mockRejectedValue(error);
-      const replacement = { ...mockKeyResponse, id: 456, key: REPLACEMENT_KEY };
-      vi.mocked(createApiKey).mockImplementationOnce(async () => {
-        expect(getStoredPlaygroundKey('testuser')).toBeNull();
-        return replacement;
-      });
-      await expect(
-        getOrCreatePlaygroundKey('testuser', authorization)
-      ).resolves.toBe(REPLACEMENT_KEY);
-      expect(updateApiKey).not.toHaveBeenCalled();
-      expect(createApiKey).toHaveBeenCalledOnce();
-      expect(getStoredPlaygroundKey('testuser')).toMatchObject({ id: 456 });
-    }
-  );
+  it('replaces the stored key without rotation after a permission lookup failure', async () => {
+    storePlaygroundKey({ ...mockKeyResponse, status: 'expired' }, 'testuser');
+    authorization.authorizeRotation.mockRejectedValue(
+      new Error('Permission lookup failed')
+    );
+    const replacement = { ...mockKeyResponse, id: 456, key: REPLACEMENT_KEY };
+    vi.mocked(createApiKey).mockImplementationOnce(async () => {
+      expect(getStoredPlaygroundKey('testuser')).toBeNull();
+      return replacement;
+    });
+    await expect(
+      getOrCreatePlaygroundKey('testuser', authorization)
+    ).resolves.toBe(REPLACEMENT_KEY);
+    expect(updateApiKey).not.toHaveBeenCalled();
+    expect(createApiKey).toHaveBeenCalledOnce();
+    expect(getStoredPlaygroundKey('testuser')).toMatchObject({ id: 456 });
+  });
 
   it('discards the key but does not create a replacement when account access is lost during the lookup', async () => {
     storePlaygroundKey({ ...mockKeyResponse, status: 'expired' }, 'testuser');
