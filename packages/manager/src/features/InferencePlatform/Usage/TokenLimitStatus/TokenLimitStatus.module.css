@@ -1,6 +1,6 @@
 .paper {
   border-width: 0;
-  padding: 16px 16px 18px 16px;
+  padding: 24px 28px 18px 28px;
 }
 
 /* Risk tiers applied at the widget root based on tokens-used %. */
@@ -94,4 +94,71 @@ body[data-theme='dark'] .gauge {
 
 .descriptionPercent {
   font-weight: 700;
+}
+
+/* "summary" variant: compact Usage quota card on the Serverless dashboard. */
+.summaryPaper {
+  position: relative;
+}
+
+.summaryContent .summaryPercent,
+.summaryContent .summaryGauge,
+.summaryContent .summaryDescription {
+  opacity: 1;
+  transition: opacity 600ms ease;
+}
+
+/* While loading or empty only the title and link stay, like the chart headers. */
+.summaryContentHidden .summaryPercent,
+.summaryContentHidden .summaryGauge,
+.summaryContentHidden .summaryDescription {
+  opacity: 0;
+}
+
+.summaryDescription {
+  min-height: var(--token-global-font-line-height-xs); /* keeps the card height when empty */
+}
+
+.summarySpinner {
+  align-items: center;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  position: absolute;
+}
+.summaryHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.summaryTitle {
+  font-family: 'Nunito Sans';
+  font-weight: 700;
+  font-size: 1rem; /* 16px */
+  line-height: 1.25rem; /* 20px */
+  color: var(--token-alias-content-text-primary-default);
+  margin: 0;
+}
+
+.summaryPercent {
+  color: var(--pct-text-color);
+  font-family: 'Nunito Sans';
+  font-weight: 700;
+  font-size: 1rem; /* 16px */
+  line-height: 1.25rem; /* 20px */
+  white-space: nowrap;
+}
+
+.summaryGauge {
+  padding-left: 0;
+  margin-bottom: 12px;
+}
+
+.summaryLink {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: var(--token-global-font-font-size-xs); /* 14px */
 }

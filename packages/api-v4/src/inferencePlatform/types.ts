@@ -221,11 +221,15 @@ export interface InferenceModelsResponse {
 // Usage types
 export interface InferenceUsageSummary {
   avg_latency_ms: number;
+  cached?: number;
   failed_requests: number;
+  input?: number;
   input_tokens?: number;
+  output?: number;
   output_tokens?: number;
   resource_metric?: null | string;
   successful_requests: number;
+  total?: number;
   total_requests: number;
   total_tokens?: number;
 }
@@ -264,6 +268,8 @@ export interface InferenceUsage {
   time_series: InferenceUsageTimeSeries[];
 }
 
+export type InferenceUsageResourceMetric = 'inference unit' | 'tokens';
+
 export interface InferenceUsageRequest {
   api_key_id?: number;
   end_date?: string;
@@ -272,7 +278,12 @@ export interface InferenceUsageRequest {
   include_breakdown?: boolean;
   include_time_series?: boolean;
   model_id?: string;
-  resource_metric?: string;
+  /**
+   * Unit of the returned usage values. With `inference unit`, the `*_tokens`
+   * fields in the response hold raw inference units.
+   * @default tokens
+   */
+  resource_metric?: InferenceUsageResourceMetric;
   start_date?: string;
   top_n?: number;
 }

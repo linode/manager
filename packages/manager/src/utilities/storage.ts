@@ -48,6 +48,13 @@ const STACKSCRIPT = 'stackscript';
 const DEV_TOOLS_ENV = 'devTools/env';
 const NODE_POOLS_EXPANDED = 'nodePoolsExpanded';
 const AI_MODELS_LIST_VIEW_TYPE = 'AI_MODELS_LIST_VIEW_TYPE';
+const AI_SPEND_UNIT = 'AI_SPEND_UNIT';
+const AI_COST_TABLE_PAGE_SIZE = 'AI_COST_TABLE_PAGE_SIZE';
+const AI_UNIT_SHARE_SERIES_COUNT = 'AI_UNIT_SHARE_SERIES_COUNT';
+const AI_UNIT_SHARE_METRIC = 'AI_UNIT_SHARE_METRIC';
+const AI_TOKEN_USAGE_TOKEN_TYPE = 'AI_TOKEN_USAGE_TOKEN_TYPE';
+const AI_IU_BY_TOKEN_TYPE = 'AI_IU_BY_TOKEN_TYPE';
+const AI_MODEL_CHART_DISPLAY = 'AI_MODEL_CHART_DISPLAY';
 
 export type PageSize = number;
 
@@ -86,9 +93,38 @@ export const supportTicketStorageDefaults: SupportTicketFormFields = {
 };
 
 export interface Storage {
+  aiCostTablePageSize: {
+    get: () => null | number;
+    set: (v: number) => void;
+  };
+  aiIuByTokenType: {
+    get: () => null | string;
+    set: (v: string) => void;
+  };
+  aiModelChartDisplay: {
+    get: (category: string) => null | string;
+    set: (category: string, v: string) => void;
+  };
   aiModelsListViewType: {
     get: () => 'grid' | 'list';
     set: (v: 'grid' | 'list') => void;
+  };
+  aiSpendUnit: {
+    get: () => 'dollars' | 'iu';
+    set: (v: 'dollars' | 'iu') => void;
+  };
+  aiTokenUsageTokenType: {
+    get: () => null | string;
+    set: (v: string) => void;
+  };
+  aiUnitShareMetric: {
+    get: () => null | string;
+    set: (v: string) => void;
+  };
+  aiUnitShareSeriesCount: {
+    // Infinity means "Show All".
+    get: () => null | number;
+    set: (v: number) => void;
   };
   authentication: {
     codeVerifier: AuthGetAndSet;
@@ -132,9 +168,51 @@ export interface Storage {
 }
 
 export const storage: Storage = {
+  aiCostTablePageSize: {
+    get: () => {
+      const value = parseInt(getStorage(AI_COST_TABLE_PAGE_SIZE, ''), 10);
+      return Number.isNaN(value) ? null : value;
+    },
+    set: (v) => setStorage(AI_COST_TABLE_PAGE_SIZE, `${v}`),
+  },
+  aiIuByTokenType: {
+    get: () => getStorage(AI_IU_BY_TOKEN_TYPE, '') || null,
+    set: (v) => setStorage(AI_IU_BY_TOKEN_TYPE, v),
+  },
+  aiModelChartDisplay: {
+    get: (category) =>
+      getStorage(`${AI_MODEL_CHART_DISPLAY}-${category}`, '') || null,
+    set: (category, v) =>
+      setStorage(`${AI_MODEL_CHART_DISPLAY}-${category}`, v),
+  },
   aiModelsListViewType: {
     get: () => getStorage(AI_MODELS_LIST_VIEW_TYPE, 'grid') as 'grid' | 'list',
     set: (v) => setStorage(AI_MODELS_LIST_VIEW_TYPE, v),
+  },
+  aiSpendUnit: {
+    get: () =>
+      getStorage(AI_SPEND_UNIT, 'iu') === 'dollars' ? 'dollars' : 'iu',
+    set: (v) => setStorage(AI_SPEND_UNIT, v),
+  },
+  aiTokenUsageTokenType: {
+    get: () => getStorage(AI_TOKEN_USAGE_TOKEN_TYPE, '') || null,
+    set: (v) => setStorage(AI_TOKEN_USAGE_TOKEN_TYPE, v),
+  },
+  aiUnitShareMetric: {
+    get: () => getStorage(AI_UNIT_SHARE_METRIC, '') || null,
+    set: (v) => setStorage(AI_UNIT_SHARE_METRIC, v),
+  },
+  aiUnitShareSeriesCount: {
+    get: () => {
+      const value = getStorage(AI_UNIT_SHARE_SERIES_COUNT, '');
+      if (value === 'all') {
+        return Infinity;
+      }
+      const count = parseInt(value, 10);
+      return Number.isNaN(count) ? null : count;
+    },
+    set: (v) =>
+      setStorage(AI_UNIT_SHARE_SERIES_COUNT, v === Infinity ? 'all' : `${v}`),
   },
   authentication: {
     codeVerifier: {

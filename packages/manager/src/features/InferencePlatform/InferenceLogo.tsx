@@ -25,6 +25,12 @@ interface Props {
    */
   kind: 'model' | 'provider';
   /**
+   * Colour mode to use instead of the one from the MUI theme context. Needed
+   * when the logo is rendered outside the app's ThemeProvider (e.g. CDS Select
+   * item templates), which would otherwise get the default light theme.
+   */
+  mode?: 'dark' | 'light';
+  /**
    * Extra inline styles merged on top of the slug-based theme styles.
    */
   style?: React.CSSProperties;
@@ -188,10 +194,14 @@ export const InferenceLogo = ({
   alt = '',
   className,
   kind,
+  mode,
   style,
   value,
 }: Props) => {
   const theme = useTheme();
+  // Only the colour mode drives the per-icon colours, so an override needs
+  // nothing from MUI.
+  const iconColorMode = { palette: { mode: mode ?? theme.palette.mode } };
 
   const resolvedStyleKey = value
     ? resolveStyleKeyFromValue(value, kind)
@@ -278,8 +288,8 @@ export const InferenceLogo = ({
 
   const mappedThemeStyle =
     kind === 'provider'
-      ? providerIconStyles(styleKey, theme)
-      : modelIconStyles(styleKey, theme);
+      ? providerIconStyles(styleKey, iconColorMode)
+      : modelIconStyles(styleKey, iconColorMode);
 
   const defaultSvgThemeStyle: React.CSSProperties = {
     '--color-a': theme.palette.primary.main,

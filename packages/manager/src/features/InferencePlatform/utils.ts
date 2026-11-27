@@ -13,7 +13,22 @@ import Qwen from 'src/features/InferencePlatform/assets/icons/providers/qwen.svg
 import Zhipu from 'src/features/InferencePlatform/assets/icons/providers/zhipu.svg';
 import { useFlags } from 'src/hooks/useFlags';
 
-import type { Theme } from '@mui/material/styles';
+/**
+ * The only part of a theme the icon colour functions need. An MUI theme
+ * satisfies it, but so does a plain `{ palette: { mode } }`, which lets
+ * callers outside the MUI theme context pass just the colour mode.
+ */
+export interface IconColorModeSource {
+  palette: { mode: 'dark' | 'light' };
+}
+
+/**
+ * The app's current colour mode, read from the `data-theme` attribute that
+ * LinodeThemeWrapper sets on `<body>`. Works anywhere, including content
+ * rendered outside React/MUI theme context (e.g. CDS Select item templates).
+ */
+export const getBodyColorMode = (): 'dark' | 'light' =>
+  document.body.dataset.theme === 'dark' ? 'dark' : 'light';
 
 export const providerIcon = (
   providerLogo: string
@@ -55,7 +70,7 @@ export const providerIcon = (
 
 export const providerIconStyles = (
   providerLogo: string,
-  cmTheme: Theme
+  cmTheme: IconColorModeSource
 ): object => {
   switch (providerLogo.toLowerCase()) {
     case 'alibaba':
@@ -161,7 +176,10 @@ export const modelIcon = (
   }
 };
 
-export const modelIconStyles = (modelLogo: string, cmTheme: Theme): object => {
+export const modelIconStyles = (
+  modelLogo: string,
+  cmTheme: IconColorModeSource
+): object => {
   switch (modelLogo) {
     case 'deepseek':
       return {

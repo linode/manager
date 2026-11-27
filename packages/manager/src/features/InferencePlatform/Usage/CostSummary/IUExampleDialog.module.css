@@ -1,0 +1,213 @@
+.dialog {
+  background-color: var(--token-alias-background-normal, #fff);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+  box-sizing: border-box;
+  color: var(--token-alias-content-text-primary-default, #343438);
+  max-height: calc(100vh - 64px);
+  max-width: 800px;
+  min-height: min(525px, calc(100vh - 64px));
+  overflow-y: auto;
+  padding: 0;
+  width: calc(100% - 64px);
+}
+
+.dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.header {
+  align-items: center;
+  border-bottom: 1px solid var(--token-alias-border-normal, #d6d6dd);
+  display: flex;
+  justify-content: space-between;
+  margin: 0 32px;
+  padding: 24px 0 16px;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.closeButton {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  line-height: 0;
+  padding: 4px;
+}
+
+.content {
+  padding: 24px 32px 32px;
+}
+
+.intro {
+  margin: 0 0 20px;
+}
+
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.fieldLabel {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.modelColumn {
+  flex-shrink: 0;
+}
+
+.modelSelect {
+  flex-shrink: 0;
+  /* The measured width only grows the select further. */
+  min-width: 335px;
+}
+
+.pricesColumn {
+  flex-shrink: 0;
+}
+
+.priceChips {
+  display: flex;
+  gap: 12px;
+}
+
+.priceChip {
+  border: 1px solid var(--token-alias-border-normal, #d6d6dd);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 116px;
+  padding: 8px 14px;
+  text-align: center;
+}
+
+.priceChipLabel {
+  color: var(--token-alias-content-text-secondary-default, #696970);
+  font-size: 0.875rem;
+}
+
+.priceChipValue {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.formulaBox {
+  background-color: var(--token-alias-background-neutral, #f7f7fa);
+  border-radius: 4px;
+  font-size: 0.925rem;
+  margin: 0 0 24px;
+  padding: 12px 16px;
+}
+
+.formulaBox p {
+  margin: 0;
+}
+
+.formulaBox p + p {
+  margin-top: 8px;
+}
+
+.formulaLead {
+  font-weight: 600;
+}
+
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.rows {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tokenRow {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+}
+
+.tokenInput {
+  background-color: var(--token-alias-background-normal, #fff);
+  border: 1px solid var(--token-alias-border-normal, #d6d6dd);
+  border-radius: 4px;
+  box-sizing: border-box;
+  color: var(--token-alias-content-text-primary-default, #343438);
+  flex-shrink: 0;
+  font: inherit;
+  padding: 8px 12px;
+  width: 150px;
+}
+
+.calc {
+  flex: 1;
+  font-size: 0.875rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.rowCost {
+  font-size: 1.1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.footnote {
+  color: var(--token-alias-content-text-secondary-default, #696970);
+  font-size: 0.875rem;
+  font-style: italic;
+  margin: 24px 0 0;
+}
+
+.totalCard {
+  background-color: hsl(222, 80%, 94%);
+  border-radius: 12px;
+  box-sizing: border-box;
+  color: hsl(222, 60%, 35%);
+  flex: 0 0 220px;
+  height: 169px;
+  padding: 32px 22px 28px 26px;
+  margin: 38px 0 0 0;
+}
+
+.totalLabel {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.totalValue {
+  font-size: 2.15rem;
+  font-weight: 700;
+  line-height: 3rem;
+  margin: 8px 0;
+}
+
+.totalIUs {
+  font-size: 1.0rem;
+}
+
+body[data-theme='dark'] .totalCard {
+  background-color: hsl(222, 25%, 25%);
+  color: hsl(222, 90%, 90%);
+}

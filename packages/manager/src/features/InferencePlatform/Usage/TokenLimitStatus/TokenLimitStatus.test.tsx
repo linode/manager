@@ -1,3 +1,4 @@
+import { act } from '@testing-library/react';
 import * as React from 'react';
 
 import { renderWithTheme } from 'src/utilities/testHelpers';
@@ -89,5 +90,107 @@ describe('TokenLimitStatus', () => {
     );
 
     getByText(SUPPORT_COPY);
+  });
+});
+
+describe('TokenLimitStatus summary variant', () => {
+  it('shows the usage quota title, percent used, remaining allowance, and a quota details link', () => {
+    const { getByRole, getByText } = renderWithTheme(
+      <TokenLimitStatus
+        animateBar={false}
+        tokenLimit={makeTokenLimit(45)}
+        variant="summary"
+      />
+    );
+
+    expect(getByText('Usage Quota')).toBeVisible();
+    expect(getByText('45% used')).toBeVisible();
+    expect(
+      getByText('55% of your monthly IU allowance remaining')
+    ).toBeVisible();
+    expect(getByRole('link', { name: 'Quota details' })).toHaveAttribute(
+      'href',
+      '/quotas?service=serverlessInference'
+    );
+  });
+
+  it('applies the risk tier to the root', () => {
+    const { container } = renderWithTheme(
+      <TokenLimitStatus
+        animateBar={false}
+        tokenLimit={makeTokenLimit(90)}
+        variant="summary"
+      />
+    );
+
+    expect((container.firstChild as HTMLElement).className).toMatch(/HighRisk/);
+  });
+
+  it('shows a spinner while loading and removes it once data is ready', () => {
+    const { container, rerender } = renderWithTheme(
+      <TokenLimitStatus animateBar={false} isLoading variant="summary" />
+    );
+
+    // eslint-disable-next-line testing-library/no-container -- CDS web component
+    expect(container.querySelector('cds-loading-spinner')).toBeInTheDocument();
+
+    rerender(
+      <TokenLimitStatus
+        animateBar={false}
+        tokenLimit={makeTokenLimit(45)}
+        variant="summary"
+      />
+    );
+
+    // eslint-disable-next-line testing-library/no-container -- CDS web component
+    expect(container.querySelector('cds-loading-spinner')).toBeNull();
+  });
+
+  it('shows No Data when there is no quota data', () => {
+    const { getByText, queryByText } = renderWithTheme(
+      <TokenLimitStatus animateBar={false} variant="summary" />
+    );
+
+    expect(getByText('Usage Quota')).toBeVisible();
+    expect(getByText('No Data')).toBeVisible();
+    expect(queryByText(/% used/)).toBeNull();
+  });
+
+  it('shows No Data when no quota is provisioned', () => {
+    const { getByText } = renderWithTheme(
+      <TokenLimitStatus
+        animateBar={false}
+        tokenLimit={{ max_credits: 0, used_credits: 0 }}
+        variant="summary"
+      />
+    );
+
+    expect(getByText('No Data')).toBeVisible();
+  });
+
+  it('keeps the spinner for 15 seconds, then falls back to No Data', () => {
+    vi.useFakeTimers();
+    try {
+      const { container, getByText } = renderWithTheme(
+        <TokenLimitStatus animateBar={false} isLoading variant="summary" />
+      );
+
+      act(() => {
+        vi.advanceTimersByTime(14_999);
+      });
+
+      expect(
+        container.querySelector('cds-loading-spinner')
+      ).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      // eslint-disable-next-line testing-library/no-container -- CDS web component
+      expect(container.querySelector('cds-loading-spinner')).toBeNull();
+      expect(getByText('No Data')).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

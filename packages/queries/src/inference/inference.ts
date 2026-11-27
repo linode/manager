@@ -184,18 +184,20 @@ export const useInferenceQuotaUsageQuery = (quotaId: string, enabled = true) =>
 
 /**
  * Hook to fetch usage statistics for the Inference Platform.
- * Polls every five minutes while the window is focused. Refocusing the window
- * also refetches unless the latest successful response is under 10 seconds old.
+ * Polls every `refetchIntervalMs` (five minutes by default, `false` to disable)
+ * while the window is focused. Refocusing the window also refetches unless the
+ * latest successful response is under 10 seconds old.
  */
 export const useInferenceUsageQuery = (
   data?: InferenceUsageRequest,
   enabled = true,
+  refetchIntervalMs: false | number = 5 * 60 * 1000,
 ) =>
   useQuery<InferenceUsage, APIError[]>({
     ...inferenceQueries.usage(data),
     enabled,
     placeholderData: keepPreviousData,
-    refetchInterval: 5 * 60 * 1000,
+    refetchInterval: refetchIntervalMs,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: (query) =>
       Date.now() - query.state.dataUpdatedAt >= 10 * 1000 ? 'always' : false,
@@ -204,11 +206,17 @@ export const useInferenceUsageQuery = (
 /**
  * Hook to fetch the current credits summary for the Inference Platform
  * (total, used, and remaining credits for the current billing period).
+ * Only polls when `refetchIntervalMs` is given, and only while the window is focused.
  */
-export const useInferenceUsageCreditsSummaryQuery = (enabled = true) =>
+export const useInferenceUsageCreditsSummaryQuery = (
+  enabled = true,
+  refetchIntervalMs?: number,
+) =>
   useQuery<InferenceUsageCredits, APIError[]>({
     ...inferenceQueries.usageCredits,
     enabled,
+    refetchInterval: refetchIntervalMs ?? false,
+    refetchIntervalInBackground: false,
     staleTime: 60 * 1000, // Cache for 1 minute
   });
 

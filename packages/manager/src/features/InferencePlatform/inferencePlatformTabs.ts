@@ -29,8 +29,9 @@ export const INFERENCE_PLATFORM_TABS: Tab[] = [
     to: '/inference-platform/api-key-management',
   },
   {
+    // Keeps the pre-rename Pendo ID so existing Pendo analytics stay continuous.
     pendoId: 'inference-nav-to-page-usage',
-    title: 'Usage',
-    to: '/inference-platform/usage',
+    title: 'Metrics',
+    to: '/inference-platform/metrics',
   },
 ];

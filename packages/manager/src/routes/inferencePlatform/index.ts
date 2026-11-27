@@ -100,14 +100,29 @@ const inferencePlatformModelDetailsRoute = createRoute({
   ).then((m) => m.modelDetailsLazyRoute)
 );
 
-const inferencePlatformUsageRoute = createRoute({
+export interface MetricsSearch {
+  view?: 'cost';
+}
+
+const inferencePlatformMetricsRoute = createRoute({
   getParentRoute: () => inferencePlatformRoute,
-  path: 'usage',
+  path: 'metrics',
+  validateSearch: (search: MetricsSearch) => search,
 }).lazy(() =>
   import('src/features/InferencePlatform/inferencePlatformLazyRoute').then(
     (m) => m.inferencePlatformLazyRoute
   )
 );
+
+// Keeps old /usage links working.
+const inferencePlatformUsageRedirectRoute = createRoute({
+  beforeLoad: ({ search }) => {
+    throw redirect({ search, to: '/inference-platform/metrics' });
+  },
+  getParentRoute: () => inferencePlatformRoute,
+  path: 'usage',
+  validateSearch: (search: MetricsSearch) => search,
+});
 
 export const inferencePlatformRouteTree = inferencePlatformRoute.addChildren([
   inferencePlatformIndexRoute,
@@ -117,5 +132,6 @@ export const inferencePlatformRouteTree = inferencePlatformRoute.addChildren([
   inferencePlatformModelDetailsRoute,
   inferencePlatformModelPlaygroundRoute,
   inferencePlatformApiKeyManagementRoute,
-  inferencePlatformUsageRoute,
+  inferencePlatformMetricsRoute,
+  inferencePlatformUsageRedirectRoute,
 ]);

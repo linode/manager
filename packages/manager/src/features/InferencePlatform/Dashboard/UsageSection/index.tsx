@@ -2,8 +2,8 @@ import { Select } from '@akamai/cds-components/react/Select';
 import { useInferenceUsageQuery, useProfile } from '@linode/queries';
 import React from 'react';
 
-import { StackedBarChart } from 'src/components/StackedBarChart';
 import { getExtraPresets, isMSWEnabled } from 'src/dev-tools/utils';
+import { StackedBarChart } from 'src/features/InferencePlatform/components/StackedBarChart';
 import { transformApiDataToChartPayload } from 'src/features/InferencePlatform/Usage/usageUtils';
 
 import { Box, Paper, Stack, Typography } from '../../components';
@@ -11,6 +11,7 @@ import { filterChartPayloadBySeries } from './chartUtils';
 import { DynamicChartUpdate } from './DynamicChartUpdate';
 import styles from './UsageSection.module.css';
 
+const TOKEN_USAGE_REFETCH_INTERVAL_MS = 10 * 60 * 1000;
 const SERIES_PENDO_TOKENS: Record<string, string> = {
   all: 'All',
   other: 'Other',
@@ -25,11 +26,15 @@ export const UsageSection = () => {
 
   // Fetch usage data from API (MSW intercepts when mock is enabled)
   // Explicit params to avoid relying on server defaults
-  const { data: apiUsageData } = useInferenceUsageQuery({
-    granularity: 'hour',
-    group_by: 'model',
-    include_time_series: true,
-  });
+  const { data: apiUsageData, isLoading } = useInferenceUsageQuery(
+    {
+      granularity: 'hour',
+      group_by: 'model',
+      include_time_series: true,
+    },
+    true,
+    TOKEN_USAGE_REFETCH_INTERVAL_MS
+  );
 
   // Transform data: use API data when available, fall back to minimal "no data" placeholder
   const transformedData = React.useMemo(() => {
@@ -99,10 +104,12 @@ export const UsageSection = () => {
             barWidth={13}
             chartComponent={StackedBarChart}
             data={transformedData}
+            height={150}
+            isLoading={isLoading}
             selectedSeriesId={selectedSeriesId.value}
             seriesColorIndices={seriesColorIndices}
             stacked={true}
-            updateIntervalMs={5000}
+            updateIntervalMs={TOKEN_USAGE_REFETCH_INTERVAL_MS}
           />
         ) : (
           <StackedBarChart
@@ -111,6 +118,8 @@ export const UsageSection = () => {
               transformedData,
               selectedSeriesId.value
             )}
+            height={150}
+            isLoading={isLoading}
             seriesColorIndices={seriesColorIndices}
             stacked={true}
           />

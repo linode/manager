@@ -4,7 +4,7 @@ import type { InferenceUsage } from '@linode/api-v4';
 /**
  * The type of data to extract from usage time series entries.
  */
-export type UsageDataType = 'input' | 'output' | 'request' | 'total';
+export type UsageDataType = 'cached' | 'input' | 'output' | 'request' | 'total';
 
 /**
  * Result of transforming API data to all chart payloads in a single pass.
@@ -12,6 +12,7 @@ export type UsageDataType = 'input' | 'output' | 'request' | 'total';
 export interface TransformedUsageData {
   /** All groups without aggregation - for dropdowns */
   allGroups: Array<{ id: string; label: string }>;
+  cached: ChartPayload;
   input: ChartPayload;
   output: ChartPayload;
   request: ChartPayload;
@@ -28,11 +29,52 @@ const noDataPayload = (): ChartPayload => ({
 });
 
 /**
+ * Uncached input tokens per series and bucket: total input minus cached
+ * input. Points are matched by series id and bucket time, so sparse series
+ * are handled; a missing cached point counts as 0. Values never go below 0.
+ * The "no data" placeholder is returned unchanged.
+ */
+export const getUncachedInputPayload = (
+  input: ChartPayload,
+  cached: ChartPayload
+): ChartPayload => {
+  if (input.series.length === 0 || input.series[0]?.id === 'no-data') {
+    return input;
+  }
+
+  const cachedBySeries = new Map<string, Map<string, number>>();
+  for (const series of cached.series) {
+    const byTime = new Map<string, number>();
+    for (const point of series.values) {
+      byTime.set(point.time, (byTime.get(point.time) ?? 0) + point.value);
+    }
+    cachedBySeries.set(series.id, byTime);
+  }
+
+  return {
+    series: input.series.map((series) => {
+      const cachedByTime = cachedBySeries.get(series.id);
+      return {
+        ...series,
+        values: series.values.map((point) => ({
+          ...point,
+          value: Math.max(
+            0,
+            point.value - (cachedByTime?.get(point.time) ?? 0)
+          ),
+        })),
+      };
+    }),
+  };
+};
+
+/**
  * All metrics for a single time-series bucket with locale-formatted
  * date and time strings.
  */
 type GroupValue = {
   bucket: string;
+  cached: number;
   date: string;
   input: number;
   output: number;
@@ -112,6 +154,8 @@ const buildGroupMap = (
 
     group.values.push({
       bucket: entry.bucket,
+      // The legacy `*_tokens` format predates `cached` entirely.
+      cached: useResourceMetrics ? (entry.cached ?? 0) : 0,
       // For multi-day ranges the compact date is shown as a sub-label below
       // the clock time on the X-axis tick; it is also included in the tooltip
       // label via the date field.
@@ -182,6 +226,7 @@ const aggregateTopNWithOther = (
     for (const value of group.values) {
       const existing = otherBucketMap.get(value.bucket);
       if (existing) {
+        existing.cached += value.cached;
         existing.input += value.input;
         existing.output += value.output;
         existing.request += value.request;
@@ -224,23 +269,24 @@ const toChartPayload = (
 
 /**
  * Transform API usage data to all chart formats.
- * - When selectedId is 'all': applies Top N + "Other" aggregation
- * - When selectedId is a specific ID: returns only that group's data (no aggregation)
+ * - With no selectedIds: applies Top N + "Other" aggregation
+ * - Otherwise: returns only the selected groups' data (no aggregation)
  *
  * @param apiData - The usage data from the API
  * @param groupType - The type of grouping ('model' or 'api-key') for "Other" label
- * @param selectedId - The selected group ID ('all' for aggregated view, or a specific ID)
+ * @param selectedIds - The selected group IDs (empty for the aggregated view of all groups)
  * @returns All four ChartPayloads (input, output, request, total) plus allGroups for dropdown
  */
 export const transformAllUsageData = (
   apiData: InferenceUsage | undefined,
   groupType: 'api-key' | 'model' = 'model',
-  selectedId: string = 'all',
+  selectedIds: string[] = [],
   timeZone?: string
 ): TransformedUsageData => {
   if (!apiData || !apiData.time_series || apiData.time_series.length === 0) {
     return {
       allGroups: [],
+      cached: noDataPayload(),
       input: noDataPayload(),
       output: noDataPayload(),
       request: noDataPayload(),
@@ -257,22 +303,17 @@ export const transformAllUsageData = (
     timeZone
   );
 
-  // Determine which groups to use for charts
-  let chartGroups: GroupEntry[];
-  if (selectedId === 'all') {
-    // Apply Top N + Other aggregation for "All" view
-    chartGroups = aggregateTopNWithOther(rawGroups, groupType);
-  } else {
-    // Filter to just the selected group
-    const selectedGroup = rawGroups.find((g) => g.id === selectedId);
-    chartGroups = selectedGroup ? [selectedGroup] : [];
-  }
+  const chartGroups =
+    selectedIds.length === 0
+      ? aggregateTopNWithOther(rawGroups, groupType)
+      : rawGroups.filter((g) => selectedIds.includes(g.id));
 
   return {
     // All groups without aggregation - for dropdowns (sorted alphabetically)
     allGroups: rawGroups
       .map((g) => ({ id: g.id, label: g.label }))
       .sort((a, b) => a.label.localeCompare(b.label)),
+    cached: toChartPayload(chartGroups, 'cached'),
     input: toChartPayload(chartGroups, 'input'),
     output: toChartPayload(chartGroups, 'output'),
     request: toChartPayload(chartGroups, 'request'),

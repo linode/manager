@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { StackedBarChart } from 'src/components/StackedBarChart';
+import { StackedBarChart } from 'src/features/InferencePlatform/components/StackedBarChart';
 
 import { DynamicChartUpdate } from '../../Dashboard/UsageSection/DynamicChartUpdate';
 import { ChartCard } from '../ChartCard/ChartCard';

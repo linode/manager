@@ -112,6 +112,22 @@ describe('UsageSection', () => {
     });
   });
 
+  it('shows the chart spinner until the usage data returns', async () => {
+    const { container } = renderWithTheme(<UsageSection />);
+
+    // CSS module class: the loading overlay is only made visible while loading.
+
+    expect(
+      container.querySelector('[class*="loadingOverlayVisible"]')
+    ).not.toBeNull();
+
+    await waitFor(() => {
+      expect(
+        container.querySelector('[class*="loadingOverlayVisible"]')
+      ).toBeNull();
+    });
+  });
+
   it('shows No Data when API returns empty time_series', async () => {
     server.use(
       http.post(USAGE_ENDPOINT, () => {

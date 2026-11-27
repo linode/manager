@@ -75,7 +75,7 @@ describe('Usage', () => {
       expect(getByText('Total Tokens')).toBeVisible();
     });
 
-    expect(getByText('Input Tokens')).toBeVisible();
+    expect(getByText('Total Input Tokens')).toBeVisible();
     expect(getByText('Output Tokens')).toBeVisible();
     expect(getByText('Total Requests')).toBeVisible();
   });
@@ -87,7 +87,7 @@ describe('Usage', () => {
       expect(getByText(TOTAL_TOKENS_BY_MODEL)).toBeVisible();
     });
 
-    expect(getByText('Input Tokens by Model')).toBeVisible();
+    expect(getByText('Total Input Tokens by Model')).toBeVisible();
     expect(getByText('Output Tokens by Model')).toBeVisible();
     expect(getByText('Requests by Model')).toBeVisible();
   });
@@ -176,7 +176,7 @@ describe('Usage - Metrics By toggle behavior', () => {
     await waitFor(() => {
       expect(getByText(TOTAL_TOKENS_BY_MODEL)).toBeVisible();
     });
-    expect(getByText('Input Tokens by Model')).toBeVisible();
+    expect(getByText('Total Input Tokens by Model')).toBeVisible();
     expect(getByText('Requests by Model')).toBeVisible();
     expect(lastGroupBy).toBe('model');
 
@@ -187,7 +187,7 @@ describe('Usage - Metrics By toggle behavior', () => {
     await waitFor(() => {
       expect(getByText('Tokens by API Key')).toBeVisible();
     });
-    expect(getByText('Input Tokens by API Key')).toBeVisible();
+    expect(getByText('Total Input Tokens by API Key')).toBeVisible();
     expect(getByText('Requests by API Key')).toBeVisible();
 
     // Verify the API was called with group_by: 'api-key'
@@ -211,7 +211,7 @@ describe('Usage - Metrics By toggle behavior', () => {
 
     // API Key dropdown should now be enabled, Model should be disabled
     await waitFor(() => {
-      expect(getByLabelText('API Key')).not.toBeDisabled();
+      expect(getByLabelText('API key')).not.toBeDisabled();
     });
   });
 });
@@ -230,7 +230,7 @@ describe('Usage - Filter dropdown', () => {
     // Both dropdowns should exist and Model should be enabled (default view)
     expect(getByLabelText('Model')).not.toBeDisabled();
     // API Key dropdown exists (getByLabelText will throw if not found)
-    getByLabelText('API Key');
+    getByLabelText('API key');
   });
 });
 

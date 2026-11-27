@@ -17,7 +17,7 @@ type StackedBarChartTooltipProps = Pick<
 > & {
   tooltipDateTimeColor?: string;
   tooltipTitle: string;
-  valueFormatter?: (value: number) => string;
+  valueFormatter?: (value: number, seriesName?: string) => string;
 };
 
 const TOOLTIP_THEME_COLORS = {
@@ -197,7 +197,10 @@ export const StackedBarChartTooltip = ({
               font: cmTheme.font.bold,
             }}
           >
-            {valueFormatter(Number(item.value ?? 0))}
+            {valueFormatter(
+              Number(item.value ?? 0),
+              typeof item.name === 'string' ? item.name : undefined
+            )}
           </span>
         </div>
       ))}

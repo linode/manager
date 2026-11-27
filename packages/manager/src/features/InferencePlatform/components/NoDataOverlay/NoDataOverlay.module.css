@@ -1,0 +1,46 @@
+@keyframes noDataFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.overlay {
+  align-items: center;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 600ms ease;
+  z-index: 1;
+}
+
+.visible {
+  animation: noDataFadeIn 500ms ease 400ms both;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visible {
+    animation: none;
+  }
+}
+
+.badge {
+  background-color: var(--token-alias-background-neutralsubtle);
+  border-radius: 6px;
+  margin-bottom: -8px;
+  padding: 6px 12px;
+}
+
+.text {
+  color: var(--token-alias-content-text-secondary-default);
+  font-family: 'Nunito Sans';
+  font-size: 12px;
+  font-weight: 600;
+}

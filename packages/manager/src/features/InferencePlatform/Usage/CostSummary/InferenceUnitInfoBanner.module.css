@@ -1,0 +1,17 @@
+.linkButton {
+  background: none;
+  border: 0;
+  color: var(--token-alias-content-text-link-default, #0174bc);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.linkButton:hover {
+  color: var(--token-alias-content-text-link-hover, #0b5ea8);
+}
+
+.docsLink svg {
+  position: relative;
+  top: -5px;
+}

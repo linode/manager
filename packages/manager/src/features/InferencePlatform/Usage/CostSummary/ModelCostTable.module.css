@@ -1,0 +1,34 @@
+/* Columns within a group sit 4px + 4px apart; group dividers have 10px either side. */
+.beforeDivider::part(content) {
+  padding-right: 10px;
+}
+
+.groupStart::part(content) {
+  padding-left: 10px;
+  padding-right: 4px;
+}
+
+.groupMiddle::part(content) {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.groupEnd::part(content) {
+  padding-left: 4px;
+  padding-right: 10px;
+}
+
+/* The last column keeps the table's outer right padding. */
+.lastGroupEnd::part(content) {
+  padding-left: 4px;
+}
+
+/* Highlighted Total row; themed so text stays readable in dark mode. */
+.totalCell {
+  background-color: hsl(225, 54.5%, 95.7%);
+  font-weight: 700;
+}
+
+body[data-theme='dark'] .totalCell {
+  background-color: hsl(227, 15%, 21%);
+}

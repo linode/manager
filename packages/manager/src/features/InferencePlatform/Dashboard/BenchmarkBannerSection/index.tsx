@@ -29,7 +29,7 @@ export const BenchmarkBannerSection = () => {
             Explore quality, latency, and cost metrics across top model
             families.
           </Typography>
-          <Link to="/inference-platform/usage">View benchmark</Link>
+          <Link to="/inference-platform/metrics">View benchmark</Link>
         </Stack>
         <Box className={styles.smallBox} />
       </Stack>

@@ -1,20 +1,29 @@
-import { Select } from '@akamai/cds-components/react/Select';
-import { Box, Divider, Paper, Stack, Typography } from '@linode/ui';
+import { Stack, Typography } from '@linode/ui';
 import React from 'react';
+
+import { SegmentedToggle } from 'src/features/InferencePlatform/components/SegmentedToggle/SegmentedToggle';
+
+import { MultiSelectFilter } from './MultiSelectFilter';
 
 export interface FilterBarOption {
   label: string;
   value: string;
 }
 
+const METRICS_BY_OPTIONS = [
+  { label: 'Model', value: 'model' },
+  { label: 'API Key', value: 'api-key' },
+];
+
 export interface FilterBarProps {
   apiKeyOptions: FilterBarOption[];
   metricsBy: 'api-key' | 'model';
   modelOptions: FilterBarOption[];
-  onApiKeyChange: (option: FilterBarOption) => void;
-  onModelChange: (option: FilterBarOption) => void;
-  selectedApiKey: FilterBarOption;
-  selectedModel: FilterBarOption;
+  onApiKeyChange: (options: FilterBarOption[]) => void;
+  onMetricsByChange: (value: 'api-key' | 'model') => void;
+  onModelChange: (options: FilterBarOption[]) => void;
+  selectedApiKeys: FilterBarOption[];
+  selectedModels: FilterBarOption[];
 }
 
 export const FilterBar = ({
@@ -22,72 +31,104 @@ export const FilterBar = ({
   metricsBy,
   modelOptions,
   onApiKeyChange,
+  onMetricsByChange,
   onModelChange,
-  selectedApiKey,
-  selectedModel,
+  selectedApiKeys,
+  selectedModels,
 }: FilterBarProps) => {
   const isModelView = metricsBy === 'model';
 
   return (
-    <Paper sx={{ px: 2, py: 1.5, borderWidth: 0 }} variant="outlined">
-      <Stack direction="row" gap={3}>
+    <Stack
+      alignItems="stretch"
+      direction="row"
+      flexWrap="wrap"
+      gap="14px"
+      sx={{ pb: 0, pl: 0, pr: 2, pt: 2 }}
+    >
+      <Stack
+        alignItems="center"
+        direction="row"
+        gap={1.5}
+        sx={(theme) => ({
+          backgroundColor: theme.bg.app,
+          flexShrink: 0,
+          p: '14px',
+        })}
+      >
+        <Typography
+          sx={(theme) => ({ flexShrink: 0, font: theme.font.bold })}
+          variant="body2"
+        >
+          Metrics by
+        </Typography>
+        <SegmentedToggle
+          onSelect={(value) => onMetricsByChange(value as 'api-key' | 'model')}
+          options={METRICS_BY_OPTIONS}
+          selectedValue={metricsBy}
+        />
+      </Stack>
+
+      {/* The selects shrink first (each down to 200px), then wrap onto their
+          own line, so the bar fits any content width instead of overflowing. */}
+      <Stack
+        alignItems="center"
+        direction="row"
+        flexWrap="wrap"
+        gap="14px"
+        sx={{ flex: '1 1 auto', minWidth: 0 }}
+      >
         {/* Model dropdown */}
-        <Stack alignItems="center" direction="row" gap={1.5}>
+        <Stack
+          alignItems="center"
+          direction="row"
+          gap={1.5}
+          sx={{ flex: '1 1 auto', minWidth: 0 }}
+        >
           <Typography
             color={isModelView ? 'text.primary' : 'text.disabled'}
-            sx={{ flexShrink: 0 }}
+            sx={(theme) => ({ flexShrink: 0, font: theme.font.bold })}
             variant="body2"
           >
             Model
           </Typography>
 
-          <Box sx={{ minWidth: 180 }}>
-            <Select<FilterBarOption>
-              aria-label="Model"
-              disabled={!isModelView}
-              items={modelOptions}
-              onChange={(event) => {
-                const option =
-                  event.detail as unknown as FilterBarOption | null;
-                if (option) {
-                  onModelChange(option);
-                }
-              }}
-              selected={selectedModel}
-              valueFn={(item) => (item as FilterBarOption).label}
-            />
-          </Box>
+          <MultiSelectFilter
+            allLabel="All models"
+            disabled={!isModelView}
+            label="Model"
+            onChange={onModelChange}
+            options={modelOptions}
+            pluralLabel="Models"
+            selected={selectedModels}
+          />
         </Stack>
-
-        <Divider flexItem orientation="vertical" />
 
         {/* API Key dropdown */}
-        <Stack alignItems="center" direction="row" gap={1.5}>
+        <Stack
+          alignItems="center"
+          direction="row"
+          gap={1.5}
+          sx={{ flex: '1 1 auto', minWidth: 0 }}
+        >
           <Typography
             color={!isModelView ? 'text.primary' : 'text.disabled'}
-            sx={{ flexShrink: 0 }}
+            sx={(theme) => ({ flexShrink: 0, font: theme.font.bold })}
             variant="body2"
           >
-            API key
+            Inference API Key
           </Typography>
-          <Box sx={{ minWidth: 180 }}>
-            <Select<FilterBarOption>
-              aria-label="API Key"
-              disabled={isModelView}
-              items={apiKeyOptions}
-              onChange={(event) => {
-                const option =
-                  event.detail as unknown as FilterBarOption | null;
-                if (option) {
-                  onApiKeyChange(option);
-                }
-              }}
-              selected={selectedApiKey}
-              valueFn={(item) => (item as FilterBarOption).label}
-            />
-          </Box>
+          <MultiSelectFilter
+            allLabel="All API keys"
+            disabled={isModelView}
+            label="API key"
+            onChange={onApiKeyChange}
+            options={apiKeyOptions}
+            pluralLabel="API Keys"
+            selected={selectedApiKeys}
+          />
         </Stack>
       </Stack>
-    </Paper>
+    </Stack>
   );
 };

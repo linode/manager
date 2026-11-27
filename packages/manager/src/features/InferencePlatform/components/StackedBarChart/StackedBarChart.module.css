@@ -1,0 +1,91 @@
+.root {
+  position: relative;
+  width: 100%;
+}
+
+.content {
+  opacity: 1;
+  transition: opacity 600ms ease;
+}
+
+.contentHidden {
+  opacity: 0;
+}
+
+.canvas {
+  height: var(--chart-height);
+  position: relative;
+  width: 100%;
+}
+
+.overlay {
+  align-items: center;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  position: absolute;
+  transition: opacity 600ms ease;
+}
+
+.loadingOverlay {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-16px); /* sits 16px above centre */
+  z-index: 3;
+}
+
+.loadingOverlayVisible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+  padding-bottom: 4px;
+  position: relative;
+  width: 100%;
+  z-index: 0;
+}
+
+.legendGrid {
+  column-gap: var(--legend-item-spacing);
+  display: grid;
+  grid-template-columns: repeat(var(--legend-columns), minmax(0, 1fr));
+  height: var(--legend-reserved-height);
+  line-height: var(--legend-line-height);
+  max-width: var(--legend-grid-max-width);
+  min-height: var(--legend-reserved-height);
+  row-gap: var(--legend-row-gap);
+  width: 100%;
+  z-index: 0;
+}
+
+.legendItem {
+  align-items: center;
+  color: var(--legend-text-color);
+  display: inline-flex;
+  font-size: var(--legend-font-size);
+  gap: 6px;
+  justify-self: center;
+  max-width: var(--legend-item-max-width);
+  min-width: 0;
+  padding: 2px 0;
+  width: 100%;
+}
+
+.legendSwatch {
+  background: var(--swatch-color);
+  border-radius: 2px;
+  display: inline-block;
+  height: var(--legend-icon-size);
+  width: var(--legend-icon-size);
+}
+
+.legendLabel {
+  max-width: var(--legend-label-max-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

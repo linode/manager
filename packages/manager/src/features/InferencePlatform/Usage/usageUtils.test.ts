@@ -7,9 +7,54 @@ import {
 } from 'src/factories/inferencePlatform';
 
 import {
+  getUncachedInputPayload,
   transformAllUsageData,
   transformApiDataToChartPayload,
 } from './usageUtils';
+
+describe('getUncachedInputPayload', () => {
+  it('subtracts cached from input by series id and bucket time', () => {
+    const input = {
+      series: [
+        {
+          id: 'a',
+          label: 'A',
+          values: [
+            { time: '01:00', value: 100 },
+            { time: '02:00', value: 50 },
+          ],
+        },
+        { id: 'b', label: 'B', values: [{ time: '01:00', value: 30 }] },
+      ],
+    };
+    const cached = {
+      series: [
+        // Sparse: only one bucket for "a", in a different order
+        { id: 'a', label: 'A', values: [{ time: '02:00', value: 20 }] },
+        { id: 'b', label: 'B', values: [{ time: '01:00', value: 40 }] },
+      ],
+    };
+
+    const result = getUncachedInputPayload(input, cached);
+
+    expect(result.series[0].values.map((v) => v.value)).toEqual([100, 30]);
+    // Clamped at 0
+    expect(result.series[1].values[0].value).toBe(0);
+  });
+
+  it('returns the no-data placeholder unchanged', () => {
+    const input = {
+      series: [
+        {
+          id: 'no-data',
+          label: 'No Data',
+          values: [{ time: '00:00', value: 1 }],
+        },
+      ],
+    };
+    expect(getUncachedInputPayload(input, { series: [] })).toBe(input);
+  });
+});
 
 // Group definitions for test data
 const MODEL_1 = { id: 'qwen3-8b', label: 'Qwen3 8B', scale: 100000 };
@@ -193,7 +238,7 @@ describe('usageUtils', () => {
       const result = transformAllUsageData(
         mockSingleModelData,
         'model',
-        'all',
+        [],
         'America/New_York'
       );
 

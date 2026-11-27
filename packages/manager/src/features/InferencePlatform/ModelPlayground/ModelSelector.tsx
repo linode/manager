@@ -6,7 +6,7 @@ import React, { useCallback, useContext, useEffect, useMemo } from 'react';
 import { useFlags } from 'src/hooks/useFlags';
 
 import { Box, Typography } from '../components';
-import { InferenceLogo } from '../InferenceLogo';
+import { renderModelSelectItem } from '../components/renderModelSelectItem';
 import { useInferencePlatform } from '../InferencePlatformContext';
 import { mergeInferenceModel } from '../ModelLibrary/modelLibraryUtils';
 import { ModelPlaygroundModelContext } from './ModelPlaygroundContext';
@@ -74,41 +74,8 @@ export const ModelSelector = () => {
   const selectedModelDescription = selectedOption?.description;
 
   const renderModelItem = useCallback(
-    (item: ModelOption, bold = false, truncate = false) => {
-      const logo = item.logo;
-      return (
-        <span
-          style={{
-            alignItems: 'center',
-            display: 'flex',
-            gap: '8px',
-            ...(truncate && { overflow: 'hidden', width: '220px' }),
-          }}
-        >
-          {logo && (
-            <InferenceLogo
-              alt=""
-              kind="model"
-              style={{ flexShrink: 0, height: '16px', width: '16px' }}
-              value={logo}
-            />
-          )}
-          <span
-            style={{
-              ...(bold && { font: theme.font.bold }),
-              ...(truncate && {
-                minWidth: 0,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }),
-            }}
-          >
-            {item.label}
-          </span>
-        </span>
-      );
-    },
+    (item: ModelOption, bold = false, truncate = false) =>
+      renderModelSelectItem(item, { bold, theme, truncate }),
     [theme]
   );
 

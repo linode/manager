@@ -1,0 +1,83 @@
+.card {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+}
+
+.content {
+  gap: 8px;
+}
+
+.label {
+  color: var(--token-alias-content-text-primary-default, #343438);
+  font-family: var(--token-global-font-font-family-brand, 'Nunito Sans');
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  /* Keep every card the same height: long labels truncate instead of wrapping. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0;
+}
+
+.value {
+  color: var(--token-alias-content-text-primary-default, #343438);
+  font-family: var(--token-global-font-font-family-brand, 'Nunito Sans');
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.9rem;
+}
+
+.valueRow {
+  align-items: baseline;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.valueSuffix {
+  color: var(--token-alias-content-text-secondary-default, #696970);
+  font-family: var(--token-global-font-font-family-brand, 'Nunito Sans');
+  font-size: calc(0.9rem - 1px);
+  font-weight: 500;
+  line-height: 1.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.details {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+
+.detail {
+  color: var(--token-alias-content-text-secondary-default, #696970);
+  font-family: var(--token-global-font-font-family-brand, 'Nunito Sans');
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.divider {
+  background-color: var(--token-alias-border-normal, #d6d6dd);
+  flex-shrink: 0;
+  height: 0.85rem;
+  width: 1px;
+}
+
+/* Reserves the sparkline's height even when a card has no series, so the cards stay aligned. */
+.sparkline {
+  height: 40px;
+  margin-top: 4px;
+  width: 100%;
+}

@@ -3,7 +3,7 @@ import React from 'react';
 import {
   StackedBarChart,
   type StackedBarChartProps,
-} from 'src/components/StackedBarChart';
+} from 'src/features/InferencePlatform/components/StackedBarChart';
 
 import { filterChartPayloadBySeries } from './chartUtils';
 

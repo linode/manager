@@ -20,7 +20,7 @@ export const UsageSectionSkeleton = () => {
         </Stack>
 
         <Skeleton
-          height={290}
+          height={190}
           sx={{ transform: 'none' }}
           variant="rounded"
           width="100%"

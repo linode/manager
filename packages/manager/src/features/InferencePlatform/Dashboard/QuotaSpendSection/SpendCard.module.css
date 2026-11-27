@@ -1,0 +1,91 @@
+.spendCard {
+  padding: 16px 26px 18px 26px;
+}
+
+.spendHeader {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.spendTitleGroup {
+  align-items: baseline;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.spendTitle {
+  color: var(--token-alias-content-text-primary-default);
+  font-family: 'Nunito Sans';
+  font-size: 1rem; /* 16px */
+  font-weight: 700;
+  line-height: 1.25rem; /* 20px */
+  margin: 0;
+}
+
+.spendSubtitle {
+  color: var(--token-alias-content-text-secondary-default);
+  font-family: 'Nunito Sans';
+  font-size: var(--token-global-font-font-size-xs); /* 14px */
+  line-height: var(--token-global-font-line-height-xs); /* 20px */
+}
+
+.spendTotalRow {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 8px 0 16px;
+}
+
+.spendTotal {
+  color: var(--token-alias-content-text-primary-default);
+  font-family: 'Nunito Sans';
+  font-size: 1rem; /* 16px */
+  font-weight: 700;
+  line-height: var(--token-global-font-line-height-l); /* 30px */
+  margin: 0;
+}
+
+.spendChange {
+  align-items: center;
+  display: inline-flex;
+  font-family: 'Nunito Sans';
+  font-size: var(--token-global-font-font-size-xs); /* 14px */
+  gap: 2px;
+  line-height: var(--token-global-font-line-height-xs); /* 20px */
+}
+
+.changeIcon {
+  flex-shrink: 0;
+  height: 19.2px; /* 16px + 20% */
+  width: 19.2px;
+}
+
+.changeIconUp {
+  transform: rotate(180deg);
+}
+
+/* Lower spend is the good direction, so a decrease is positive. */
+.changeDown {
+  color: var(--token-alias-content-text-positive);
+}
+
+.changeUp {
+  color: var(--token-alias-content-text-negative);
+}
+
+.changeFlat {
+  color: var(--token-alias-content-text-secondary-default);
+}
+
+.srOnly {
+  clip: rect(0, 0, 0, 0);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

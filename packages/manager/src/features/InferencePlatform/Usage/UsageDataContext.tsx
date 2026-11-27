@@ -8,6 +8,7 @@ import type {
 } from '../Dashboard/UsageSection/chartUtils';
 
 type UsageDynamicData = {
+  cached: ChartPayload;
   input: ChartPayload;
   output: ChartPayload;
   request: ChartPayload;
@@ -24,6 +25,7 @@ const UsageDataContext = React.createContext<undefined | UsageDataContextType>(
 
 type UsageDataProviderProps = {
   children: React.ReactNode;
+  initialCachedData?: ChartPayload;
   initialInputData: ChartPayload;
   initialOutputData: ChartPayload;
   initialRequestData: ChartPayload;
@@ -33,6 +35,7 @@ type UsageDataProviderProps = {
 
 const DEFAULT_UPDATE_INTERVAL_MS = 5000;
 const DEFAULT_START_DATE = '10/06/2026';
+const EMPTY_PAYLOAD: ChartPayload = { series: [] };
 
 const cloneData = (data: ChartPayload): ChartPayload => ({
   series: data.series.map((series) => ({
@@ -182,6 +185,7 @@ const rollPayloadForward = (payload: ChartPayload): ChartPayload => ({
 
 export const UsageDataProvider = ({
   children,
+  initialCachedData = EMPTY_PAYLOAD,
   initialInputData,
   initialOutputData,
   initialRequestData,
@@ -194,6 +198,7 @@ export const UsageDataProvider = ({
 
   const [dynamicData, setDynamicData] = React.useState<UsageDynamicData>(
     () => ({
+      cached: cloneData(initialCachedData),
       input: cloneData(initialInputData),
       output: cloneData(initialOutputData),
       request: cloneData(initialRequestData),
@@ -204,6 +209,7 @@ export const UsageDataProvider = ({
   // Update when API data changes (React Query refetch)
   React.useEffect(() => {
     const nextData = {
+      cached: cloneData(initialCachedData),
       input: cloneData(initialInputData),
       output: cloneData(initialOutputData),
       request: cloneData(initialRequestData),
@@ -214,6 +220,7 @@ export const UsageDataProvider = ({
       hasSameData(currentData, nextData) ? currentData : nextData
     );
   }, [
+    initialCachedData,
     initialInputData,
     initialOutputData,
     initialRequestData,
@@ -228,6 +235,7 @@ export const UsageDataProvider = ({
 
     const intervalId = window.setInterval(() => {
       setDynamicData((prev) => ({
+        cached: rollPayloadForward(prev.cached),
         input: rollPayloadForward(prev.input),
         output: rollPayloadForward(prev.output),
         request: rollPayloadForward(prev.request),

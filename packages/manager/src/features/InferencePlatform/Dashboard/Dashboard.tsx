@@ -1,6 +1,8 @@
 import React from 'react';
 
-import { Stack } from '../components';
+import { useFlags } from 'src/hooks/useFlags';
+
+import { Stack, Typography } from '../components';
 import { useHasInferenceEngagement } from '../hooks/useHasInferenceEngagement';
 import { useInferencePlatform } from '../InferencePlatformContext';
 import { mergeInferenceModel } from '../ModelLibrary/modelLibraryUtils';
@@ -11,6 +13,7 @@ import { LearnSection } from './LearnSection';
 import { ModelExploreCardsSection } from './ModelExploreCardsSection';
 import { PromoCardsSection } from './PromoCardsSection';
 import { QuickstartSection } from './QuickstartSection';
+import { QuotaSpendSection } from './QuotaSpendSection';
 import { SpeedrunSection } from './SpeedrunSection';
 import { UsageSection } from './UsageSection';
 import { UsageSectionSkeleton } from './UsageSection/UsageSectionSkeleton';
@@ -26,6 +29,7 @@ const FEATURED_MODEL_IDS = ['kimi-k3', 'glm-5.3', 'deepseek-v4.1-flash'];
 const FEATURED_MODEL_COUNT = 3;
 
 export const Dashboard = () => {
+  const flags = useFlags();
   const { isModelsLoading, models: rawModels } = useInferencePlatform();
 
   // Hide the Token Usage chart until the account has an API key or any usage,
@@ -60,11 +64,23 @@ export const Dashboard = () => {
     <Stack className={styles.dashboard}>
       <ModelExploreCardsSection />
       <SpeedrunSection />
-      {isEngagementLoading ? (
-        <UsageSectionSkeleton />
-      ) : hasEngagement ? (
-        <UsageSection />
-      ) : null}
+      {(isEngagementLoading || hasEngagement) && (
+        <div className={styles.usageGroup}>
+          {flags.inference2026LA && (
+            <Typography className={styles.usageGroupTitle} component="h2">
+              Metrics
+            </Typography>
+          )}
+          {isEngagementLoading ? (
+            <UsageSectionSkeleton />
+          ) : (
+            <>
+              <UsageSection />
+              {flags.inference2026LA && <QuotaSpendSection />}
+            </>
+          )}
+        </div>
+      )}
       <FeaturedModelsSection
         isLoading={isModelsLoading}
         models={featuredModels}

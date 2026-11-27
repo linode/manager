@@ -691,25 +691,35 @@ export const updateApiKey = (_mockState: MockState) => [
   }),
 ];
 
+const MS_PER_DAY = 86_400_000;
+const MS_PER_HOUR = 3_600_000;
+const MAX_MOCK_DAYS = 90;
+const MAX_MOCK_HOURS = 48;
 /**
  * Controls the `resource_metric` value returned by the mocked
  * `/inference/usage` endpoint.
  *
- * - `null` (default): the response uses the legacy `*_tokens` fields and the
- *   UI reads those token counts.
- * - any string (e.g. `'tokens'`): the response uses the new
- *   `input`/`output`/`cached`/`total` metric fields and the UI reads those.
+ * - `null` (default): simulates a legacy backend that predates the
+ *   `resource_metric` field. The response omits `resource_metric` entirely
+ *   and only includes the legacy `*_tokens` fields (no `cached`).
+ * - any string (e.g. `'tokens'`, `'inference unit'`): the response includes
+ *   `resource_metric` set to that value and only includes the new
+ *   `input`/`output`/`cached`/`total` metric fields (no `*_tokens`).
  *
  * Change this single value to switch all mocked usage data between the two
  * modes.
  */
-const MOCK_RESOURCE_METRIC: null | string = null;
+const MOCK_RESOURCE_METRIC: null | string = 'tokens';
 
 const generateMockUsage = (
   groupBy: 'api-key' | 'model' = 'model',
   apiKeyId?: number,
+  granularity: 'day' | 'hour' = 'hour',
+  dateRange?: { end?: string; start?: string },
   resourceMetric: null | string = MOCK_RESOURCE_METRIC
 ): InferenceUsage => {
+  const useResourceMetrics = resourceMetric !== null;
+
   // Usage scale mapping for API keys based on their characteristics
   const getApiKeyScale = (apiKey: ApiKey): number => {
     // Expired/revoked keys have no recent usage
@@ -773,93 +783,141 @@ const generateMockUsage = (
   // Note: The API returns ALL groups. Top N aggregation (e.g., "Top 5 + Other")
   // is handled by the UI/frontend, not by the API response.
 
-  // Generate time series data (hourly for last 24 hours)
+  /**
+   * Builds the metric fields for a single time-series/breakdown entry. Only
+   * one field set is ever present, matching the real API: the new
+   * `input`/`output`/`cached`/`total` fields when `resource_metric` is set,
+   * or the legacy `*_tokens` fields when it is not.
+   */
+  const buildMetricFields = (input: number, output: number, cached: number) =>
+    useResourceMetrics
+      ? { cached, input, output, total: input + output + cached }
+      : {
+          input_tokens: input,
+          output_tokens: output,
+          total_tokens: input + output,
+        };
+
+  // Generate time series data: daily over the requested range, or hourly for the last 24 hours
   const timeSeries: InferenceUsageTimeSeries[] = [];
-  const now = new Date();
-  // Start from 24 hours ago
-  const startTime = new Date(now);
-  startTime.setHours(startTime.getHours() - 23, 0, 0, 0);
 
-  for (let hour = 0; hour < 24; hour++) {
-    const bucket = new Date(startTime);
-    bucket.setHours(startTime.getHours() + hour);
+  if (granularity === 'day') {
+    // One bucket per UTC day in the requested range, randomized on each call.
+    const parsedEnd = dateRange?.end ? Date.parse(dateRange.end) : Number.NaN;
+    const end = Number.isNaN(parsedEnd) ? Date.now() : parsedEnd;
+    const parsedStart = dateRange?.start
+      ? Date.parse(dateRange.start)
+      : Number.NaN;
+    const start = Number.isNaN(parsedStart)
+      ? end - 6 * MS_PER_DAY
+      : parsedStart;
+    const firstDay = Math.floor(start / MS_PER_DAY);
+    // An end exactly at midnight is exclusive.
+    const lastDay = Math.ceil(end / MS_PER_DAY) - 1;
+    const dayCount = Math.min(
+      Math.max(lastDay - firstDay + 1, 0),
+      MAX_MOCK_DAYS
+    );
 
-    for (const group of groups) {
-      // Scale tokens based on group's usage pattern
-      const inputTokens = Math.floor((Math.random() * 0.5 + 0.2) * group.scale);
-      const outputTokens = Math.floor(
-        (Math.random() * 1.5 + 0.5) * group.scale
-      );
-      // Resource-metric values (input/output/cached) are generated
-      // independently from the token counts.
-      const inputMetric = Math.floor((Math.random() * 0.5 + 0.2) * group.scale);
-      const outputMetric = Math.floor(
-        (Math.random() * 1.5 + 0.5) * group.scale
-      );
-      const cachedMetric = Math.floor(
-        (Math.random() * 0.3 + 0.1) * group.scale
-      );
-      // Request count scales with token usage - in similar magnitude to tokens
-      const requestCount = Math.max(
-        1,
-        Math.floor((Math.random() * 0.3 + 0.1) * group.scale)
-      );
-      timeSeries.push({
-        bucket: bucket.toISOString(),
-        cached: cachedMetric,
-        group_id: group.id,
-        group_label: group.label,
-        input: inputMetric,
-        input_tokens: inputTokens,
-        output: outputMetric,
-        output_tokens: outputTokens,
-        request_count: requestCount,
-        total: inputMetric + outputMetric + cachedMetric,
-        total_tokens: inputTokens + outputTokens,
-      });
+    for (let index = 0; index < dayCount; index++) {
+      const day = firstDay + index;
+      const bucket = new Date(day * MS_PER_DAY);
+
+      for (const group of groups) {
+        // Random factor in [0.4, 1.6) keeps day-to-day and period-to-period
+        // swings visible without leaving a realistic range.
+        const factor = 0.4 + Math.random() * 1.2;
+        // A daily bucket covers 24 hourly buckets' worth of usage
+        const scale = group.scale * 24 * factor;
+        const input = Math.floor(0.45 * scale);
+        const output = Math.floor(1.25 * scale);
+        const cached = Math.floor(0.25 * scale);
+
+        timeSeries.push({
+          bucket: bucket.toISOString(),
+          group_id: group.id,
+          group_label: group.label,
+          request_count: Math.max(1, Math.floor(0.2 * scale)),
+          ...buildMetricFields(input, output, cached),
+        });
+      }
+    }
+  } else {
+    // One bucket per hour in the requested range, defaulting to the last 24 hours.
+    const parsedEnd = dateRange?.end ? Date.parse(dateRange.end) : Number.NaN;
+    const end = Number.isNaN(parsedEnd) ? Date.now() : parsedEnd;
+    const parsedStart = dateRange?.start
+      ? Date.parse(dateRange.start)
+      : Number.NaN;
+    const firstBucket = Number.isNaN(parsedStart)
+      ? Math.floor(end / MS_PER_HOUR) - 23
+      : Math.floor(parsedStart / MS_PER_HOUR);
+    // An end exactly on the hour is exclusive.
+    const lastBucket = Math.ceil(end / MS_PER_HOUR) - 1;
+    const bucketCount = Math.min(
+      Math.max(lastBucket - firstBucket + 1, 0),
+      MAX_MOCK_HOURS
+    );
+
+    for (let index = 0; index < bucketCount; index++) {
+      const bucket = new Date((firstBucket + index) * MS_PER_HOUR);
+
+      for (const group of groups) {
+        const scale = group.scale;
+        // Scale usage based on group's usage pattern
+        const input = Math.floor((Math.random() * 0.5 + 0.2) * scale);
+        const output = Math.floor((Math.random() * 1.5 + 0.5) * scale);
+        const cached = Math.floor((Math.random() * 0.3 + 0.1) * scale);
+        // Request count scales with usage - in similar magnitude to tokens
+        const requestCount = Math.max(
+          1,
+          Math.floor((Math.random() * 0.3 + 0.1) * scale)
+        );
+        timeSeries.push({
+          bucket: bucket.toISOString(),
+          group_id: group.id,
+          group_label: group.label,
+          request_count: requestCount,
+          ...buildMetricFields(input, output, cached),
+        });
+      }
     }
   }
 
-  // Calculate totals from time series
-  const totalInputTokens = timeSeries.reduce(
-    (sum, t) => sum + (t.input_tokens ?? 0),
-    0
-  );
-  const totalOutputTokens = timeSeries.reduce(
-    (sum, t) => sum + (t.output_tokens ?? 0),
-    0
-  );
-  const totalTokens = totalInputTokens + totalOutputTokens;
+  // Calculate totals from time series. The entries only ever have one set of
+  // input/output fields populated (new metric fields or legacy `*_tokens`),
+  // so sum whichever one is present.
+  const sumEntries = (entries: InferenceUsageTimeSeries[]) => ({
+    cached: entries.reduce((sum, t) => sum + (t.cached ?? 0), 0),
+    input: entries.reduce(
+      (sum, t) => sum + (t.input ?? t.input_tokens ?? 0),
+      0
+    ),
+    output: entries.reduce(
+      (sum, t) => sum + (t.output ?? t.output_tokens ?? 0),
+      0
+    ),
+  });
+  const {
+    cached: totalCached,
+    input: totalInput,
+    output: totalOutput,
+  } = sumEntries(timeSeries);
   const totalRequests = timeSeries.reduce((sum, t) => sum + t.request_count, 0);
   const failedRequests = Math.floor(totalRequests * 0.01);
 
   // Generate breakdown by group
   const breakdown = groups.map((group) => {
     const groupData = timeSeries.filter((t) => t.group_id === group.id);
-    const inputTokens = groupData.reduce(
-      (sum, t) => sum + (t.input_tokens ?? 0),
-      0
-    );
-    const outputTokens = groupData.reduce(
-      (sum, t) => sum + (t.output_tokens ?? 0),
-      0
-    );
-    const inputMetric = groupData.reduce((sum, t) => sum + (t.input ?? 0), 0);
-    const outputMetric = groupData.reduce((sum, t) => sum + (t.output ?? 0), 0);
-    const cachedMetric = groupData.reduce((sum, t) => sum + (t.cached ?? 0), 0);
-    const groupTotalTokens = inputTokens + outputTokens;
+    const { cached, input, output } = sumEntries(groupData);
+    const groupTotal = input + output + cached;
+    const overallTotal = totalInput + totalOutput + totalCached;
     return {
-      cached: cachedMetric,
       id: group.id,
-      input: inputMetric,
-      input_tokens: inputTokens,
       label: group.label,
-      output: outputMetric,
-      output_tokens: outputTokens,
-      percentage: Math.round((groupTotalTokens / totalTokens) * 1000) / 10,
+      percentage: Math.round((groupTotal / overallTotal) * 1000) / 10,
       request_count: groupData.reduce((sum, t) => sum + t.request_count, 0),
-      total: inputMetric + outputMetric + cachedMetric,
-      total_tokens: groupTotalTokens,
+      ...buildMetricFields(input, output, cached),
     };
   });
 
@@ -868,12 +926,10 @@ const generateMockUsage = (
     summary: {
       avg_latency_ms: Math.round(Math.random() * 200 + 150),
       failed_requests: failedRequests,
-      input_tokens: totalInputTokens,
-      output_tokens: totalOutputTokens,
-      resource_metric: resourceMetric,
+      ...(useResourceMetrics && { resource_metric: resourceMetric }),
       successful_requests: totalRequests - failedRequests,
       total_requests: totalRequests,
-      total_tokens: totalTokens,
+      ...buildMetricFields(totalInput, totalOutput, totalCached),
     },
     time_series: timeSeries,
   };
@@ -887,9 +943,10 @@ const generateMockUsage = (
  * - group_by: 'model' | 'api_key' (defaults to 'model')
  * - api_key_id: number (optional, filters results to specific API key)
  * - model_id: string (optional, filters results to specific model)
- * - granularity: 'hourly' | 'daily' (defaults to 'hourly', for future use)
- * - start_date: string (ISO date, for future use)
- * - end_date: string (ISO date, for future use)
+ * - granularity: 'hour' | 'day' (defaults to 'hour'; one randomized bucket per UTC hour or day in start_date..end_date, defaulting to the last 24 hours or 7 days)
+ * - resource_metric: 'tokens' | 'inference unit' (accepted, values are returned as-is)
+ * - start_date: string (ISO date)
+ * - end_date: string (ISO date; exclusive when exactly on a bucket boundary)
  * - include_breakdown: boolean (defaults to true)
  * - include_time_series: boolean (defaults to true)
  * - resource_metric: string (optional, when set the response echoes it so the
@@ -918,6 +975,7 @@ export const getUsage = (_mockState: MockState) => [
       typeof body?.api_key_id === 'number' ? body.api_key_id : undefined;
     const modelId =
       typeof body?.model_id === 'string' ? body.model_id : undefined;
+
     // Two scenarios:
     // 1. The query specifies `resource_metric` -> reflect it in the response so
     //    the UI uses the new input/output/cached/total fields.
@@ -928,11 +986,22 @@ export const getUsage = (_mockState: MockState) => [
       typeof body?.resource_metric === 'string'
         ? body.resource_metric
         : MOCK_RESOURCE_METRIC;
-    // Note: granularity, start_date, end_date, top_n parsed but not yet used
+    // Note: top_n parsed but not yet used
+    const granularity = body?.granularity === 'day' ? 'day' : 'hour';
+    const dateRange = {
+      end: typeof body?.end_date === 'string' ? body.end_date : undefined,
+      start: typeof body?.start_date === 'string' ? body.start_date : undefined,
+    };
     const includeBreakdown = body?.include_breakdown !== false;
     const includeTimeSeries = body?.include_time_series !== false;
 
-    let usage = generateMockUsage(groupBy, apiKeyId, resourceMetric);
+    let usage = generateMockUsage(
+      groupBy,
+      apiKeyId,
+      granularity,
+      dateRange,
+      resourceMetric
+    );
 
     // Apply optional model_id filter when grouping by model
     if (modelId && groupBy === 'model') {
@@ -978,12 +1047,17 @@ export const getUsageEmpty = (_mockState: MockState) => [
       summary: {
         avg_latency_ms: 0,
         failed_requests: 0,
-        input_tokens: 0,
-        output_tokens: 0,
-        resource_metric: MOCK_RESOURCE_METRIC,
+        // Only one field set is ever present, matching the real API: the
+        // new metric fields when `resource_metric` is set, or the legacy
+        // `*_tokens` fields (with `resource_metric` omitted) when not.
+        ...(MOCK_RESOURCE_METRIC !== null
+          ? { cached: 0, input: 0, output: 0, total: 0 }
+          : { input_tokens: 0, output_tokens: 0, total_tokens: 0 }),
+        ...(MOCK_RESOURCE_METRIC !== null && {
+          resource_metric: MOCK_RESOURCE_METRIC,
+        }),
         successful_requests: 0,
         total_requests: 0,
-        total_tokens: 0,
       },
       time_series: [],
     };

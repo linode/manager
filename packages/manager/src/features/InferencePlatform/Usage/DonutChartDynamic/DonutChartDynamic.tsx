@@ -1,7 +1,10 @@
 import { Box, keyframes, useTheme } from '@linode/ui';
 import React from 'react';
 
-import { DonutChart, type DonutChartProps } from 'src/components/DonutChart';
+import {
+  DonutChart,
+  type DonutChartProps,
+} from 'src/features/InferencePlatform/components/DonutChart';
 import { useUsageData } from 'src/features/InferencePlatform/Usage/UsageDataContext';
 
 type DonutChartDynamicProps = Omit<DonutChartProps, 'data'> & {

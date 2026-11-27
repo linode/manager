@@ -75,6 +75,10 @@ const options: { flag: keyof Flags; label: string }[] = [
   { flag: 'selfServeBetas', label: 'Self Serve Betas' },
   { flag: 'supportTicketSeverity', label: 'Support Ticket Severity' },
   {
+    flag: 'inferenceUsageCostLA',
+    label: 'Inference Usage Cost — Limited Availability',
+  },
+  {
     flag: 'databaseResizeGenerationalPlans',
     label: 'Database Resize Generational Plans',
   },

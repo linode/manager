@@ -1,6 +1,6 @@
 import { LoadingSpinner } from '@akamai/cds-components/react/LoadingSpinner';
 import { Alias } from '@linode/design-language-system';
-import { Box, keyframes, Paper, Typography, useTheme } from '@linode/ui';
+import { useTheme } from '@linode/ui';
 import React from 'react';
 import {
   Bar,
@@ -12,7 +12,13 @@ import {
   YAxis,
 } from 'recharts';
 
+import { useLoadingTimeout } from '../../hooks/useLoadingTimeout';
+import { NoDataOverlay } from '../NoDataOverlay/NoDataOverlay';
+import styles from './StackedBarChart.module.css';
 import { StackedBarChartTooltip } from './StackedBarChartTooltip';
+
+type CSSVariables = Record<`--${string}`, number | string> &
+  React.CSSProperties;
 
 const LABEL_COLOR_DARK = 'hsl(220, 14%, 82%)';
 const LABEL_COLOR_LIGHT = 'hsl(220, 9%, 36%)';
@@ -52,11 +58,13 @@ export type StackedBarChartProps = {
   legendRows?: number;
   legendTextColor?: string;
   seriesColorIndices?: Record<string, number>;
+  showLegend?: boolean;
   stacked?: boolean;
   stackId?: string;
   tooltipAnimationDuration?: number;
   tooltipDateTimeColor?: string;
   tooltipTitle?: string;
+  tooltipValueFormatter?: (value: number) => string;
   valueFormatter?: (value: number) => string;
   xAxisColor?: string;
   xAxisDateFontSize?: number;
@@ -145,21 +153,22 @@ const LEGEND_THREE_COLUMN_BREAKPOINT_PX = 720;
 const LEGEND_LABEL_MAX_WIDTH_PX = 120;
 const LEGEND_LABEL_MAX_WIDTH_FIVE_COLUMNS_PX = LEGEND_LABEL_MAX_WIDTH_PX + 20;
 const EMPTY_STATE_AXIS_MAX_VALUE = 1;
-const LOADING_TIMEOUT_MS = 15_000;
-const LOADING_TRANSITION_DURATION_MS = 600;
-const NO_DATA_FADE_IN_DELAY_MS = 400;
-const NO_DATA_FADE_IN_DURATION_MS = 500;
 const TRANSPARENT_COLOR = 'transparent';
 
-const noDataFadeIn = keyframes`
-  from {
-    opacity: 0;
+// Rough glyph widths in em, enough to tell whether a Y-axis label will overflow.
+const estimateTextWidthPx = (text: string, fontSize: number) => {
+  let widthEm = 0;
+  for (const char of text) {
+    if (char === '.' || char === ',') {
+      widthEm += 0.28;
+    } else if (/[A-Za-z]/.test(char)) {
+      widthEm += 0.66;
+    } else {
+      widthEm += 0.56;
+    }
   }
-
-  to {
-    opacity: 1;
-  }
-`;
+  return widthEm * fontSize;
+};
 
 export const StackedBarChart = ({
   xAxisColor, // Color override  for the X-axis line. CSS color string.
@@ -186,34 +195,19 @@ export const StackedBarChart = ({
   legendTextColor, // Color override for legend label text. CSS color string.
   isLoading = false,
   seriesColorIndices, // Maps series id → color palette index for consistent colors across filtered views.
+  showLegend = true, // When false, the legend (and the space reserved for it) is not rendered. Default: true.
   stackId, // Custom Recharts stackId when stacked=true. Default: 'stack-1'.
   stacked = true, // When true, bars are stacked. When false, bars are side-by-side. Default: true.
   tooltipDateTimeColor, // Color override for the tooltip date/time subtitle. CSS color string.
   tooltipTitle = 'Chart Data', // Title shown at the top of the hover tooltip. Default: 'Chart Data'.
   tooltipAnimationDuration = 150, // Tooltip fade-in animation duration. Unit: ms. Default: 150.
+  tooltipValueFormatter, // Formats values in the tooltip only; falls back to valueFormatter. (value: number) => string.
   valueFormatter = defaultValueFormatter, // Formats values for Y-axis ticks and tooltip. (value: number) => string.
 }: StackedBarChartProps) => {
   const cmTheme = useTheme();
   const [chartWidth, setChartWidth] = React.useState(0);
-  const [hasLoadingTimedOut, setHasLoadingTimedOut] = React.useState(false);
-
-  React.useEffect(() => {
-    if (!isLoading) {
-      setHasLoadingTimedOut(false);
-      return;
-    }
-
-    const timeoutId = window.setTimeout(() => {
-      setHasLoadingTimedOut(true);
-    }, LOADING_TIMEOUT_MS);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-    };
-  }, [isLoading]);
-
-  const showSpinner = isLoading && !hasLoadingTimedOut;
-  const forceNoDataState = isLoading && hasLoadingTimedOut;
+  const { hasTimedOut: forceNoDataState, showSpinner } =
+    useLoadingTimeout(isLoading);
 
   const resolvedLegendTextColor =
     legendTextColor ?? cmTheme.palette.text.secondary;
@@ -435,6 +429,38 @@ export const StackedBarChart = ({
     ]
   );
 
+  const YAxisTick = React.useCallback(
+    (props: {
+      payload?: { value: number | string };
+      x?: number | string;
+      y?: number | string;
+    }) => {
+      const x = Number(props.x ?? 0);
+      const y = Number(props.y ?? 0);
+      const label = valueFormatter(Number(props.payload?.value ?? 0));
+      // The label is right-aligned at x and the chart has no left margin, so x
+      // is the room it has. Squash the glyphs on X rather than letting it clip.
+      const shouldSquash =
+        x > 0 && estimateTextWidthPx(label, yAxisFontSize) > x;
+
+      return (
+        <text
+          dy="0.355em"
+          fill={yAxisTickColor}
+          fontSize={yAxisFontSize}
+          lengthAdjust={shouldSquash ? 'spacingAndGlyphs' : undefined}
+          textAnchor="end"
+          textLength={shouldSquash ? x : undefined}
+          x={x}
+          y={y}
+        >
+          {label}
+        </text>
+      );
+    },
+    [valueFormatter, yAxisFontSize, yAxisTickColor]
+  );
+
   const handleContainerResize = React.useCallback((width: number) => {
     const normalizedWidth = Math.max(0, Math.floor(width));
     setChartWidth((previousWidth) =>
@@ -475,112 +501,32 @@ export const StackedBarChart = ({
     (resolvedLegendRows - 1) * legendRowGap;
   const legendItems = isEmptyState ? [] : keyedSeries;
 
-  const noDataOverlay = (
-    <Box
-      sx={{
-        '@media (prefers-reduced-motion: reduce)': {
-          animation: 'none',
-        },
-        alignItems: 'center',
-        animation: showNoDataOverlay
-          ? `${noDataFadeIn} ${NO_DATA_FADE_IN_DURATION_MS}ms ease ${NO_DATA_FADE_IN_DELAY_MS}ms both`
-          : 'none',
-        display: 'flex',
-        inset: 0,
-        justifyContent: 'center',
-        opacity: showNoDataOverlay ? 1 : 0,
-        pointerEvents: 'none',
-        position: 'absolute',
-        transition: `opacity ${LOADING_TRANSITION_DURATION_MS}ms ease`,
-        zIndex: 1,
-      }}
-    >
-      <Paper
-        sx={(theme) => ({
-          marginLeft: 0,
-          marginBottom: -1,
-          backgroundColor: theme.tokens.alias.Background.Neutralsubtle,
-          borderRadius: 1.5,
-          borderWidth: 0,
-          px: 1.5,
-          py: 0.75,
-        })}
-        variant="outlined"
-      >
-        <Typography
-          sx={(theme) => ({
-            color: theme.palette.text.secondary,
-            font: cmTheme.font.semibold,
-            fontSize: 12,
-          })}
-        >
-          No Data
-        </Typography>
-      </Paper>
-    </Box>
-  );
+  const noDataOverlay = <NoDataOverlay visible={showNoDataOverlay} />;
+
+  const legendStyle: CSSVariables = {
+    '--legend-columns': legendColumns,
+    '--legend-font-size': `${legendFontSize}px`,
+    '--legend-grid-max-width': `${legendGridMaxWidthPx}px`,
+    '--legend-icon-size': `${legendIconSize}px`,
+    '--legend-item-max-width': `${legendItemMaxWidthPx}px`,
+    '--legend-item-spacing': `${legendItemSpacing}px`,
+    '--legend-label-max-width': `${legendLabelMaxWidthPx}px`,
+    '--legend-line-height': legendLineHeight,
+    '--legend-reserved-height': `${legendReservedHeightPx}px`,
+    '--legend-row-gap': `${legendRowGap}px`,
+    '--legend-text-color': resolvedLegendTextColor,
+  };
 
   const legend = (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'center',
-        marginTop: 8,
-        paddingBottom: 4,
-        position: 'relative',
-        zIndex: 0,
-        width: '100%',
-      }}
-    >
-      <div
-        style={{
-          columnGap: legendItemSpacing,
-          zIndex: 0,
-          display: 'grid',
-          gridTemplateColumns: `repeat(${legendColumns}, minmax(0, 1fr))`,
-          height: `${legendReservedHeightPx}px`,
-          lineHeight: legendLineHeight,
-          maxWidth: `${legendGridMaxWidthPx}px`,
-          minHeight: `${legendReservedHeightPx}px`,
-          rowGap: legendRowGap,
-          width: '100%',
-        }}
-      >
+    <div className={styles.legend} style={legendStyle}>
+      <div className={styles.legendGrid}>
         {legendItems.map((item) => (
-          <div
-            key={`legend-${item.dataKey}`}
-            style={{
-              alignItems: 'center',
-              color: resolvedLegendTextColor,
-              display: 'inline-flex',
-              fontSize: legendFontSize,
-              gap: 6,
-              justifySelf: 'center',
-              maxWidth: `${legendItemMaxWidthPx}px`,
-              minWidth: 0,
-              paddingTop: 2,
-              paddingBottom: 2,
-              width: '100%',
-            }}
-          >
+          <div className={styles.legendItem} key={`legend-${item.dataKey}`}>
             <span
-              style={{
-                background: item.color,
-                borderRadius: 2,
-                display: 'inline-block',
-                height: legendIconSize,
-                width: legendIconSize,
-              }}
+              className={styles.legendSwatch}
+              style={{ '--swatch-color': item.color } as CSSVariables}
             />
-            <span
-              style={{
-                maxWidth: `${legendLabelMaxWidthPx}px`,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-              title={item.label}
-            >
+            <span className={styles.legendLabel} title={item.label}>
               {item.label}
             </span>
           </div>
@@ -590,33 +536,27 @@ export const StackedBarChart = ({
   );
 
   const loadingOverlay = (
-    <Box
-      sx={{
-        alignItems: 'center',
-        display: 'flex',
-        inset: 0,
-        justifyContent: 'center',
-        opacity: showSpinner ? 1 : 0,
-        pointerEvents: showSpinner ? 'auto' : 'none',
-        position: 'absolute',
-        transition: `opacity ${LOADING_TRANSITION_DURATION_MS}ms ease`,
-        zIndex: 3,
-      }}
+    <div
+      className={
+        showSpinner
+          ? `${styles.overlay} ${styles.loadingOverlay} ${styles.loadingOverlayVisible}`
+          : `${styles.overlay} ${styles.loadingOverlay}`
+      }
     >
       <LoadingSpinner size="extra-large" />
-    </Box>
+    </div>
   );
+
+  const contentClassName = showSpinner
+    ? `${styles.content} ${styles.contentHidden}`
+    : styles.content;
+  const canvasStyle: CSSVariables = { '--chart-height': `${height}px` };
 
   if (keyedSeries.length === 0) {
     return (
-      <div style={{ position: 'relative', width: '100%' }}>
-        <div
-          style={{
-            opacity: showSpinner ? 0 : 1,
-            transition: `opacity ${LOADING_TRANSITION_DURATION_MS}ms ease`,
-          }}
-        >
-          <div style={{ height, position: 'relative', width: '100%' }}>
+      <div className={styles.root}>
+        <div className={contentClassName}>
+          <div className={styles.canvas} style={canvasStyle}>
             <ResponsiveContainer
               height="100%"
               onResize={handleContainerResize}
@@ -646,10 +586,7 @@ export const StackedBarChart = ({
                   allowDecimals={false}
                   domain={[0, EMPTY_STATE_AXIS_MAX_VALUE]}
                   stroke={yAxisStrokeColor}
-                  tick={{
-                    fill: yAxisTickColor,
-                    fontSize: yAxisFontSize,
-                  }}
+                  tick={YAxisTick}
                   tickFormatter={(value) => valueFormatter(value as number)}
                   width={45}
                 />
@@ -659,7 +596,7 @@ export const StackedBarChart = ({
             {noDataOverlay}
           </div>
 
-          {legend}
+          {showLegend && legend}
         </div>
 
         {loadingOverlay}
@@ -668,14 +605,9 @@ export const StackedBarChart = ({
   }
 
   return (
-    <div style={{ position: 'relative', width: '100%' }}>
-      <div
-        style={{
-          opacity: showSpinner ? 0 : 1,
-          transition: `opacity ${LOADING_TRANSITION_DURATION_MS}ms ease`,
-        }}
-      >
-        <div style={{ height, position: 'relative', width: '100%' }}>
+    <div className={styles.root}>
+      <div className={contentClassName}>
+        <div className={styles.canvas} style={canvasStyle}>
           <ResponsiveContainer
             height="100%"
             onResize={handleContainerResize}
@@ -705,7 +637,7 @@ export const StackedBarChart = ({
                   isEmptyState ? [0, EMPTY_STATE_AXIS_MAX_VALUE] : undefined
                 }
                 stroke={yAxisStrokeColor}
-                tick={{ fill: yAxisTickColor, fontSize: yAxisFontSize }}
+                tick={YAxisTick}
                 tickFormatter={(value) => valueFormatter(value as number)}
                 width={45}
               />
@@ -718,7 +650,7 @@ export const StackedBarChart = ({
                     payload={props.payload}
                     tooltipDateTimeColor={tooltipDateTimeColor}
                     tooltipTitle={tooltipTitle}
-                    valueFormatter={valueFormatter}
+                    valueFormatter={tooltipValueFormatter ?? valueFormatter}
                   />
                 )}
                 cursor={{ fill: resolvedBarHighlightColor }}
@@ -742,7 +674,7 @@ export const StackedBarChart = ({
           {noDataOverlay}
         </div>
 
-        {legend}
+        {showLegend && legend}
       </div>
 
       {loadingOverlay}

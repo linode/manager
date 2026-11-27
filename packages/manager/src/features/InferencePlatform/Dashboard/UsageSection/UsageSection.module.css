@@ -1,10 +1,9 @@
 .usageSection {
   border-radius: 0px;
   padding: 0px;
-  margin-bottom: 16px;
 }
 .usageSectionContent {
-  padding: 20px 26px 24px 6px;
+  padding: 20px 26px 24px 16px;
   border-radius: 0px;
   margin-top: 0px;
 }
@@ -13,7 +12,7 @@
   align-items: flex-start;
   justify-content: space-between;
   margin-bottom: 8px;
-  padding: 0px 0px 16px 14px;
+  padding: 0px 0px 10px 14px;
 }
 .headerText {
   font-family: 'Nunito Sans';
