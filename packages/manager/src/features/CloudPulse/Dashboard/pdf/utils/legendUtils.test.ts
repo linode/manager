@@ -121,7 +121,7 @@ describe('drawLegendVertical', () => {
     drawLegendVertical(hiddenProps);
 
     // Fallback HEX '#a3a3ab' translates to RGB layout values (163, 163, 171)
-    expect(mockPdf.setFillColor).toHaveBeenCalledWith(163, 163, 171);
+    expect(mockPdf.setTextColor).toHaveBeenCalledWith(163, 163, 171);
   });
 
   it('forces a page break and builds fresh headers if layout requirements exceed page boundaries', () => {

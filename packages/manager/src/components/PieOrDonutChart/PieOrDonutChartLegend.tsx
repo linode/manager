@@ -61,7 +61,7 @@ export const PieOrDonutChartLegend = React.memo(
                 color: hiddenSlices.has(slice.name)
                   ? `var(--token-alias-content-text-primary-disabled, ${Alias.Content.Text.Primary.Disabled})`
                   : `var(--token-alias-content-text-primary-default, ${Alias.Content.Text.Primary.Default})`,
-                font: Alias.Typography.Body.Regular,
+                font: `var(--token-alias-typography-body-regular, ${Alias.Typography.Body.Regular})`,
                 marginTop: Spacing.S16,
                 marginLeft: `calc(-${Spacing.S4})`,
               }}

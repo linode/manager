@@ -115,17 +115,16 @@ export const drawLegendVertical = ({
     }
 
     // Draw the colored dot indicator
-    const [r, g, b] = hexToRgb(
-      hiddenLegendRows?.includes(row.legendTitle)
-        ? Alias.Content.Text.Primary.Disabled
-        : row.legendColor
-    );
+    const [r, g, b] = hexToRgb(row.legendColor); // changing legend row behavior in PDF as well
     pdf.setFillColor(r, g, b);
     pdf.rect(startX + 10, legendY - 6, 8, 8, 'F');
 
     // Draw each wrapped line
     lines.forEach((line: string, li: number) => {
-      pdf.setTextColor(68, 68, 68);
+      const [c1, c2, c3] = hiddenLegendRows?.includes(row.legendTitle)
+        ? hexToRgb(Alias.Content.Text.Primary.Disabled)
+        : [68, 68, 68];
+      pdf.setTextColor(c1, c2, c3);
       legendY = legendY + (li === 0 ? 0 : LEGEND_LINE_HEIGHT);
       pdf.text(line, textStartX, legendY);
     });

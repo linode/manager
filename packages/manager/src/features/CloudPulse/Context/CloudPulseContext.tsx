@@ -8,6 +8,7 @@ export type CloudPulseRegistry = {
   captureForExport: () => Promise<void>; // a wait function that resolves when all widgets have reported their export data
   clearDashboardPdfData: () => void;
   getActiveWidgetGroup: () => string | undefined;
+  getCurrentMetricsByToggle: () => string | undefined;
   getCurrentServiceLabel: () => string;
   getDashboardPdfData: () => PdfData[];
   getGlobalFilterData: () => FilterData | undefined;
@@ -16,6 +17,7 @@ export type CloudPulseRegistry = {
   isExporting: boolean;
   isWidgetLoading: boolean;
   setActiveWidgetGroup: (widgetGroup?: string) => void;
+  setCurrentMetricsByToggle: (toggle?: string) => void;
   setCurrentServiceLabel: (label: string) => void;
   setDashboardIsExporting: (isExporting: boolean) => void;
   setDashboardPdfData: (pdfData: PdfData) => void;
@@ -42,6 +44,8 @@ export const CloudPulseContext = React.createContext<CloudPulseRegistry>({
   captureForExport: () => Promise.resolve(),
   setActiveWidgetGroup: () => null,
   setWidgetLoading: () => null,
+  setCurrentMetricsByToggle: () => null,
+  getCurrentMetricsByToggle: () => undefined,
   setCurrentServiceLabel: () => null,
   getCurrentServiceLabel: () => '',
 });

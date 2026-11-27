@@ -37,15 +37,16 @@ export interface PdfData {
    * Indicates whether the graph data is still loading
    */
   loading: boolean;
+
   /**
    * The resources | entities selected
    */
   resourceLabels?: string;
-
   /**
    * The label of the widget, used for the graph title in the PDF
    */
   widgetLabel: string;
+
   /**
    * The label of the widget including the unit of measurement, used for the graph title in the PDF to provide more context about the displayed data
    */
@@ -62,6 +63,10 @@ export interface PDFUtilProps {
    */
   currentGroupView?: string;
   /**
+   * The current metrics by toggle settings, used to display the selected metrics in the header and to build the complete CSV data including the selected metrics
+   */
+  currentMetricsByToggle?: string;
+  /**
    * The name of the dashboard to be displayed in the header
    */
   dashboardName: string;
@@ -77,6 +82,7 @@ export interface PDFUtilProps {
    * The global group by settings for the dashboard, used to format the data in the header and CSV
    */
   globalGroupBy?: string[];
+
   /**
    * The width of the page
    */

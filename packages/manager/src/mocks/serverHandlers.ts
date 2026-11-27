@@ -7481,7 +7481,7 @@ Number of available entries in the firewall’s connection table recorded each m
               avg: 6.5,
               min: 5.8,
               max: 7.4,
-              sum: 65,
+              sum: 6500,
               last: 6.1,
             },
           },

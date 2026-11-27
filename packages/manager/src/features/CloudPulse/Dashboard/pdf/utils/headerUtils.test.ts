@@ -158,4 +158,43 @@ describe('createPageHeaders', () => {
       expect.any(Number)
     );
   });
+
+  it('displays metrics by properly if currentMetricsByToggle is correctly passed', () => {
+    const onlyGroupByProps: PDFUtilProps = {
+      ...defaultProps,
+      filterData: { id: {}, label: {} },
+      currentMetricsByToggle: 'region',
+      currentGroupView: 'Infrastructure',
+    };
+
+    createPageHeaders(onlyGroupByProps);
+
+    expect(mockPdf.text).toHaveBeenCalledWith(
+      'View: Infrastructure (Metrics by region)',
+      expect.any(Number),
+      expect.any(Number)
+    );
+  });
+
+  it('displays group by properly if currentMetricsByToggle is empty where currentGroupView is set', () => {
+    const onlyGroupByProps: PDFUtilProps = {
+      ...defaultProps,
+      filterData: { id: {}, label: {} },
+      currentMetricsByToggle: '',
+      currentGroupView: 'Infrastructure',
+      globalGroupBy: ['region', 'cluster'],
+    };
+
+    createPageHeaders(onlyGroupByProps);
+
+    expect(mockPdf.text).toHaveBeenCalledWith(
+      'View: Infrastructure ',
+      expect.any(Number),
+      expect.any(Number)
+    );
+    expect(mockPdf.splitTextToSize).toHaveBeenCalledWith(
+      'Group By: region, cluster',
+      expect.any(Number)
+    );
+  });
 });

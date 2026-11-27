@@ -41,6 +41,7 @@ export const usePdfExport = ({
     captureForExport,
     getCurrentServiceLabel,
     getActiveWidgetGroup,
+    getCurrentMetricsByToggle,
   } = useCloudPulseContext();
 
   const [isDownloadingPdf, setIsDownloadingPdf] = React.useState(false);
@@ -79,6 +80,7 @@ export const usePdfExport = ({
           filterConfig,
           globalGroupBy: getGlobalGroupBy() || [],
           currentGroupView: getActiveWidgetGroup(),
+          currentMetricsByToggle: getCurrentMetricsByToggle(),
         };
         await captureForExport();
         await constructPdfDashboardData(pdfUtilProps, getDashboardPdfData());
@@ -105,6 +107,7 @@ export const usePdfExport = ({
     enqueueSnackbar,
     getCurrentServiceLabel,
     getActiveWidgetGroup,
+    getCurrentMetricsByToggle,
   ]);
 
   const handleDownloadPDF = React.useCallback(() => {

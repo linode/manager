@@ -21,6 +21,7 @@ export const CloudPulseContextProvider = ({
     undefined
   );
   const activeWidgetGroup = React.useRef<string | undefined>(undefined);
+  const currentMetricsByToggle = React.useRef<string | undefined>(undefined);
   const globalGroupBy = React.useRef<string[]>([]);
   const pdfData = React.useRef<Map<string, PdfData>>(undefined);
   const loadingWidgets = React.useRef<Set<string>>(new Set());
@@ -160,6 +161,14 @@ export const CloudPulseContextProvider = ({
     return currentServiceLabel.current;
   }, []);
 
+  const setCurrentMetricsByToggle = React.useCallback((toggle?: string) => {
+    currentMetricsByToggle.current = toggle;
+  }, []);
+
+  const getCurrentMetricsByToggle = React.useCallback(() => {
+    return currentMetricsByToggle.current;
+  }, []);
+
   return (
     <CloudPulseContext.Provider
       value={{
@@ -178,6 +187,8 @@ export const CloudPulseContextProvider = ({
         setDashboardIsExporting,
         captureForExport,
         setWidgetLoading,
+        setCurrentMetricsByToggle,
+        getCurrentMetricsByToggle,
         setCurrentServiceLabel,
         getCurrentServiceLabel,
         isExporting,

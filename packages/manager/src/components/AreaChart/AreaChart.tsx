@@ -15,8 +15,6 @@ import {
 } from 'recharts';
 
 import { AccessibleAreaChart } from 'src/components/AreaChart/AccessibleAreaChart';
-import MetricsDisplay from 'src/components/LineGraph/MetricsDisplay';
-import { StyledBottomLegend } from 'src/features/NodeBalancers/NodeBalancerDetail/NodeBalancerSummary/TablesPanel';
 
 import { useTooltipWrapper } from '../chartHooks';
 import {
@@ -26,6 +24,7 @@ import {
   getHideAxis,
 } from '../chartUtils';
 import { CustomChartTooltip } from '../CustomChartTooltip';
+import { AreaChartLegend } from './AreaChartLegend';
 import {
   generate12HourTicks,
   humanizeLargeData,
@@ -111,26 +110,6 @@ export const AreaChart = (props: BaseChartProps) => {
     tooltipRef,
     unit,
   });
-
-  const CustomLegend = ({ legendHeight }: { legendHeight?: string }) => {
-    if (legendRows) {
-      const legendRowsWithClickHandler = legendRows.map((legendRow) => ({
-        ...legendRow,
-        handleLegendClick: () => handleLegendClick(legendRow.legendTitle),
-      }));
-
-      return (
-        <StyledBottomLegend legendHeight={legendHeight}>
-          <MetricsDisplay
-            hiddenRows={activeSeries}
-            isNewlegendDisableNeeded={isNewlegendDisableNeeded}
-            rows={legendRowsWithClickHandler}
-          />
-        </StyledBottomLegend>
-      );
-    }
-    return null;
-  };
 
   const accessibleDataKeys = areas.map((area) => area.dataKey);
   const hideAxis = getHideAxis(data);
@@ -274,7 +253,15 @@ export const AreaChart = (props: BaseChartProps) => {
           )}
           {showLegend && legendRows && (
             <Legend
-              content={<CustomLegend legendHeight={legendHeight} />}
+              content={
+                <AreaChartLegend
+                  activeSeries={activeSeries}
+                  handleLegendClick={handleLegendClick}
+                  isNewlegendDisableNeeded={isNewlegendDisableNeeded}
+                  legendHeight={legendHeight}
+                  legendRows={legendRows}
+                />
+              }
               wrapperStyle={legendStyles}
             />
           )}

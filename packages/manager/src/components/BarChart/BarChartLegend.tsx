@@ -26,7 +26,10 @@ export const BarChartLegend = ({
   }));
 
   return (
-    <StyledBottomLegend legendHeight={legendHeight}>
+    <StyledBottomLegend
+      legendHeight={legendHeight}
+      sx={{ overscrollBehaviorY: 'none' }}
+    >
       <MetricsDisplay
         hiddenRows={activeSeries}
         isNewlegendDisableNeeded={isNewlegendDisableNeeded}

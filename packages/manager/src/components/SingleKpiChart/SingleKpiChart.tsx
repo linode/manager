@@ -186,32 +186,30 @@ export const SingleKpiChart = ({
           </Typography>
         )}
 
-        {chartData && chartData.length > 0 && (
-          <Box
-            aria-label={`single-metric-chart-container - ${label}`}
-            paddingBottom={1.5}
-            sx={{ height: 50, width: '100%' }}
+        <Box
+          aria-label={`single-metric-chart-container - ${label}`}
+          paddingBottom={1.5}
+          sx={{ height: 50, width: '100%' }}
+        >
+          <ResponsiveContainer
+            height="100%"
+            initialDimension={{ width: 1, height: 1 }}
+            width="100%"
           >
-            <ResponsiveContainer
-              height="100%"
-              initialDimension={{ width: 1, height: 1 }}
-              width="100%"
-            >
-              <AreaChart data={chartData}>
-                <YAxis domain={['dataMin - 0.05', 'dataMax + 0.05']} hide />
-                <Area
-                  activeDot={false}
-                  dataKey="value"
-                  dot={false}
-                  fill="#4067E5"
-                  fillOpacity={0.3}
-                  strokeWidth={1}
-                  type="monotone"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </Box>
-        )}
+            <AreaChart data={chartData}>
+              <YAxis domain={['dataMin - 0.05', 'dataMax + 0.05']} hide />
+              <Area
+                activeDot={false}
+                dataKey="value"
+                dot={false}
+                fill="#4067E5"
+                fillOpacity={0.3}
+                strokeWidth={1}
+                type="monotone"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </Box>
       </Stack>
     </Paper>
   );

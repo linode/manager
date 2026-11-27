@@ -38,7 +38,7 @@ export const CloudPulseWidgetGroupToggles = React.memo(
     savePref,
     ...widgetProps
   }: Props) => {
-    const { setGlobalGroupBy } = useCloudPulseContext();
+    const { setCurrentMetricsByToggle } = useCloudPulseContext();
 
     const { updateGlobalFilterPreference } = useAclpPreference();
 
@@ -86,11 +86,11 @@ export const CloudPulseWidgetGroupToggles = React.memo(
         return;
       }
 
-      setGlobalGroupBy([
+      setCurrentMetricsByToggle(
         toggles?.find(({ dimension }) => dimension === selectedSegment)?.name ??
-          selectedSegment,
-      ]);
-    }, [isActiveGroup, selectedSegment, setGlobalGroupBy, toggles]);
+          selectedSegment
+      );
+    }, [isActiveGroup, selectedSegment, setCurrentMetricsByToggle, toggles]);
     return (
       <>
         {toggles?.length && (

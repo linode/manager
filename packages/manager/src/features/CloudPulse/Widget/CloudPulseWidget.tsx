@@ -279,6 +279,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
     getGlobalSelectedDashboard,
     getGlobalFilterData,
     getGlobalGroupBy,
+    getCurrentMetricsByToggle,
     isExporting,
     setWidgetLoading,
   } = useCloudPulseContext();
@@ -615,6 +616,10 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
     timezone,
     totalAggregateValue: scaledAggregateValue,
     summaryAggregateFunction: widget.summary_level_aggregate_function,
+    isHumanizationOfTotalNeeded: isHumanizableUnit(
+      flags.aclp?.humanizableUnits ?? [],
+      currentUnit
+    ),
   });
 
   // Determine if there's an error to display
@@ -630,6 +635,9 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
     getGlobalSelectedDashboard()?.widget_groups?.some(
       (widgetGroup) => widgetGroup.group_by_type === 'toggles'
     );
+
+  const csvGroupBy = [...getGlobalGroupBy(), ...(groupBy ?? [])];
+  const metricsBy = getCurrentMetricsByToggle();
   return (
     <>
       <GridLegacy container item lg={widget.size} xs={12}>
@@ -810,7 +818,11 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                               }
                             : filterData
                         }
-                        groupBy={[...getGlobalGroupBy(), ...(groupBy ?? [])]}
+                        groupBy={
+                          metricsBy !== undefined && metricsBy !== ''
+                            ? [...csvGroupBy, metricsBy]
+                            : csvGroupBy
+                        }
                         isDataLoading={isLoading || isJweTokenFetching}
                         serviceType={serviceType}
                         summaryAggregateFunction={

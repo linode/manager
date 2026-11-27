@@ -28,7 +28,11 @@ interface PageHeaderParams
 interface GlobalFilterBoxParams
   extends Pick<
     PDFUtilProps,
-    'currentGroupView' | 'globalGroupBy' | 'pageWidth' | 'pdf'
+    | 'currentGroupView'
+    | 'currentMetricsByToggle'
+    | 'globalGroupBy'
+    | 'pageWidth'
+    | 'pdf'
   > {
   /**
    * The filter criteria string to be displayed in the global filter information box, derived from the filterData and filterConfig props in HeaderUtilProps and formatted using the appendAppliedFilters function to create a user-friendly representation of the applied filters
@@ -96,10 +100,11 @@ const drawGlobalFilterBox = ({
   pageWidth,
   globalGroupBy,
   currentGroupView,
+  currentMetricsByToggle,
 }: GlobalFilterBoxParams): number => {
   let filterStringWithGroupBy = filterString;
   const boxStartGapFromHeader = 38; // Gap between header bar and filter box
-  if (globalGroupBy?.length && !currentGroupView) {
+  if (globalGroupBy?.length && (!currentGroupView || !currentMetricsByToggle)) {
     filterStringWithGroupBy +=
       (filterString ? ' | ' : '') + `Group By: ${globalGroupBy.join(', ')}`;
   }
@@ -113,7 +118,7 @@ const drawGlobalFilterBox = ({
 
   let lines: string[] = currentGroupView
     ? [
-        `View: ${currentGroupView} ${globalGroupBy ? `(Metrics by ${globalGroupBy.join(', ')})` : ''}`,
+        `View: ${currentGroupView} ${currentMetricsByToggle ? `(Metrics by ${currentMetricsByToggle})` : ''}`,
       ]
     : [];
 
@@ -186,6 +191,7 @@ export const createPageHeaders = ({
   globalGroupBy,
   resourceLabels,
   currentGroupView,
+  currentMetricsByToggle,
 }: PDFUtilProps): number => {
   // Format the time range string from preset or custom range
   const start = formatDateTime(
@@ -234,6 +240,7 @@ export const createPageHeaders = ({
     pageWidth,
     globalGroupBy,
     currentGroupView,
+    currentMetricsByToggle,
   });
 
   // Return Y position with 10px gap for content
