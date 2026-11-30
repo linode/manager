@@ -326,6 +326,7 @@ const UsageContent = ({
                 <TokenLimitStatus
                   isLoading={isTokenLimitLoading}
                   tokenLimit={tokenLimit}
+                  useQuotaApi={useNewQuotaApi}
                 />
               )}
 

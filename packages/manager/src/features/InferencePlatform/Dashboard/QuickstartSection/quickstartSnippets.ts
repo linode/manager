@@ -11,7 +11,7 @@ export const getQuickstartSnippets = (
   curl: `curl -X POST "${baseUrl}/chat/completions" \\
   -H "Authorization: Bearer \${AKAMAI_API_KEY}" \\
   -H "Content-Type: application/json" \\
-  -d '{"model":"gemma-4-26b-a4b-it","messages":[{"role":"user","content":"Write a release note summary."}]}'`,
+  -d '{"model":"gemma-4-26b-a4b-it","messages":[{"role":"user","content":"Give me a list of 10 places to visit in New York."}]}'`,
   python: `import os
 
 from openai import OpenAI
@@ -23,7 +23,7 @@ client = OpenAI(
 
 response = client.chat.completions.create(
     model="gemma-4-26b-a4b-it",
-    messages=[{"role": "user", "content": "Write a release note summary."}],
+    messages=[{"role": "user", "content": "Give me a list of 10 places to visit in New York."}],
 )
 
 print(response.choices[0].message.content)`,
@@ -36,7 +36,7 @@ const client = new OpenAI({
 
 const response = await client.chat.completions.create({
   model: "gemma-4-26b-a4b-it",
-  messages: [{ role: "user", content: "Write a release note summary." }],
+  messages: [{ role: "user", content: "Give me a list of 10 places to visit in New York." }],
 });
 
 console.log(response.choices[0].message.content);`,

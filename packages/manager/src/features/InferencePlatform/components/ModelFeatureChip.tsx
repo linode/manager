@@ -1,5 +1,5 @@
 import { Tooltip } from '@akamai/cds-components/react/Tooltip';
-import { Chip } from '@linode/ui';
+import { Chip, useTheme } from '@linode/ui';
 import React from 'react';
 
 export type ModelFeatureChipType =
@@ -23,13 +23,41 @@ interface ModelFeatureChipProps {
   type: ModelFeatureChipType;
 }
 
+// Monochrome Chip Styles
+// const getChipStyles = (type: string, theme: 'dark' | 'light'): object => {
+//   switch (type) {
+//     case 'inputModes':
+//     case 'language':
+//     case 'maxContext':
+//     case 'outputModes':
+//     case 'parameters':
+//     case 'provider':
+//     case 'search':
+//     case 'serverless':
+//     case 'useCaseTags':
+//       return {
+//         color: theme === 'light' ? 'hsl(215, 51%, 48%)' : 'hsl(215, 100%, 90%)',
+//         backgroundColor:
+//           theme === 'light' ? 'hsl(230, 79%, 92%)' : 'hsl(230, 15%, 30%)',
+//       };
+
+//     default:
+//       return {
+//         color: theme === 'light' ? 'hsl(215, 68%, 50%)' : 'hsl(215, 0%, 90%)',
+//         backgroundColor:
+//           theme === 'light' ? 'hsl(230, 0%, 95%)' : 'hsl(230, 0%, 34%)',
+//       };
+//   }
+// };
+
+// Multi-Hue Chip Styles (commented out version)
 const getChipStyles = (type: string, theme: 'dark' | 'light'): object => {
   switch (type) {
     case 'inputModes':
       return {
-        color: theme === 'light' ? 'hsl(90, 50%, 35%)' : 'hsl(90, 100%, 90%)',
+        color: theme === 'light' ? 'hsl(191, 98%, 25%)' : 'hsl(191, 100%, 90%)',
         backgroundColor:
-          theme === 'light' ? 'hsl(90, 50%, 93%)' : 'hsl(90, 15%, 30%)',
+          theme === 'light' ? 'hsl(191, 85%, 92%)' : 'hsl(191, 25%, 33%)',
       };
     case 'language':
       return {
@@ -39,45 +67,40 @@ const getChipStyles = (type: string, theme: 'dark' | 'light'): object => {
       };
     case 'maxContext':
       return {
-        color: theme === 'light' ? 'hsl(190, 75%, 35%)' : 'hsl(190, 100%, 90%)',
+        color: theme === 'light' ? 'hsl(230, 25%, 34%)' : 'hsl(230, 25%, 90%)',
         backgroundColor:
-          theme === 'light' ? 'hsl(190, 50%, 93%)' : 'hsl(190, 15%, 30%)',
+          theme === 'light' ? 'hsl(230, 25%, 92%)' : 'hsl(230, 8%, 36%)',
       };
     case 'outputModes':
       return {
-        color: theme === 'light' ? 'hsl(165, 50%, 35%)' : 'hsl(165, 100%, 90%)',
+        color:
+          theme === 'light' ? 'hsl(26.7, 98%, 30%)' : 'hsl(26.7, 100%, 85%)',
         backgroundColor:
-          theme === 'light' ? 'hsl(165, 60%, 93%)' : 'hsl(165, 15%, 30%)',
+          theme === 'light' ? 'hsl(26.7, 85%, 92%)' : 'hsl(26.7, 15%, 32%)',
       };
     case 'parameters':
       return {
-        color: theme === 'light' ? 'hsl(220, 70%, 38%)' : 'hsl(220, 100%, 92%)',
+        color: theme === 'light' ? 'hsl(230, 25%, 34%)' : 'hsl(230, 25%, 92%)',
         backgroundColor:
-          theme === 'light' ? 'hsl(220, 70%, 93%)' : 'hsl(220, 20%, 35%)',
+          theme === 'light' ? 'hsl(230, 25%, 92%)' : 'hsl(230, 8%, 36%)',
       };
     case 'provider':
       return {
-        color: theme === 'light' ? 'hsl(30, 80%, 35%)' : 'hsl(40, 100%, 85%)',
+        color: theme === 'light' ? 'hsl(251, 65%, 40%)' : 'hsl(251, 100%, 91%)',
         backgroundColor:
-          theme === 'light' ? 'hsl(60, 75%, 91%)' : 'hsl(60, 15%, 28%)',
+          theme === 'light' ? 'hsl(251, 85%, 93%)' : 'hsl(251, 18%, 37%)',
       };
     case 'search':
       return {
-        color: theme === 'light' ? 'hsl(140, 50%, 35%)' : 'hsl(140, 100%, 89%)',
+        color: theme === 'light' ? 'hsl(322, 80%, 32%)' : 'hsl(322, 100%, 89%)',
         backgroundColor:
-          theme === 'light' ? 'hsl(140, 50%, 94%)' : 'hsl(140, 15%, 32%)',
-      };
-    case 'serverless':
-      return {
-        color: theme === 'light' ? 'hsl(267, 75%, 50%)' : 'hsl(267, 100%, 90%)',
-        backgroundColor:
-          theme === 'light' ? 'hsl(267, 100%, 96%)' : 'hsl(267, 15%, 34%)',
+          theme === 'light' ? 'hsl(322, 85%, 92%)' : 'hsl(322, 15%, 34%)',
       };
     case 'useCaseTags':
       return {
-        color: theme === 'light' ? 'hsl(280, 75%, 50%)' : 'hsl(280, 100%, 90%)',
+        color: theme === 'light' ? 'hsl(203, 85%, 30%)' : 'hsl(203, 100%, 85%)',
         backgroundColor:
-          theme === 'light' ? 'hsl(280, 100%, 96%)' : 'hsl(280, 15%, 34%)',
+          theme === 'light' ? 'hsl(203, 85%, 92%)' : 'hsl(203, 25%, 34%)',
       };
     default:
       return {
@@ -86,6 +109,43 @@ const getChipStyles = (type: string, theme: 'dark' | 'light'): object => {
           theme === 'light' ? 'hsl(267, 0%, 96%)' : 'hsl(267, 0%, 34%)',
       };
   }
+};
+
+/** "+x" label for chips hidden beyond a display limit, in the chip type's text colour. */
+export const ModelFeatureChipOverflow = ({
+  count,
+  hiddenLabels,
+  type,
+}: {
+  count: number;
+  /** Labels of the hidden chips, shown comma separated in a tooltip. */
+  hiddenLabels?: string[];
+  type: ModelFeatureChipType;
+}) => {
+  const theme = useTheme();
+  const { color } = getChipStyles(type, theme.palette.mode) as {
+    color?: string;
+  };
+
+  const label = (
+    <span
+      style={{
+        color,
+        font: theme.font.semibold,
+        fontSize: 12,
+        paddingLeft: 6,
+        whiteSpace: 'nowrap',
+      }}
+    >
+      +{count}
+    </span>
+  );
+
+  if (hiddenLabels && hiddenLabels.length > 0) {
+    return <Tooltip tooltipText={hiddenLabels.join(', ')}>{label}</Tooltip>;
+  }
+
+  return label;
 };
 
 export const ModelFeatureChip = ({

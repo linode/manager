@@ -1,11 +1,12 @@
 import { Button } from '@akamai/cds-components/react/Button';
 import { Close } from '@akamai/cds-icons/react';
-import { Box, Divider, Stack } from '@linode/ui';
+import { Divider } from '@linode/ui';
 import React from 'react';
 
 import FilterOutline from 'src/assets/icons/filter.svg';
 
 import { ModelFeatureChip as ActiveFilterChip } from '../../components/ModelFeatureChip';
+import styles from './ActiveFilters.module.css';
 import { CTX_MAX, CTX_MIN, formatContextLabel } from './MaxContextFilter';
 import { formatParamLabel, PARAM_MAX, PARAM_MIN } from './ParametersFilter';
 
@@ -13,6 +14,7 @@ import type { ModelFilterState } from '../modelLibrary.types';
 
 interface ActiveFiltersProps {
   contextValues: number[];
+  /** Overrides the divider's horizontal inset (px); defaults to 12px in the CSS module. */
   dividerXPadding?: number;
   inputModes: string[];
   isServerless: boolean;
@@ -31,7 +33,7 @@ interface ActiveFiltersProps {
 
 export const ActiveFilters = ({
   contextValues,
-  dividerXPadding = 1.5,
+  dividerXPadding,
   inputModes,
   isServerless,
   languages,
@@ -79,42 +81,26 @@ export const ActiveFilters = ({
   }, [hasActiveFilters]);
 
   return (
-    <Box>
+    <div className={styles.root}>
       <Divider
-        sx={{ mx: dividerXPadding, paddingTop: 0.3, paddingBottom: 1 }}
+        className={styles.divider}
+        style={
+          dividerXPadding === undefined
+            ? undefined
+            : { marginLeft: dividerXPadding, marginRight: dividerXPadding }
+        }
       />
 
-      <Stack
-        alignItems="center"
-        direction="row"
-        flexWrap="wrap"
-        gap={1}
-        sx={{ mt: 2 }}
-      >
-        <Box
-          sx={{
-            alignItems: 'center',
-            display: 'flex',
-            flexShrink: 0,
-            gap: 1.5,
-          }}
-        >
-          <Box
-            component={FilterOutline}
-            height={26}
-            sx={(theme) => ({
-              animation: isFlashing ? 'filterIconFlash 0.7s ease-out' : 'none',
-              color: theme.palette.text.secondary,
-              flexShrink: 0,
-              opacity: hasActiveFilters ? 1 : 0.4,
-              transition: 'opacity 0.2s ease',
-              '@keyframes filterIconFlash': {
-                '0%': { color: theme.palette.text.secondary },
-                '50%': { color: theme.palette.common.white },
-                '100%': { color: theme.palette.text.secondary },
-              },
-            })}
-            width={16}
+      <div className={styles.row}>
+        <div className={styles.controls}>
+          <FilterOutline
+            className={[
+              styles.filterIcon,
+              hasActiveFilters && styles.filterIconActive,
+              isFlashing && styles.filterIconFlashing,
+            ]
+              .filter(Boolean)
+              .join(' ')}
           />
           <Button
             aria-label="Clear all filters"
@@ -139,9 +125,13 @@ export const ActiveFilters = ({
           >
             <Close height={14} width={14} />
           </Button>
-        </Box>
+        </div>
 
-        <Divider flexItem orientation="vertical" sx={{ mx: 0.5 }} />
+        <Divider
+          className={styles.verticalDivider}
+          flexItem
+          orientation="vertical"
+        />
         {searchQuery && (
           <ActiveFilterChip
             label={`Search: ${searchQuery}`}
@@ -247,7 +237,7 @@ export const ActiveFilters = ({
             type="useCaseTags"
           />
         ))}
-      </Stack>
-    </Box>
+      </div>
+    </div>
   );
 };

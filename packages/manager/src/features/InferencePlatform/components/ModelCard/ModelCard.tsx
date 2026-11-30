@@ -7,9 +7,16 @@ import { Skeleton } from 'src/components/Skeleton';
 import { useFlags } from 'src/hooks/useFlags';
 
 import { InferenceLogo } from '../../InferenceLogo';
-import { mergeInferenceModel } from '../../ModelLibrary/modelLibraryUtils';
+import {
+  hasAnyPrice,
+  mergeInferenceModel,
+} from '../../ModelLibrary/modelLibraryUtils';
 import { Box } from '../Box/Box';
-import { ModelFeatureChip } from '../ModelFeatureChip';
+import {
+  ModelFeatureChip,
+  ModelFeatureChipOverflow,
+} from '../ModelFeatureChip';
+import { MAX_USE_CASE_CHIPS } from '../modelFeatureChipConstants';
 import { Paper } from '../Paper/Paper';
 import { Stack } from '../Stack/Stack';
 import { Typography } from '../Typography/Typography';
@@ -39,9 +46,7 @@ export const ModelCard = ({ model, location }: ModelCardProps) => {
   // both endpoints). When pricing is absent, fetch the per-model detail
   // endpoint (which does include `prices`) to fill it in. Gated on the beta
   // flag, since the detail endpoint is beta-only.
-  const hasListPricing =
-    model.priceInputPerMillion !== undefined &&
-    model.priceOutputPerMillion !== undefined;
+  const hasListPricing = hasAnyPrice(model);
 
   const { data: detailModel } = useInferenceModelDetailQuery(
     model.id,
@@ -175,7 +180,7 @@ export const ModelCard = ({ model, location }: ModelCardProps) => {
       {/* Use-case tags */}
       {model.useCaseTags.length > 0 && (
         <Stack direction="row" flexWrap="wrap" spacing="3.2px">
-          {model.useCaseTags.slice(0, 3).map((tag, index) => (
+          {model.useCaseTags.slice(0, MAX_USE_CASE_CHIPS).map((tag, index) => (
             <ModelFeatureChip
               description={tag.description}
               key={`tag-${index}`}
@@ -183,6 +188,15 @@ export const ModelCard = ({ model, location }: ModelCardProps) => {
               type="useCaseTags"
             />
           ))}
+          {model.useCaseTags.length > MAX_USE_CASE_CHIPS && (
+            <ModelFeatureChipOverflow
+              count={model.useCaseTags.length - MAX_USE_CASE_CHIPS}
+              hiddenLabels={model.useCaseTags
+                .slice(MAX_USE_CASE_CHIPS)
+                .map((tag) => tag.label)}
+              type="useCaseTags"
+            />
+          )}
         </Stack>
       )}
 
@@ -205,15 +219,18 @@ export const ModelCard = ({ model, location }: ModelCardProps) => {
           />
         </Stack>
 
-        {/* Pricing - only show if pricing data is available */}
-        {priceInputPerMillion !== undefined &&
-          priceOutputPerMillion !== undefined && (
-            <ModelPricing
-              priceInputCachedPerMillion={priceInputCachedPerMillion}
-              priceInputPerMillion={priceInputPerMillion}
-              priceOutputPerMillion={priceOutputPerMillion}
-            />
-          )}
+        {/* Each price shows on its own; models may omit any of them. */}
+        {hasAnyPrice({
+          priceInputCachedPerMillion,
+          priceInputPerMillion,
+          priceOutputPerMillion,
+        }) && (
+          <ModelPricing
+            priceInputCachedPerMillion={priceInputCachedPerMillion}
+            priceInputPerMillion={priceInputPerMillion}
+            priceOutputPerMillion={priceOutputPerMillion}
+          />
+        )}
       </Stack>
 
       {/* Footer: capabilities + Serverless badge */}

@@ -2,6 +2,7 @@ import React from 'react';
 
 import { Box } from '../Box/Box';
 import { Stack } from '../Stack/Stack';
+import { formatTokenPrice } from './formatTokenPrice';
 import styles from './ModelPricing.module.css';
 
 interface ModelPricingLabelProps {
@@ -22,7 +23,7 @@ export const ModelPricing = ({
           <Stack className={styles.priceBlock}>
             <Box className={styles.amountLabel}>Cached</Box>
             <Box className={styles.amount}>
-              ${priceInputCachedPerMillion.toFixed(3)}
+              {formatTokenPrice(priceInputCachedPerMillion)}
             </Box>
           </Stack>
         )}{' '}
@@ -30,7 +31,7 @@ export const ModelPricing = ({
           <Stack className={styles.priceBlock}>
             <Box className={styles.amountLabel}>Input</Box>
             <Box className={styles.amount}>
-              ${priceInputPerMillion.toFixed(3)}
+              {formatTokenPrice(priceInputPerMillion)}
             </Box>
           </Stack>
         )}
@@ -38,7 +39,7 @@ export const ModelPricing = ({
           <Stack className={styles.priceBlock}>
             <Box className={styles.amountLabel}>Output</Box>
             <Box className={styles.amount}>
-              ${priceOutputPerMillion.toFixed(3)}
+              {formatTokenPrice(priceOutputPerMillion)}
             </Box>
           </Stack>
         )}{' '}

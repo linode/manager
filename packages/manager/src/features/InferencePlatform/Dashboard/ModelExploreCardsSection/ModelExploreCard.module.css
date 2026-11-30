@@ -1,3 +1,7 @@
+/*
+ * Every colour below derives from --card-hue (set per card in
+ * ModelExploreCard.tsx) so the border, icon disc, icon and CTA share one hue.
+ */
 .cardLink{
   color: inherit;
   cursor: pointer;
@@ -10,63 +14,52 @@
 }
 
 .paper{
+  --card-icon-bg: hsl(var(--card-hue), 85%, 93%);
   overflow: hidden;
-  padding: 28px 32px;
+  padding: 20px 18px 22px 18px;
   position: relative;
-  /* transparent by default so the hover border adds no layout shift */
-  border: 1px solid transparent;
-  background: linear-gradient(140deg,
-    hsl(220, 45%, 92%) 0%,
-    hsl(220, 45%, 90%) 100%);
+  border: 1px solid hsl(var(--card-hue), 100%, 89%);
+  background: hsl(var(--card-hue), 100%, 100%);
+}
+body[data-theme='dark'] .paper {
+  --card-icon-bg: hsl(var(--card-hue), 30%, 26%);
+  border-color: hsl(var(--card-hue), 30%, 32%);
+  background: hsl(var(--card-hue), 15%, 17%);
 }
 
 .cardLink:hover .paper,
 .cardLink:focus-visible .paper{
-  border-color: hsla(220, 20%, 25%, 0.15);
+  border-color: hsl(var(--card-hue), 75%, 78%);
 }
 body[data-theme='dark'] .cardLink:hover .paper,
 body[data-theme='dark'] .cardLink:focus-visible .paper{
-  border-color: hsla(220, 35%, 85%, 0.3);
-}
-
-body[data-theme='dark'] .paper {
-  background: linear-gradient(
-    140deg,
-    hsl(220, 15%, 19%) 0%,
-    hsl(220, 15%, 16%) 100%
-  );
+  border-color: hsl(var(--card-hue), 45%, 50%);
 }
 
 .stackFlex{
   flex-direction: row;
-  gap: 20px;
+  gap: 16px;
 }
 
 .iconCircle{
   align-items: center;
-  background-color: var(--token-global-color-neutrals-5, #fff);
+  background-color: var(--card-icon-bg);
   border-radius: 50%;
   display: flex;
   flex-shrink: 0;
-  height: 68px;
+  height: 53px;
   justify-content: center;
-  width: 68px;
-}
-body[data-theme='dark'] .iconCircle {
-  background-color: var(--token-global-color-neutrals-9, hsl(220, 25%, 12%));
+  width: 53px;
 }
 
 .boxIcon{
-  height: 36px;
-  width: 36px;
-  color: hsl(222, 50%, 48%);
-  --color-a: hsl(215, 50%, 55%) !important;
-  --color-b: hsl(0, 100%, 100%) !important;
+  height: 26px;
+  width: 26px;
+  --color-a: hsl(var(--card-hue), 75%, 58%) !important;
+  --color-b: var(--card-icon-bg) !important;
 }
-
 body[data-theme='dark'] .boxIcon {
-  --color-a: hsl(215, 100%, 68%) !important;
-  --color-b: hsl(220, 25%, 16%) !important;
+  --color-a: hsl(var(--card-hue), 90%, 72%) !important;
 }
 
 .textColumn{
@@ -86,7 +79,7 @@ body[data-theme='dark'] .boxIcon {
   align-items: center;
   background-color: transparent;
   border-radius: 0;
-  color: hsl(222, 50%, 48%);
+  color: hsl(var(--card-hue), 80%, 40%);
   flex-shrink: 0;
   font-size: 16px;
   font-weight: 600;
@@ -95,22 +88,25 @@ body[data-theme='dark'] .boxIcon {
   white-space: nowrap;
 }
 body[data-theme='dark'] .paper .viewChip {
-  color: hsl(222, 75%, 78%);
+  color: hsl(var(--card-hue), 100%, 78%);
 }
 
 .typographyTitle{
-  font-size: 24px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.2;
-  color: hsl(222, 50%, 48%);
+  color: hsl(var(--card-hue), 20%, 20%);
 }
 body[data-theme='dark'] .typographyTitle {
-  color: hsl(222, 75%, 68%);
+  color: hsl(var(--card-hue), 30%, 94%);
 }
 
 .typographyDescription{
-  font-size: 17px;
+  font-size: 14px;
   line-height: 1.4;
   font-weight: 500;
-  color: var(--color-text-primary);
+  color: hsl(var(--card-hue), 12%, 26%);
+}
+body[data-theme='dark'] .typographyDescription {
+  color: hsl(var(--card-hue), 15%, 85%);
 }

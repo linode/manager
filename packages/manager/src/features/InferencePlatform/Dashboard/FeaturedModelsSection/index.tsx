@@ -24,7 +24,7 @@ export const FeaturedModelsSection = ({
   return (
     <Stack className={styles.topStack} direction="column">
       <Stack className={styles.middleStack} direction="row">
-        <Typography className={styles.typographyH3}>Models</Typography>
+        <Typography className={styles.typographyH3}>Featured Models</Typography>
 
         <Stack
           alignItems="center"

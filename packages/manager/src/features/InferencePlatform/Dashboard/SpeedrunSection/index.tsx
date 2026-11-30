@@ -23,8 +23,7 @@ const steps: SpeedrunStep[] = [
     title: 'Copy the code snippet',
   },
   {
-    description:
-      'Start your application to send the prompt and get a response.',
+    description: 'In your app, send a prompt and get a response.',
     title: 'Run inference',
   },
 ];

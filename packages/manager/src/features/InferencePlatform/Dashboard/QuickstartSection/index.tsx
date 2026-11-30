@@ -18,17 +18,11 @@ const syntaxHighlightingLanguageMap = {
   typescript: 'typescript' as const,
 };
 
-const tabRightBorderWidthByIndex = {
-  0: 0,
-  1: 0,
-  2: 2,
-};
-
 const snippets: Record<string, string> = {
   curl: `curl -X POST "${INFERENCE_BASE_URL_PLACEHOLDER}/chat/completions" \\
   -H "Authorization: Bearer \${AKAMAI_API_KEY}" \\
   -H "Content-Type: application/json" \\
-  -d '{"model":"${QUICKSTART_MODEL_ID}","messages":[{"role":"user","content":"Write a release note summary."}]}'`,
+  -d '{"model":"gemma-4-26b-a4b-it","messages":[{"role":"user","content":"Give me a list of 10 places to visit in New York."}]}'`,
   python: `import os
 from openai import OpenAI
 
@@ -38,8 +32,8 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="${QUICKSTART_MODEL_ID}",
-    messages=[{"role": "user", "content": "Write a release note summary."}],
+    model="gemma-4-26b-a4b-it",
+    messages=[{"role": "user", "content": "Give me a list of 10 places to visit in New York."}],
 )
 
 print(response.choices[0].message.content)`,
@@ -51,8 +45,8 @@ const client = new OpenAI({
 });
 
 const response = await client.chat.completions.create({
-  model: "${QUICKSTART_MODEL_ID}",
-  messages: [{ role: "user", content: "Write a release note summary." }],
+  model: "gemma-4-26b-a4b-it",
+  messages: [{ role: "user", content: "Give me a list of 10 places to visit in New York." }],
 });
 
 console.log(response.choices[0].message.content);`,
@@ -147,7 +141,6 @@ export const QuickstartSection = () => {
           pendoIdPrefix="inference-serverless-code-snippet-browser"
           snippets={snippets}
           syntaxHighlightingLanguageMap={syntaxHighlightingLanguageMap}
-          tabRightBorderWidthByIndex={tabRightBorderWidthByIndex}
           viewMoreEnabled={false}
         />
       </div>

@@ -1,35 +1,36 @@
 .mainContainer {
-  border-radius: 5px;
-  overflow: hidden;
-  background-color: 'red';
+  align-items: center;
+  display: flex;
+  gap: 11px;
 }
 
+/* Both options share the blue text; the unselected one is dimmed. */
 .button {
-  overflow: hidden;
-  background-color: 'red';
+  align-items: center;
+  background: none;
+  border: 0;
+  color: hsl(215, 25%, 60%);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: inherit;
+  font-size: 16px;
+  gap: 6px;
+  padding: 0;
+}
+.button.selected {
+  color: hsl(215, 85%, 20%);
+  opacity: 1;
 }
 
-.button:first-child {
-  border-bottom-left-radius: 5px;
-  border-top-left-radius: 5px;
+body[data-theme='dark'] .button {
+  color: hsl(215, 10%, 45%);
 }
-
-.button:last-child {
-  border-bottom-right-radius: 5px;
-  border-top-right-radius: 5px;
+body[data-theme='dark'] .button.selected {
+  color: hsl(215, 50%, 90%);
 }
 
 .icon {
+  flex-shrink: 0;
   height: 20px;
   width: 20px;
-}
-
-.gridViewIcon {
-  height: 19px;
-  width: 19px;
-}
-
-.rowViewIcon {
-  height: 22px;
-  width: 22px;
 }

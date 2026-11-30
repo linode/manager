@@ -6,23 +6,166 @@ import React from 'react';
 import { useFlags } from 'src/hooks/useFlags';
 
 import { InferenceLogo } from '../../InferenceLogo';
-import { mergeInferenceModel } from '../../ModelLibrary/modelLibraryUtils';
-import { Box } from '../Box/Box';
-import { ModelFeatureChip } from '../ModelFeatureChip';
+import {
+  hasAnyPrice,
+  mergeInferenceModel,
+} from '../../ModelLibrary/modelLibraryUtils';
 import { Paper } from '../Paper/Paper';
-import { Stack } from '../Stack/Stack';
 import { Typography } from '../Typography/Typography';
 import { ModelPricingRow } from './ModelPricingRow';
 import styles from './ModelRow.module.css';
-import { PlaygroundLink } from './PlaygroundLink';
+import { ResponsiveUseCaseChips } from './ResponsiveUseCaseChips';
 
-import type { Model } from '../../ModelLibrary/modelLibrary.types';
+import type { Model, SortKey } from '../../ModelLibrary/modelLibrary.types';
 
 interface ModelRowProps {
   model: Model;
+  /** Use-case labels selected in the filter; shown in preference to others. */
+  selectedUseCaseTags?: string[];
 }
 
-export const ModelRow = ({ model }: ModelRowProps) => {
+interface SortableLabelProps {
+  ascKey: SortKey;
+  className: string;
+  defaultDirection: 'asc' | 'desc';
+  descKey: SortKey;
+  label: string;
+  onSortChange: (key: SortKey) => void;
+  sortKey: SortKey;
+}
+
+/** Header label that sorts its column; shows ↓↑ until active, then the current direction. */
+const SortableLabel = ({
+  ascKey,
+  className,
+  defaultDirection,
+  descKey,
+  label,
+  onSortChange,
+  sortKey,
+}: SortableLabelProps) => {
+  const isActive = sortKey === ascKey || sortKey === descKey;
+  const arrow = !isActive ? '↓↑' : sortKey === descKey ? '↓' : '↑';
+
+  const handleClick = () => {
+    if (!isActive) {
+      onSortChange(defaultDirection === 'asc' ? ascKey : descKey);
+      return;
+    }
+    onSortChange(sortKey === ascKey ? descKey : ascKey);
+  };
+
+  return (
+    <button
+      aria-label={`Sort by ${label}`}
+      className={`${styles.headerLabel} ${styles.headerSortButton} ${className}`}
+      onClick={handleClick}
+      type="button"
+    >
+      {label}
+      <span aria-hidden="true" className={styles.headerSortArrow}>
+        {arrow}
+      </span>
+    </button>
+  );
+};
+
+interface ModelRowHeaderProps {
+  modelCount: number;
+  onSortChange: (key: SortKey) => void;
+  sortKey: SortKey;
+}
+
+/** Header shown above the rows in Row view; lines up with the row columns. */
+export const ModelRowHeader = ({
+  modelCount,
+  onSortChange,
+  sortKey,
+}: ModelRowHeaderProps) => (
+  <div className={styles.headerRow} role="presentation">
+    <SortableLabel
+      ascKey="title_asc"
+      className={styles.headerModelLabel}
+      defaultDirection="asc"
+      descKey="title_desc"
+      label={`Model (${modelCount})`}
+      onSortChange={onSortChange}
+      sortKey={sortKey}
+    />
+    <SortableLabel
+      ascKey="priceCached_asc"
+      className={styles.headerCachedLabel}
+      defaultDirection="asc"
+      descKey="priceCached_desc"
+      label="Cached (/M)"
+      onSortChange={onSortChange}
+      sortKey={sortKey}
+    />
+    <SortableLabel
+      ascKey="priceInput_asc"
+      className={styles.headerInputLabel}
+      defaultDirection="asc"
+      descKey="priceInput_desc"
+      label="Input (/M)"
+      onSortChange={onSortChange}
+      sortKey={sortKey}
+    />
+    <SortableLabel
+      ascKey="priceOutput_asc"
+      className={styles.headerOutputLabel}
+      defaultDirection="asc"
+      descKey="priceOutput_desc"
+      label="Output (/M)"
+      onSortChange={onSortChange}
+      sortKey={sortKey}
+    />
+    <SortableLabel
+      ascKey="parameters_asc"
+      className={styles.headerParamsLabel}
+      defaultDirection="desc"
+      descKey="parameters_desc"
+      label="Params"
+      onSortChange={onSortChange}
+      sortKey={sortKey}
+    />
+    <SortableLabel
+      ascKey="contextLength_asc"
+      className={styles.headerContextLabel}
+      defaultDirection="desc"
+      descKey="contextLength_desc"
+      label="Context"
+      onSortChange={onSortChange}
+      sortKey={sortKey}
+    />
+    <span className={`${styles.headerLabel} ${styles.headerTagsLabel}`}>
+      Use cases
+    </span>
+    <SortableLabel
+      ascKey="releaseDate_asc"
+      className={styles.headerReleasedLabel}
+      defaultDirection="desc"
+      descKey="releaseDate_desc"
+      label="Released"
+      onSortChange={onSortChange}
+      sortKey={sortKey}
+    />
+  </div>
+);
+
+// Date-only strings parse as UTC midnight; render in UTC so the day doesn't shift.
+const formatReleased = (iso: string): string => {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime())
+    ? '—'
+    : date.toLocaleDateString('en-US', {
+        day: 'numeric',
+        month: 'short',
+        timeZone: 'UTC',
+        year: 'numeric',
+      });
+};
+
+export const ModelRow = ({ model, selectedUseCaseTags }: ModelRowProps) => {
   const cmTheme = useTheme();
   const navigate = useNavigate();
   const flags = useFlags();
@@ -36,9 +179,7 @@ export const ModelRow = ({ model }: ModelRowProps) => {
   // endpoints). When pricing is absent, fetch the per-model detail endpoint
   // (which does include `prices`) to fill it in. Gated on the beta flag,
   // since the detail endpoint is beta-only.
-  const hasListPricing =
-    model.priceInputPerMillion !== undefined &&
-    model.priceOutputPerMillion !== undefined;
+  const hasListPricing = hasAnyPrice(model);
 
   const { data: detailModel } = useInferenceModelDetailQuery(
     model.id,
@@ -75,11 +216,8 @@ export const ModelRow = ({ model }: ModelRowProps) => {
     <Paper
       aria-disabled={!isDetailsEnabled || undefined}
       aria-label={`View details for ${model.title}`}
-      className={styles.row}
-      data-pendo-id={
-        isDetailsEnabled
-          ? `inference-model-library-model-details-${model.id}`
-          : undefined
+      className={
+        isDetailsEnabled ? styles.row : `${styles.row} ${styles.rowDisabled}`
       }
       onClick={isDetailsEnabled ? navigateToModelDetails : undefined}
       onKeyDown={
@@ -93,96 +231,58 @@ export const ModelRow = ({ model }: ModelRowProps) => {
           : undefined
       }
       role={isDetailsEnabled ? 'button' : undefined}
-      style={isDetailsEnabled ? undefined : { cursor: 'default' }}
       tabIndex={isDetailsEnabled ? 0 : -1}
     >
-      {/* Header: logo + title + provider + Playground link */}
-      <Stack
-        alignItems="flex-start"
-        direction="row"
-        justifyContent="space-between"
-      >
-        <Stack alignItems="flex-start" direction="row" spacing="12px">
-          <InferenceLogo
-            alt={model.title}
-            kind="model"
-            style={{ height: 22, width: 22 }}
-            value={model.modelLogo || model.providerLogo}
-          />
+      {/* Single row: logo, title, pricing, params, context, use-case tags, release date */}
+      {/* data-provider lets the CSS module size logos per model provider */}
+      <div className={styles.logoContainer} data-provider={model.providerName}>
+        <InferenceLogo
+          alt={model.title}
+          className={styles.logo}
+          kind="model"
+          value={model.modelLogo || model.providerLogo}
+        />
+      </div>
 
-          <Stack>
-            <div className={styles.titleBox}>
-              <Typography
-                className={styles.providerText}
-                style={{
-                  color: cmTheme.palette.primary.dark,
-                  fontFamily: cmTheme.font.semibold,
-                }}
-              >
-                {`${model.providerName} / `}
-              </Typography>
-              <Typography
-                className={styles.modelTitle}
-                style={{
-                  color: cmTheme.palette.primary.main,
-                  fontFamily: cmTheme.font.bold,
-                }}
-              >
-                {model.title}
-              </Typography>
-            </div>
-          </Stack>
-        </Stack>
+      {/* color and font stay inline — they come from the MUI theme */}
+      <div className={styles.titleBox}>
+        {/* <Typography
+          className={styles.providerText}
+          style={{
+            color: cmTheme.palette.primary.dark,
+            fontFamily: cmTheme.font.semibold,
+          }}
+        >
+          {`${model.providerName} / `}
+        </Typography> */}
+        <Typography
+          className={styles.modelTitle}
+          style={{
+            fontFamily: cmTheme.font.bold,
+            fontWeight: 700,
+          }}
+        >
+          {model.title}
+        </Typography>
+      </div>
 
-        {/* Playground link */}
-        {model.playgroundAvailable && (
-          <Box
-            component="span"
-            onClick={(event) => event.stopPropagation()}
-            onKeyDown={(event) => event.stopPropagation()}
-          >
-            <PlaygroundLink
-              modelId={model.id}
-              pendoId={`inference-model-library-try-in-playground-${model.id}`}
-            />
-          </Box>
-        )}
-      </Stack>
+      {/* Always rendered: a missing price shows as — in its own column. */}
+      <ModelPricingRow
+        priceInputCachedPerMillion={priceInputCachedPerMillion}
+        priceInputPerMillion={priceInputPerMillion}
+        priceOutputPerMillion={priceOutputPerMillion}
+      />
 
-      {/* Footer: use-case tags + pricing */}
-      <Stack
-        alignItems="center"
-        className={styles.footer}
-        direction="row"
-        justifyContent="space-between"
-      >
-        {model.useCaseTags.length > 0 && (
-          <Stack
-            alignItems="flex-start"
-            direction="row"
-            justifyContent="space-between"
-            spacing="3.2px"
-          >
-            {model.useCaseTags.slice(0, 5).map((tag, index) => (
-              <ModelFeatureChip
-                description={tag.description}
-                key={`tag-${index}`}
-                label={tag.label}
-                type="useCaseTags"
-              />
-            ))}
-          </Stack>
-        )}
+      <div className={styles.params}>{`${model.parametersB} B`}</div>
+      <div className={styles.context}>{`${model.contextLengthK} K`}</div>
 
-        {priceInputPerMillion !== undefined &&
-          priceOutputPerMillion !== undefined && (
-            <ModelPricingRow
-              priceInputCachedPerMillion={priceInputCachedPerMillion}
-              priceInputPerMillion={priceInputPerMillion}
-              priceOutputPerMillion={priceOutputPerMillion}
-            />
-          )}
-      </Stack>
+      {/* Always rendered so it takes up the free space between context and release date */}
+      <ResponsiveUseCaseChips
+        selectedLabels={selectedUseCaseTags}
+        tags={model.useCaseTags}
+      />
+
+      <div className={styles.released}>{formatReleased(model.releasedAt)}</div>
     </Paper>
   );
 };

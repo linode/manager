@@ -1,0 +1,63 @@
+.root {
+  display: block;
+}
+
+/* Doubled class: outranks the MUI Divider's own margin/padding styles. */
+.divider.divider {
+  margin-left: 12px;
+  margin-right: 12px;
+  padding-bottom: 5px;
+  padding-top: 2.4px;
+}
+
+.row {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.controls {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+.filterIcon {
+  color: var(--token-alias-content-text-secondary-default, #696970);
+  flex-shrink: 0;
+  height: 26px;
+  margin-left: 10px;
+  opacity: 0.4;
+  transition: opacity 0.2s ease;
+  width: 16px;
+}
+
+.filterIconActive {
+  opacity: 1;
+}
+
+/* Flashes the icon when the first filter is applied. */
+.filterIconFlashing {
+  animation: filterIconFlash 0.7s ease-out;
+}
+
+@keyframes filterIconFlash {
+  0% {
+    color: var(--token-alias-content-text-secondary-default, #696970);
+  }
+  50% {
+    color: #fff;
+  }
+  100% {
+    color: var(--token-alias-content-text-secondary-default, #696970);
+  }
+}
+
+.verticalDivider.verticalDivider {
+  margin-left: 4px;
+  margin-right: 4px;
+}

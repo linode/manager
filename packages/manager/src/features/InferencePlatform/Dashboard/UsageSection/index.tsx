@@ -109,6 +109,7 @@ export const UsageSection = () => {
             selectedSeriesId={selectedSeriesId.value}
             seriesColorIndices={seriesColorIndices}
             stacked={true}
+            tooltipTitle="Tokens Used"
             updateIntervalMs={TOKEN_USAGE_REFETCH_INTERVAL_MS}
           />
         ) : (
@@ -122,6 +123,7 @@ export const UsageSection = () => {
             isLoading={isLoading}
             seriesColorIndices={seriesColorIndices}
             stacked={true}
+            tooltipTitle="Tokens Used"
           />
         )}
       </Paper>

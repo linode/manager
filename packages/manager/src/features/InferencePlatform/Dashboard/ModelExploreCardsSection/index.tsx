@@ -14,6 +14,7 @@ const cards: ModelExploreCardData[] = [
     cta: 'Browse Models',
     description:
       'Browse available models and compare parameters, capabilities, and pricing.',
+    hue: 203,
     icon: Library,
     pendoId: 'inference-serverless-cta-browse-models',
     title: 'Model Library',
@@ -21,8 +22,8 @@ const cards: ModelExploreCardData[] = [
   },
   {
     cta: 'Open Playground',
-    description:
-      'Try your prompts across different models and find what works best.',
+    description: 'Test prompts across models without writing any code.',
+    hue: 250,
     icon: Beaker,
     pendoId: 'inference-serverless-cta-open-playground',
     title: 'Model Playground',

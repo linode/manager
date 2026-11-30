@@ -1,9 +1,9 @@
-import { Box, Stack } from '@linode/ui';
 import React from 'react';
 
 import { ActiveFilters } from './ActiveFilters';
 import { InputModesFilter } from './InputModesFilter';
 import { MaxContextFilter } from './MaxContextFilter';
+import styles from './ModelFilter.module.css';
 import { OutputModesFilter } from './OutputModesFilter';
 import { ParametersFilter } from './ParametersFilter';
 import { ProviderFilter } from './ProviderFilter';
@@ -38,25 +38,10 @@ export const ModelFilter = ({
   sliderWidthRef,
   useCaseTags,
 }: ModelFilterProps) => {
-  const filterBGLight = '#FFFFFF';
-  const filterBGDark = '#3e3d43';
-
   return (
-    <Box
-      sx={(theme) => ({
-        bgcolor: theme.palette.mode === 'light' ? filterBGLight : filterBGDark,
-        borderRadius: 1,
-        p: 2,
-      })}
-    >
+    <div className={styles.panel}>
       {/* Top row: Search / Parameters / Max Context */}
-      <Stack
-        alignItems="flex-end"
-        direction="row"
-        flexWrap="nowrap"
-        gap={4}
-        sx={{ mb: 2, px: 1.5 }}
-      >
+      <div className={styles.topRow}>
         {/* Search */}
         <SearchFilter
           onFilterChange={onFilterChange}
@@ -79,16 +64,10 @@ export const ModelFilter = ({
           onFilterChange={onFilterChange}
           sliderWidthRef={sliderWidthRef}
         />
-      </Stack>
+      </div>
 
       {/* Filter controls row: Provider / Use Case / Input Modes / Output Modes */}
-      <Stack
-        alignItems="center"
-        direction="row"
-        flexWrap="wrap"
-        gap={2}
-        sx={{ px: 1.5 }}
-      >
+      <div className={styles.controlsRow}>
         {/* Provider dropdown */}
         <ProviderFilter
           onFilterChange={onFilterChange}
@@ -116,7 +95,7 @@ export const ModelFilter = ({
           outputModes={outputModes}
           selectedOutputModes={filterState.outputModes}
         />
-      </Stack>
+      </div>
 
       <ActiveFilters
         contextValues={contextValues}
@@ -134,6 +113,6 @@ export const ModelFilter = ({
         searchQuery={filterState.searchQuery}
         useCaseTags={filterState.useCaseTags}
       />
-    </Box>
+    </div>
   );
 };

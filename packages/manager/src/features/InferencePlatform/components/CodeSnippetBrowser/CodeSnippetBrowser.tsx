@@ -1,7 +1,8 @@
-import { Box, Paper, Stack, Typography } from '@linode/ui';
+import { Box, Paper } from '@linode/ui';
 import React from 'react';
 
 import { CodeBlock } from 'src/components/CodeBlock/CodeBlock';
+import { SegmentedToggle } from 'src/features/InferencePlatform/components/SegmentedToggle/SegmentedToggle';
 import {
   getInferenceBaseUrl,
   INFERENCE_BASE_URL_PLACEHOLDER,
@@ -18,7 +19,6 @@ export interface CodeSnippetBrowserProps {
   pendoIdPrefix: string;
   snippets: Record<string, string>;
   syntaxHighlightingLanguageMap: Record<string, SupportedLanguage>;
-  tabRightBorderWidthByIndex?: Partial<Record<number, number>>;
   textAreaHeight?: number;
   viewMoreEnabled?: boolean;
 }
@@ -46,70 +46,8 @@ const ViewSizeToggleButton = ({
   );
 };
 
-const getTabBorderRadius = (index: number, maxIndex: number) => {
-  if (index === 0 && maxIndex === 0) {
-    return '4px';
-  }
-  if (index === 0) {
-    return '4px 0 0 4px';
-  }
-  if (index === maxIndex) {
-    return '0 4px 4px 0';
-  }
-  return 0;
-};
-
-interface LanguageTabProps {
-  index: number;
-  isActive: boolean;
-  label: string;
-  maxIndex: number;
-  onSelect: () => void;
-  pendoId: string;
-  tabRightBorderWidthByIndex?: Partial<Record<number, number>>;
-}
-
-const LanguageTab = ({
-  index,
-  isActive,
-  label,
-  maxIndex,
-  onSelect,
-  pendoId,
-  tabRightBorderWidthByIndex,
-}: LanguageTabProps) => (
-  <Box
-    data-pendo-id={pendoId}
-    onClick={onSelect}
-    sx={(theme) => ({
-      backgroundColor: isActive
-        ? theme.palette.primary.main
-        : theme.palette.background.paper,
-      border: `2px solid ${theme.palette.primary.main}`,
-      borderRightWidth: `${getTabRightBorderWidth(index, tabRightBorderWidthByIndex)}px`,
-      borderRadius: getTabBorderRadius(index, maxIndex),
-      color: isActive
-        ? theme.palette.primary.contrastText
-        : theme.palette.text.primary,
-      cursor: 'pointer',
-      px: 1.5,
-      py: 0.5,
-      textTransform: 'capitalize',
-    })}
-  >
-    <Typography variant="body2">{label}</Typography>
-  </Box>
-);
-
-const getTabRightBorderWidth = (
-  index: number,
-  tabRightBorderWidthByIndex?: Partial<Record<number, number>>
-) => {
-  if (!tabRightBorderWidthByIndex) {
-    return index === 0 ? 0 : 1;
-  }
-  return tabRightBorderWidthByIndex[index] ?? 1;
-};
+const capitalize = (value: string) =>
+  value === 'curl' ? value : value.charAt(0).toUpperCase() + value.slice(1);
 
 export const CodeSnippetBrowser = ({
   languages,
@@ -118,7 +56,6 @@ export const CodeSnippetBrowser = ({
   snippets,
   syntaxHighlightingLanguageMap,
   defaultLanguage,
-  tabRightBorderWidthByIndex,
   textAreaHeight = 158,
   viewMoreEnabled = true,
 }: CodeSnippetBrowserProps) => {
@@ -156,20 +93,17 @@ export const CodeSnippetBrowser = ({
 
   return (
     <Paper sx={{ borderRadius: 1 }}>
-      <Stack className={styles.tabStrip} direction="row" gap={0}>
-        {languages.map((tab, index) => (
-          <LanguageTab
-            index={index}
-            isActive={tab === language}
-            key={tab}
-            label={tab}
-            maxIndex={languages.length - 1}
-            onSelect={() => setLanguage(tab)}
-            pendoId={`${pendoIdPrefix}-${modelId}-${tab}`}
-            tabRightBorderWidthByIndex={tabRightBorderWidthByIndex}
-          />
-        ))}
-      </Stack>
+      <div className={styles.tabStrip}>
+        <SegmentedToggle
+          onSelect={setLanguage}
+          options={languages.map((tab) => ({
+            label: capitalize(tab),
+            pendoId: `${pendoIdPrefix}-${modelId}-${tab}`,
+            value: tab,
+          }))}
+          selectedValue={language}
+        />
+      </div>
 
       <Paper className={styles.innerPaper}>
         <Box

@@ -1,0 +1,30 @@
+.panel {
+  background-color: #fff;
+  border-radius: 4px;
+  padding: 16px 16px 10px 16px;
+}
+
+body[data-theme='dark'] .panel {
+  background-color: #3e3d43;
+}
+
+/* Search / Parameters / Max Context */
+.topRow {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 32px;
+  margin-bottom: 16px;
+  padding: 0 10px;
+}
+
+/* Provider / Use Case / Input Modes / Output Modes */
+.controlsRow {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0 10px;
+}

@@ -1,7 +1,7 @@
 .stack {
   display: flex;
   flex-direction: column;
-  gap: var(--token-global-spacing-s16);
+  gap: 12px;
   margin-bottom: var(--token-global-spacing-s16);
   width: 100%;
 }

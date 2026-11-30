@@ -8,6 +8,7 @@ import {
   getParameterTickValues,
   getProviders,
   getUseCaseTags,
+  getVisibleUseCaseTags,
   mergeInferenceModel,
   pinUseCaseTags,
 } from './modelLibraryUtils';
@@ -619,6 +620,48 @@ describe('applyModelSort', () => {
     const result = applyModelSort(models, 'updateDate_desc');
     expect(result.map((m) => m.id)).toEqual(['c', 'a', 'b']);
   });
+
+  describe('price sorts', () => {
+    // `d` has no prices and must sort last in every price sort, in either direction.
+    const priced = [
+      makeModel({
+        id: 'a',
+        priceInputCachedPerMillion: 0.02,
+        priceInputPerMillion: 0.4,
+        priceOutputPerMillion: 1.6,
+      }),
+      makeModel({
+        id: 'b',
+        priceInputCachedPerMillion: 0.005,
+        priceInputPerMillion: 1.4,
+        priceOutputPerMillion: 0.8,
+      }),
+      makeModel({ id: 'd' }),
+      makeModel({
+        id: 'c',
+        priceInputCachedPerMillion: 0.14,
+        priceInputPerMillion: 0.2,
+        priceOutputPerMillion: 5.6,
+      }),
+    ];
+    const ids = (key: Parameters<typeof applyModelSort>[1]) =>
+      applyModelSort(priced, key).map((m) => m.id);
+
+    it('sorts cached price ascending and descending', () => {
+      expect(ids('priceCached_asc')).toEqual(['b', 'a', 'c', 'd']);
+      expect(ids('priceCached_desc')).toEqual(['c', 'a', 'b', 'd']);
+    });
+
+    it('sorts input price ascending and descending', () => {
+      expect(ids('priceInput_asc')).toEqual(['c', 'a', 'b', 'd']);
+      expect(ids('priceInput_desc')).toEqual(['b', 'a', 'c', 'd']);
+    });
+
+    it('sorts output price ascending and descending', () => {
+      expect(ids('priceOutput_asc')).toEqual(['b', 'a', 'c', 'd']);
+      expect(ids('priceOutput_desc')).toEqual(['c', 'a', 'b', 'd']);
+    });
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -874,5 +917,39 @@ describe('pinUseCaseTags', () => {
       'B',
       'D',
     ]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// getVisibleUseCaseTags
+// ---------------------------------------------------------------------------
+
+describe('getVisibleUseCaseTags', () => {
+  const tags = ['A', 'B', 'C', 'D', 'E'].map((label) => ({
+    description: '',
+    label,
+  }));
+  const labels = (selected: string[], slots = 3) =>
+    getVisibleUseCaseTags(tags, selected, slots).map((t) => t.label);
+
+  it('shows the first tags in order when nothing is selected', () => {
+    expect(labels([])).toEqual(['A', 'B', 'C']);
+  });
+
+  it('puts one selected tag in the 3rd slot', () => {
+    expect(labels(['E'])).toEqual(['A', 'B', 'E']);
+  });
+
+  it('fills the 3rd and then 2nd slots with two selected tags', () => {
+    expect(labels(['D', 'E'])).toEqual(['A', 'D', 'E']);
+  });
+
+  it('shows only selected tags once they fill every slot', () => {
+    expect(labels(['B', 'C', 'D', 'E'])).toEqual(['B', 'C', 'D']);
+  });
+
+  it('keeps selected tags when fewer slots fit', () => {
+    expect(labels(['E'], 1)).toEqual(['E']);
+    expect(labels(['E'], 0)).toEqual([]);
   });
 });

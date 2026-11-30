@@ -21,17 +21,11 @@ const syntaxHighlightingLanguageMap = {
   typescript: 'typescript' as const,
 };
 
-const tabRightBorderWidthByIndex = {
-  0: 0,
-  1: 0,
-  2: 2,
-};
-
 const buildSnippets = (modelId: string): Record<string, string> => ({
   curl: `curl -X POST "${INFERENCE_BASE_URL_PLACEHOLDER}/chat/completions" \\
     -H "Authorization: Bearer \${AKAMAI_API_KEY}" \\
     -H "Content-Type: application/json" \\
-    -d '{"model": "${modelId}", "messages": [{"role": "user", "content": "Write a release note summary."}]}'`,
+    -d '{"model": "${modelId}", "messages": [{"role": "user", "content": "Give me a list of 10 places to visit in New York."}]}'`,
   python: `import os
 from openai import OpenAI
 
@@ -42,7 +36,7 @@ client = OpenAI(
 
 response = client.chat.completions.create(
     model="${modelId}",
-    messages=[{"role": "user", "content": "Write a release note summary."}]
+    messages=[{"role": "user", "content": "Give me a list of 10 places to visit in New York."}]
 )
 
 print(response.choices[0].message.content)`,
@@ -55,7 +49,7 @@ const client = new OpenAI({
 
 const response = await client.chat.completions.create({
   model: "${modelId}",
-  messages: [{ role: "user", content: "Write a release note summary." }],
+  messages: [{ role: "user", content: "Give me a list of 10 places to visit in New York." }],
 });
 
 console.log(response.choices[0].message.content);`,
@@ -99,7 +93,6 @@ export const CodeSnippetSection = ({ modelId }: CodeSnippetSectionProps) => {
         pendoIdPrefix="inference-model-details-code-snippet-browser"
         snippets={snippets}
         syntaxHighlightingLanguageMap={syntaxHighlightingLanguageMap}
-        tabRightBorderWidthByIndex={tabRightBorderWidthByIndex}
         textAreaHeight={90}
         viewMoreEnabled
       />

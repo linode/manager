@@ -1,11 +1,19 @@
+/*
+ * Table-style row: a subgrid of the list's columns (defined on `.list` in
+ * ModelList.module.css), so every row's cells line up vertically. Each cell
+ * is placed into its column by name, so a missing cell leaves its column
+ * empty instead of shifting the rest of the row.
+ */
 .row {
-  border: 1px solid hsl(220, 40%, 93%);
-  border-radius: 4px;
+  align-items: center;
+  border: 0 solid transparent;
+  border-bottom: 1px solid hsl(230, 5%, 90%);
+  border-radius: 0;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 14px 9px;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding: 12px 14px 12px 16px;
 }
 
 body[data-theme='dark'] .row {
@@ -28,23 +36,243 @@ body[data-theme='dark'] .row:active {
   border-color: hsl(220, 5%, 40%);
 }
 
+/* Not clickable when Model Details is disabled. */
+.row.rowDisabled {
+  cursor: default;
+}
+
+/* The header is the first child, so the first model row is :nth-child(2). */
+.row:nth-child(even) {
+  background-color: hsl(230, 1%, 95%);
+}
+
+body[data-theme='dark'] .row:nth-child(even) {
+  background-color: hsl(230, 4%, 21%);
+}
+
+/*
+ * Header above the rows. Same subgrid, border width and side padding as
+ * `.row`, so its label lines up with the row columns below. Its height
+ * matches a row: 12px padding + 24px logo box + 1px bottom border.
+ */
+.headerRow {
+  align-items: center;
+  background-color: hsl(0, 0%, 100%);
+  border: 0 solid transparent;
+  border-bottom: 1px solid transparent;
+  box-sizing: border-box;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  min-height: 49px;
+  padding: 12px 14px;
+}
+
+body[data-theme='dark'] .headerRow {
+  background-color: var(--paper-background-color);
+}
+
+/* Shared look for the header's labels. */
+.headerLabel {
+  color: hsl(0, 0%, 0%);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+body[data-theme='dark'] .headerLabel {
+  color: hsl(0, 0%, 100%);
+}
+
+/* Spans the logo and title columns so the label starts at the row's left edge. */
+.headerModelLabel {
+  grid-column: logo / cached;
+}
+
+.headerCachedLabel {
+  grid-column: cached;
+}
+
+.headerInputLabel {
+  grid-column: input;
+}
+
+.headerOutputLabel {
+  grid-column: output;
+}
+
+.headerParamsLabel {
+  grid-column: params;
+}
+
+.headerContextLabel {
+  grid-column: context;
+}
+
+.headerTagsLabel {
+  grid-column: tags;
+}
+
+.headerReleasedLabel {
+  grid-column: released;
+  justify-self: end;
+  text-align: right;
+}
+
+/* Sortable labels are buttons: strip the browser button look. */
+.headerSortButton {
+  align-items: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  font-family: inherit;
+  gap: 4px;
+  justify-self: start;
+  padding: 0;
+}
+
+.headerSortButton.headerReleasedLabel {
+  justify-self: end;
+}
+
+/* Pulls the ↓↑ pair together; the default gap is the font's glyph spacing. */
+.headerSortArrow {
+  letter-spacing: -0.25em;
+}
+
+/* Fixed-size box so per-model logo sizes don't shift the rest of the row. */
+.logoContainer {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  grid-column: logo;
+  height: 24px;
+  justify-content: center;
+  width: 22px;
+}
+
+.logo {
+  flex-shrink: 0;
+  height: 24px;
+  width: 24px;
+}
+
+/* Per-provider logo size overrides, keyed by the container's data-provider. */
+.logoContainer[data-provider='DeepSeek'] .logo {
+  height: 28px;
+  width: 28px;
+}
+
+.logoContainer[data-provider='Google'] .logo {
+  height: 26px;
+  width: 26px;
+}
+
+.logoContainer[data-provider='Meta'] .logo {
+  height: 22px;
+  width: 22px;
+}
+
+.logoContainer[data-provider='Moonshot AI'] .logo {
+  height: 24px;
+  width: 24px;
+}
+
+.logoContainer[data-provider='NVIDIA'] .logo {
+  height: 28px;
+  width: 28px;
+}
+
+.logoContainer[data-provider='Alibaba'] .logo {
+  height: 27px;
+  width: 27px;
+}
+
+/* The live API reports "Z.ai"; the mocks and supplementary data still use "ZhipuAI". */
+.logoContainer[data-provider='Z.ai'] .logo,
+.logoContainer[data-provider='ZhipuAI'] .logo {
+  height: 22px;
+  width: 22px;
+}
+
 .titleBox {
   align-items: center;
   display: flex;
+  flex-shrink: 0;
+  grid-column: title;
   gap: 4px;
-}
-
-.footer {
-  padding-top: 4px;
+  padding-right: 45px;
+  white-space: nowrap;
 }
 
 /* color and font remain in style — they use theme.palette.primary.dark/main and theme.font.* */
 .providerText {
-  flex-grow: 1;
   font-size: 14px;
 }
 
 .modelTitle {
-  flex-grow: 1;
   font-size: 14px;
+  color: hsl(215, 51%, 48%);
+  padding-left: 8px;
+}
+
+body[data-theme='dark'] .modelTitle {
+  color: hsl(215, 71%, 72%);
+}
+
+/* The flexible column; clips extra tags on narrow rows. */
+.tags {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  grid-column: tags;
+  flex-wrap: nowrap;
+  gap: 0px;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Invisible copy of the chips at their natural width, used to decide how many fit. */
+.tagsMeasure {
+  display: flex;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  width: max-content;
+}
+
+.tagsMeasure > * {
+  flex-shrink: 0;
+}
+
+/* Chips may sit inside a tooltip wrapper, so target the chip itself. */
+.tags :global(.MuiChip-root) {
+  margin-right: 2px;
+}
+
+/* Plain text cells; each sits in its named column. */
+.params {
+  font-size: 14px;
+  grid-column: params;
+  padding-right: 30px;
+  white-space: nowrap;
+}
+
+.context {
+  font-size: 14px;
+  grid-column: context;
+  padding-right: 55px;
+  white-space: nowrap;
+}
+
+.released {
+  font-size: 14px;
+  grid-column: released;
+  text-align: right;
+  white-space: nowrap;
 }

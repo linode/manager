@@ -2,7 +2,12 @@ import { isMSWEnabled } from 'src/dev-tools/utils';
 
 import { MODEL_SUPPLEMENTARY } from './modelLibrary.supplementary';
 
-import type { Model, ModelFilterState, SortKey } from './modelLibrary.types';
+import type {
+  Model,
+  ModelCapability,
+  ModelFilterState,
+  SortKey,
+} from './modelLibrary.types';
 import type { InferenceModel } from '@linode/api-v4';
 
 /**
@@ -282,6 +287,49 @@ export function applyModelFilters(
   });
 }
 
+/** Compare optional numbers; models without a value always sort last. */
+const byOptionalNumber =
+  (get: (model: Model) => number | undefined, direction: 'asc' | 'desc') =>
+  (a: Model, b: Model) => {
+    const x = get(a);
+    const y = get(b);
+    if (x === undefined && y === undefined) return 0;
+    if (x === undefined) return 1;
+    if (y === undefined) return -1;
+    return direction === 'asc' ? x - y : y - x;
+  };
+
+/**
+ * Use-case chips to show in `slots` positions. Filter-selected tags take the
+ * last slots (3rd, then 2nd, ...); the remaining slots keep the model's order.
+ */
+export const getVisibleUseCaseTags = (
+  tags: ModelCapability[],
+  selectedLabels: string[],
+  slots: number
+): ModelCapability[] => {
+  const isSelected = (tag: ModelCapability) =>
+    selectedLabels.includes(tag.label);
+  const selected = tags.filter(isSelected).slice(0, slots);
+  const others = tags
+    .filter((tag) => !isSelected(tag))
+    .slice(0, slots - selected.length);
+  return [...others, ...selected];
+};
+
+/** True when at least one of the Cached / Input / Output prices is supplied. */
+export const hasAnyPrice = (
+  prices: Pick<
+    Model,
+    | 'priceInputCachedPerMillion'
+    | 'priceInputPerMillion'
+    | 'priceOutputPerMillion'
+  >
+): boolean =>
+  prices.priceInputCachedPerMillion !== undefined ||
+  prices.priceInputPerMillion !== undefined ||
+  prices.priceOutputPerMillion !== undefined;
+
 /** Sort a model list by the given sort key (never mutates the input array). */
 export function applyModelSort(models: Model[], sortKey: SortKey): Model[] {
   const sorted = [...models];
@@ -294,8 +342,38 @@ export function applyModelSort(models: Model[], sortKey: SortKey): Model[] {
       return sorted.sort((a, b) => a.parametersB - b.parametersB);
     case 'parameters_desc':
       return sorted.sort((a, b) => b.parametersB - a.parametersB);
+    case 'priceCached_asc':
+      return sorted.sort(
+        byOptionalNumber((m) => m.priceInputCachedPerMillion, 'asc')
+      );
+    case 'priceCached_desc':
+      return sorted.sort(
+        byOptionalNumber((m) => m.priceInputCachedPerMillion, 'desc')
+      );
+    case 'priceInput_asc':
+      return sorted.sort(
+        byOptionalNumber((m) => m.priceInputPerMillion, 'asc')
+      );
+    case 'priceInput_desc':
+      return sorted.sort(
+        byOptionalNumber((m) => m.priceInputPerMillion, 'desc')
+      );
+    case 'priceOutput_asc':
+      return sorted.sort(
+        byOptionalNumber((m) => m.priceOutputPerMillion, 'asc')
+      );
+    case 'priceOutput_desc':
+      return sorted.sort(
+        byOptionalNumber((m) => m.priceOutputPerMillion, 'desc')
+      );
+    case 'releaseDate_asc':
+      return sorted.sort((a, b) => a.releasedAt.localeCompare(b.releasedAt));
     case 'releaseDate_desc':
       return sorted.sort((a, b) => b.releasedAt.localeCompare(a.releasedAt));
+    case 'title_asc':
+      return sorted.sort((a, b) => a.title.localeCompare(b.title));
+    case 'title_desc':
+      return sorted.sort((a, b) => b.title.localeCompare(a.title));
     case 'updateDate_desc':
       return sorted.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }

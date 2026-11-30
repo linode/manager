@@ -1,5 +1,5 @@
 import Slider from '@mui/material/Slider';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 import type { SliderProps } from '@mui/material/Slider';
 
@@ -14,6 +14,11 @@ interface FilterSliderProps {
   value: [number, number];
 }
 
+const SLIDER_HUES: Record<FilterSliderProps['type'], number> = {
+  context: 230,
+  parameters: 230,
+};
+
 export const FilterSlider = ({
   type,
   marks,
@@ -24,15 +29,7 @@ export const FilterSlider = ({
   scale,
   value,
 }: FilterSliderProps) => {
-  const [hue, setModehue] = useState<string>('210)');
-
-  useEffect(() => {
-    if (type === 'parameters') {
-      setModehue('220');
-    } else {
-      setModehue('200');
-    }
-  }, [type]);
+  const hue = SLIDER_HUES[type];
 
   return (
     <Slider
@@ -49,23 +46,25 @@ export const FilterSlider = ({
         display: 'block',
         mb: 0.6,
         '& .MuiSlider-thumb': {
-          height: 20,
-          width: 20,
+          height: 18,
+          width: 18,
           border:
             theme.palette.mode === 'light'
-              ? `2px solid hsl(${hue}, 100%, 95%)`
-              : `2px solid hsl(${hue}, 100%, 80%)`,
+              ? `2px solid hsl(${hue}, 50%, 95%)`
+              : `2px solid hsl(${hue}, 50%, 80%)`,
           backgroundColor:
             theme.palette.mode === 'light'
-              ? `hsl(${hue}, 60%, 60%)`
-              : `hsl(${hue}, 60%, 50%)`,
+              ? `hsl(${hue}, 60%, 44%)`
+              : `hsl(${hue}, 20%, 35%)`,
           boxShadow:
-            '2px 2px 5px hsla(230, 30%, 20%, 0.5), 0 0 12px hsla(230, 30%, 30%, 0.4)',
+            theme.palette.mode === 'light'
+              ? '2px 2px 5px hsla(230, 30%, 20%, 0.5), 0 0 12px hsla(230, 30%, 30%, 0.4)'
+              : '2px 2px 5px hsla(230, 20%, 10%, 0.5), 0 0 12px hsla(230, 20%, 10%, 0.4)',
           '&:focus, &:hover': {
             backgroundColor:
               theme.palette.mode === 'light'
                 ? `hsl(${hue}, 60%, 55%)`
-                : `hsl(${hue}, 60%, 45%)`,
+                : `hsl(${hue}, 20%, 28%)`,
           },
           '&.Mui-active': {
             backgroundColor:
@@ -78,15 +77,15 @@ export const FilterSlider = ({
         '& .MuiSlider-track': {
           backgroundColor:
             theme.palette.mode === 'light'
-              ? `hsl(${hue}, 70%, 75%)`
-              : `hsl(${hue}, 50%, 40%)`,
-          height: 5,
+              ? `hsl(${hue}, 50%, 70%)`
+              : `hsl(${hue}, 20%, 38%)`,
+          height: 4,
         },
         '& .MuiSlider-rail': {
           backgroundColor:
             theme.palette.mode === 'light'
-              ? `hsl(${hue}, 60%, 30%)`
-              : `hsl(${hue}, 60%, 15%)`,
+              ? `hsl(${hue}, 60%, 60%)`
+              : `hsl(${hue}, 20%, 5%)`,
           opacity: theme.palette.mode === 'light' ? 0.4 : 0.3,
           height: 2.5,
         },
@@ -94,12 +93,12 @@ export const FilterSlider = ({
           bgcolor:
             theme.palette.mode === 'light'
               ? `hsl(${hue}, 50%, 50%)`
-              : `hsl(${hue}, 50%, 90%)`,
-          height: 7,
+              : `hsl(${hue}, 50%, 80%)`,
+          height: 5,
           opacity: theme.palette.mode === 'light' ? 0.95 : 0.4,
           transform: 'translateX(-2px) translateY(-1px)',
           width: 2,
-          marginTop: -0.3,
+          marginTop: -0.2,
         },
         '& .MuiSlider-markActive': {
           bgcolor:

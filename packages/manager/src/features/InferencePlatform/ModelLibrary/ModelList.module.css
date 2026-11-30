@@ -1,0 +1,73 @@
+.sortBar {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  margin-bottom: 19px;
+  margin-top: 10px;
+}
+
+.sortSelect {
+  min-width: 200px;
+  opacity: 1;
+  transition:
+    opacity 200ms ease,
+    visibility 0s linear 0s;
+}
+
+/*
+ * Fades out, then visibility flips after the fade so the hidden dropdown
+ * is also out of the tab order and away from screen readers.
+ */
+.sortSelectHidden {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    visibility 0s linear 200ms;
+  visibility: hidden;
+}
+
+.emptyState {
+  margin-top: 48px;
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/*
+ * Table layout for Row view: every ModelRow is a subgrid of these named
+ * columns, so their cells line up vertically across rows.
+ */
+.list {
+  column-gap: 10px;
+  display: grid;
+  grid-template-columns:
+    [logo] max-content
+    [title] max-content
+    [cached] max-content
+    [input] max-content
+    [output] max-content
+    [params] max-content
+    [context] max-content
+    [tags] minmax(0, 1fr)
+    [released] max-content
+    [end];
+  row-gap:0px;
+}
+
+/* Rows (and loading skeletons) span the full width. */
+.list > * {
+  grid-column: 1 / -1;
+}
+
+/* Matches the theme's `breakpoints.down('sm')` (below 600px). */
+@media (max-width: 599.95px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

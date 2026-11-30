@@ -10,6 +10,8 @@ export interface ModelExploreCardData {
   /** CTA label shown in the top-right chip (e.g. "Browse Models"). Defaults to "View". */
   cta?: string;
   description: string;
+  /** Shared HSL hue (0-360) for the card's border, icon and CTA. */
+  hue: number;
   icon?: React.FC<React.SVGProps<SVGSVGElement>>;
   pendoId: string;
   title: string;
@@ -28,7 +30,10 @@ export const ModelExploreCard = ({ card }: ModelExploreCardProps) => {
       pendoId={card.pendoId}
       to={card.to}
     >
-      <Paper className={styles.paper}>
+      <Paper
+        className={styles.paper}
+        style={{ '--card-hue': card.hue } as React.CSSProperties}
+      >
         <Stack alignItems="center" className={styles.stackFlex} direction="row">
           {card.icon && (
             <Box className={styles.iconCircle}>
