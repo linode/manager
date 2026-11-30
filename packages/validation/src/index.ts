@@ -1,4 +1,5 @@
 export * from './account.schema';
+export * from './auditLogs.schema';
 export * from './buckets.schema';
 export * from './cloudnats.schema';
 export * from './cloudpulse.schema';

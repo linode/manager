@@ -1,4 +1,8 @@
 import {
+  getAuditLogs,
+  getAuditLogsPage,
+} from 'src/mocks/presets/crud/handlers/auditLogs';
+import {
   createDestinations,
   createStreams,
   deleteDestination,
@@ -25,6 +29,8 @@ export const deliveryCrudPreset: MockPresetCrud = {
     deleteDestination,
     updateDestination,
     verifyDestination,
+    getAuditLogs,
+    getAuditLogsPage,
     getQuotas,
   ],
   id: 'delivery:crud',

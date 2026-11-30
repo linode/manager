@@ -6,6 +6,7 @@ export * from './accountOAuth';
 export * from './accountPayment';
 export * from './accountSettings';
 export * from './accountUsers';
+export * from './auditLogs';
 export * from './billing';
 export * from './cloudnats';
 export * from './cloudpulse/alerts';
