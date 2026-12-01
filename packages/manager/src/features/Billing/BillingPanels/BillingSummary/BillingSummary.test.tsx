@@ -137,7 +137,7 @@ describe('BillingSummary', () => {
     expect(screen.queryByText('MY_PROMO_CODE')).not.toBeInTheDocument();
     getByTextWithMarkup('$15.50 available');
     getByTextWithMarkup('of $100.00 original credit amount');
-    getByTextWithMarkup('Expires: 2020.01.01');
+    getByTextWithMarkup('Expires: 2020-01-01');
     getByTextWithMarkup('Monthly limit: $20.00');
   });
 

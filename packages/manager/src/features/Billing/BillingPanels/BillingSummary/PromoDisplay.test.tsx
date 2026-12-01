@@ -104,14 +104,14 @@ describe('PromoDisplay', () => {
     expect(screen.queryByTestId('promo-expires')).not.toBeInTheDocument();
   });
 
-  it('renders the expiry date as yyyy.MM.dd', () => {
+  it('renders the expiry date as yyyy-MM-dd', () => {
     renderWithTheme(
       <PromoDisplay
         {...promoFactory.build({ expire_dt: '2026-12-30T12:00:00' })}
       />
     );
     expect(screen.getByTestId('promo-expires')).toHaveTextContent(
-      'Expires: 2026.12.30'
+      'Expires: 2026-12-30'
     );
   });
 

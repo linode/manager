@@ -164,7 +164,7 @@ const PromoDisplay = React.memo(
               Expires:{' '}
               <DateTimeDisplay
                 displayTime={false}
-                format="yyyy.MM.dd"
+                format="yyyy-MM-dd"
                 sx={{
                   font: theme.font.semibold,
                   color: theme.palette.text.secondary,
