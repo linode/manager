@@ -6,6 +6,8 @@ import { objectStorageQuotaService } from 'src/features/Account/Quotas/quotaServ
 import { CircleProgress } from 'src/features/ObjectStorage/shared/components/CircleProgress/CircleProgress';
 import { Link } from 'src/features/ObjectStorage/shared/components/Link/Link';
 
+import classes from '../IAEndpointSummaryTable.module.css';
+
 import type { ObjectStorageEndpoint } from '@linode/api-v4';
 
 interface Props {
@@ -43,16 +45,16 @@ export const IAEndpointSummaryRow = ({ endpoint }: Props) => {
 
   return (
     <TableRow hoverable zebra>
-      <TableCell style={{ flex: '0 1 30%' }}>{endpoint.s3_endpoint}</TableCell>
-      <TableCell style={{ flex: '0 1 20%' }}>{endpoint.region_label}</TableCell>
-      <TableCell style={{ flex: '0 1 25%' }}>n/a</TableCell>
-      <TableCell style={{ flex: '0 1 15%' }}>n/a</TableCell>
-      <TableCell style={{ flex: '0 1 15%' }}>
+      <TableCell className={classes.endpointName}>
+        {endpoint.s3_endpoint}
+      </TableCell>
+      <TableCell className={classes.region}>{endpoint.region_label}</TableCell>
+      <TableCell className={classes.buckets}>
         {isLoading
           ? renderLoading()
           : (bucketsQuotaWithUsage?.usage ?? 'Data not available')}
       </TableCell>
-      <TableCell style={{ flex: '0 1 200px' }}>
+      <TableCell className={classes.action}>
         <Link
           to={`/object-storage/buckets?regions=${endpoint.region}&endpoints=${endpoint.s3_endpoint}`}
         >

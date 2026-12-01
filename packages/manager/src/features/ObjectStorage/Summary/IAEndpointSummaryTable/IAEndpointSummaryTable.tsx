@@ -11,6 +11,7 @@ import { PaginationFooter } from 'src/components/PaginationFooter/PaginationFoot
 import { EmptyState } from '../../shared/components/EmptyState/EmptyState';
 import { Table } from '../../shared/components/Table/Table';
 import { IAEndpointSummaryRow } from './IAEndpointSummaryRow/IAEndpointSummaryRow';
+import classes from './IAEndpointSummaryTable.module.css';
 
 import type { ObjectStorageEndpoint } from '@linode/api-v4';
 
@@ -47,24 +48,14 @@ export const IAEndpointSummaryTable = ({ endpoints }: Props) => {
             headerbackground="var(--token-component-table-header-nested-background)"
             headerborder
           >
-            <TableHeaderCell style={{ flex: '0 1 30%' }}>
+            <TableHeaderCell className={classes.endpointName}>
               Endpoint name
             </TableHeaderCell>
-            <TableHeaderCell style={{ flex: '0 1 20%' }}>
-              Region
-            </TableHeaderCell>
-            <TableHeaderCell style={{ flex: '0 1 25%' }}>
-              Content stored, TB
-            </TableHeaderCell>
-            <TableHeaderCell style={{ flex: '0 1 15%' }}>
-              Objects
-            </TableHeaderCell>
-            <TableHeaderCell style={{ flex: '0 1 15%' }}>
+            <TableHeaderCell className={classes.region}>Region</TableHeaderCell>
+            <TableHeaderCell className={classes.buckets}>
               Buckets
             </TableHeaderCell>
-            <TableHeaderCell style={{ flex: '0 1 200px' }}>
-              Action
-            </TableHeaderCell>
+            <TableHeaderCell className={classes.action}>Action</TableHeaderCell>
           </TableRow>
         </TableHead>
 

@@ -12,8 +12,9 @@ export const Table = ({ children }: Props) => {
         style={
           {
             border: '1px solid var(--token-alias-border-normal)',
+            boxSizing: 'border-box',
             marginTop: '10px',
-            minWidth: '800px',
+            minWidth: '640px',
             '--token-component-table-header-outlined-border':
               'var(--token-component-table-row-border)',
           } as React.CSSProperties
