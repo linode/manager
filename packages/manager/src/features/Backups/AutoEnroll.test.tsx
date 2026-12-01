@@ -8,11 +8,12 @@ import { AutoEnroll } from './AutoEnroll';
 const queryMocks = vi.hoisted(() => ({
   userPermissions: vi.fn(() => ({
     data: { update_account_settings: true },
+    isLoading: false,
   })),
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
+vi.mock('src/features/Backups/permissions/useBackupsPermissions', () => ({
+  useBackupsPermissions: queryMocks.userPermissions,
 }));
 describe('AutoEnroll display component', () => {
   it('should render', () => {
@@ -46,9 +47,10 @@ describe('AutoEnroll display component', () => {
     expect(getByText('OMG! This is an error!')).toBeVisible();
   });
 
-  it('should disable toggle when user does not have "enable_linode_backups" permission', () => {
+  it('should disable toggle when user does not have "update_account_settings" permission', () => {
     queryMocks.userPermissions.mockReturnValue({
       data: { update_account_settings: false },
+      isLoading: false,
     });
     const { getByRole } = renderWithTheme(
       <AutoEnroll
@@ -56,6 +58,17 @@ describe('AutoEnroll display component', () => {
         error="OMG! This is an error!"
         toggle={vi.fn()}
       />
+    );
+    expect(getByRole('switch')).toBeDisabled();
+  });
+
+  it('should disable toggle while permissions are loading', () => {
+    queryMocks.userPermissions.mockReturnValue({
+      data: { update_account_settings: true },
+      isLoading: true,
+    });
+    const { getByRole } = renderWithTheme(
+      <AutoEnroll enabled={false} toggle={vi.fn()} />
     );
     expect(getByRole('switch')).toBeDisabled();
   });

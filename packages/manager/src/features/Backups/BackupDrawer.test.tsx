@@ -24,8 +24,8 @@ const queryMocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('src/features/IAM/hooks/usePermissions', () => ({
-  usePermissions: queryMocks.userPermissions,
+vi.mock('src/features/Backups/permissions/useBackupsPermissions', () => ({
+  useBackupsPermissions: queryMocks.userPermissions,
 }));
 
 vi.mock('@linode/queries', async () => {
@@ -166,7 +166,7 @@ describe('BackupDrawer', () => {
       }
     });
   });
-  it('should disable "Confirm" button and AutoEnroll checkbox if the user does not have "enable_linode_backups" permission', async () => {
+  it('should disable "Confirm" button and AutoEnroll checkbox if the user does not have "update_account_settings" permission', async () => {
     queryMocks.useAllLinodesQuery.mockReturnValue({
       data: linodeFactory.buildList(1, { backups: { enabled: false } }),
     });
@@ -182,7 +182,7 @@ describe('BackupDrawer', () => {
     expect(getByRole('switch')).toBeDisabled();
   });
 
-  it('should enable "Confirm" button and AutoEnroll checkbox if the user has "enable_linode_backups" permission', async () => {
+  it('should enable "Confirm" button and AutoEnroll checkbox if the user has "update_account_settings" permission', async () => {
     queryMocks.useAllLinodesQuery.mockReturnValue({
       data: linodeFactory.buildList(1, { backups: { enabled: false } }),
     });
