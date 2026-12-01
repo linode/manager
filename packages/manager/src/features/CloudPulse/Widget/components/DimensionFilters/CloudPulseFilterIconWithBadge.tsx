@@ -7,10 +7,14 @@ interface CloudPulseDimensionFilterIconWithBadgeProps {
    * The count to be displayed in the badge
    */
   count: number;
+  /**
+   * The size of the icon in pixels
+   */
+  size?: number;
 }
 
 export const CloudPulseDimensionFilterIconWithBadge = React.memo(
-  ({ count }: CloudPulseDimensionFilterIconWithBadgeProps) => {
+  ({ count, size = 20 }: CloudPulseDimensionFilterIconWithBadgeProps) => {
     return (
       <Badge
         anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
@@ -35,9 +39,13 @@ export const CloudPulseDimensionFilterIconWithBadge = React.memo(
         }}
       >
         {count === 0 ? (
-          <FilterOutline data-testid="filter" height={20} width={20} />
+          <FilterOutline data-testid="filter" height={size} width={size} />
         ) : (
-          <FilterFilled data-testid="filled-filter" height={20} width={20} />
+          <FilterFilled
+            data-testid="filled-filter"
+            height={size}
+            width={size}
+          />
         )}
       </Badge>
     );

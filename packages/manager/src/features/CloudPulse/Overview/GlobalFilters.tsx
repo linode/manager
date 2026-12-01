@@ -1,3 +1,4 @@
+import { Reload } from '@akamai/cds-icons/react';
 import { useProfile } from '@linode/queries';
 import { Box, Divider, Notice } from '@linode/ui';
 import { IconButton } from '@mui/material';
@@ -5,15 +6,15 @@ import { GridLegacy } from '@mui/material';
 import { DateTime } from 'luxon';
 import * as React from 'react';
 
-import DownloadIcon from 'src/assets/icons/lke-download.svg';
-import Reload from 'src/assets/icons/refresh.svg';
 import { useFlags } from 'src/hooks/useFlags';
 import { useResourcesQuery } from 'src/queries/cloudpulse/resources';
 import { storage } from 'src/utilities/storage';
 
 import { useCloudPulseContext } from '../Context/useCloudPulseContext';
 import { GlobalFilterGroupByRenderer } from '../GroupBy/GlobalFilterGroupByRenderer';
+import { CloudPulseActionMenu } from '../shared/CloudPulseActionMenu';
 import { CloudPulseDashboardFilterBuilder } from '../shared/CloudPulseDashboardFilterBuilder';
+import { CloudPulseDashboardPDFMenuItem } from '../shared/CloudPulseDashboardPDFMenuItem';
 import {
   CloudPulseDashboardSelect,
   type DashboardDiscoveryState,
@@ -194,12 +195,15 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
     RESOURCE_FILTER_MAP[selectedDashboard?.service_type ?? ''] ?? {}
   );
 
+  const [isGroupByApplied, setIsGroupByApplied] = React.useState(false);
+
   const onGroupByChange = React.useCallback(
     (selectedValues: string[], savePref: boolean = false) => {
       if (savePref) {
         updatePreferences({ [GROUP_BY]: selectedValues });
       }
 
+      setIsGroupByApplied(selectedValues.length > 0);
       handleGroupByChange(selectedValues);
     },
     []
@@ -272,45 +276,44 @@ export const GlobalFilters = React.memo((props: GlobalFilterProperties) => {
                 onClick={handleGlobalRefresh}
                 size="small"
                 sx={{
-                  marginTop:1
+                  height: 34,
+                  width: 34,
                 }}
               >
-                <Reload height="24px" width="24px" />
+                <Reload height={20} width={20} />
               </IconButton>
             </CloudPulseTooltip>
-            {flags.aclp?.enablePDFDownload && (
-              <CloudPulseTooltip placement="bottom-end" title="Download PDF">
-                <IconButton
-                  aria-label="Download Dashboard PDF"
-                  color="inherit"
-                  data-testid="global-download-pdf"
-                  disabled={
-                    !selectedDashboard ||
-                    isWidgetLoading ||
-                    !isMandatoryFiltersSelected
-                  }
-                  loading={isDownloadingPdf}
-                  onClick={handleDownloadPDF}
-                  size="small"
-                  sx={{
-                    marginTop: 1
-                  }}
-                >
-                  <DownloadIcon height="24px" width="24px" />
-                </IconButton>
-              </CloudPulseTooltip>
-            )}
-            {!isGlobalGroupByNotNeeded && (
-              <GlobalFilterGroupByRenderer
-                handleChange={onGroupByChange}
-                preferenceGroupBy={preferences?.[GROUP_BY]}
-                savePreferences={!isImpersonatedUser} // no need to save preferences impersonated user, as it is disabled
-                selectedDashboard={
-                  preferences?.[DASHBOARD_ID] === selectedDashboard?.id // wait for dashboard id in preference to match selected dashboard id
-                    ? selectedDashboard
-                    : undefined
-                }
-              />
+            {(flags.aclp?.enablePDFDownload || !isGlobalGroupByNotNeeded) && (
+              <CloudPulseActionMenu
+                dataPendoId="cloudpulse-dashboard-actions-menu"
+                dataQaId="cloudpulse-dashboard-actions-menu"
+                isActive={isGroupByApplied}
+              >
+                {!isGlobalGroupByNotNeeded && (
+                  <GlobalFilterGroupByRenderer
+                    handleChange={onGroupByChange}
+                    inMenu
+                    preferenceGroupBy={preferences?.[GROUP_BY]}
+                    savePreferences={!isImpersonatedUser}
+                    selectedDashboard={
+                      preferences?.[DASHBOARD_ID] === selectedDashboard?.id
+                        ? selectedDashboard
+                        : undefined
+                    }
+                  />
+                )}
+                {flags.aclp?.enablePDFDownload && (
+                  <CloudPulseDashboardPDFMenuItem
+                    disabled={
+                      !selectedDashboard ||
+                      isWidgetLoading ||
+                      !isMandatoryFiltersSelected
+                    }
+                    isDownloading={isDownloadingPdf}
+                    onDownload={handleDownloadPDF}
+                  />
+                )}
+              </CloudPulseActionMenu>
             )}
           </Box>
         </Box>

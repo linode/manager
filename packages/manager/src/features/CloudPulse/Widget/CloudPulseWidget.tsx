@@ -14,7 +14,7 @@ import { useBlockStorageFetchOptions } from '../Alerts/CreateAlert/Criteria/Dime
 import { useFirewallFetchOptions } from '../Alerts/CreateAlert/Criteria/DimensionFilterValue/useFirewallFetchOptions';
 import { useCloudPulseContext } from '../Context/useCloudPulseContext';
 import { WidgetFilterGroupByRenderer } from '../GroupBy/WidgetFilterGroupByRenderer';
-import { CloudPulseTooltip } from '../shared/CloudPulseTooltip';
+import { CloudPulseActionMenu } from '../shared/CloudPulseActionMenu';
 import { getCloudPulseMetricRequest } from '../Utils/CloudPulseWidgetUtils';
 import {
   AGGREGATE_FUNCTION,
@@ -668,7 +668,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                   flex: isMaximizedWidget ? '0 0 auto' : 1,
                   gap: 1,
                   minWidth: {
-                    sm: isMaximizedWidget ? 0 : useCdsSelect ? 278 : 200,
+                    sm: isMaximizedWidget ? 0 : useCdsSelect ? 320 : 200,
                     xs: 0,
                   },
                 }}
@@ -721,7 +721,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                   flex: { sm: 3, xs: 0 },
                   justifyContent: 'end',
                   alignItems: 'center',
-                  gap: 1,
+                  gap: useCdsSelect ? 2 : 1,
                   width: { sm: 'inherit', xs: '100%' },
                 })}
               >
@@ -730,9 +730,8 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                     useCdsSelect
                       ? {
                           display: 'flex',
-                          flex: '0 0 140px',
-                          gap: 1,
-                          width: '140px',
+                          flex: '0 0 auto',
+                          gap: 2,
                         }
                       : { display: 'contents' }
                   }
@@ -765,27 +764,43 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                     marginLeft: { sm: 1, xs: 0 },
                   }}
                 >
-                  {flags.aclp?.showWidgetDimensionFilters &&
-                    serviceType !== 'inference' && (
-                      <CloudPulseDimensionFiltersSelect
+                  <CloudPulseActionMenu
+                    dataPendoId={`cloudpulse-widget-actions-menu-${widget.label}`}
+                    dataQaId="cloudpulse-widget-actions-menu"
+                    isActive={
+                      filteredSelections.length > 0 ||
+                      (groupBy?.length ?? 0) > 0
+                    }
+                  >
+                    {flags.aclp?.showWidgetDimensionFilters &&
+                      serviceType !== 'inference' && (
+                        <CloudPulseDimensionFiltersSelect
+                          dashboardId={dashboardId}
+                          dimensionOptions={filteredDimensions ?? []}
+                          drawerLabel={availableMetrics?.label ?? ''}
+                          handleSelectionChange={handleDimensionFiltersChange}
+                          inMenu
+                          selectedDimensions={filteredSelections}
+                          selectedEntities={entityIds}
+                          selectedRegions={
+                            linodeRegion ? [linodeRegion] : undefined
+                          }
+                          serviceType={serviceType}
+                        />
+                      )}
+                    {!isWidgetGroupByNotNeeded && (
+                      <WidgetFilterGroupByRenderer
                         dashboardId={dashboardId}
-                        dimensionOptions={filteredDimensions ?? []}
-                        drawerLabel={availableMetrics?.label ?? ''}
-                        handleSelectionChange={handleDimensionFiltersChange}
-                        selectedDimensions={filteredSelections}
-                        selectedEntities={entityIds}
-                        selectedRegions={
-                          linodeRegion ? [linodeRegion] : undefined
-                        }
+                        handleChange={handleGroupByChange}
+                        inMenu
+                        label={widget.label}
+                        metric={widget.metric}
+                        preferenceGroupBy={groupBy}
+                        savePreferences={savePref}
                         serviceType={serviceType}
                       />
                     )}
-                  {filterConfig && flags.aclp?.enableCSVDownload && (
-                    <CloudPulseTooltip
-                      key="csv-download-tooltip"
-                      placement="bottom-end"
-                      title="Download CSV"
-                    >
+                    {filterConfig && flags.aclp?.enableCSVDownload && (
                       <CloudPulseWidgetCSVDownloader
                         dashboardName={
                           getGlobalSelectedDashboard()?.label ?? ''
@@ -823,6 +838,7 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                             ? [...csvGroupBy, metricsBy]
                             : csvGroupBy
                         }
+                        inMenu
                         isDataLoading={isLoading || isJweTokenFetching}
                         serviceType={serviceType}
                         summaryAggregateFunction={
@@ -831,23 +847,13 @@ export const CloudPulseWidget = (props: CloudPulseWidgetProperties) => {
                         totalAggregateValue={scaledAggregateValue}
                         widget={widget}
                       />
-                    </CloudPulseTooltip>
-                  )}
-                  {!isWidgetGroupByNotNeeded && (
-                    <WidgetFilterGroupByRenderer
-                      dashboardId={dashboardId}
-                      handleChange={handleGroupByChange}
-                      label={widget.label}
-                      metric={widget.metric}
-                      preferenceGroupBy={groupBy}
-                      savePreferences={savePref}
-                      serviceType={serviceType}
+                    )}
+                    <ZoomIcon
+                      handleZoomToggle={handleZoomToggle}
+                      inMenu
+                      zoomIn={widget?.size === 12}
                     />
-                  )}
-                  <ZoomIcon
-                    handleZoomToggle={handleZoomToggle}
-                    zoomIn={widget?.size === 12}
-                  />
+                  </CloudPulseActionMenu>
                 </Box>
               </Stack>
             </Stack>

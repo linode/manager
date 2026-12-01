@@ -4,6 +4,7 @@ import React from 'react';
 import GroupByIcon from 'src/assets/icons/group-by.svg';
 
 import { useCloudPulseContext } from '../Context/useCloudPulseContext';
+import { CloudPulseActionMenuItem } from '../shared/CloudPulseActionMenu';
 import { CloudPulseTooltip } from '../shared/CloudPulseTooltip';
 import { CloudPulseGroupByDrawer } from './CloudPulseGroupByDrawer';
 import { GLOBAL_GROUP_BY_MESSAGE } from './constants';
@@ -17,6 +18,7 @@ interface GlobalFilterGroupByRendererProps {
    * Callback to handle the selected values
    */
   handleChange: (selectedValue: string[], savePref?: boolean) => void;
+  inMenu?: boolean;
   /**
    * User's saved group by preference
    */
@@ -37,6 +39,7 @@ export const GlobalFilterGroupByRenderer = (
   const {
     selectedDashboard,
     handleChange,
+    inMenu = false,
     preferenceGroupBy,
     savePreferences,
   } = props;
@@ -73,30 +76,44 @@ export const GlobalFilterGroupByRenderer = (
   }, []);
   return (
     <>
-      <CloudPulseTooltip
-        placement="bottom-end"
-        title={
-          !options.length ? 'No dimensions available for grouping' : 'Group By'
-        }
-      >
-        <IconButton
-          aria-label="Group By Dashboard Metrics"
-          color="inherit"
-          data-qa-selected={isSelected}
-          data-testid="group-by"
+      {inMenu ? (
+        <CloudPulseActionMenuItem
           disabled={!options.length || !selectedDashboard || isLoading}
-          onClick={() => setOpen(true)}
-          size="small"
-          sx={(theme) => ({
-            color: isSelected
-              ? theme.tokens.component.Button.Primary.Hover.Background
-              : 'inherit',
-            marginTop: 1,
-          })}
+          disabledReason="No dimensions available for grouping"
+          icon={<GroupByIcon height="16px" width="16px" />}
+          label="Group By"
+          onSelect={() => setOpen(true)}
+          selected={isSelected}
+          testId="group-by"
+        />
+      ) : (
+        <CloudPulseTooltip
+          placement="bottom-end"
+          title={
+            !options.length
+              ? 'No dimensions available for grouping'
+              : 'Group By'
+          }
         >
-          <GroupByIcon height="24px" width="24px" />
-        </IconButton>
-      </CloudPulseTooltip>
+          <IconButton
+            aria-label="Group By Dashboard Metrics"
+            color="inherit"
+            data-qa-selected={isSelected}
+            data-testid="group-by"
+            disabled={!options.length || !selectedDashboard || isLoading}
+            onClick={() => setOpen(true)}
+            size="small"
+            sx={(theme) => ({
+              color: isSelected
+                ? theme.tokens.component.Button.Primary.Hover.Background
+                : 'inherit',
+              marginTop: 1,
+            })}
+          >
+            <GroupByIcon height="24px" width="24px" />
+          </IconButton>
+        </CloudPulseTooltip>
+      )}
 
       {!isLoading && selectedDashboard && (
         <CloudPulseGroupByDrawer

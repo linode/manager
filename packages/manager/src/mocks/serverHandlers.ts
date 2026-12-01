@@ -5232,7 +5232,7 @@ export const handlers = [
               y_label: 'inference_tokens_usage',
               aggregate_function: 'sum',
               summary_level_aggregate_function: 'sum',
-              widget_grouping: 'Cost',
+              widget_grouping: 'Inference Units',
               widget_order: 24,
             },
           ],
@@ -6662,7 +6662,7 @@ export const handlers = [
           y_label: 'inference_tokens_usage',
           aggregate_function: 'sum',
           summary_level_aggregate_function: 'sum',
-          widget_grouping: 'Cost',
+          widget_grouping: 'Inference Units',
           widget_order: 24,
         },
       ];

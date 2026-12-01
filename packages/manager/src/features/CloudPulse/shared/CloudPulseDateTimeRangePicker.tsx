@@ -1,5 +1,6 @@
+import { Calendar } from '@akamai/cds-icons/react';
 import { useProfile } from '@linode/queries';
-import { Box, Button, CalendarIcon, DateTimeRangePicker } from '@linode/ui';
+import { Box, Button, DateTimeRangePicker } from '@linode/ui';
 import { useTheme } from '@mui/material/styles';
 import { DateTime } from 'luxon';
 import React from 'react';
@@ -142,10 +143,10 @@ export const CloudPulseDateTimeRangePicker = React.memo(
             buttonType="secondary"
             data-testid="preset-button"
             endIcon={
-              <CalendarIcon
+              <Calendar
                 color={theme.tokens.alias.Content.Icon.Primary.Default}
-                height={24}
-                width={24}
+                height={20}
+                width={20}
               />
             }
             onClick={() => {
@@ -161,7 +162,6 @@ export const CloudPulseDateTimeRangePicker = React.memo(
               [theme.breakpoints.down('sm')]: {
                 marginLeft: theme.spacingFunction(16),
               },
-              marginTop: 1,
             })}
           >
             {selectedPreset?.preset}

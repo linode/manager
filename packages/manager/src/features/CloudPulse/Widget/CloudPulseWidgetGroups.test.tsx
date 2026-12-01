@@ -388,12 +388,12 @@ describe('CloudPulseWidgetGroups', () => {
   });
 
   describe('Inference Units cost banner', () => {
-    const COST_GROUP = 'Cost';
+    const INFERENCE_UNITS_GROUP = 'Inference Units';
 
     const createCostProps = (serviceType: CloudPulseServiceType) => {
       const costProps = createProps([
         createWidget(GROUP_A_WIDGET, 1, GROUP_A),
-        createWidget('Cost widget', 2, COST_GROUP),
+        createWidget('Inference Units widget', 2, INFERENCE_UNITS_GROUP),
       ]);
 
       return {
@@ -402,7 +402,7 @@ describe('CloudPulseWidgetGroups', () => {
       };
     };
 
-    it('shows the banner only in the Cost tab of the inference dashboard', async () => {
+    it('shows the banner only in the Inference Units tab of the inference dashboard', async () => {
       const user = userEvent.setup();
       const { getByLabelText, getByRole, queryByText } = renderWithTheme(
         <CloudPulseWidgetGroups {...createCostProps('inference')} />,
@@ -420,10 +420,10 @@ describe('CloudPulseWidgetGroups', () => {
       expect(getByLabelText(GROUP_A_WIDGETS_LABEL)).toBeVisible();
       expect(queryByText(INFERENCE_UNITS_BANNER_TEXT)).not.toBeInTheDocument();
 
-      await user.click(getByRole('tab', { name: COST_GROUP }));
+      await user.click(getByRole('tab', { name: INFERENCE_UNITS_GROUP }));
 
       expect(
-        within(getByLabelText(`tab-${COST_GROUP}`)).getByText(
+        within(getByLabelText(`tab-${INFERENCE_UNITS_GROUP}`)).getByText(
           INFERENCE_UNITS_BANNER_TEXT
         )
       ).toBeVisible();
@@ -438,12 +438,12 @@ describe('CloudPulseWidgetGroups', () => {
       ['the feature flag is disabled', false, 'inference'],
       ['the dashboard is not an inference dashboard', true, 'linode'],
     ])(
-      'does not show the banner in the Cost tab when %s',
+      'does not show the banner in the Inference Units tab when %s',
       (_, isFlagEnabled, serviceType) => {
         const { getByLabelText, queryByText } = renderWithTheme(
           <CloudPulseWidgetGroups
             {...createCostProps(serviceType)}
-            preferences={{ widgetGroup: { name: COST_GROUP } }}
+            preferences={{ widgetGroup: { name: INFERENCE_UNITS_GROUP } }}
           />,
           {
             flags: {
@@ -456,7 +456,9 @@ describe('CloudPulseWidgetGroups', () => {
           }
         );
 
-        expect(getByLabelText(`widgets-${COST_GROUP}`)).toBeVisible();
+        expect(
+          getByLabelText(`widgets-${INFERENCE_UNITS_GROUP}`)
+        ).toBeVisible();
         expect(
           queryByText(INFERENCE_UNITS_BANNER_TEXT)
         ).not.toBeInTheDocument();

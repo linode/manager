@@ -95,7 +95,7 @@ export const CloudPulseAggregateFunction = React.memo(
             }}
             placeholder={displayLabel}
             selected={selectedAggregateFunction}
-            style={{ width: '66px' }}
+            style={{ width: 'max-content' }}
             valueFn={(option) =>
               convertStringToCamelCasesWithSpaces(option.label)
             }

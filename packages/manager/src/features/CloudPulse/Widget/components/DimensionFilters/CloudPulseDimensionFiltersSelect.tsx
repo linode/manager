@@ -1,6 +1,7 @@
 import { IconButton } from '@linode/ui';
 import React from 'react';
 
+import { CloudPulseActionMenuItem } from 'src/features/CloudPulse/shared/CloudPulseActionMenu';
 import { CloudPulseTooltip } from 'src/features/CloudPulse/shared/CloudPulseTooltip';
 import { getAssociatedEntityType } from 'src/features/CloudPulse/Utils/FilterConfig';
 
@@ -27,6 +28,7 @@ interface CloudPulseDimensionFiltersSelectProps {
    * @param selectedDimensions The list of selected dimension filters
    */
   handleSelectionChange: (selectedDimensions: MetricsDimensionFilter[]) => void;
+  inMenu?: boolean;
 
   /**
    * The selected dimension filters for the metric
@@ -60,6 +62,7 @@ export const CloudPulseDimensionFiltersSelect = React.memo(
       serviceType,
       selectedRegions,
       dashboardId,
+      inMenu = false,
     } = props;
     const [open, setOpen] = React.useState(false);
 
@@ -78,33 +81,51 @@ export const CloudPulseDimensionFiltersSelect = React.memo(
     const isDisabled = !dimensionOptions.length;
     return (
       <>
-        <CloudPulseTooltip
-          placement="bottom-end"
-          title={
-            isDisabled
-              ? 'No dimensions available for filtering'
-              : 'Dimension Filters'
-          }
-        >
-          <IconButton
-            aria-label={`Widget Dimension Filter ${drawerLabel}`}
-            color="inherit"
-            data-qa-selected={selectionCount}
-            data-testid="dimension-filter"
+        {inMenu ? (
+          <CloudPulseActionMenuItem
             disabled={isDisabled}
-            onClick={() => setOpen(true)}
-            size="small"
-            sx={(theme) => ({
-              alignSelf: 'center',
-              color: selectionCount
-                ? theme.color.buttonPrimaryHover
-                : 'inherit',
-              padding: 0,
-            })}
+            disabledReason="No dimensions available for filtering"
+            icon={
+              <CloudPulseDimensionFilterIconWithBadge
+                count={selectionCount}
+                size={16}
+              />
+            }
+            label="Dimension Filters"
+            onSelect={() => setOpen(true)}
+            selected={selectionCount > 0}
+            selectedCount={selectionCount}
+            testId="dimension-filter"
+          />
+        ) : (
+          <CloudPulseTooltip
+            placement="bottom-end"
+            title={
+              isDisabled
+                ? 'No dimensions available for filtering'
+                : 'Dimension Filters'
+            }
           >
-            <CloudPulseDimensionFilterIconWithBadge count={selectionCount} />
-          </IconButton>
-        </CloudPulseTooltip>
+            <IconButton
+              aria-label={`Widget Dimension Filter ${drawerLabel}`}
+              color="inherit"
+              data-qa-selected={selectionCount}
+              data-testid="dimension-filter"
+              disabled={isDisabled}
+              onClick={() => setOpen(true)}
+              size="small"
+              sx={(theme) => ({
+                alignSelf: 'center',
+                color: selectionCount
+                  ? theme.color.buttonPrimaryHover
+                  : 'inherit',
+                padding: 0,
+              })}
+            >
+              <CloudPulseDimensionFilterIconWithBadge count={selectionCount} />
+            </IconButton>
+          </CloudPulseTooltip>
+        )}
         <CloudPulseDimensionFilterDrawer
           associatedEntityType={getAssociatedEntityType(dashboardId)}
           dimensionOptions={dimensionOptions}

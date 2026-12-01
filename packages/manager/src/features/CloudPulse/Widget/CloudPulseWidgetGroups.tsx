@@ -164,7 +164,7 @@ export const CloudPulseWidgetGroups = React.memo((props: WidgetProps) => {
               <div style={{ display: isActive ? undefined : 'none' }}>
                 {showInferenceUnitsBanner &&
                   dashboard.service_type === 'inference' &&
-                  groupName.toLowerCase() === 'cost' && (
+                  groupName.toLowerCase() === 'inference units' && (
                     <InferenceUnitsInfoBanner />
                   )}
                 <CloudPulseWidgetGroupToggles

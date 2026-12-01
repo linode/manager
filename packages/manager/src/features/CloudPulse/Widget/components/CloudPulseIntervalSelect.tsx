@@ -311,7 +311,7 @@ export const CloudPulseIntervalSelect = React.memo(
             }}
             placeholder={selectedInterval.label}
             selected={selectedInterval}
-            style={{ width: '66px' }}
+            style={{ width: 'max-content' }}
             valueFn={(option) => option.label}
           />
         ) : (

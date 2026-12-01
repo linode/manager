@@ -1,4 +1,5 @@
-import { Box, Button, CalendarIcon, DateTimeRangePicker } from '@linode/ui';
+import { Calendar } from '@akamai/cds-icons/react';
+import { Box, Button, DateTimeRangePicker } from '@linode/ui';
 import { useTheme } from '@mui/material/styles';
 import React from 'react';
 
@@ -28,10 +29,10 @@ export const CloudPulseDateTimeRangePickerRenderer = React.memo(
             data-testid="preset-button"
             disabled
             endIcon={
-              <CalendarIcon
+              <Calendar
                 color={theme.tokens.alias.Content.Icon.Primary.Disabled}
-                height={24}
-                width={24}
+                height={20}
+                width={20}
               />
             }
           >

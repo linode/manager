@@ -1,11 +1,10 @@
+import { Reload } from '@akamai/cds-icons/react';
 import { useProfile } from '@linode/queries';
 import { Box, CircleProgress, Divider, ErrorState, Paper } from '@linode/ui';
 import { GridLegacy, IconButton } from '@mui/material';
 import { DateTime } from 'luxon';
 import React from 'react';
 
-import DownloadIcon from 'src/assets/icons/lke-download.svg';
-import Reload from 'src/assets/icons/refresh.svg';
 import { useFlags } from 'src/hooks/useFlags';
 import {
   useCloudPulseDashboardByIdQuery,
@@ -15,8 +14,10 @@ import {
 import { CloudPulseContextProvider } from '../Context/CloudPulseContextProvider';
 import { useCloudPulseContext } from '../Context/useCloudPulseContext';
 import { GlobalFilterGroupByRenderer } from '../GroupBy/GlobalFilterGroupByRenderer';
+import { CloudPulseActionMenu } from '../shared/CloudPulseActionMenu';
 import { CloudPulseAppliedFilterRenderer } from '../shared/CloudPulseAppliedFilterRenderer';
 import { CloudPulseDashboardFilterBuilder } from '../shared/CloudPulseDashboardFilterBuilder';
+import { CloudPulseDashboardPDFMenuItem } from '../shared/CloudPulseDashboardPDFMenuItem';
 import {
   CloudPulseDashboardSelect,
   type DashboardDiscoveryState,
@@ -306,42 +307,37 @@ const CloudPulseDashboardWithFiltersRenderer = React.memo(
                       onClick={handleGlobalRefresh}
                       size="small"
                       sx={{
-                        marginTop: 1,
+                        height: 34,
+                        width: 34,
                       }}
                     >
-                      <Reload height="24px" width="24px" />
+                      <Reload height={20} width={20} />
                     </IconButton>
                   </CloudPulseTooltip>
-                  {flags.aclp?.enablePDFDownload && (
-                    <CloudPulseTooltip
-                      placement="bottom-end"
-                      title="Download PDF"
+                  {(flags.aclp?.enablePDFDownload ||
+                    !isGlobalGroupByNotNeeded) && (
+                    <CloudPulseActionMenu
+                      dataPendoId="cloudpulse-dashboard-actions-menu"
+                      dataQaId="cloudpulse-dashboard-actions-menu"
+                      isActive={groupBy.length > 0}
                     >
-                      <IconButton
-                        aria-label="Download Dashboard PDF"
-                        color="inherit"
-                        data-testid="global-download-pdf"
-                        disabled={
-                          !currentDashboard ||
-                          isWidgetLoading ||
-                          !isMandatoryFiltersSelected
-                        }
-                        loading={isDownloadingPdf}
-                        onClick={handleDownloadPDF}
-                        size="small"
-                        sx={{
-                          marginTop: 1,
-                        }}
-                      >
-                        <DownloadIcon height="24px" width="24px" />
-                      </IconButton>
-                    </CloudPulseTooltip>
-                  )}
-                  {!isGlobalGroupByNotNeeded && (
-                    <GlobalFilterGroupByRenderer
-                      handleChange={handleGroupByChange}
-                      selectedDashboard={currentDashboard}
-                    />
+                      {!isGlobalGroupByNotNeeded && (
+                        <GlobalFilterGroupByRenderer
+                          handleChange={handleGroupByChange}
+                          inMenu
+                          selectedDashboard={currentDashboard}
+                        />
+                      )}
+                      {flags.aclp?.enablePDFDownload && (
+                        <CloudPulseDashboardPDFMenuItem
+                          disabled={
+                            isWidgetLoading || !isMandatoryFiltersSelected
+                          }
+                          isDownloading={isDownloadingPdf}
+                          onDownload={handleDownloadPDF}
+                        />
+                      )}
+                    </CloudPulseActionMenu>
                   )}
                 </Box>
               </Box>

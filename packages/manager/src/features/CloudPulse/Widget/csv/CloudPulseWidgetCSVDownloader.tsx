@@ -1,10 +1,15 @@
 import { Download } from '@akamai/cds-icons/react';
 import { useSnackbar } from 'notistack';
 import React from 'react';
-import type { CSVLink } from 'react-csv';
+import { CSVLink } from 'react-csv';
+import { createPortal } from 'react-dom';
 
-import { DownloadCSV } from 'src/components/DownloadCSV/DownloadCSV';
+import {
+  cleanCSVData,
+  DownloadCSV,
+} from 'src/components/DownloadCSV/DownloadCSV';
 
+import { CloudPulseActionMenuItem } from '../../shared/CloudPulseActionMenu';
 import { generateCSVData } from './CloudPulseWidgetCSVUtils';
 
 import type {
@@ -13,7 +18,7 @@ import type {
 } from './CloudPulseWidgetCSVUtils';
 
 export const CloudPulseWidgetCSVDownloader = React.memo(
-  (props: CSVDataProps | NonTimedCSVDataProps) => {
+  (props: (CSVDataProps | NonTimedCSVDataProps) & { inMenu?: boolean }) => {
     const csvRef = React.useRef<(CSVLink & { link: HTMLAnchorElement }) | null>(
       null
     );
@@ -38,6 +43,34 @@ export const CloudPulseWidgetCSVDownloader = React.memo(
         autoHideDuration: 5000,
       });
     }, [enqueueSnackbar]);
+
+    if (props.inMenu) {
+      return (
+        <CloudPulseActionMenuItem
+          disabled={!enableDownloadIcon}
+          disabledReason="No data available for download"
+          icon={<Download height={16} width={16} />}
+          label="Download CSV"
+          onSelect={handleDownloadClick}
+          pendoId={`Widget CSV Download - ${widget.label ?? 'widget'}`}
+          testId="widget-download-csv"
+        >
+          {createPortal(
+            <CSVLink
+              aria-hidden={true}
+              data={cleanCSVData(csvData)}
+              filename={`${widget.label ?? 'widget'}.csv`}
+              headers={[]}
+              // react-csv's types incorrectly combine its component and anchor refs.
+              ref={csvRef as never}
+              style={{ display: 'none' }}
+              tabIndex={-1}
+            />,
+            document.body
+          )}
+        </CloudPulseActionMenuItem>
+      );
+    }
 
     return (
       <DownloadCSV

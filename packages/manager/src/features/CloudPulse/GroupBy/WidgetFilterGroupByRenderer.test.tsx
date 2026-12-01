@@ -1,8 +1,10 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
+import { CloudPulseActionMenu } from '../shared/CloudPulseActionMenu';
 import { WidgetFilterGroupByRenderer } from './WidgetFilterGroupByRenderer';
 
 import type { GroupByOption } from './CloudPulseGroupByDrawer';
@@ -44,6 +46,28 @@ const component = <WidgetFilterGroupByRenderer {...props} />;
 describe('Widget Group By Renderer', () => {
   beforeAll(() => {
     mocks.useGlobalDimensions.mockRejectedValue(globalDimension);
+  });
+  it('opens the group-by drawer from a menu item', async () => {
+    mocks.useWidgetDimension.mockReturnValue({
+      isLoading: false,
+      options: widgetGroupBy,
+      defaultValue: [],
+    });
+    renderWithTheme(
+      <CloudPulseActionMenu
+        dataPendoId="widget-actions-pendo"
+        dataQaId="widget-actions-qa"
+      >
+        <WidgetFilterGroupByRenderer {...props} inMenu />
+      </CloudPulseActionMenu>
+    );
+
+    const menu = screen.getByLabelText('Actions');
+    await userEvent.click(menu);
+    await waitFor(() => expect(menu).toHaveAttribute('open'));
+    await userEvent.click(screen.getByTestId('widget-group-by'));
+    await waitFor(() => expect(menu).not.toHaveAttribute('open'));
+    expect(await screen.findByTestId('drawer')).toBeInTheDocument();
   });
   it('Should render group by icon in disabled mode', async () => {
     mocks.useWidgetDimension.mockReturnValue({

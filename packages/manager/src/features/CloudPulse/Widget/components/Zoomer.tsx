@@ -2,16 +2,35 @@ import { CollapseAll, ExpandAll } from '@akamai/cds-icons/react';
 import { IconButton } from '@mui/material';
 import * as React from 'react';
 
+import { CloudPulseActionMenuItem } from '../../shared/CloudPulseActionMenu';
 import { CloudPulseTooltip } from '../../shared/CloudPulseTooltip';
 
 export interface ZoomIconProperties {
   className?: string;
   handleZoomToggle: (zoomIn: boolean) => void;
+  inMenu?: boolean;
   zoomIn: boolean;
 }
 
 export const ZoomIcon = React.memo((props: ZoomIconProperties) => {
   const { handleZoomToggle } = props;
+
+  if (props.inMenu) {
+    return (
+      <CloudPulseActionMenuItem
+        icon={
+          props.zoomIn ? (
+            <CollapseAll height={16} width={16} />
+          ) : (
+            <ExpandAll height={16} width={16} />
+          )
+        }
+        label={props.zoomIn ? 'Minimize' : 'Maximize'}
+        onSelect={() => handleZoomToggle(!props.zoomIn)}
+        testId={props.zoomIn ? 'zoom-out' : 'zoom-in'}
+      />
+    );
+  }
 
   if (props.zoomIn) {
     return (

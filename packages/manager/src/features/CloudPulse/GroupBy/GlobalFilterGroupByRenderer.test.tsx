@@ -1,9 +1,11 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 
 import { dashboardFactory } from 'src/factories';
 import { renderWithTheme } from 'src/utilities/testHelpers';
 
+import { CloudPulseActionMenu } from '../shared/CloudPulseActionMenu';
 import { GlobalFilterGroupByRenderer } from './GlobalFilterGroupByRenderer';
 
 import type { GroupByOption } from './CloudPulseGroupByDrawer';
@@ -31,6 +33,32 @@ vi.mock('./utils', async () => {
 });
 
 describe('Global Group By Renderer Component', () => {
+  it('opens the global group-by drawer from a menu item', async () => {
+    mocks.useGlobalDimensions.mockReturnValue({
+      isLoading: false,
+      options: mockGroupByOptions,
+      defaultValue: [],
+    });
+    renderWithTheme(
+      <CloudPulseActionMenu
+        dataPendoId="dashboard-actions-pendo"
+        dataQaId="dashboard-actions-qa"
+      >
+        <GlobalFilterGroupByRenderer
+          handleChange={handleChange}
+          inMenu
+          selectedDashboard={dashboard}
+        />
+      </CloudPulseActionMenu>
+    );
+
+    const menu = screen.getByLabelText('Actions');
+    await userEvent.click(menu);
+    await waitFor(() => expect(menu).toHaveAttribute('open'));
+    await userEvent.click(screen.getByTestId('group-by'));
+    await waitFor(() => expect(menu).not.toHaveAttribute('open'));
+    expect(await screen.findByTestId('drawer')).toBeInTheDocument();
+  });
   it('should render group by icon in disabled mode on undefined dashboard', () => {
     mocks.useGlobalDimensions.mockReturnValue({
       isLoading: true,

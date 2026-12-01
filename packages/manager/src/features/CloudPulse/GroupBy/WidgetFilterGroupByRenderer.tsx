@@ -3,6 +3,7 @@ import React from 'react';
 
 import GroupByIcon from 'src/assets/icons/group-by.svg';
 
+import { CloudPulseActionMenuItem } from '../shared/CloudPulseActionMenu';
 import { CloudPulseTooltip } from '../shared/CloudPulseTooltip';
 import { CloudPulseGroupByDrawer } from './CloudPulseGroupByDrawer';
 import { WIDGET_GROUP_BY_MESSAGE } from './constants';
@@ -24,6 +25,7 @@ interface WidgetFilterGroupByRendererProps {
     selectedLabels: string[],
     savePreferences?: boolean
   ) => void;
+  inMenu?: boolean;
   /**
    * Label for the widget metric
    */
@@ -55,6 +57,7 @@ export const WidgetFilterGroupByRenderer = (
     serviceType,
     label,
     handleChange,
+    inMenu = false,
     savePreferences,
     preferenceGroupBy,
   } = props;
@@ -101,29 +104,43 @@ export const WidgetFilterGroupByRenderer = (
 
   return (
     <>
-      <CloudPulseTooltip
-        placement="bottom-end"
-        title={isDisabled ? 'No dimensions available for grouping' : 'Group By'}
-      >
-        <IconButton
-          aria-label="Group By Dashboard Metrics"
-          color="inherit"
-          data-qa-selected={isSelected}
-          data-testid="widget-group-by"
+      {inMenu ? (
+        <CloudPulseActionMenuItem
           disabled={isDisabled}
-          onClick={() => setOpen(true)}
-          size="small"
-          sx={(theme) => ({
-            alignSelf: 'center',
-            color: isSelected
-              ? theme.tokens.component.Button.Primary.Hover.Background
-              : 'inherit',
-            padding: 0,
-          })}
+          disabledReason="No dimensions available for grouping"
+          icon={<GroupByIcon height="16px" width="16px" />}
+          label="Group By"
+          onSelect={() => setOpen(true)}
+          selected={isSelected}
+          testId="widget-group-by"
+        />
+      ) : (
+        <CloudPulseTooltip
+          placement="bottom-end"
+          title={
+            isDisabled ? 'No dimensions available for grouping' : 'Group By'
+          }
         >
-          <GroupByIcon height="20px" width="20px" />
-        </IconButton>
-      </CloudPulseTooltip>
+          <IconButton
+            aria-label="Group By Dashboard Metrics"
+            color="inherit"
+            data-qa-selected={isSelected}
+            data-testid="widget-group-by"
+            disabled={isDisabled}
+            onClick={() => setOpen(true)}
+            size="small"
+            sx={(theme) => ({
+              alignSelf: 'center',
+              color: isSelected
+                ? theme.tokens.component.Button.Primary.Hover.Background
+                : 'inherit',
+              padding: 0,
+            })}
+          >
+            <GroupByIcon height="20px" width="20px" />
+          </IconButton>
+        </CloudPulseTooltip>
+      )}
 
       {!isDisabled && (
         <CloudPulseGroupByDrawer

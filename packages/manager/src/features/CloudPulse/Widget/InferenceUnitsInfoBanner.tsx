@@ -29,7 +29,7 @@ export const InferenceUnitsInfoBanner = () => {
       >
         <Typography
           style={{
-            font: Alias.Typography.Heading.Xs,
+            font: Alias.Typography.Body.Semibold,
           }}
         >
           {INFERENCE_UNITS_BANNER_TEXT}
