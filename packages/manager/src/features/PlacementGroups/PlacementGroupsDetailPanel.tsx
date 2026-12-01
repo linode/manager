@@ -10,11 +10,11 @@ import { PlacementGroupsCreateDrawer } from 'src/features/PlacementGroups/Placem
 import { hasRegionReachedPlacementGroupCapacity } from 'src/features/PlacementGroups/utils';
 import { sendLinodeCreateFormInputEvent } from 'src/utilities/analytics/formEventAnalytics';
 
-import { usePermissions } from '../IAM/hooks/usePermissions';
 import {
   NO_REGIONS_SUPPORT_PLACEMENT_GROUPS_MESSAGE,
   PLACEMENT_GROUP_SELECT_TOOLTIP_COPY,
 } from './constants';
+import { usePlacementGroupPermissions } from './permissions/usePlacementGroupPermissions';
 import { StyledDetailPanelFormattedRegionList } from './PlacementGroups.styles';
 
 import type { PlacementGroup } from '@linode/api-v4';
@@ -53,7 +53,9 @@ export const PlacementGroupsDetailPanel = (props: Props) => {
     selectedRegion?.capabilities.includes('Placement Group')
   );
 
-  const { data: permissions } = usePermissions('account', ['create_linode']);
+  const { data: permissions } = usePlacementGroupPermissions('account', [
+    'create_linode',
+  ]);
 
   const handlePlacementGroupCreated = (placementGroup: PlacementGroup) => {
     handlePlacementGroupChange(placementGroup);
