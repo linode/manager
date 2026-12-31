@@ -2,7 +2,7 @@
   <img src="https://github.com/linode/manager/blob/develop/packages/manager/src/assets/logo/akamai-logo-color.svg" width="200" />
   <br />
   <br />
-  Akamai Connected Cloud Manager
+  Akamai Cloud Manager
 </h3>
 
 <p align="center">
