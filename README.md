@@ -19,9 +19,6 @@
   <a href="https://github.com/linode/manager/releases">
     <img src="https://img.shields.io/github/package-json/v/linode/manager?filename=packages%2Fmanager%2Fpackage.json&label=cloud.linode.com" alt="Cloud Manager Version" />
   </a>
-  <a href="https://design.linode.com">
-    <img src="https://cdn.jsdelivr.net/gh/storybookjs/brand@main/badge/badge-storybook.svg" alt="Storybook" />
-  </a>
 </p>
 <p align="center">
   <a href="https://www.npmjs.com/package/@linode/api-v4">
@@ -58,7 +55,7 @@ To get started running Cloud Manager locally, please see the [Getting Started gu
 
 If you already have your development environment set up, please read the [Contributing Guidelines](https://linode.github.io/manager/CONTRIBUTING.html) to get help in creating your first Pull Request.
 
-To report a bug or request a feature in Cloud Manager, please [open a GitHub Issue](https://github.com/linode/manager/issues/new). For general feedback, use [linode.com/feedback](https://www.linode.com/feedback/).
+To report a bug or request a feature in Cloud Manager, please [open a PDI ticket](https://track.akamai.com/jira/projects/PDI/issues). 
 
 ## License
 
